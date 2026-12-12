@@ -20,6 +20,17 @@ browsable path ("Browse subjects is coming soon").
   `completed` (unit check passed, §2). Per grade: `completed` when every unit is completed.
 - The web shows Subjects → Units → Lessons with these states and the AI's recommended next step.
   It replaces "coming soon".
+- **The learner's own level.** A promotion (EXAMINATION_CONTRACT, `learning.grade_promotion`)
+  moves the learner to the next grade in the curriculum pack's grade order; promotions chain and
+  never move a learner back, and the identity `gradeLevel` is not rewritten. A completed grade
+  placement (`learning.grade_placement`, its path seed) shapes each placed subject: it is taught at
+  its placed grade, starting at the placed unit; the units before it are `placed_out` (passed over,
+  never shown or counted as mastered — mastery still comes only from evidence); the prerequisite
+  gaps the placement found are revisited first. A subject placed below the learner's grade climbs
+  one grade once its units are completed or placed out, up to the learner's grade. A promotion
+  after the placement supersedes it. Grade state and grade completion are over the learner's grade.
+  The AI teacher's choice of new learning follows the same path (reviews, misconceptions, stepping
+  back and the safety gate keep their place). Without a placement or promotion nothing changes.
 
 ## 2. Unit checks (examinations)
 
@@ -61,3 +72,4 @@ completeness gate covers them, and they live in the `learning` schema (alembic m
 | Date | Change | Author |
 | --- | --- | --- |
 | 2026-10-25 | Contract adopted: path states, unit checks, sittings, academic record. | Engineering |
+| 2026-12-12 | §1: grade placement seeds the path (placed unit, placed out, remediation first); promotion moves the path to the pack's next grade; the AI teacher follows it. | Engineering |

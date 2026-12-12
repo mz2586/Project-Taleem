@@ -13,7 +13,7 @@ import type { Translator } from "../i18n/translate";
 import { lessonHref } from "../student/chosenLesson";
 import { ApiError } from "../student/types";
 import type { LessonState, UnitState } from "./types";
-import type { AcademicRecord, CheckResult, CheckSummary, LessonView, RecordSitting, UnitView } from "./wire";
+import type { AcademicRecord, CheckResult, CheckSummary, LessonView, PathView, RecordSitting, SubjectView, UnitView } from "./wire";
 
 export interface ViewContext {
   t: Translator;
@@ -76,6 +76,20 @@ export function unitProgress(unit: UnitView, t: Translator): string {
   const practised = unit.lessons.filter((l) => l.state === "practised" || l.state === "mastered").length;
   const mastered = unit.lessons.filter((l) => l.state === "mastered").length;
   return t("progression.path.unitProgress", { practised, mastered, total: unit.lessons.length });
+}
+
+/** The subject's grade line, only when it is taught at a grade other than the learner's. */
+export function subjectGradeLine(subject: SubjectView, pathGrade: number | null, t: Translator): string | null {
+  if (subject.grade === null || subject.grade === pathGrade) return null;
+  const grade = gradeText(subject.grade, t);
+  return grade ? t("progression.path.subjectGrade", { grade }) : null;
+}
+
+/** "You moved up to Grade 5 inside Taleem — not an accredited qualification" after a promotion. */
+export function promotedLine(path: PathView, t: Translator): string | null {
+  if (!path.promoted) return null;
+  const grade = gradeText(path.grade, t);
+  return grade ? t("progression.path.promoted", { grade }) : null;
 }
 
 export function checkHref(unitKey: string): string {

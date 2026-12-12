@@ -27,6 +27,7 @@ from ...learning.domain.decision import (
     Decision,
     DecisionConfig,
     DecisionKind,
+    follow_path,
     learner_choice,
     post_interaction,
     select_next,
@@ -105,7 +106,11 @@ class SessionService:
         uow_factory: Callable[[], LearningUnitOfWork],
         *,
         stage_of: Callable[[str], SchoolStage | None] | None = None,
+        path_focus: Callable[[str], str | None] | None = None,
     ) -> None:
+        # The objective the learner's own path teaches next (grade placement / promotion; None
+        # without either): new learning follows it (``decision.follow_path``).
+        self._path_focus = path_focus
         # The learner's school stage (None: unknown), for stage-suited item choice.
         self._stage_of = stage_of
         self._sessions = session_repo
@@ -118,6 +123,16 @@ class SessionService:
         self._config = config
         self._now = clock
         self._uow = uow_factory
+
+    def _focus(self, student_ref: str) -> str | None:
+        """The path's next objective; a failing lookup falls back to the engine's own pick."""
+        if self._path_focus is None:
+            return None
+        try:
+            return self._path_focus(student_ref)
+        except Exception:  # noqa: BLE001 - a preference only: never block a session on it
+            observability.record_event("taleem_path_focus_errors_total")
+            return None
 
     # -- lifecycle ------------------------------------------------------------------------
 
@@ -153,6 +168,7 @@ class SessionService:
         graph = self._graph_source() if callable(self._graph_source) else self._graph_source
         now = self._now()
         decision = select_next(knowledge, graph, self._config, now, safety_flag=safety_flag)
+        decision = follow_path(decision, knowledge, graph, self._focus(session.student_ref))
         # Re-planning mid-lesson (after the last item, or the AI teacher stepping back after
         # repeated failure): close out the current objective first, so the lifecycle loops
         # RECORDING -> TEACHING instead of rejecting INTERACTING -> TEACHING.
@@ -195,7 +211,12 @@ class SessionService:
             session.student_ref, include_evidence=False
         ) or StudentKnowledge(student_ref=session.student_ref)
         graph = self._graph_source() if callable(self._graph_source) else self._graph_source
-        recommended = select_next(knowledge, graph, self._config, now)
+        recommended = follow_path(
+            select_next(knowledge, graph, self._config, now),
+            knowledge,
+            graph,
+            self._focus(session.student_ref),
+        )
         unmet = unmet_prerequisites(knowledge, lesson.prerequisites)
         decision = learner_choice(objective_code, unmet=unmet, recommended=recommended)
         session.record_decision(

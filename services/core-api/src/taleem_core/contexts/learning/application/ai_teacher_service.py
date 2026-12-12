@@ -45,7 +45,7 @@ from __future__ import annotations
 import contextlib
 import hashlib
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 from ....platform.feature_flags import FlagProvider
@@ -74,7 +74,7 @@ from ...learning.domain import ai_teacher_tutoring as tut
 from ...learning.domain import explain as xp
 from ...learning.domain import lesson_qa as qa
 from ...learning.domain.curriculum_view import CHOOSE, LessonView
-from ...learning.domain.decision import CurriculumGraph, DecisionConfig
+from ...learning.domain.decision import CurriculumGraph, DecisionConfig, follow_path
 from ...learning.domain.knowledge import StudentKnowledge
 from ...learning.domain.runtime import TemplatedTeachingRuntime, Utterance
 from ...learning.domain.session import Session
@@ -493,7 +493,11 @@ class AITeacherService:
         disclosure_screen: DisclosureScreen | None = None,
         ai_teaching_consent: Callable[[str], bool] | None = None,
         grade_of: Callable[[str], int | None] | None = None,
+        path_focus: Callable[[str], str | None] | None = None,
     ) -> None:
+        # The objective the learner's own path teaches next (grade placement / promotion): the
+        # plan's next action follows it exactly as a session's next decision does.
+        self._path_focus = path_focus
         # The learner's enrolment grade level (0 = KG): when known it selects the school stage's
         # instructional profile server-side, overriding any client-sent band.
         self._grade_of = grade_of
@@ -1070,7 +1074,7 @@ class AITeacherService:
         )
         graph = self._graph_now()
         now = self._now()
-        plan = ait.adaptive_plan(knowledge, graph, self._config, now)
+        plan = self._adaptive_plan(student_ref, knowledge, graph, now)
         explained = self._explained(knowledge, graph, plan, now)
         return {
             "next_action": {
@@ -1121,7 +1125,7 @@ class AITeacherService:
         )
         graph = self._graph_now()
         now = self._now()
-        plan = ait.adaptive_plan(knowledge, graph, self._config, now)
+        plan = self._adaptive_plan(student_ref, knowledge, graph, now)
         explained = self._explained(knowledge, graph, plan, now)
         return {
             "confidence": plan.confidence.value,
@@ -1133,6 +1137,19 @@ class AITeacherService:
             "recommendations": explained["recommendations"],
             "placement": explained["placement"],
         }
+
+    def _adaptive_plan(
+        self, student_ref: str, knowledge: StudentKnowledge, graph: CurriculumGraph, now: float
+    ) -> ait.AdaptivePlan:
+        plan = ait.adaptive_plan(knowledge, graph, self._config, now)
+        focus: str | None = None
+        if self._path_focus is not None:
+            try:
+                focus = self._path_focus(student_ref)
+            except Exception:  # noqa: BLE001 - a preference only: never break the plan on it
+                focus = None
+        followed = follow_path(plan.next_action, knowledge, graph, focus)
+        return plan if followed is plan.next_action else replace(plan, next_action=followed)
 
     @staticmethod
     def _explained(

@@ -217,7 +217,10 @@ paths:
       description: >-
         PROGRESSION_AND_EXAMINATION_CONTRACT §1. Derived from the stored hierarchy, the published
         lessons visible to the reader's cohort, evidence and the student model. `completed`
-        (practice finished) and `demonstrated` (mastered) are distinct.
+        (practice finished) and `demonstrated` (mastered) are distinct. A completed grade
+        placement starts each subject at its placed grade and unit (earlier units `placed_out`,
+        never mastered) with its remediation first; a promotion moves the learner to the pack's
+        next grade. Without either, the path is the enrolment grade's.
       security: [{ bearerAuth: [] }]
       parameters: [{ name: studentRef, in: path, required: true, schema: { type: string } }]
       responses:
@@ -829,6 +832,12 @@ components:
         unit_id: { type: string }
         title: { $ref: "#/components/schemas/Bilingual" }
         state: { type: string, enum: [not_started, in_progress, ready_for_check, completed] }
+        placed_out:
+          type: boolean
+          description: >-
+            The grade placement showed the learner knows this unit, so the path passes over it. Not
+            mastery: the unit and lesson states still come from evidence only.
+        placement_start: { type: boolean, description: The unit the grade placement starts this subject at }
         lessons: { type: array, items: { $ref: "#/components/schemas/PathLesson" } }
         check: { $ref: "#/components/schemas/PathUnitCheck" }
     NextStep:
@@ -841,13 +850,44 @@ components:
         objective_code: { type: string }
         sitting_id: { type: ["string", "null"] }
         reason: { type: string, enum: [practice, remediation] }
+        grade_key: { type: string, description: "A placement remediation step: the grade of the lesson it revisits" }
+    PathRemediationStep:
+      type: object
+      description: A prerequisite gap the grade placement found, revisited before the placed unit.
+      properties:
+        kind: { type: string, enum: [lesson] }
+        reason: { type: string, enum: [remediation] }
+        grade_key: { type: string }
+        unit_key: { type: string }
+        lesson_id: { type: string }
+        objective_code: { type: ["string", "null"] }
+        title: { $ref: "#/components/schemas/Bilingual" }
+        done: { type: boolean, description: The lesson is practised or mastered }
     LearningPath:
       type: object
       properties:
         student_ref: { type: string }
-        grade: { type: ["integer", "string"], description: The enrolment grade level (KG is 0) }
+        grade: { type: ["integer", "string"], description: "The learner's grade level (KG is 0): the enrolment grade, moved on by each promotion" }
         grade_key: { type: string }
-        grade_state: { type: string, enum: [not_started, in_progress, completed] }
+        grade_state: { type: string, enum: [not_started, in_progress, completed], description: "Over the units of the learner's grade" }
+        enrolled_grade_key: { type: string, description: The pack grade of the enrolment gradeLevel }
+        promoted_from:
+          description: The promotion that moved the learner to `grade_key` (null without one).
+          oneOf:
+            - type: object
+              properties:
+                promotion_id: { type: string }
+                grade_key: { type: string }
+                promoted_at: { type: number }
+            - { type: "null" }
+        placement:
+          description: The completed grade placement shaping the path (null without one, or when a later promotion superseded it).
+          oneOf:
+            - type: object
+              properties:
+                placement_id: { type: string }
+                completed_at: { type: number }
+            - { type: "null" }
         label: { type: string, description: "Always \"Taleem unit check\"" }
         notice: { type: string }
         online_only: { type: boolean }
@@ -859,6 +899,10 @@ components:
               subject_key: { type: string }
               title: { $ref: "#/components/schemas/Bilingual" }
               units: { type: array, items: { $ref: "#/components/schemas/PathUnit" } }
+              grade_key: { type: string, description: "The grade this subject is taught at (its placed grade, climbing to the learner's grade)" }
+              grade: { type: ["integer", "string"] }
+              placed: { type: boolean, description: A grade placement shapes this subject }
+              remediation: { type: array, items: { $ref: "#/components/schemas/PathRemediationStep" } }
         next_step: { $ref: "#/components/schemas/NextStep" }
         derived_at: { type: number }
     UnitCheckSitting:
@@ -1076,7 +1120,7 @@ components:
         - type: object
           properties:
             student_ref: { type: string }
-            grade_key: { type: string }
+            grade_key: { type: string, description: "The learner's grade: the enrolment grade, moved on to the pack's next grade by each promotion" }
             grade_label: { $ref: "#/components/schemas/Bilingual" }
             open_sitting_id: { type: ["string", "null"] }
             open_subject_key: { type: ["string", "null"] }
@@ -1106,6 +1150,7 @@ components:
                 overall_percent: { type: ["number", "null"] }
                 overall_pass_mark: { type: integer }
             promotion:
+              description: This grade's promotion; before it, the promotion that moved the learner to this grade (null when neither exists).
               oneOf:
                 - { $ref: "#/components/schemas/ExamPromotion" }
                 - { type: "null" }

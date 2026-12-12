@@ -50,7 +50,6 @@ from ..domain.progression import (
     GradeScheme,
     SittingAnswer,
     SittingStatus,
-    grade_key_for,
     grade_label,
     lesson_progress,
 )
@@ -58,11 +57,10 @@ from ..domain.scorer import Answer, evaluate
 from ..domain.values import InteractionContext
 from .concurrency import ConcurrencyConflictError, retry_on_conflict
 from .knowledge_service import KnowledgeService
+from .learner_grade import LearnerGrades
 from .ports import EvidenceRow
 
 _T = TypeVar("_T")
-
-DEFAULT_GRADE_LEVEL = 4  # the identity context's enrolment default
 
 
 class ExamCurriculum(Protocol):
@@ -126,15 +124,14 @@ class ExaminationService:
 
             grades = default_pack()
         self._grades: GradeScheme = grades
+        self._learner = LearnerGrades(uow_factory, grade_of, grades)
 
     # ----------------------------------------------------------------------- derivation
 
     def _grade_key(self, student_ref: str) -> str:
-        found = self._grade_of(student_ref)
-        level = DEFAULT_GRADE_LEVEL if found is None else found
-        key = grade_key_for(level, self._grades)
-        # A level the curriculum does not have yields an empty path (as in progression).
-        return key if key is not None else f"level:{level}"
+        """The learner's grade (as in progression): the enrolment grade, moved on to the next
+        grade of the pack by every recorded promotion."""
+        return self._learner.standing(student_ref).grade_key
 
     def _path(self, student_ref: str) -> GradePath:
         return self._curriculum.grade_path(self._grade_key(student_ref))
@@ -226,7 +223,10 @@ class ExaminationService:
                 }
             )
         decision = promotion_decision(blueprints, mine, self.settings.overall_pass_percent)
+        # This grade's promotion; before it, the one that moved the learner to this grade.
         promotion = next((p for p in promotions if p.grade_key == path.grade_key), None)
+        if promotion is None:
+            promotion = self._learner.standing_from(student_ref, promotions).promotion
         return {
             "student_ref": student_ref,
             "grade_key": path.grade_key,

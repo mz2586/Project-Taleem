@@ -526,6 +526,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         learning_uow,
         # The enrolment grade's school stage: the next item suits the stage's question kinds.
         stage_of=lambda ref: _enrolled_stage(_learner_lookup(ref)),
+        # The learner's own path (grade placement, promotion) chooses new learning; the
+        # progression service is built below (resolved at call time).
+        path_focus=lambda ref: app.state.progression_service.focus_objective(ref),
     )
     learning_deps = LearningApiDeps(
         session_service=session_service,
@@ -880,6 +883,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         # The enrolment grade selects the learner's school stage (instructional profile and gate
         # limits) server-side; a learner with no identity account keeps the client-sent band.
         grade_of=lambda ref: _enrolled_grade(_learner_lookup(ref)),
+        # The plan's next action follows the learner's own path, as a session's does.
+        path_focus=lambda ref: app.state.progression_service.focus_objective(ref),
     )
     # Router-level wiring: the AI teacher router itself is untouched (owned elsewhere).
     app.include_router(

@@ -42,14 +42,32 @@ export interface PathUnitWire {
   unit_key?: string | null;
   title?: LocalizedWire | null;
   state?: string | null;
+  /** The grade placement showed the learner knows this unit (passed over — never "mastered"). */
+  placed_out?: boolean | null;
+  /** The unit the grade placement starts this subject at. */
+  placement_start?: boolean | null;
   lessons?: PathLessonWire[] | null;
   check?: UnitCheckSummaryWire | null;
+}
+
+/** A prerequisite gap the grade placement found: its lesson is revisited first. */
+export interface PathRemediationWire {
+  lesson_id?: string | null;
+  objective_code?: string | null;
+  title?: LocalizedWire | null;
+  grade_key?: string | null;
+  done?: boolean | null;
 }
 
 export interface PathSubjectWire {
   subject_key?: string | null;
   title?: LocalizedWire | null;
   units?: PathUnitWire[] | null;
+  /** The grade this subject is taught at (a placed subject may differ from the learner's grade). */
+  grade?: number | string | null;
+  grade_key?: string | null;
+  placed?: boolean | null;
+  remediation?: PathRemediationWire[] | null;
 }
 
 /** The AI's recommended next step: an object (preferred) or a bare lesson title. */
@@ -66,7 +84,12 @@ export type NextStepWire =
 
 export interface PathWire {
   grade?: number | null;
+  grade_key?: string | null;
   grade_state?: string | null;
+  /** The promotion that moved the learner to this grade, if any. */
+  promoted_from?: { promotion_id?: string | null; grade_key?: string | null; promoted_at?: TimeWire | null } | null;
+  /** The completed grade placement shaping the path, if any. */
+  placement?: { placement_id?: string | null; completed_at?: TimeWire | null } | null;
   subjects?: PathSubjectWire[] | null;
   next_step?: NextStepWire | null;
 }

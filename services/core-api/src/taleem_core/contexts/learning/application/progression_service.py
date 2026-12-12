@@ -6,12 +6,17 @@ stored sittings. Policy lives in ``domain.progression`` (pure); this service loa
 shapes responses. Every answer is scored here, on the server, against the published item; the
 paper and every response carry item references and display fields only — never an answer key,
 and never a per-item right/wrong while the check is open.
+
+The learner's own path (``domain.learner_path``): the learner's grade is the enrolment grade moved
+on by each recorded promotion (the pack's next grade); a completed grade placement teaches each
+placed subject at its placed grade from its placed unit (earlier units placed out — never mastered)
+with the placement's remediation first. Without either, the path is the enrolment grade's.
 """
 
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, TypeVar
 
 from sqlalchemy.exc import IntegrityError
@@ -21,7 +26,17 @@ from ....platform.ids import uuid7
 from ..adapters.persistence.student_read_model import SqlAlchemyStudentReadModel
 from ..adapters.persistence.uow import LearningUnitOfWork
 from ..domain.curriculum_view import ItemView
+from ..domain.grade_placement import PlacementRecord, RecordStatus
 from ..domain.knowledge import AttemptResult
+from ..domain.learner_path import (
+    GradeStanding,
+    PlacedSubject,
+    RemediationStep,
+    placed_subjects,
+    placement_applies,
+    subject_grade,
+    subject_grades,
+)
 from ..domain.progression import (
     CHECK_LABEL,
     CHECK_NOTICE,
@@ -32,6 +47,8 @@ from ..domain.progression import (
     GradeScheme,
     GradeState,
     LessonProgress,
+    PathLesson,
+    PathSubject,
     PathUnit,
     ProgressionError,
     Sitting,
@@ -40,7 +57,6 @@ from ..domain.progression import (
     UnitState,
     assemble,
     best_sitting,
-    grade_key_for,
     grade_label,
     grade_level_of,
     grade_state,
@@ -54,11 +70,10 @@ from ..domain.scorer import Answer, evaluate
 from ..domain.values import InteractionContext
 from .concurrency import ConcurrencyConflictError, retry_on_conflict
 from .knowledge_service import KnowledgeService
+from .learner_grade import LearnerGrades
 from .ports import EvidenceRow, ProgressionCurriculum
 
 _T = TypeVar("_T")
-
-DEFAULT_GRADE_LEVEL = 4  # the identity context's enrolment default
 
 
 def _learner_item(item: ItemView, position: int, total: int) -> dict[str, Any]:
@@ -73,26 +88,64 @@ def _learner_item(item: ItemView, position: int, total: int) -> dict[str, Any]:
     }
 
 
+@dataclass(frozen=True)
+class _SubjectPlan:
+    """The grade one subject is taught at, and what a grade placement says about it."""
+
+    subject_key: str
+    grade_key: str
+    placed: bool = False  # a grade placement shapes this subject
+    start_unit_key: str | None = None  # the placed start (only at the placed grade)
+    placed_out: frozenset[str] = frozenset()  # unit keys (only at the placed grade)
+    remediation: tuple[RemediationStep, ...] = ()
+
+
 @dataclass
 class _Derived:
-    path: GradePath
+    path: GradePath  # the learner's own path: each subject at the grade it is taught at
+    grade_path: GradePath  # the learner's grade (enrolment, moved on by promotions)
+    standing: GradeStanding
+    placement: PlacementRecord | None  # the completed grade placement shaping the path
+    plans: dict[str, _SubjectPlan]
     evidence: list[EvidenceRow]
     mastered: set[str]
     sittings: list[Sitting]
     lessons: dict[str, LessonProgress]
     units: dict[str, UnitState]
     grade: GradeState
+    remediation_lessons: dict[str, PathLesson] = field(default_factory=dict)
 
     def sittings_for(self, unit_id: str) -> list[Sitting]:
         return [s for s in self.sittings if s.unit_id == unit_id]
 
     def titles(self) -> dict[str, dict[str, str]]:
         out: dict[str, dict[str, str]] = {}
-        for unit in self.path.units:
+        for unit in (*self.path.units, *self.grade_path.units):
             for lesson in unit.lessons:
                 for code in lesson.objective_codes:
                     out.setdefault(code, lesson.title)
         return out
+
+    def plan_of(self, subject_key: str) -> _SubjectPlan:
+        return self.plans.get(subject_key) or _SubjectPlan(subject_key, self.grade_path.grade_key)
+
+    def placed_out(self, unit: PathUnit) -> bool:
+        plan = self.plans.get(unit.subject_key)
+        return plan is not None and unit.unit_key in plan.placed_out
+
+    def remediation_pending(self, step: RemediationStep) -> bool:
+        """A placement gap still to revisit: its lesson is published (visible to this reader)
+        and neither practised nor mastered yet."""
+        lesson = self.remediation_lessons.get(step.lesson_id or "")
+        if lesson is None:
+            return False
+        progress = lesson_progress(lesson, self.evidence, self.mastered)
+        return not (progress.completed or progress.demonstrated)
+
+    @property
+    def shaped(self) -> bool:
+        """Placement or promotion moved this learner off the plain enrolment-grade path."""
+        return self.placement is not None or self.standing.promotion is not None
 
 
 class ProgressionService:
@@ -116,43 +169,92 @@ class ProgressionService:
 
             grades = default_pack()
         self._grades: GradeScheme = grades
+        self._learner = LearnerGrades(uow_factory, grade_of, grades)
 
     # ----------------------------------------------------------------------- derivation
 
     def _grade_key(self, student_ref: str) -> str:
-        level = DEFAULT_GRADE_LEVEL if (found := self._grade_of(student_ref)) is None else found
-        key = grade_key_for(level, self._grades)
-        # A level the curriculum does not have yields an empty path (no grade, no lessons).
-        return key if key is not None else f"level:{level}"
+        """The learner's grade: the enrolment grade, moved on by every recorded promotion."""
+        return self._learner.standing(student_ref).grade_key
 
     def _derive(self, student_ref: str) -> _Derived:
-        path = self._curriculum.grade_path(self._grade_key(student_ref))
         with self._uow() as uow:
             reads = SqlAlchemyStudentReadModel(uow.session)
             evidence = reads.evidence(student_ref)
             states = reads.objective_states(student_ref)
             mastered = {s.objective_code for s in states if s.state == "mastered"}
             sittings = uow.sittings.for_student(student_ref)
+            promotions = uow.promotions.for_student(student_ref)
+            placements = uow.grade_placements.for_student(student_ref)
         now = self._now()
         for s in sittings:  # derived (not persisted on a read): past its window = incomplete
             s.status = s.effective_status(now)
+        standing = self._learner.standing_from(student_ref, promotions)
+        paths: dict[str, GradePath] = {}
+
+        def path_of(grade_key: str) -> GradePath:
+            if grade_key not in paths:
+                paths[grade_key] = self._curriculum.grade_path(grade_key)
+            return paths[grade_key]
+
         lessons: dict[str, LessonProgress] = {}
         units: dict[str, UnitState] = {}
-        for unit in path.units:
-            progress = [lesson_progress(lesson, evidence, mastered) for lesson in unit.lessons]
-            for lesson, p in zip(unit.lessons, progress, strict=True):
-                lessons[lesson.lesson_id] = p
-            units[unit.unit_id] = unit_state(
-                progress, [s for s in sittings if s.unit_id == unit.unit_id]
+
+        def state_of(unit: PathUnit) -> UnitState:
+            if unit.unit_id not in units:
+                progress = [lesson_progress(lesson, evidence, mastered) for lesson in unit.lessons]
+                for lesson, p in zip(unit.lessons, progress, strict=True):
+                    lessons[lesson.lesson_id] = p
+                units[unit.unit_id] = unit_state(
+                    progress, [s for s in sittings if s.unit_id == unit.unit_id]
+                )
+            return units[unit.unit_id]
+
+        grade_path = path_of(standing.grade_key)
+        placement = _applied_placement(placements, standing, grade_path.pack_id)
+        plans: dict[str, _SubjectPlan] = {
+            s.key: _SubjectPlan(s.key, grade_path.grade_key) for s in grade_path.subjects
+        }
+        remediation_lessons: dict[str, PathLesson] = {}
+        path = grade_path
+        if placement is not None:
+            order = self._grades.grade_keys
+            seeds = placed_subjects(placement.path_seed, order)
+            subjects: list[PathSubject] = []
+            keys = list(dict.fromkeys([*(s.key for s in grade_path.subjects), *seeds]))
+            for key in keys:
+                found = _place_subject(key, seeds.get(key), grade_path, order, path_of, state_of)
+                if found is None:
+                    continue
+                subject, plan = found
+                subjects.append(subject)
+                plans[key] = plan
+                for step in plan.remediation:
+                    lesson = _lesson_on(path_of(step.grade_key), step.lesson_id)
+                    if lesson is not None:
+                        remediation_lessons[lesson.lesson_id] = lesson
+            path = GradePath(
+                pack_id=grade_path.pack_id,
+                grade_key=grade_path.grade_key,
+                subjects=tuple(subjects),
+                settings=grade_path.settings,
             )
+        for unit in (*path.units, *grade_path.units):
+            state_of(unit)
         return _Derived(
             path=path,
+            grade_path=grade_path,
+            standing=standing,
+            placement=placement,
+            plans=plans,
             evidence=evidence,
             mastered=mastered,
             sittings=sittings,
             lessons=lessons,
             units=units,
-            grade=grade_state(list(units.values())),
+            # A grade is completed when every unit of the learner's grade is (contract §1).
+            grade=grade_state([units[u.unit_id] for u in grade_path.units]),
+            remediation_lessons=remediation_lessons,
         )
 
     @staticmethod
@@ -164,8 +266,26 @@ class ProgressionService:
         )
 
     def _grade(self, d: _Derived) -> int | str:
-        level = grade_level_of(d.path.grade_key, self._grades)
-        return level if level is not None else d.path.grade_key
+        return self._level(d.path.grade_key)
+
+    def _level(self, grade_key: str) -> int | str:
+        level = grade_level_of(grade_key, self._grades)
+        return level if level is not None else grade_key
+
+    def _subject_fields(self, d: _Derived, subject_key: str) -> dict[str, Any]:
+        """Additive per-subject fields: the grade it is taught at and the placement's remediation
+        (each gap's lesson, ``done`` once practised or mastered)."""
+        plan = d.plan_of(subject_key)
+        return {
+            "grade_key": plan.grade_key,
+            "grade": self._level(plan.grade_key),
+            "placed": plan.placed,
+            "remediation": [
+                {**step.to_dict(), "done": not d.remediation_pending(step)}
+                for step in plan.remediation
+                if step.lesson_id in d.remediation_lessons
+            ],
+        }
 
     # ------------------------------------------------------------------------------ path
 
@@ -182,12 +302,17 @@ class ProgressionService:
                 best = best_sitting(sittings)
                 closed = [s for s in sittings if s.status is not SittingStatus.IN_PROGRESS]
                 eligible = self._eligible(d, unit)
+                plan = d.plan_of(subject.key)
                 units.append(
                     {
                         "unit_key": unit.unit_key,
                         "unit_id": unit.unit_id,
                         "title": unit.title,
                         "state": d.units[unit.unit_id].value,
+                        # Placed out by the grade placement: known, never "mastered" (that comes
+                        # only from practice evidence); the check stays open to the learner.
+                        "placed_out": unit.unit_key in plan.placed_out,
+                        "placement_start": unit.unit_key == plan.start_unit_key,
                         "lessons": [
                             {
                                 "lesson_id": lesson.lesson_id,
@@ -212,12 +337,29 @@ class ProgressionService:
                         },
                     }
                 )
-            subjects.append({"subject_key": subject.key, "title": subject.title, "units": units})
+            subjects.append(
+                {
+                    "subject_key": subject.key,
+                    "title": subject.title,
+                    "units": units,
+                    **self._subject_fields(d, subject.key),
+                }
+            )
         return {
             "student_ref": student_ref,
             "grade": self._grade(d),
             "grade_key": d.path.grade_key,
             "grade_state": d.grade.value,
+            "enrolled_grade_key": d.standing.enrolled_grade_key,
+            "promoted_from": d.standing.promoted_from_dict(),
+            "placement": (
+                {
+                    "placement_id": d.placement.placement_id,
+                    "completed_at": d.placement.completed_at,
+                }
+                if d.placement is not None
+                else None
+            ),
             "label": CHECK_LABEL,
             "notice": CHECK_NOTICE,
             "online_only": True,
@@ -227,13 +369,19 @@ class ProgressionService:
         }
 
     def _next_step(self, d: _Derived, now: float) -> dict[str, Any] | None:
-        """The recommended next step: a check (open, or ready) or a lesson (remediation first)."""
+        """The recommended next step: a check (open, or ready) or a lesson (remediation first).
+
+        With a grade placement, its prerequisite gaps come first (after resuming an open check),
+        then each subject from its placed unit: placed-out units are passed over."""
         for s in d.sittings:
             unit = d.path.unit(s.unit_id)
             if s.status is SittingStatus.IN_PROGRESS and unit is not None:
                 return _step_check(unit, s.sitting_id)
+        step = self._pending_remediation(d)
+        if step is not None:
+            return step
         for unit in d.path.units:
-            if d.units[unit.unit_id] is UnitState.COMPLETED:
+            if d.units[unit.unit_id] is UnitState.COMPLETED or d.placed_out(unit):
                 continue
             decision = retake_decision(d.sittings_for(unit.unit_id), d.evidence, now)
             if not decision.allowed and decision.remediation_due:
@@ -247,6 +395,38 @@ class ProgressionService:
             return _step_lesson(unit, lesson.objective_codes[0], reason="practice")
         return None
 
+    @staticmethod
+    def _pending_remediation(d: _Derived) -> dict[str, Any] | None:
+        for subject in d.path.subjects:
+            for step in d.plan_of(subject.key).remediation:
+                if d.remediation_pending(step):
+                    return step.to_dict()
+        return None
+
+    def focus_objective(self, student_ref: str) -> str | None:
+        """The objective the learner's own path teaches next — the placement's remediation first,
+        then the first lesson not yet practised from each subject's placed unit on — for the AI
+        teacher's choice of new learning (``decision.follow_path``). ``None`` when neither a grade
+        placement nor a promotion shapes the path (the engine then picks as before)."""
+        with self._uow() as uow:
+            promotions = uow.promotions.for_student(student_ref)
+            placements = uow.grade_placements.for_student(student_ref)
+        if not promotions and not any(r.status is RecordStatus.COMPLETED for r in placements):
+            return None
+        d = self._derive(student_ref)
+        if not d.shaped:
+            return None
+        step = self._pending_remediation(d)
+        if step is not None:
+            return str(step["objective_code"] or "") or None
+        for unit in d.path.units:
+            if d.units[unit.unit_id] is UnitState.COMPLETED or d.placed_out(unit):
+                continue
+            for lesson in unit.lessons:
+                if not d.lessons[lesson.lesson_id].completed and lesson.objective_codes:
+                    return lesson.objective_codes[0]
+        return None
+
     # ------------------------------------------------------------------------- sittings
 
     def get(self, sitting_id: str) -> Sitting | None:
@@ -255,7 +435,7 @@ class ProgressionService:
 
     def resolve_unit(self, student_ref: str, unit_key: str) -> str:
         """The canonical unit id of ``unit_key`` on the learner's path (404 otherwise)."""
-        unit = self._curriculum.grade_path(self._grade_key(student_ref)).unit_by_key(unit_key)
+        unit = self._derive(student_ref).path.unit_by_key(unit_key)
         if unit is None:
             raise ProgressionError("UNIT_NOT_FOUND", "no such unit on this learner's path")
         return unit.unit_id
@@ -299,7 +479,7 @@ class ProgressionService:
             sitting_id=sitting_id,
             student_ref=student_ref,
             pack_id=d.path.pack_id,
-            grade_key=d.path.grade_key,
+            grade_key=d.plan_of(unit.subject_key).grade_key,
             subject_key=unit.subject_key,
             unit_id=unit.unit_id,
             unit_title=dict(unit.title),
@@ -641,7 +821,7 @@ class ProgressionService:
                     for s in d.sittings_for(u.unit_id)
                     if s.status is SittingStatus.PASSED
                 )
-                for u in d.path.units
+                for u in d.grade_path.units
             )
             completion = {
                 "grade": self._grade(d),
@@ -670,7 +850,8 @@ class ProgressionService:
     # ------------------------------------------------------------- records (read-only facts)
 
     def current_grade_key(self, student_ref: str) -> str:
-        """The pack grade key of the learner's enrolment (``KG``, ``G1`` …)."""
+        """The pack grade key of the learner's grade (``KG``, ``G1`` …): the enrolment grade,
+        moved on by every recorded promotion."""
         return self._grade_key(student_ref)
 
     def grade_facts(self, student_ref: str, grade_keys: Sequence[str]) -> list[dict[str, Any]]:
@@ -765,6 +946,75 @@ class ProgressionService:
             return retry_on_conflict(fn)
         except ConcurrencyConflictError as exc:
             raise conflict("unit check write conflict; please retry") from exc
+
+
+def _applied_placement(
+    placements: Sequence[PlacementRecord], standing: GradeStanding, pack_id: str
+) -> PlacementRecord | None:
+    """The learner's latest completed grade placement of this pack, unless a later promotion
+    superseded it (a placement in progress does not change the path)."""
+    done = [
+        r
+        for r in placements
+        if r.status is RecordStatus.COMPLETED and r.pack_id == pack_id and r.path_seed
+    ]
+    latest = max(done, key=lambda r: r.completed_at or 0.0, default=None)
+    if latest is None or not placement_applies(latest.completed_at, standing):
+        return None
+    return latest
+
+
+def _subject_on(path: GradePath, subject_key: str) -> PathSubject | None:
+    return next((s for s in path.subjects if s.key == subject_key), None)
+
+
+def _lesson_on(path: GradePath, lesson_id: str | None) -> PathLesson | None:
+    if not lesson_id:
+        return None
+    return next(
+        (lesson for u in path.units for lesson in u.lessons if lesson.lesson_id == lesson_id), None
+    )
+
+
+def _place_subject(
+    subject_key: str,
+    seed: PlacedSubject | None,
+    grade_path: GradePath,
+    order: Sequence[str],
+    path_of: Callable[[str], GradePath],
+    state_of: Callable[[PathUnit], UnitState],
+) -> tuple[PathSubject, _SubjectPlan] | None:
+    """The subject as the learner's path shows it: at the learner's grade without a placement;
+    otherwise at the grade it climbs to from its placed grade (``domain.learner_path``)."""
+    own = _subject_on(grade_path, subject_key)
+    if seed is None:
+        return (own, _SubjectPlan(subject_key, grade_path.grade_key)) if own else None
+    candidates = [
+        g
+        for g in subject_grades(seed.grade_key, grade_path.grade_key, order)
+        if _subject_on(path_of(g), subject_key) is not None
+    ]
+
+    def done(grade_key: str) -> bool:
+        subject = _subject_on(path_of(grade_key), subject_key)
+        out = seed.placed_out if grade_key == seed.grade_key else frozenset()
+        return subject is not None and all(
+            state_of(u) is UnitState.COMPLETED or u.unit_key in out for u in subject.units
+        )
+
+    chosen = subject_grade(candidates, done)
+    subject = _subject_on(path_of(chosen), subject_key) if chosen is not None else None
+    if chosen is None or subject is None:
+        return (own, _SubjectPlan(subject_key, grade_path.grade_key)) if own else None
+    at_seed = chosen == seed.grade_key
+    return subject, _SubjectPlan(
+        subject_key=subject_key,
+        grade_key=chosen,
+        placed=True,
+        start_unit_key=seed.start_unit_key if at_seed else None,
+        placed_out=seed.placed_out if at_seed else frozenset(),
+        remediation=seed.remediation,
+    )
 
 
 def _expired() -> ProgressionError:

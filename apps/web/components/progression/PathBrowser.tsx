@@ -15,6 +15,8 @@ import {
   lessonBadge,
   lessonLegend,
   lessonTitle,
+  promotedLine,
+  subjectGradeLine,
   titleOr,
   unitBadge,
   unitProgress,
@@ -43,9 +45,17 @@ export function PathBrowser({ path, ctx, storedSittings }: PathBrowserProps) {
   const { t } = ctx;
   const grade = gradeText(path.grade, t);
   const next = path.nextStep;
+  const promoted = promotedLine(path, t);
   return (
     <div style={{ display: "grid", gap: "var(--space-4)", minWidth: 0 }}>
       <p style={{ margin: 0 }}>{grade ? t("progression.path.intro", { grade }) : t("progression.path.introNoGrade")}</p>
+
+      {promoted ? (
+        <p data-promoted="" style={{ margin: 0 }}>
+          <span aria-hidden="true">↑ </span>
+          {promoted}
+        </p>
+      ) : null}
 
       {path.gradeCompleted && grade ? (
         <p data-grade-complete="" style={{ margin: 0, fontWeight: 700 }}>
@@ -77,11 +87,32 @@ export function PathBrowser({ path, ctx, storedSittings }: PathBrowserProps) {
       {path.subjects.map((subject) => {
         const headingId = `subject-${subject.key}`;
         const name = titleOr(subject.title, t("progression.path.untitledSubject"));
+        const level = subjectGradeLine(subject, path.grade, t);
         return (
           <section key={subject.key} aria-labelledby={headingId} style={{ display: "grid", gap: "var(--space-2)" }}>
             <h2 id={headingId} style={{ margin: 0, fontSize: "var(--font-size-body-min-urdu)" }}>
               <LocalText value={name} />
             </h2>
+            {level ? (
+              <p data-subject-grade="" style={{ margin: 0 }}>
+                {level}
+              </p>
+            ) : null}
+            {subject.remediation.length > 0 ? (
+              <div data-revisit="" style={{ ...card, border: "2px solid var(--color-action-primary)" }}>
+                <strong>{t("progression.path.revisitTitle")}</strong>
+                <p style={{ margin: 0 }}>{t("progression.path.revisitBody")}</p>
+                <ol aria-label={t("progression.path.revisitLabel", { subject: name.text })} style={{ margin: 0, paddingInlineStart: "var(--space-4)", display: "grid", gap: "var(--space-1)" }}>
+                  {subject.remediation.map((r) => (
+                    <li key={r.lessonId}>
+                      <Link href={lessonHref(r.objectiveCode)} data-revisit-link="">
+                        <LocalText value={titleOr(r.title, t("progression.path.untitledLesson", { code: r.objectiveCode }))} />
+                      </Link>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            ) : null}
             <ul aria-label={t("progression.path.unitsLabel", { subject: name.text })} style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: "var(--space-2)" }}>
               {subject.units.map((unit) => (
                 <li key={unit.key}>
@@ -113,10 +144,10 @@ export function PathBrowser({ path, ctx, storedSittings }: PathBrowserProps) {
 function UnitBlock({ unit, ctx, stored }: { unit: UnitView; ctx: ViewContext; stored: boolean }) {
   const { t } = ctx;
   const entry = checkEntry(unit, ctx, stored);
-  const open = unit.state === "in_progress" || unit.state === "ready_for_check" || stored;
+  const open = unit.state === "in_progress" || unit.state === "ready_for_check" || stored || (unit.placementStart && unit.state === "not_started");
   const title = titleOr(unit.title, t("progression.path.untitledUnit"));
   return (
-    <details open={open} data-unit={unit.key} data-state={unit.state} style={card}>
+    <details open={open} data-unit={unit.key} data-state={unit.state} data-placed-out={unit.placedOut ? "" : undefined} style={card}>
       <summary style={{ cursor: "pointer", display: "grid", gap: "var(--space-1)" }}>
         <strong style={{ fontSize: "var(--font-size-body-min-urdu)" }}>
           <LocalText value={title} />
@@ -124,6 +155,19 @@ function UnitBlock({ unit, ctx, stored }: { unit: UnitView; ctx: ViewContext; st
         <span>
           <StateMark badge={unitBadge(unit.state, t)} />
         </span>
+        {unit.placementStart ? (
+          <span data-placement-start="">
+            <span aria-hidden="true">▶ </span>
+            {t("progression.path.startHere")}
+          </span>
+        ) : null}
+        {/* Placed out is said in words and never drawn as mastered: the unit's state is unchanged. */}
+        {unit.placedOut ? (
+          <span data-placed-out-note="" style={{ fontSize: "var(--font-size-body-min)" }}>
+            <span aria-hidden="true">↷ </span>
+            {t("progression.path.placedOut")}
+          </span>
+        ) : null}
       </summary>
       <p style={{ margin: 0, fontSize: "var(--font-size-body-min)" }}>{unitProgress(unit, t)}</p>
       {unit.lessons.length === 0 ? (

@@ -83,7 +83,11 @@ class GradeScheme(Protocol):
 
     The grade structure is curriculum-pack data (``CurriculumPack`` satisfies this protocol), never
     a constant here: PK-NCP maps level 0 to "KG" and 4 to "G4", another pack maps 4 to "Y4".
+    ``grade_keys`` is the pack's grade order (a promotion moves a learner to the next one).
     """
+
+    @property
+    def grade_keys(self) -> tuple[str, ...]: ...
 
     def grade_key_for_level(self, level: int) -> str | None: ...
     def level_of(self, grade_key: str) -> int | None: ...

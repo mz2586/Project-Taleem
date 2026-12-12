@@ -79,6 +79,78 @@ describe("PathBrowser", () => {
   });
 });
 
+describe("PathBrowser with a grade placement and a promotion", () => {
+  const placed = pathView(
+    {
+      grade: 5,
+      grade_key: "G5",
+      promoted_from: { promotion_id: "gpr_1", grade_key: "G4", promoted_at: 100 },
+      placement: { placement_id: "gpl_1", completed_at: 200 },
+      subjects: [
+        {
+          subject_key: "math",
+          title: { en: "Mathematics" },
+          grade: 3,
+          grade_key: "G3",
+          placed: true,
+          remediation: [
+            { lesson_id: "R1", objective_code: "M2.A.1", title: { en: "Counting on" }, grade_key: "G2", done: false },
+            { lesson_id: "R2", objective_code: "M2.A.2", title: { en: "Already revisited" }, done: true },
+          ],
+          units: [
+            {
+              unit_key: "math.u1",
+              title: { en: "Place value" },
+              state: "not_started",
+              placed_out: true,
+              lessons: [{ lesson_id: "L1", objective_code: "M3.P.1", title: { en: "Tens" }, state: "not_started" }],
+              check: { available: false },
+            },
+            {
+              unit_key: "math.u2",
+              title: { en: "Adding" },
+              state: "not_started",
+              placement_start: true,
+              lessons: [{ lesson_id: "L2", objective_code: "M3.A.1", title: { en: "Carrying" }, state: "not_started" }],
+              check: { available: false },
+            },
+          ],
+        },
+      ],
+      next_step: { kind: "lesson", lesson_id: "R1", objective_code: "M2.A.1", unit_key: "math.u4", title: { en: "Counting on" }, reason: "remediation" },
+    },
+    PREF,
+  );
+
+  it.each<Locale>(["en", "ur"])("%s: revisit first, start here, placed out in words (never mastered)", (locale) => {
+    const ctx = ctxFor(locale);
+    const html = renderToStaticMarkup(createElement(PathBrowser, { path: placed, ctx }));
+    expect(html).toContain(ctx.t("progression.path.promoted", { grade: ctx.t("progression.record.grade", { grade: 5 }) }));
+    expect(html).toContain(ctx.t("progression.path.subjectGrade", { grade: ctx.t("progression.record.grade", { grade: 3 }) }));
+    // Only the gap still to revisit, linked to its lesson.
+    expect(html.match(/data-revisit-link/g)?.length).toBe(1);
+    expect(html).toContain('href="/student/session?lesson=M2.A.1"');
+    expect(html).not.toContain("Already revisited");
+    expect(html.indexOf("data-revisit=")).toBeLessThan(html.indexOf('data-unit="math.u1"'));
+    // The placed-out unit keeps its own state; it is never drawn or worded as mastered.
+    expect(html).toMatch(/data-unit="math.u1" data-state="not_started" data-placed-out=""/);
+    expect(html).toContain(ctx.t("progression.path.placedOut"));
+    expect(html).not.toContain('data-lesson-state="mastered"');
+    // The placed start is marked and open.
+    expect(html).toMatch(/<details open=""[^>]*data-unit="math.u2"/);
+    expect(html).toContain(ctx.t("progression.path.startHere"));
+    noCertificateClaim(html);
+  });
+
+  it("says nothing extra without a placement or promotion", () => {
+    const ctx = ctxFor("en");
+    const html = renderToStaticMarkup(createElement(PathBrowser, { path, ctx }));
+    for (const marker of ["data-promoted", "data-subject-grade", "data-revisit", "data-placed-out", "data-placement-start"]) {
+      expect(html).not.toContain(marker);
+    }
+  });
+});
+
 describe("CheckQuestion", () => {
   const items: CheckItemView[] = [
     checkItem({ item_ref: "c", kind: "choose", prompt: { en: "Pick half" }, options: ["1/2", "1/3"] }, PREF)!,

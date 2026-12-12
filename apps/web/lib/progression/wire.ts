@@ -122,12 +122,27 @@ export interface UnitView {
   state: UnitState;
   lessons: LessonView[];
   check: CheckSummary;
+  /** Passed over because the grade placement showed it is known. Not mastery: `state` is unchanged. */
+  placedOut: boolean;
+  /** Where the grade placement starts this subject. */
+  placementStart: boolean;
+}
+
+/** A placement gap still to revisit (done ones are dropped here). */
+export interface RemediationLessonView {
+  lessonId: string;
+  objectiveCode: string;
+  title: LocalizedText | null;
 }
 
 export interface SubjectView {
   key: string;
   title: LocalizedText | null;
   units: UnitView[];
+  /** The grade the subject is taught at, when the server says (null: the learner's grade). */
+  grade: number | null;
+  placed: boolean;
+  remediation: RemediationLessonView[];
 }
 
 export type NextStepKind = "lesson" | "unit_check";
@@ -140,6 +155,8 @@ export interface NextStepView {
 
 export interface PathView {
   grade: number | null;
+  /** The learner was promoted to this grade (internal to Taleem). */
+  promoted: boolean;
   gradeCompleted: boolean;
   subjects: SubjectView[];
   nextStep: NextStepView | null;
@@ -176,11 +193,25 @@ function nextStep(wire: NextStepWire | null | undefined, preference: readonly st
   return { kind, title, unitKey };
 }
 
+function gradeNumber(value: unknown): number | null {
+  return typeof value === "number" && Number.isFinite(value) ? value : null;
+}
+
 export function pathView(wire: PathWire | null | undefined, preference: readonly string[]): PathView {
   const w = wire ?? {};
   const subjects: SubjectView[] = (w.subjects ?? []).map((s, si) => ({
     key: str(s.subject_key) || `subject-${si}`,
     title: localized(s.title, preference),
+    grade: gradeNumber(s.grade),
+    placed: s.placed === true,
+    // Only what is still to revisit, and only a lesson that can be opened (it has a code).
+    remediation: (s.remediation ?? [])
+      .filter((r) => r.done !== true && str(r.objective_code))
+      .map((r, ri) => ({
+        lessonId: str(r.lesson_id) || `remediation-${si}-${ri}`,
+        objectiveCode: str(r.objective_code),
+        title: localized(r.title, preference),
+      })),
     units: (s.units ?? []).map((u, ui) => ({
       key: str(u.unit_key) || `unit-${si}-${ui}`,
       title: localized(u.title, preference),
@@ -192,11 +223,14 @@ export function pathView(wire: PathWire | null | undefined, preference: readonly
         state: lessonState(l.state),
       })),
       check: checkSummary(u.check),
+      placedOut: u.placed_out === true,
+      placementStart: u.placement_start === true,
     })),
   }));
   const allUnits = subjects.flatMap((s) => s.units);
   return {
-    grade: typeof w.grade === "number" && Number.isFinite(w.grade) ? w.grade : null,
+    grade: gradeNumber(w.grade),
+    promoted: Boolean(w.promoted_from && str(w.promoted_from.promotion_id)),
     gradeCompleted: w.grade_state === "completed" || (allUnits.length > 0 && allUnits.every((u) => u.state === "completed")),
     subjects,
     nextStep: nextStep(w.next_step, preference),

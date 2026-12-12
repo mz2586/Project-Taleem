@@ -429,6 +429,52 @@ def select_next(
     )
 
 
+# The decisions that choose *new or continuing learning* (select_next step 4). Reviews,
+# misconception remediation, stepping back and the safety gate always keep their place.
+PATH_FOLLOWING = frozenset({DecisionKind.TEACH, DecisionKind.CONTINUE, DecisionKind.DIAGNOSE})
+
+
+def follow_path(
+    decision: Decision,
+    knowledge: StudentKnowledge,
+    curriculum: CurriculumGraph,
+    focus: str | None,
+) -> Decision:
+    """Let the learner's own path choose the new learning (grade placement / promotion).
+
+    ``focus`` is the objective the path teaches next (the placement's remediation first, then the
+    placed unit's next lesson). It replaces a step-4 pick (teach / continue / diagnose) when it is
+    a published objective not yet mastered; every other decision is returned unchanged, and so is
+    the decision when there is no focus (a learner without a placement or promotion)."""
+    if focus is None or decision.kind not in PATH_FOLLOWING or decision.objective_code == focus:
+        return decision
+    info = curriculum.by_code(focus)
+    if info is None:
+        return decision
+    obj = knowledge.get(focus)
+    state = obj.state if obj is not None else MasteryState.NOT_STARTED
+    if state is MasteryState.MASTERED:
+        return decision
+    kind = DecisionKind.TEACH if state is MasteryState.NOT_STARTED else DecisionKind.CONTINUE
+    reason = (
+        below_threshold_reason(obj)
+        if kind is DecisionKind.CONTINUE and obj is not None
+        else first_exposure(info)
+    )
+    return Decision(
+        kind=kind,
+        objective_code=focus,
+        lesson_ref=info.lesson_ref,
+        rationale=(
+            RationaleStep(
+                "learner_path",
+                f"{focus} is next on the learner's placed path (state={state})",
+                (reason,),
+            ),
+        ),
+    )
+
+
 def post_interaction(
     obj: ObjectiveMastery, result: AttemptResult, config: DecisionConfig
 ) -> Decision:
