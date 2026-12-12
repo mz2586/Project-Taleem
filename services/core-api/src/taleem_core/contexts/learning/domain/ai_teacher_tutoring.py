@@ -22,6 +22,11 @@ method, without giving the answer. This module holds the two pure halves of that
    authored *lesson* sentence, so it earns no exemption). Any violation refuses the output; the
    caller serves the deterministic misconception remediation or the next authored hint instead.
 
+STAGES: with a school-stage band (``stage:<stage>``, ``ai_teacher_stage``) the request carries the
+stage's fixed strategy lines (examples register, abstraction, feedback/praise rule, hint ladder)
+under the ``tutoring_turn/stage-v1`` template, ``hints_shown`` is capped at the stage's hint-ladder
+depth, and the gate applies the stage's limits. A legacy band keeps ``tutoring_turn/v1`` unchanged.
+
 SCOPE: this is an extension of the generative tier beyond rephrasing. The FD-03 approval as drafted
 covers rephrasing only; this capability stays inert (flag ``ai_teacher.generative_tutoring``, off by
 default, and no approved provider) until an FD-03 approval explicitly covers it.
@@ -35,6 +40,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from . import ai_teacher_gate as g
+from . import ai_teacher_stage as st
 from .curriculum_view import CHOOSE, ItemView, LessonView
 
 # Deny-by-default feature flag for this capability (separate from the rephrase flag).
@@ -43,8 +49,14 @@ TUTORING_FLAG = "ai_teacher.generative_tutoring"
 # the template text is a new version, reviewed together with the adapter's minimisation guard.
 TUTORING_TEMPLATE_VERSION = "tutoring_turn/v1"
 
-# A tutoring turn is shorter than a rephrase: one short diagnosis and one question.
-TUTORING_MAX_WORDS: dict[str, int] = {"early": 30, "middle": 45, "senior": 60}
+# A tutoring turn is shorter than a rephrase: one short diagnosis and one question. Legacy bands
+# unchanged; each school stage ("stage:<stage>") brings its profile's cap.
+TUTORING_MAX_WORDS: dict[str, int] = {
+    "early": 30,
+    "middle": 45,
+    "senior": 60,
+    **{p.band_key: p.thresholds.tutoring_max_words for p in st.PROFILES.values()},
+}
 
 _MAX_OPTION_CHARS = 200
 
@@ -93,6 +105,11 @@ class TutoringTurnRequest:
         return tuple(p.text for p in self.passages)
 
     @property
+    def profile(self) -> st.InstructionalProfile | None:
+        """The stage's instructional profile, or None for a legacy band (legacy template)."""
+        return st.profile_for_band(self.grade_band)
+
+    @property
     def chosen_option_field(self) -> str:
         return f"lesson.practice_items[{self.item_ref}].options[{self.chosen_option_index}]"
 
@@ -118,8 +135,13 @@ class TutoringTurnRequest:
             f"The question is passage [{self.question_index + 1}].",
             correction,
             f"The learner chose: {self.chosen_option}",
-            "Passages:",
         ]
+        profile = self.profile
+        if profile is not None:
+            # The stage's fixed strategy lines: examples register, abstraction, feedback/praise
+            # rule and hint ladder. No learner data, mastery or difficulty is ever added.
+            lines.extend(profile.tutoring_lines())
+        lines.append("Passages:")
         lines.extend(f"[{i}] {p.text}" for i, p in enumerate(self.passages, 1))
         return "\n".join(lines)
 
@@ -175,7 +197,10 @@ def build_tutoring_request(
     option = item.options[chosen_option].strip()
     if not option or "\n" in option or len(option) > _MAX_OPTION_CHARS:
         raise TutoringRequestError("option is not a single authored line")
-    shown = max(0, min(hints_shown, len(item.hints)))
+    profile = st.profile_for_band(grade_band)
+    # The stage's hint ladder caps how many authored hints can have been released (and so how
+    # many may ground the turn); a legacy band keeps the whole authored ladder.
+    shown = max(0, min(hints_shown, st.hint_ladder(profile, len(item.hints))))
 
     by_field = {p.field: p for p in g.lesson_passages(lesson)}
 
@@ -222,6 +247,9 @@ def build_tutoring_request(
         option_choices=tuple(item.options),
         misconception_ref=ref if correction is not None else "",
         hints_shown=shown,
+        template_version=(
+            TUTORING_TEMPLATE_VERSION if profile is None else st.TUTORING_STAGE_TEMPLATE_VERSION
+        ),
     )
 
 

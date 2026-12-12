@@ -30,7 +30,10 @@ caller marked ``never_send``) is refused before any network call. The only ident
 fresh, random per-request id in ``metadata.user_id``. A request labelled with the guided-tutoring
 template (``LLMRequest.template``; a scope extension FD-03 must cover explicitly) is checked against
 that template instead: fixed lines, in-range passage references, the passages, and an option line
-identical to the authored ``selected_option``. Any other template name is refused.
+identical to the authored ``selected_option``. A stage-profiled template (``rephrase/stage-v1``,
+``tutoring_turn/stage-v1``) is the same template followed by one school stage's fixed strategy
+lines, which must equal, line for line, one block of ``ai_teacher_stage.STAGE_PROMPT_BLOCKS`` (an
+exact whitelist: fixed text, no learner data). Any other template name is refused.
 
 **Fallbacks:** a refusal (``stop_reason == "refusal"``), a truncated or otherwise incomplete reply,
 a timeout, a rate limit, or any API error raises a ``ProviderUnavailableError`` subclass, and the
@@ -49,8 +52,11 @@ from dataclasses import dataclass, replace
 from decimal import ROUND_CEILING, Decimal
 from typing import TYPE_CHECKING, Literal
 
+from ..contexts.learning.domain.ai_teacher_stage import STAGE_BLOCK_LINES, STAGE_PROMPT_BLOCKS
 from .llm import (
+    REPHRASE_STAGE_TEMPLATE,
     REPHRASE_TEMPLATE,
+    TUTORING_STAGE_TEMPLATE,
     TUTORING_TEMPLATE,
     LLMRequest,
     LLMResponse,
@@ -269,7 +275,8 @@ _TUTORING_HEADER_LINES: tuple[re.Pattern[str], ...] = (
     ),
     re.compile(r"^The learner chose: (.+)$"),
 )
-TUTORING_TEMPLATES = frozenset({TUTORING_TEMPLATE})
+TUTORING_TEMPLATES = frozenset({TUTORING_TEMPLATE, TUTORING_STAGE_TEMPLATE})
+REPHRASE_TEMPLATES = frozenset({REPHRASE_TEMPLATE, REPHRASE_STAGE_TEMPLATE})
 _PASSAGES_MARKER = "\nPassages:\n"
 _MAX_PROMPT_CHARS = 16_000
 _MAX_PASSAGES = 64
@@ -305,11 +312,25 @@ def _option_not_authored(request: LLMRequest) -> bool:
     )
 
 
+def _split_stage_block(request: LLMRequest, lines: list[str], fixed: int) -> list[str]:
+    """The template's own ``fixed`` lines; for a stage template, the rest must be exactly one
+    whitelisted stage block (fixed strategy text, no learner data)."""
+    if request.template not in (REPHRASE_STAGE_TEMPLATE, TUTORING_STAGE_TEMPLATE):
+        return lines
+    block = tuple(lines[fixed:])
+    if (
+        len(block) != STAGE_BLOCK_LINES[request.template]
+        or block not in STAGE_PROMPT_BLOCKS[request.template]
+    ):
+        raise MinimisationViolationError("minimisation: unrecognised stage instruction text")
+    return lines[:fixed]
+
+
 def _assert_rephrase_template(request: LLMRequest) -> None:
     header, marker, body = request.prompt.partition(_PASSAGES_MARKER)
     if not marker:
         raise MinimisationViolationError("minimisation: not the grounded rephrase template")
-    lines = header.split("\n")
+    lines = _split_stage_block(request, header.split("\n"), len(_HEADER_LINES))
     if len(lines) != len(_HEADER_LINES) or not all(
         p.match(line) for p, line in zip(_HEADER_LINES, lines, strict=True)
     ):
@@ -328,7 +349,7 @@ def _assert_tutoring_template(request: LLMRequest) -> None:
     header, marker, body = request.prompt.partition(_PASSAGES_MARKER)
     if not marker:
         raise MinimisationViolationError("minimisation: not the tutoring-turn template")
-    lines = header.split("\n")
+    lines = _split_stage_block(request, header.split("\n"), len(_TUTORING_HEADER_LINES))
     if len(lines) != len(_TUTORING_HEADER_LINES):
         raise MinimisationViolationError("minimisation: unrecognised instruction text")
     found = [p.match(line) for p, line in zip(_TUTORING_HEADER_LINES, lines, strict=True)]
@@ -369,7 +390,7 @@ def assert_minimised(request: LLMRequest) -> None:
         raise MinimisationViolationError("minimisation: prompt too large")
     if not 0 < request.max_output_tokens <= MAX_OUTPUT_TOKENS:
         raise MinimisationViolationError("minimisation: output budget out of range")
-    if request.template == REPHRASE_TEMPLATE:
+    if request.template in REPHRASE_TEMPLATES:
         _assert_rephrase_template(request)
     elif request.template in TUTORING_TEMPLATES:
         _assert_tutoring_template(request)

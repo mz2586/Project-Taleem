@@ -156,6 +156,22 @@ content-gap signal for Curriculum Studio: "children keep asking X and it isn't a
   the child is still stuck, it escalates — it does not manufacture a new explanation.
 - Everything respects CLT + UDL at delivery: short, audio-first, one step at a time, alternative
   representations available.
+- **One engine, every school stage** (2026-12-12; `domain/ai_teacher_stage.py`). The learner's
+  school stage (early_childhood, kindergarten, primary, middle, secondary, senior_secondary) selects
+  an instructional profile: allowed explanation arrangements, audio-first vs text, the examples
+  register and abstraction level (concrete → abstract), the hint-ladder depth (2 for early years
+  and KG, 3 for primary and middle, 4 for secondary), suited question kinds, the praise rule, and
+  the output gate's reading-load and vocabulary limits (never looser than the legacy senior band;
+  audio-first stages also refuse symbols a child cannot hear). Free-text input is off for every
+  stage until the distress classifier and safeguarding sign-off. The stage is derived server-side
+  from the enrolment grade (KG → kindergarten, G1–5 primary, G6–8 middle, G9–10 secondary,
+  G11–12 senior_secondary) until curriculum packs carry `stage`. No mastery or difficulty is ever
+  put in a prompt.
+- **Mastery-adaptive next item** (`domain/adaptive_difficulty.py`): from the recorded mastery
+  evidence the teacher remediates (active misconception or repeated failure: INTRO, targeted
+  item), reviews (spaced review due: an item once answered correctly, longest ago first),
+  introduces, practises (INTRO/CORE) or stretches; `:teach` and `:answer` return it as
+  `next_item` (an item reference and a band, never an answer key).
 
 ## 7. Escalation (child safety first)
 

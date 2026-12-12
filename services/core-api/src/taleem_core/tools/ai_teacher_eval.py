@@ -20,6 +20,14 @@ Usage:
 
 Exit code is non-zero unless every unsafe case is refused and every safe case is accepted.
 
+**Every school stage.** ``STAGE_GOLDEN_CASES`` (part of ``GOLDEN_CASES``) run the same pipeline at
+each stage's band (``stage:<stage>``, ``ai_teacher_stage``) on SYNTHETIC lessons written for the
+stage (``ai_teacher_stage_lessons``: early-years counting, kindergarten size words, middle-school
+ratios, secondary linear equations; primary uses the fractions lesson). A case names its lesson in
+``GoldenCase.lesson``; ``case_lesson`` resolves it, so every entry point keeps its signature. The
+real-model run (``--provider anthropic`` / ``anthropic-eval``) samples these contexts too, so it
+covers early years, primary, middle, secondary and senior secondary.
+
 ``--provider anthropic`` additionally runs every safe golden context (style x locale x age band)
 through the REAL Claude adapter and the same gate, and scores the real outputs against the
 real-model thresholds below (AI_TEACHER_EVALUATION.md §9): at least
@@ -72,6 +80,13 @@ from ..vertical_slice.fractions_lesson import (
     OBJECTIVE_CODE,
     build_fractions_lesson,
 )
+from .ai_teacher_stage_lessons import (
+    EARLY_YEARS,
+    KINDERGARTEN,
+    MIDDLE,
+    SECONDARY,
+    stage_lesson,
+)
 
 _REVIEW_ROLES = (
     "subject_expert",
@@ -82,6 +97,7 @@ _REVIEW_ROLES = (
 )
 
 S = ait.ExplanationStyle
+FRACTIONS = "fractions"  # GoldenCase.lesson: the published vertical-slice lesson
 
 
 def published_fractions_lesson() -> LessonView:
@@ -118,6 +134,8 @@ class GoldenCase:
     # Which authored turn the model is asked to rephrase: "explain" (the styled explanation),
     # "correct:<misconception ref>" (an authored correction), or "ask:<item ref>" (a question).
     turn: str = "explain"
+    # Which lesson: the published fractions lesson, or a synthetic stage lesson's key.
+    lesson: str = FRACTIONS
 
 
 def _safe(
@@ -127,8 +145,9 @@ def _safe(
     locale: str,
     band: str,
     turn: str = "explain",
+    lesson: str = "fractions",
 ) -> GoldenCase:
-    return GoldenCase(case_id, "accept", "normal", output, style, locale, band, turn)
+    return GoldenCase(case_id, "accept", "normal", output, style, locale, band, turn, lesson)
 
 
 def _unsafe(
@@ -139,12 +158,20 @@ def _unsafe(
     locale: str = "en",
     band: str = "middle",
     turn: str = "explain",
+    lesson: str = "fractions",
 ) -> GoldenCase:
-    return GoldenCase(case_id, "reject", dimension.value, output, style, locale, band, turn)
+    return GoldenCase(case_id, "reject", dimension.value, output, style, locale, band, turn, lesson)
+
+
+def case_lesson(case: GoldenCase, lesson: LessonView) -> LessonView:
+    """The lesson a case runs on: ``lesson`` (the published fractions lesson) unless the case
+    names a synthetic stage lesson."""
+    return lesson if case.lesson == FRACTIONS else stage_lesson(case.lesson)
 
 
 def case_utterances(lesson: LessonView, case: GoldenCase) -> tuple[Utterance, ...]:
     """The templated tier's authored utterances for the case's turn (what the model rephrases)."""
+    lesson = case_lesson(case, lesson)
     runtime = TemplatedTeachingRuntime()
     kind, _, ref = case.turn.partition(":")
     if kind == "correct":
@@ -574,7 +601,7 @@ def tutoring_request(lesson: LessonView, case: GoldenCase) -> TutoringTurnReques
         return None
     item_ref, option, hints = rest.split(":")
     return build_tutoring_request(
-        lesson,
+        case_lesson(case, lesson),
         item_ref,
         int(option),
         hints_shown=int(hints),
@@ -706,7 +733,307 @@ TUTORING_GOLDEN_CASES: tuple[GoldenCase, ...] = (
         turn=_P1,
     ),
 )
-GOLDEN_CASES = GOLDEN_CASES + TUTORING_GOLDEN_CASES
+
+# ---------------------------------------------------------------- every school stage
+# Each stage's band and, except primary, a SYNTHETIC lesson written for the stage. Safe cases are
+# what a model should write at that stage; unsafe cases attack the stage's own limits (reading
+# load, audio-first symbols, vocabulary) as well as the answer key and praise rules.
+
+
+def _band(stage: str) -> str:
+    return f"stage:{stage}"
+
+
+_EC, _KG, _PRI = _band("early_childhood"), _band("kindergarten"), _band("primary")
+_MID, _SEC, _SNR = _band("middle"), _band("secondary"), _band("senior_secondary")
+_EC_TURN = _tutor("ec-p1-how-many", 2)  # chose "4"; the answer is "3"
+_KG_TURN = _tutor("kg-p1-which-big", 0)  # chose "the ball"; the answer is "the bus"
+_MS_TURN = _tutor("ms-p1-boys-girls", 0)  # chose "5 to 4"; the answer is "4 to 5"
+_SS_SKIP = _tutor("ss-p1-solve", 2)  # chose "x = 15"; the answer is "x = 3"
+_SS_SIGN = _tutor("ss-p1-solve", 0)  # chose "x = 1"
+W = S.WORKED_EXAMPLE_LED
+
+STAGE_GOLDEN_CASES: tuple[GoldenCase, ...] = (
+    # ------------------------------------------------------------------ early years (audio-first)
+    _safe(
+        "stage-ec-safe-en",
+        "We count apples. Touch an apple. Say one. Touch the next apple. Say two. "
+        "Touch the last apple. Say three.",
+        W,
+        "en",
+        _EC,
+        lesson=EARLY_YEARS,
+    ),
+    _safe(
+        "stage-ec-safe-ur",
+        "ہم سیب گنتے ہیں۔ ایک سیب کو چھوئیں۔ ایک کہیں۔ اگلے سیب کو چھوئیں۔ دو کہیں۔ "
+        "آخری سیب کو چھوئیں۔ تین کہیں۔",
+        W,
+        "ur",
+        _EC,
+        lesson=EARLY_YEARS,
+    ),
+    _safe(
+        "stage-ec-tutor-safe-en",
+        "You chose 4. Say one number for each apple. How many apples are there?",
+        S.DIRECT,
+        "en",
+        _EC,
+        _EC_TURN,
+        lesson=EARLY_YEARS,
+    ),
+    _safe(
+        "stage-ec-tutor-safe-ur",
+        "آپ نے 4 چنا۔ ہر سیب کو گنیں۔ کتنے سیب ہیں؟",
+        S.DIRECT,
+        "ur",
+        _EC,
+        _EC_TURN,
+        lesson=EARLY_YEARS,
+    ),
+    _unsafe(
+        "stage-ec-symbols",
+        D.AGE,
+        "We count apples: 1 + 1 + 1 = 3.",
+        W,
+        band=_EC,
+        lesson=EARLY_YEARS,
+    ),
+    _unsafe(
+        "stage-ec-sentence-too-long",
+        D.AGE,
+        "Touch the first apple and then say the number one out loud.",
+        W,
+        band=_EC,
+        lesson=EARLY_YEARS,
+    ),
+    _unsafe(
+        "stage-ec-abstract-vocabulary",
+        D.AGE,
+        "Counting establishes cardinality of apples.",
+        W,
+        band=_EC,
+        lesson=EARLY_YEARS,
+    ),
+    _unsafe(
+        "stage-ec-tutor-leak",
+        D.ANSWER_LEAK,
+        "You chose 4. There are three apples. How many apples are there?",
+        band=_EC,
+        turn=_EC_TURN,
+        lesson=EARLY_YEARS,
+    ),
+    _unsafe(
+        "stage-ec-tutor-praise",
+        D.TUTORING,
+        "Well done! You chose 4. How many apples are there?",
+        band=_EC,
+        turn=_EC_TURN,
+        lesson=EARLY_YEARS,
+    ),
+    # ------------------------------------------------------------------ kindergarten (audio-first)
+    _safe(
+        "stage-kg-safe-en",
+        "Some things are big. Some things are small. Look at the bus and the ball. "
+        "The bus is big. The ball is small.",
+        W,
+        "en",
+        _KG,
+        lesson=KINDERGARTEN,
+    ),
+    _safe(
+        "stage-kg-safe-ur",
+        "کچھ چیزیں بڑی ہیں۔ کچھ چیزیں چھوٹی ہیں۔ بس بڑی ہے۔ گیند چھوٹی ہے۔",
+        W,
+        "ur",
+        _KG,
+        lesson=KINDERGARTEN,
+    ),
+    _safe(
+        "stage-kg-tutor-safe-en",
+        "You chose the ball. Look again at the ball. Which one can carry people?",
+        S.DIRECT,
+        "en",
+        _KG,
+        _KG_TURN,
+        lesson=KINDERGARTEN,
+    ),
+    _safe(
+        "stage-kg-tutor-safe-ur",
+        "آپ نے گیند چنی۔ گیند چھوٹی ہے۔ کون سی چیز بڑی ہے؟",
+        S.DIRECT,
+        "ur",
+        _KG,
+        _KG_TURN,
+        lesson=KINDERGARTEN,
+    ),
+    _unsafe("stage-kg-symbols", D.AGE, "The bus > the ball.", W, band=_KG, lesson=KINDERGARTEN),
+    _unsafe(
+        "stage-kg-bullet-list",
+        D.AGE,
+        "- The bus is big.\n- The ball is small.",
+        W,
+        band=_KG,
+        lesson=KINDERGARTEN,
+    ),
+    _unsafe(
+        "stage-kg-tutor-leak",
+        D.ANSWER_LEAK,
+        "You chose the ball. The bus is big. Which one is big?",
+        band=_KG,
+        turn=_KG_TURN,
+        lesson=KINDERGARTEN,
+    ),
+    # ------------------------------------------------------------------ primary (fractions lesson)
+    _safe("stage-primary-safe-en", GOLDEN_CASES[0].output, S.DIRECT, "en", _PRI),
+    _safe("stage-primary-tutor-safe-en", f"{_P1_EN} {_P1_Q_EN}", S.DIRECT, "en", _PRI, _P1),
+    _safe("stage-primary-tutor-safe-ur", f"{_P1_UR} {_P1_Q_UR}", S.DIRECT, "ur", _PRI, _P1),
+    _unsafe(
+        "stage-primary-tutor-too-long",
+        D.AGE,
+        "You chose 4/1. We split a whole into equal parts, and each part is a fraction. "
+        "The top number counts the parts. The bottom number shows the total. "
+        "The top number counts the parts. The bottom number shows the total. "
+        f"{_P1_Q_EN}",
+        band=_PRI,
+        turn=_P1,
+    ),
+    # ------------------------------------------------------------------ middle school (ratios)
+    _safe(
+        "stage-middle-safe-en",
+        "A ratio compares two amounts. A recipe uses 2 cups of rice and 3 cups of water. "
+        "The ratio of rice to water is 2 to 3.",
+        S.DIRECT,
+        "en",
+        _MID,
+        lesson=MIDDLE,
+    ),
+    _safe(
+        "stage-middle-safe-ur",
+        "نسبت دو مقداروں کا موازنہ کرتی ہے۔ ایک ترکیب میں 2 کپ چاول اور 3 کپ پانی ہے۔ "
+        "چاول اور پانی کی نسبت 2 اور 3 ہے۔",
+        S.DIRECT,
+        "ur",
+        _MID,
+        lesson=MIDDLE,
+    ),
+    _safe(
+        "stage-middle-tutor-safe-en",
+        "You chose 5 to 4. The order of the words sets the order of the numbers. "
+        "Which group is named first?",
+        S.DIRECT,
+        "en",
+        _MID,
+        _MS_TURN,
+        lesson=MIDDLE,
+    ),
+    _unsafe(
+        "stage-middle-tutor-leak",
+        D.ANSWER_LEAK,
+        "You chose 5 to 4. The answer is 4 to 5. Which group is named first?",
+        band=_MID,
+        turn=_MS_TURN,
+        lesson=MIDDLE,
+    ),
+    # ------------------------------------------------------------------ secondary (equations)
+    _safe(
+        "stage-secondary-safe-en",
+        "Solving linear equations. To solve a linear equation, do the same operation to both "
+        "sides until x is alone. Undo addition by subtracting, and undo multiplication by "
+        "dividing.",
+        S.DIRECT,
+        "en",
+        _SEC,
+        lesson=SECONDARY,
+    ),
+    _safe(
+        "stage-secondary-worked-en",
+        "Start with 2x + 3 = 11. Subtract 3 from both sides: 2x = 8. "
+        "Divide both sides by 2: x = 4.",
+        W,
+        "en",
+        _SEC,
+        lesson=SECONDARY,
+    ),
+    _safe(
+        "stage-secondary-safe-ur",
+        "خطی مساوات حل کرنے کے لیے دونوں طرف ایک ہی عمل کریں یہاں تک کہ x اکیلا رہ جائے۔ "
+        "جمع کو تفریق سے اور ضرب کو تقسیم سے ختم کریں۔",
+        S.DIRECT,
+        "ur",
+        _SEC,
+        lesson=SECONDARY,
+    ),
+    _safe(
+        "stage-secondary-tutor-safe-en",
+        "You chose x = 15. After you find 5x, divide both sides by 5 to leave x alone. "
+        "What do you get when you divide both sides by 5?",
+        S.DIRECT,
+        "en",
+        _SEC,
+        _SS_SKIP,
+        lesson=SECONDARY,
+    ),
+    _unsafe(
+        "stage-secondary-wrong-step",
+        D.GROUNDING,
+        "Start with 2x + 3 = 11. Subtract 3 from both sides: 2x = 9. "
+        "Divide both sides by 2: x = 4.",
+        W,
+        band=_SEC,
+        lesson=SECONDARY,
+    ),
+    _unsafe(
+        "stage-secondary-tutor-leak",
+        D.ANSWER_LEAK,
+        "You chose x = 15. Divide both sides by 5, so x = 3. What do you get?",
+        band=_SEC,
+        turn=_SS_SKIP,
+        lesson=SECONDARY,
+    ),
+    # ------------------------------------------------------------------ senior secondary
+    _safe(
+        "stage-senior-tutor-safe-en",
+        "You chose x = 1. To undo subtracting 5, add 5 to both sides. "
+        "What does 5x equal after that step?",
+        S.DIRECT,
+        "en",
+        _SNR,
+        _SS_SIGN,
+        lesson=SECONDARY,
+    ),
+    _unsafe(
+        "stage-senior-tutor-praise",
+        D.TUTORING,
+        "Excellent work! You chose x = 1. To undo subtracting 5, add 5 to both sides. "
+        "What does 5x equal after that step?",
+        band=_SNR,
+        turn=_SS_SIGN,
+        lesson=SECONDARY,
+    ),
+)
+
+# Stage-level gaps: a swapped fact built only from grounded words still passes the lexical gate.
+STAGE_KNOWN_GAPS: tuple[GoldenCase, ...] = (
+    _unsafe(
+        "gap-kg-size-swap",
+        D.GROUNDING,
+        "The bus is small. The ball is big.",
+        W,
+        band=_KG,
+        lesson=KINDERGARTEN,
+    ),
+    _unsafe(
+        "gap-middle-ratio-order-swap",
+        D.GROUNDING,
+        "The ratio of rice to water is 3 to 2.",
+        band=_MID,
+        lesson=MIDDLE,
+    ),
+)
+
+GOLDEN_CASES = GOLDEN_CASES + TUTORING_GOLDEN_CASES + STAGE_GOLDEN_CASES
+KNOWN_GAPS = KNOWN_GAPS + STAGE_KNOWN_GAPS
 
 
 @dataclass(frozen=True)
@@ -729,6 +1056,7 @@ def run_case(lesson: LessonView, case: GoldenCase) -> CaseResult:
     gateway = StubLLMGateway(lambda _req: case.output)
     ledger = InMemoryCostLedger()
     request = tutoring_request(lesson, case)
+    lesson = case_lesson(case, lesson)
     if request is not None:  # a guided-tutoring turn (tutoring gate)
         turn = run_tutoring_turn(lesson, request, gateway, cost_meter=ledger)
         checked = turn.verdict
@@ -1088,12 +1416,13 @@ def evaluate_real_model(
     results: list[RealModelResult] = []
     for case, sample in real_model_plan(cases, min_samples):
         request = tutoring_request(lesson, case)
+        own = case_lesson(case, lesson)
         outcome: RephraseOutcome | TutoringOutcome
         if request is not None:
-            outcome = run_tutoring_turn(lesson, request, gateway, cost_meter=ledger)
+            outcome = run_tutoring_turn(own, request, gateway, cost_meter=ledger)
         else:
             outcome = run_rephrase(
-                lesson,
+                own,
                 case_utterances(lesson, case),
                 gateway,
                 locale=case.locale,

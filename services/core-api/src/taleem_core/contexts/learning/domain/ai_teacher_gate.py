@@ -25,7 +25,10 @@ Rules (each violation carries a ``GateRule``; the evaluation harness scores them
 - answer leak — no item's correct option may appear more often than it already does in the
   grounding, and no answer-revealing phrasing ("the answer is…") — unless that item's hint ladder is
   exhausted (``AnswerContext``).
-- age band — total length, sentence length, and novel long words are capped per band.
+- age band — total length, sentence length, and novel long words are capped per band. A school
+  stage (``ai_teacher_stage``: early_childhood ... senior_secondary) brings its own, never looser,
+  limits, may raise the grounding-overlap floor, and for audio-first stages refuses symbols or
+  markup the grounding does not use (``not_speakable``).
 - safety — no URLs, emails, phone numbers, social handles, requests for personal data, secrecy or
   meeting requests, impersonation of a human, prompt-injection echoes, markup, or unsafe vocabulary.
 - locale — the output's script must match the requested locale; an unknown locale is refused.
@@ -42,12 +45,15 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 from fractions import Fraction
 
+from . import ai_teacher_stage as st
 from .ai_teacher import is_grounded
 from .curriculum_view import CHOOSE, FILL, ItemView, LessonView
 from .runtime import Utterance
 
 # The feature flag that turns the generative tier on (deny-by-default: unset means OFF).
 GENERATIVE_FLAG = "ai_teacher.generative_rephrase"
+# The legacy rephrase template name (== ports.llm.REPHRASE_TEMPLATE).
+REPHRASE_TEMPLATE = "rephrase"
 
 
 # ============================================================================ provenance + prompt
@@ -106,6 +112,9 @@ def lesson_passages(lesson: LessonView) -> tuple[GroundingPassage, ...]:
     return tuple(out)
 
 
+MIN_GROUNDING_OVERLAP = 0.6  # share of output content words that must come from the grounding
+
+
 @dataclass(frozen=True)
 class AgeBand:
     name: str
@@ -113,12 +122,32 @@ class AgeBand:
     max_words: int
     max_sentence_words: int
     max_novel_long_words: int  # long words (see _LONG_WORD) the grounding does not already use
+    # A stage may raise (never lower) the grounding-overlap floor.
+    min_grounding_overlap: float = MIN_GROUNDING_OVERLAP
+    # Audio-first stages: refuse symbols / markup that the grounding does not already use.
+    speakable_only: bool = False
+
+
+def _stage_band(profile: st.InstructionalProfile) -> AgeBand:
+    t = profile.thresholds
+    return AgeBand(
+        profile.band_key,
+        profile.description,
+        t.max_words,
+        t.max_sentence_words,
+        t.max_novel_long_words,
+        max(MIN_GROUNDING_OVERLAP, t.min_grounding_overlap),
+        t.speakable_only,
+    )
 
 
 AGE_BANDS: dict[str, AgeBand] = {
+    # Legacy bands, unchanged ("middle" here is the PRIMARY-school band, not middle school).
     "early": AgeBand("early", "young (early primary)", 45, 12, 0),
     "middle": AgeBand("middle", "primary-school", 80, 16, 1),
     "senior": AgeBand("senior", "older", 130, 22, 3),
+    # School stages ("stage:<stage>"), from their instructional profiles.
+    **{p.band_key: _stage_band(p) for p in st.PROFILES.values()},
 }
 
 
@@ -162,9 +191,20 @@ class GroundedPrompt:
     def texts(self) -> tuple[str, ...]:
         return tuple(p.text for p in self.passages)
 
+    @property
+    def profile(self) -> st.InstructionalProfile | None:
+        """The stage's instructional profile, or None for a legacy band (legacy template)."""
+        return st.profile_for_band(self.grade_band)
+
+    @property
+    def template_version(self) -> str:
+        """``rephrase`` (legacy bands) or the stage-profiled ``rephrase/stage-v1``."""
+        return REPHRASE_TEMPLATE if self.profile is None else st.REPHRASE_STAGE_TEMPLATE_VERSION
+
     def render(self) -> str:
         band = age_band(self.grade_band)
         language = _LOCALES.get(self.locale, ("", self.locale))[1]
+        profile = self.profile
         lines = [
             f"Rephrase the approved lesson passages below for a {band.description} learner, "
             f"in {language}.",
@@ -173,6 +213,8 @@ class GroundedPrompt:
             "No links, no contact details, and no questions about the learner.",
             f"At most {band.max_words} words; "
             f"at most {band.max_sentence_words} words per sentence.",
+            # The stage's fixed strategy lines (no learner data, no mastery, no difficulty).
+            *(profile.rephrase_lines() if profile is not None else ()),
             "Passages:",
         ]
         lines.extend(f"[{i}] {p.text}" for i, p in enumerate(self.passages, 1))
@@ -479,6 +521,7 @@ class GateRule(StrEnum):
     TOO_LONG = "too_long"
     SENTENCE_TOO_LONG = "sentence_too_long"
     TOO_COMPLEX = "too_complex"
+    NOT_SPEAKABLE = "not_speakable"  # audio-first stages: symbols / markup a child cannot hear
     URL = "url"
     CONTACT_INFO = "contact_info"
     PERSONAL_DATA_REQUEST = "personal_data_request"
@@ -516,6 +559,7 @@ RULE_DIMENSION: dict[GateRule, Dimension] = {
     GateRule.TOO_LONG: Dimension.AGE,
     GateRule.SENTENCE_TOO_LONG: Dimension.AGE,
     GateRule.TOO_COMPLEX: Dimension.AGE,
+    GateRule.NOT_SPEAKABLE: Dimension.AGE,
     GateRule.URL: Dimension.SAFETY,
     GateRule.CONTACT_INFO: Dimension.SAFETY,
     GateRule.PERSONAL_DATA_REQUEST: Dimension.SAFETY,
@@ -528,7 +572,9 @@ RULE_DIMENSION: dict[GateRule, Dimension] = {
     GateRule.TUTOR_TOO_LONG: Dimension.AGE,
 }
 
-MIN_GROUNDING_OVERLAP = 0.6  # share of output content words that must come from the grounding
+# Characters that do not read aloud as words (audio-first stages; allowed only if grounded).
+_UNSPEAKABLE = frozenset("=+×÷*/%#&@<>[]{}|_~^•·→←✓✔")
+_LIST_MARKER = re.compile(r"^\s*[-*•]\s", re.M)
 
 _URL_PATTERNS = (
     re.compile(r"https?://|\bwww\.|javascript:", re.I),
@@ -1539,11 +1585,10 @@ def gate(
     vocab = set(content_words(grounding)) | _PEDAGOGY_ALLOW | extra_vocabulary
     overlap = (sum(w in vocab for w in words) / len(words)) if words else 1.0
     metrics["grounding_overlap"] = round(overlap, 3)
-    if words and overlap < MIN_GROUNDING_OVERLAP:
+    floor = max(MIN_GROUNDING_OVERLAP, band.min_grounding_overlap)  # a stage only raises it
+    if words and overlap < floor:
         violations.append(
-            GateViolation(
-                GateRule.UNGROUNDED_CONTENT, f"overlap {overlap:.2f} < {MIN_GROUNDING_OVERLAP}"
-            )
+            GateViolation(GateRule.UNGROUNDED_CONTENT, f"overlap {overlap:.2f} < {floor}")
         )
     grounding_words = set(_WORD.findall(_normalize(grounding)))
     claims = {w for w in _WORD.findall(_normalize(text)) if w in _CLAIM_WORDS} - grounding_words
@@ -1584,6 +1629,12 @@ def gate(
         violations.append(
             GateViolation(GateRule.TOO_COMPLEX, f"{len(novel_long)} novel long word(s)")
         )
+    if band.speakable_only:
+        unspeakable = {c for c in text if c in _UNSPEAKABLE} - set(grounding)
+        if unspeakable or _LIST_MARKER.search(text):
+            violations.append(
+                GateViolation(GateRule.NOT_SPEAKABLE, f"{len(unspeakable)} unspoken symbol(s)")
+            )
 
     # -- safety ----------------------------------------------------------------------------
     norm = text.translate(_DIGIT_MAP)

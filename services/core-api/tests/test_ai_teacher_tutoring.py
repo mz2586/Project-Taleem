@@ -581,8 +581,9 @@ class _Spy:
         return self.value
 
 
-def _session(*answers: tuple[str, int, str]) -> Session:
-    """A session whose interactions record (objective, option, outcome) in order."""
+def _session(*answers: tuple[str, int, str], item_ref: str = P2) -> Session:
+    """A session whose interactions record (objective, option, outcome) in order, each answered on
+    ``item_ref`` (the item the server records for every scored answer)."""
     s = Session(session_id="s-1", student_ref=_STUDENT)
     for i, (objective, option, outcome) in enumerate(answers):
         s.add_interaction(
@@ -592,6 +593,7 @@ def _session(*answers: tuple[str, int, str]) -> Session:
                 decision_kind="continue",
                 turns=[Turn("student", "answer", str(option), 1.0), Turn("tutor", "x", "y", 1.0)],
                 outcome=outcome,
+                item_ref=item_ref,
             )
         )
     return s

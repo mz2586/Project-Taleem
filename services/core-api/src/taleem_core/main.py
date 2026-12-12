@@ -117,6 +117,7 @@ from .contexts.learning.application.session_service import SessionService
 from .contexts.learning.application.student_queries import StudentQueryService
 from .contexts.learning.application.sync_consumer import SyncEvidenceConsumer
 from .contexts.learning.application.written_work import WrittenWorkService
+from .contexts.learning.domain.ai_teacher_stage import SchoolStage, stage_for_grade_level
 from .contexts.learning.domain.decision import DecisionConfig
 from .contexts.learning.domain.estimator import BKTEstimator
 from .contexts.learning.domain.forgetting import HalfLifeForgettingModel
@@ -220,6 +221,17 @@ class DeltaIn(BaseModel):
 class BatchIn(BaseModel):
     cursor: int = 0
     deltas: list[DeltaIn] = Field(default_factory=list, max_length=200)
+
+
+def _enrolled_grade(account: Any) -> int | None:
+    """An identity learner account's enrolment grade level (0 = KG), or None without one."""
+    return int(account.grade_level) if account is not None else None
+
+
+def _enrolled_stage(account: Any) -> SchoolStage | None:
+    """The school stage of a learner's enrolment grade (TEMPORARY mapping; see ai_teacher_stage)."""
+    level = _enrolled_grade(account)
+    return stage_for_grade_level(level) if level is not None else None
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -471,6 +483,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         DecisionConfig(),
         time.time,
         learning_uow,
+        # The enrolment grade's school stage: the next item suits the stage's question kinds.
+        stage_of=lambda ref: _enrolled_stage(_learner_lookup(ref)),
     )
     learning_deps = LearningApiDeps(
         session_service=session_service,
@@ -802,6 +816,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         ai_teaching_consent=lambda ref: identity_service.consent_state_for(ref).allows(
             ConsentScope.AI_TEACHING
         ),
+        # The enrolment grade selects the learner's school stage (instructional profile and gate
+        # limits) server-side; a learner with no identity account keeps the client-sent band.
+        grade_of=lambda ref: _enrolled_grade(_learner_lookup(ref)),
     )
     # Router-level wiring: the AI teacher router itself is untouched (owned elsewhere).
     app.include_router(

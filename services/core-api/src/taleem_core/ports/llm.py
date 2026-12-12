@@ -39,6 +39,9 @@ class Tier(StrEnum):
 # guard checks the prompt against the template named here and refuses any other name.
 REPHRASE_TEMPLATE = "rephrase"
 TUTORING_TEMPLATE = "tutoring_turn/v1"  # == ai_teacher_tutoring.TUTORING_TEMPLATE_VERSION
+# The same two templates followed by one school stage's fixed strategy lines (ai_teacher_stage).
+REPHRASE_STAGE_TEMPLATE = "rephrase/stage-v1"  # == REPHRASE_STAGE_TEMPLATE_VERSION
+TUTORING_STAGE_TEMPLATE = "tutoring_turn/stage-v1"  # == TUTORING_STAGE_TEMPLATE_VERSION
 
 
 @dataclass(frozen=True)

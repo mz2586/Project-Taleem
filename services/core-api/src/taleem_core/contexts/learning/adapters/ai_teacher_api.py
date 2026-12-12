@@ -63,7 +63,8 @@ class TutorIn(BaseModel):
     # The index of the AUTHORED option the learner chose (never free text).
     option: int = Field(ge=0, le=63)
     hints_shown: int = Field(default=0, ge=0, le=32)
-    grade_band: str = Field(default="middle", max_length=16)
+    # A legacy band or "stage:<stage>"; ignored when the learner's enrolment grade is known.
+    grade_band: str = Field(default="middle", max_length=32)
     locale: str = Field(default="ur", max_length=35)
 
 

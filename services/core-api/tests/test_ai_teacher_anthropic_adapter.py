@@ -610,10 +610,14 @@ def _golden_replier(lesson: LessonView) -> Handler:
             if tutoring is not None:  # a guided-tutoring turn: its own template
                 outputs[tutoring.render()] = case.output
                 continue
-            # The case's own turn (an explanation, a correction, a question) decides the prompt.
+            # The case's own turn (an explanation, a correction, a question) decides the prompt,
+            # on the case's own lesson (a synthetic stage lesson for the per-stage cases).
             utterances = ev.case_utterances(lesson, case)
             prompt = gate.build_prompt(
-                lesson, utterances, locale=case.locale, grade_band=case.grade_band
+                ev.case_lesson(case, lesson),
+                utterances,
+                locale=case.locale,
+                grade_band=case.grade_band,
             )
             outputs[prompt.render()] = case.output
 

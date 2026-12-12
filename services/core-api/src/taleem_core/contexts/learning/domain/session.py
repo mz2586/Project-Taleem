@@ -81,6 +81,9 @@ class Interaction:
     evidence_id: str | None = None
     occurred_at: float = 0.0
     chosen_by: str = CHOSEN_BY_ENGINE
+    # The item the learner answered, as the SERVER resolved it when scoring (never re-read from a
+    # later client request). "" = not recorded: nothing that trusts it (the tutoring turn) runs.
+    item_ref: str = ""
 
 
 @dataclass(frozen=True)

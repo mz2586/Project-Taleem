@@ -208,6 +208,8 @@ def build_learning_router(
             "items": [learner_item(it) for it in lesson.practice_items],
             "chosen_by": CHOSEN_BY_LEARNER if choice is not None else CHOSEN_BY_ENGINE,
             "choice": choice_json(choice) if choice is not None else None,
+            # Additive: the mastery-adaptive next item (reference + band only, never a key).
+            "next_item": deps.session_service.next_item(session, lesson).to_dict(),
         }
 
     @router.post("/sessions/{session_id}:answer")
@@ -243,6 +245,9 @@ def build_learning_router(
             "confirmed_misconceptions": turn.result.confirmed_misconceptions,
             "cleared_misconceptions": turn.result.cleared_misconceptions,
             "feedback": [u.text for u in turn.feedback],
+            # Additive: the mastery-adaptive next item after this answer (remediate, review,
+            # step up or down), as a reference and a band only.
+            "next_item": deps.session_service.next_item(session, lesson).to_dict(),
         }
 
     @router.post("/sessions/{session_id}:hint")

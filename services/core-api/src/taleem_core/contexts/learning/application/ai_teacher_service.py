@@ -31,6 +31,13 @@ never the answer (``domain/ai_teacher_tutoring.py``). It is behind its own flag,
 text-free safety event, and it always returns the deterministic remediation (the authored
 misconception correction, else the next authored hint) beside any generated turn. It is a SCOPE
 EXTENSION: the FD-03 approval as drafted covers rephrasing only and must cover this explicitly.
+
+**One engine, every school stage** (``domain/ai_teacher_stage.py``). With the learner's enrolment
+grade wired (``grade_of``), the school stage (early_childhood ... senior_secondary) is decided
+server-side and selects an instructional profile: allowed explanation styles, the hint-ladder
+depth, the prompt's strategy lines (stage-profiled templates) and the gate's stricter limits.
+Without it, the client-sent legacy band behaves exactly as before. A tutoring turn is only ever
+built for the item the server recorded for the learner's latest answer (``Interaction.item_ref``).
 """
 
 from __future__ import annotations
@@ -62,6 +69,7 @@ from ....ports.llm import (
 )
 from ...learning.domain import ai_teacher as ait
 from ...learning.domain import ai_teacher_gate as gate
+from ...learning.domain import ai_teacher_stage as stage
 from ...learning.domain import ai_teacher_tutoring as tut
 from ...learning.domain import explain as xp
 from ...learning.domain import lesson_qa as qa
@@ -226,6 +234,7 @@ def run_rephrase(
         grounding=prompt.texts,
         # In-process only: a real adapter refuses any request carrying the learner's ref.
         never_send=(learner_ref,) if learner_ref else (),
+        template=prompt.template_version,  # "rephrase", or the stage-profiled template
     )
     try:
         response = gateway.complete(request)
@@ -415,20 +424,40 @@ class GenerativeTier:
         return self.flags.is_enabled(tut.TUTORING_FLAG, context=f"student:{student_ref}")
 
 
-def _last_answer_was_wrong(session: Session, objective_code: str, option: int) -> bool:
-    """Server-trusted: the session's latest answer on this objective chose ``option`` and was
-    scored incorrect. A tutoring turn follows a recorded wrong answer only, so ``:tutor`` is never
-    a free oracle for the answer key."""
+def _last_answer_was_wrong(
+    session: Session, objective_code: str, item_ref: str, option: int
+) -> bool:
+    """Server-trusted: the session's latest answer on this objective was to the item ``item_ref``
+    (the item the SERVER recorded for that answer, ``Interaction.item_ref``), chose ``option`` and
+    was scored incorrect. A tutoring turn follows a recorded wrong answer only, so ``:tutor`` is
+    never a free oracle for the answer key: a client cannot name a different item of the same
+    lesson and learn, from the refusal, whether ``option`` is that item's correct answer. An
+    interaction with no recorded item (``""``) never qualifies (fail closed)."""
     for interaction in reversed(session.interactions):
         if interaction.objective_code != objective_code:
             continue
         answers = [t for t in interaction.turns if t.actor == "student" and t.kind == "answer"]
         return (
             interaction.outcome == Outcome.INCORRECT.value
+            and bool(interaction.item_ref)
+            and interaction.item_ref == item_ref
             and bool(answers)
             and answers[-1].text == str(option)
         )
     return False
+
+
+def teaching_profile_json(profile: stage.InstructionalProfile) -> dict[str, Any]:
+    """The client-facing part of a stage's instructional profile (presentation only)."""
+    return {
+        "stage": profile.stage.value,
+        "modality": profile.modality.value,
+        "abstraction": profile.abstraction.value,
+        "explanation_styles": [s.value for s in profile.explanation_styles],
+        "question_types": list(profile.question_types),
+        "hint_ladder_depth": profile.hint_ladder_depth,
+        "free_text_input": profile.free_text_input,
+    }
 
 
 def _fail_closed(check: Callable[[], bool], *, default: bool) -> bool:
@@ -463,7 +492,11 @@ class AITeacherService:
         flags: FlagProvider | None = None,
         disclosure_screen: DisclosureScreen | None = None,
         ai_teaching_consent: Callable[[str], bool] | None = None,
+        grade_of: Callable[[str], int | None] | None = None,
     ) -> None:
+        # The learner's enrolment grade level (0 = KG): when known it selects the school stage's
+        # instructional profile server-side, overriding any client-sent band.
+        self._grade_of = grade_of
         self._flags = flags
         self._screen = disclosure_screen
         self._ai_consent = ai_teaching_consent
@@ -478,6 +511,32 @@ class AITeacherService:
 
     def _graph_now(self) -> CurriculumGraph:
         return self._graph() if callable(self._graph) else self._graph
+
+    # ------------------------------------------------------------------------ school stage
+
+    def learner_band(self, student_ref: str, requested: str = "middle") -> str:
+        """The band the AI Teacher teaches this learner at.
+
+        With the enrolment grade wired (``grade_of``) and known, the learner's school stage decides
+        (``stage:<stage>``; ``ai_teacher_stage.stage_for_grade_level``, to be replaced by the
+        curriculum pack's stage), whatever the client asked for. A lookup that fails takes the
+        strictest stage (early_childhood: the tightest gate). Otherwise (no enrolment, or a grade
+        without a stage) the client-sent band is used as before.
+        """
+        lookup = self._grade_of
+        if lookup is None:
+            return requested
+        try:
+            level = lookup(student_ref)
+        except Exception:  # a broken lookup must never loosen the gate
+            return stage.SchoolStage.EARLY_CHILDHOOD.band_key
+        found = stage.stage_for_grade_level(level) if level is not None else None
+        return found.band_key if found is not None else requested
+
+    def _profile_for(self, student_ref: str) -> stage.InstructionalProfile | None:
+        if self._grade_of is None:
+            return None
+        return stage.profile_for_band(self.learner_band(student_ref, ""))
 
     def explain(
         self,
@@ -495,6 +554,7 @@ class AITeacherService:
         lesson = self._curriculum.lesson_for(objective_code)
         if lesson is None:
             return None
+        grade_band = self.learner_band(student_ref, grade_band)
 
         knowledge = self._knowledge.snapshot(student_ref)
         obj = knowledge.get(objective_code) if knowledge else None
@@ -535,6 +595,10 @@ class AITeacherService:
             "guardrail": guardrail.to_dict(),
             "rationale": list(rationale),
         }
+        profile = stage.profile_for_band(grade_band)
+        if profile is not None:
+            # Additive, only for a school stage: how the client should present the teaching.
+            result["teaching_profile"] = teaching_profile_json(profile)
         generation = self._maybe_rephrase(
             student_ref, lesson, utterances, locale=locale, grade_band=grade_band, escalate=escalate
         )
@@ -549,6 +613,12 @@ class AITeacherService:
         flags, consent = self._flags, self._ai_consent
         if flags is None or self._screen is None or consent is None:
             return False
+        if self._grade_of is not None:
+            # A learner with a known school stage: the stage's profile decides, and free text is
+            # off for every stage until the distress classifier and safeguarding sign-off exist.
+            profile = self._profile_for(student_ref)
+            if profile is None or not profile.free_text_input:
+                return False
         if not _fail_closed(lambda: flags.is_enabled(ASK_FREE_TEXT_FLAG), default=False):
             return False
         return _fail_closed(lambda: consent(student_ref), default=False)
@@ -675,15 +745,19 @@ class AITeacherService:
         if not 0 <= option < len(item.options):
             raise TutoringRefusedError("OPTION_OUT_OF_RANGE")
         if option == item.correct_option or not _last_answer_was_wrong(
-            session, objective_code, option
+            session, objective_code, item.item_ref, option
         ):
             raise TutoringRefusedError("NO_WRONG_ANSWER")
-        shown = max(0, min(hints_shown, len(item.hints)))
+        grade_band = self.learner_band(session.student_ref, grade_band)
+        # The stage's graduated hint ladder: how many authored hints are released before the
+        # teacher re-teaches instead (a legacy band keeps the whole authored ladder).
+        ladder = stage.hint_ladder(stage.profile_for_band(grade_band), len(item.hints))
+        shown = max(0, min(hints_shown, ladder))
 
         # The deterministic remediation: the authored misconception correction for this option,
-        # else the next authored hint, else the fixed "let's try again" phrase.
+        # else the next authored hint on the ladder, else the fixed "let's try again" phrase.
         ref = tut.misconception_for(item, option)
-        hint = self._runtime.hint(item, shown, locale)
+        hint = self._runtime.hint(item, shown, locale) if shown < ladder else None
         if ref and ref in lesson.misconception_corrections:
             authored, source = (
                 self._runtime.correct(lesson, ref, locale),
@@ -703,6 +777,17 @@ class AITeacherService:
                 "source": source,
             },
         }
+        profile = stage.profile_for_band(grade_band)
+        if profile is not None:
+            # Additive, only for a school stage: where the learner is on the stage's hint ladder,
+            # and what the teacher does once it is used up (re-explain concretely, never the key).
+            result["hint_ladder"] = {
+                "depth": ladder,
+                "shown": shown,
+                "exhausted": shown >= ladder,
+                "next": "hint" if shown < ladder else "reexplain",
+            }
+            result["teaching_profile"] = teaching_profile_json(profile)
         knowledge = self._knowledge.snapshot(session.student_ref)
         obj = knowledge.get(objective_code) if knowledge else None
         escalate = (obj.consecutive_failures if obj else 0) >= 3
@@ -959,11 +1044,17 @@ class AITeacherService:
     def _resolve_style(
         style: str | None, grade_band: str, attempts: int, last_incorrect: bool
     ) -> ait.ExplanationStyle:
+        requested: ait.ExplanationStyle | None = None
         if style:
-            try:
-                return ait.ExplanationStyle(style)
-            except ValueError:
-                pass  # unknown style → fall through to the deterministic policy
+            # An unknown style falls through to the deterministic policy.
+            with contextlib.suppress(ValueError):
+                requested = ait.ExplanationStyle(style)
+        profile = stage.profile_for_band(grade_band)
+        if profile is not None:
+            # A school stage: only its allowed arrangements, else its own policy.
+            return stage.resolve_style(profile, requested, attempts, last_incorrect)
+        if requested is not None:
+            return requested
         return ait.choose_style(grade_band, attempts, last_incorrect)
 
     def plan(self, student_ref: str) -> dict[str, Any]:

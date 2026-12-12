@@ -14,6 +14,13 @@ from ....platform import observability
 from ....platform.correlation import get_correlation_id
 from ....platform.ids import uuid7
 from ...learning.domain import events as ev
+from ...learning.domain.adaptive_difficulty import NextItem
+from ...learning.domain.adaptive_difficulty import next_item as adaptive_next_item
+from ...learning.domain.ai_teacher_stage import (
+    InstructionalProfile,
+    SchoolStage,
+    profile_for_stage,
+)
 from ...learning.domain.curriculum_view import ItemView, LessonView
 from ...learning.domain.decision import (
     CurriculumGraph,
@@ -96,7 +103,11 @@ class SessionService:
         config: DecisionConfig,
         clock: Callable[[], float],
         uow_factory: Callable[[], LearningUnitOfWork],
+        *,
+        stage_of: Callable[[str], SchoolStage | None] | None = None,
     ) -> None:
+        # The learner's school stage (None: unknown), for stage-suited item choice.
+        self._stage_of = stage_of
         self._sessions = session_repo
         self._knowledge = knowledge_service
         self._curriculum = curriculum
@@ -209,6 +220,22 @@ class SessionService:
         self._sessions.save(session)
         return utterances, lesson
 
+    def next_item(self, session: Session, lesson: LessonView) -> NextItem:
+        """The deterministic teacher's mastery-adaptive next item on ``lesson``: the step
+        (introduce / practise / stretch / remediate / review), its difficulty band and the item
+        that fits it, from the learner's recorded mastery evidence (``adaptive_difficulty``)."""
+        knowledge = self._knowledge.snapshot(session.student_ref)
+        obj = knowledge.get(lesson.objective_code) if knowledge else None
+        evidence = knowledge.evidence if knowledge else []
+        profile: InstructionalProfile | None = None
+        if self._stage_of is not None:
+            try:
+                found = self._stage_of(session.student_ref)
+            except Exception:  # an unreadable stage only loses the stage's item kinds
+                found = None
+            profile = profile_for_stage(found) if found is not None else None
+        return adaptive_next_item(lesson, obj, evidence, self._now(), profile)
+
     def ask(self, item: ItemView) -> Utterance:
         return self._runtime.ask(item)
 
@@ -288,6 +315,7 @@ class SessionService:
                     if session.learner_chosen_objective == item.objective_code
                     else CHOSEN_BY_ENGINE
                 ),
+                item_ref=item.item_ref,  # the scored item, server-side (the :tutor check reads it)
             )
         )
         self._sessions.save(session)
