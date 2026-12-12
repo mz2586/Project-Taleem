@@ -1,7 +1,7 @@
 # Project Taleem — Master Product Scope & Roadmap
 
 **Status:** Living document — the single authoritative scope-status and execution reference ·
-**Last updated:** 2026-12-12 · **Repository HEAD at last update:** `86be05f`
+**Last updated:** 2026-12-12 · **Repository HEAD at last update:** `b3d72da`
 
 **Binding product definition:** [`docs/GLOBAL_PRODUCT_SCOPE.md`](docs/GLOBAL_PRODUCT_SCOPE.md)
 (revised 2026-10-24 to the definitive mission in §0). That document says *what* the product must
@@ -269,6 +269,8 @@ can now carry every grade, but the content for every grade still has to be writt
 | Studio: complete a draft end to end (visuals, activities, practice items) | **Done** (`bf81297` on main) | — | Section routes with `If-Match`, author-only edits, editor UI; e2e creates and submits its own draft. Drafts with no recorded author stay editable by any subject author |
 | Offline unit checks and packaged media in the player | **Done** (`960b817`) | — | Starting a check needs the internet; answering and finishing work offline; server-only scoring. Media on screen verified by unit tests only (no seeded media) |
 | Placement drives `/path`; promotion moves the path to the next grade | **Done** (`80dd6cd`) | — | Placed-out units are not counted as mastered |
+| Studio: live diagram preview in the draft editor | **Done** (`3352f53`) | — | Reuses the learner diagram renderer; `blob:` URL in `<img>`, clean assets only; previews registered asset ids only |
+| Teacher report-card and records e2e | **Done** (`b3d72da`) | — | Teacher sees own class's card; out-of-class learner gets 404 on records and report cards; issuing returns 403. Records checked via API (no teacher records page). Issued-card list in the class view still `fixme` |
 | Do placed-out units count toward exam readiness? Should an above-grade subject keep climbing? | Decision | Owner | Currently: no and no |
 | Real-model evaluation (synthetic only, US$80 cap) | Blocked | Owner | Place the key in the Keychain (`taleem-anthropic-eval`) |
 | Identity `gradeLevel` for ECE and Year 13 | Blocked | Owner and safeguarding | Decide whether accounts for under-5s are allowed and on what consent basis |
