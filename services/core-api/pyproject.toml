@@ -29,6 +29,11 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+# KMS SDKs for the FD-14 signer adapters (auth/kms_providers.py). Installed only on a host that
+# selects TALEEM_SIGNER_BACKEND=aws-kms or gcp-kms; imported lazily; never needed by the tests,
+# which drive the adapters with fake clients. Which one production uses is the open FD-14 decision.
+aws-kms = ["boto3>=1.35"]
+gcp-kms = ["google-cloud-kms>=3.0"]
 dev = [
     "pytest>=8.0",
     "pytest-cov>=5.0",

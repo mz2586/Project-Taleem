@@ -136,6 +136,68 @@ tests:
               description: "The PostgreSQL limiter errored and fell back to a per-process limit: sign-in throttling is weaker across instances."
               runbook: "MONITORING_RUNBOOK.md#taleemratelimitstoreerrors"
 
+  - name: auth failure spike fires after 5m above 200 per 10m
+    interval: 1m
+    input_series:
+      - series: 'taleem_problem_responses_total{status="401", code="UNAUTHORIZED"}'
+        values: "0+40x30"
+      - series: 'taleem_problem_responses_total{status="403", code="FORBIDDEN"}'
+        values: "0+100x30"
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: TaleemAuthFailureSpike
+        exp_alerts:
+          - exp_labels: {severity: warning, service: core-api}
+            exp_annotations:
+              summary: "Authentication failures above 200 in 10 minutes"
+              description: "Rejected tokens or failed sign-ins at an unusual rate: credential stuffing, PIN guessing, a key rotation that dropped the previous kid from the JWKS, or a client sending expired tokens."
+              runbook: "MONITORING_RUNBOOK.md#taleemauthfailurespike"
+
+  - name: auth failures at a normal rate stay quiet
+    interval: 1m
+    input_series:
+      - series: 'taleem_problem_responses_total{status="401", code="UNAUTHORIZED"}'
+        values: "0+5x30"
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: TaleemAuthFailureSpike
+        exp_alerts: []
+
+  - name: rate-limited sign-in spike
+    interval: 1m
+    input_series:
+      - series: 'taleem_problem_responses_total{status="429", code="RATE_LIMITED"}'
+        values: "0+5x20"
+      - series: 'taleem_problem_responses_total{status="429", code="RETAKE_NOT_YET"}'
+        values: "0+50x20"
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: TaleemAuthRateLimitedSpike
+        exp_alerts:
+          - exp_labels: {severity: warning, service: core-api}
+            exp_annotations:
+              summary: "Sign-in rate limits are refusing clients"
+              description: "More than 30 rate-limited credential requests in 10 minutes: a guessing campaign, or many families behind one address if the client-IP header is not configured."
+              runbook: "MONITORING_RUNBOOK.md#taleemauthfailurespike"
+
+  - name: token signing failure pages, a clean signer stays quiet
+    interval: 1m
+    input_series:
+      - series: 'taleem_signer_errors_total{kind="remote"}'
+        values: "0 0 1 1"
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: TaleemTokenSigningFailing
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: TaleemTokenSigningFailing
+        exp_alerts:
+          - exp_labels: {severity: critical, service: core-api}
+            exp_annotations:
+              summary: "Token signing is failing: sign-in and session refresh cannot issue tokens"
+              description: "The KMS-held signing key refused, timed out, or returned a signature that does not verify against the published public key (wrong key, disabled key, revoked permission)."
+              runbook: "MONITORING_RUNBOOK.md#taleemtokensigningfailing"
+
   - name: sync rejection spike
     interval: 1m
     input_series:

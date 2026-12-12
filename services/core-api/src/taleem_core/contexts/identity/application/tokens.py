@@ -17,7 +17,7 @@ from __future__ import annotations
 import time
 from dataclasses import dataclass
 
-from ....auth.jwt_verifier import sign_eddsa, sign_hs256
+from ....auth.jwt_verifier import sign_hs256, sign_jws
 from ....auth.signer import Signer
 
 # A learner token is short-lived: it is the blast radius of a withdrawn consent.
@@ -93,7 +93,7 @@ class TokenIssuer:
             # server reads a reader's cohort from the account.
             claims["cohort"] = cohort
         if self.signer is not None:
-            token = sign_eddsa(claims, self.signer)
+            token = sign_jws(claims, self.signer)
         elif self.hs256_secret:
             # Dev/local only. Unreachable in production: config fails closed without an asymmetric
             # seed, and the verifier refuses HS256 there even if a token were somehow minted.

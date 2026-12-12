@@ -43,6 +43,7 @@ of series stays bounded however many sessions and learners exist. Unrouted reque
 | `taleem_ready` | gauge | `1` when `/health/ready` would return 200 (read at scrape time). |
 | `taleem_rate_limit_store_errors_total{scope}` | counter | The shared PostgreSQL rate limiter failed and fell back to a per-process limit. |
 | `taleem_rate_limited_total{scope}` | counter | Requests refused with 429 by the shared limiter. |
+| `taleem_signer_errors_total{kind}` | counter | The KMS-held token signer failed: `remote` (the KMS refused, timed out or is unreachable) or `invalid_signature` (the KMS returned a signature that does not verify against the published public key). Zero on the `env` seed backend. |
 | `taleem_db_pool_checked_out{pool}` / `taleem_db_pool_capacity{pool}` | gauge | SQLAlchemy pool connections in use vs `size + max_overflow`, per pool (`curriculum`, `learning`, `ops`, `identity`; school shares `identity`). |
 | `taleem_backup_last_success_timestamp_seconds` | gauge (textfile) | Written by [`infra/monitoring/record_backup_success.sh`](infra/monitoring/record_backup_success.sh) after a successful backup. No scheduled backup calls it yet. |
 | `taleem_safeguarding_concerns_unacknowledged{priority}` | gauge | Safeguarding concerns still `open` (no lead has acknowledged), per tier `T1`–`T3`. Read from the database at scrape time, so every instance reports the same value. |
@@ -107,7 +108,7 @@ Only a `system` operator may flip it (deny-by-default PDP). See INCIDENT_RESPONS
 
 | File | Purpose |
 | --- | --- |
-| [`infra/monitoring/alerts.yml`](infra/monitoring/alerts.yml) | Prometheus alerting rules (24 rules in 8 groups). |
+| [`infra/monitoring/alerts.yml`](infra/monitoring/alerts.yml) | Prometheus alerting rules (27 rules in 9 groups). |
 | [`infra/monitoring/alerts_test.yml`](infra/monitoring/alerts_test.yml) | `promtool test rules` cases: each alert fires on a bad synthetic series and stays quiet on a good one. |
 | [`infra/monitoring/prometheus.yml`](infra/monitoring/prometheus.yml) | Template scrape config (job `taleem-core-api`); placeholder targets, no Alertmanager. |
 | [`infra/monitoring/check_rules.sh`](infra/monitoring/check_rules.sh) | Runs `promtool check rules`, `check config` and `test rules` (pinned Prometheus 2.53.2). `make alerts-check`; CI job `Alert rules (promtool)`. |
@@ -129,6 +130,9 @@ baseline exists; the dev-Codespace measurements behind them are in
 | `TaleemKillSwitchEngaged` | critical | `taleem_kill_switch_engaged == 1` |
 | `TaleemConsentRefusalSpike` | warning | > 20 `CONSENT_REQUIRED` responses in 15 min |
 | `TaleemRateLimitStoreErrors` | warning | any shared-limiter store error in 5 min |
+| `TaleemAuthFailureSpike` | warning | > 200 responses with status 401 in 10 min, sustained 5 min |
+| `TaleemAuthRateLimitedSpike` | warning | > 30 `RATE_LIMITED` responses in 10 min |
+| `TaleemTokenSigningFailing` | critical | any KMS token-signing failure in 5 min |
 | `TaleemSyncBatchRejectionSpike` | warning | > 20 sync batches refused or invalid in 15 min |
 | `TaleemSyncConflictRatioHigh` | warning | > 5% of synced deltas conflict for 15 min |
 | `TaleemDbPoolSaturation` | warning | a pool > 80% checked out for 5 min |
@@ -173,8 +177,11 @@ database); do not route traffic to the instance until it reports ready.
 
 **Meaning:** more than 1% (warning) or 5% (critical) of requests end in a server error, unhandled
 exceptions included. **First response:** group recent `"status": 5xx` log lines by `path`; one route
-points to a code or data defect, every route points to the database or a bad deploy. Roll back a
-deploy first; otherwise follow INCIDENT_RESPONSE.md.
+points to a code or data defect, every route points to the database or a bad deploy. An unhandled
+exception answers the client with a generic `INTERNAL_ERROR` problem (no exception text, no stack
+trace) and logs one `unhandled_exception` line with the exception type, the route template and the
+last code locations (`file:line:function`, no values); search by the `traceId` the client quotes.
+Roll back a deploy first; otherwise follow INCIDENT_RESPONSE.md.
 
 ### TaleemLatencyP95OverBudget
 
@@ -214,6 +221,38 @@ limit, so sign-in throttling is weaker across instances (the per-account lockout
 **First response:** check database health and the `identity.rate_limit_bucket` table; log lines
 `rate_limit_store_unavailable` carry the error type. Restore the store; the limiter recovers by
 itself.
+
+### TaleemAuthFailureSpike
+
+Also covers `TaleemAuthRateLimitedSpike`.
+
+**Meaning:** an unusual number of 401 responses (rejected bearer tokens and failed sign-ins share
+one uniform response) or of `RATE_LIMITED` refusals on the public credential routes. Causes, most
+likely first: credential stuffing against guardian accounts, PIN guessing against a family code, a
+client or build sending expired tokens, a signing-key rotation that dropped the previous kid from the
+JWKS too early, or (for 429s) many families behind one address when `TALEEM_CLIENT_IP_HEADER` is not
+set for the edge. **First response:** split by route:
+`sum by (path) (increase(taleem_requests_total{path=~".*(signin|recover|roster|refresh).*"}[10m]))`.
+Check the identity audit trail for `guardian.sign_in_failed`, `learner.sign_in_failed` and lockout
+events, and whether many accounts or one are targeted. If tokens fail right after a key rotation,
+put the previous key back in `TALEEM_KMS_TOKEN_PREVIOUS_KEY_REFS` (or `TALEEM_JWT_VERIFICATION_KEYS`)
+and redeploy (§10). A targeted attack on children's accounts is a child-safety incident:
+INCIDENT_RESPONSE.md. Never raise the rate limits or the lockout threshold to make the alert stop.
+
+### TaleemTokenSigningFailing
+
+**Meaning:** the KMS-held token signing key could not produce a valid signature, so sign-in, session
+refresh and teacher sign-in fail. `kind="remote"`: the KMS refused or is unreachable (key disabled
+or scheduled for deletion, permission removed from the workload identity, regional outage, network
+policy). `kind="invalid_signature"`: the KMS answered with a signature that does not verify against
+the public key read at boot, meaning the key reference now points at a different key (an AWS alias
+re-pointed, a Cloud KMS version disabled and another used) or the response was tampered with.
+**First response:** check the KMS key's state and the workload's permission on it in the provider
+console or audit log (every `Sign` call is logged there). Do not switch production to the `env` seed
+backend to restore sign-in: production refuses it, and a seed in an environment variable is the
+exposure FD-14 removes. For `invalid_signature`, treat it as a possible key compromise
+(INCIDENT_RESPONSE.md) until the cause is known. Learners already signed in keep working until their
+access tokens expire.
 
 ### TaleemSyncBatchRejectionSpike
 
@@ -367,3 +406,33 @@ adapter raises `ProviderResponseError` and the child gets the authored explanati
 **Suspected leak:** do steps 1–3 at once, then disable the old key without waiting for step 4.
 Children see only the authored explanation while instances restart. If the new key cannot be
 created quickly, turn off the `ai_teacher.generative_rephrase` flag first; that stops every call.
+
+---
+
+## 10. Rotating the token signing key (KMS backends)
+
+Applies once FD-14 names a KMS and production runs `TALEEM_SIGNER_BACKEND=aws-kms` or `gcp-kms`.
+Configuration, permissions and secret injection are in
+[docs/03-security-privacy/SECRETS_AND_SIGNING_KEYS.md](docs/03-security-privacy/SECRETS_AND_SIGNING_KEYS.md).
+Rotation is an overlap, never a flag day: verifiers accept the previous key until every token it
+signed has expired.
+
+1. **Create the new key version** (AWS: a new asymmetric key; Cloud KMS: a new version of the same
+   key) with the same algorithm and the same least-privilege grant to the Core API identity.
+2. **Deploy with both keys:** `TALEEM_KMS_TOKEN_KEY_REF` = the new key, and the old one added to
+   `TALEEM_KMS_TOKEN_PREVIOUS_KEY_REFS` (`kid=ref`, using the kid the old key was published under;
+   leave the kid out if it was the thumbprint). New tokens carry the new kid; old tokens still verify.
+3. **Verify:** `GET /.well-known/jwks.json` lists both kids; sign-in works; `TaleemTokenSigningFailing`
+   and `TaleemAuthFailureSpike` stay quiet.
+4. **After the longest token lifetime has passed** (access-token TTL in
+   `identity/application/tokens.py`), remove the old key from `TALEEM_KMS_TOKEN_PREVIOUS_KEY_REFS`
+   and redeploy, then disable the old key version in the KMS. Schedule destruction per the key
+   inventory that FD-14 approval must include.
+
+**Suspected compromise of a signing key:** skip the overlap. Deploy with the new key and *without*
+the old one, then disable the old key at once. Every session signed by the old key is rejected and
+children sign in again; that is the intended cost. Record it as an S1 incident (INCIDENT_RESPONSE.md).
+
+The offline-package signing key (`TALEEM_OFFLINE_SIGNING_SEED`) is still a seed injected as a secret
+file; moving it to a KMS needs a client-side key-set change in the offline module and is listed as
+open in the threat model.

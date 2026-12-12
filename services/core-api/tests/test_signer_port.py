@@ -199,7 +199,9 @@ def test_a_malformed_remote_signature_is_refused(returned: bytes) -> None:
 @pytest.mark.parametrize(
     ("kwargs", "match"),
     [
-        ({"algorithm": "ES256"}, "EdDSA only"),
+        ({"algorithm": "RS256"}, "EdDSA and ES256 only"),
+        # ES256 is accepted for KMS-held keys (test_kms_providers.py), but only with a P-256 key.
+        ({"algorithm": "ES256"}, "P-256 public key"),
         ({"kid": ""}, "key id"),
         ({"key_ref": ""}, "key reference"),
         ({"public_key": b"\x01" * 31}, "32 bytes"),

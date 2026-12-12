@@ -14,6 +14,7 @@
 #   taleem_kill_switch_engaged / _blocked_total gauge per scrape / counter (main.py)
 #   taleem_ready                                readiness gauge per scrape (main.py)
 #   taleem_rate_limit_store_errors_total{scope} shared limiter fell back (identity/adapters/rate_limit.py)
+#   taleem_signer_errors_total{kind}            KMS-held token signer failed (auth/signer.py KmsSigner)
 #   taleem_db_pool_checked_out / _capacity      SQLAlchemy pool gauges per scrape {pool}
 #   taleem_backup_last_success_timestamp_seconds  textfile metric, infra/monitoring/record_backup_success.sh
 #   taleem_safeguarding_concerns_unacknowledged{priority}  gauge per scrape, read from the DB (main.py)
@@ -167,6 +168,45 @@ groups:
           summary: "Shared rate-limit store failing for {{ $labels.scope }}"
           description: "The PostgreSQL limiter errored and fell back to a per-process limit: sign-in throttling is weaker across instances."
           runbook: "MONITORING_RUNBOOK.md#taleemratelimitstoreerrors"
+
+  # Authentication (docs/03-security-privacy/THREAT_MODEL_2026-12.md, T-AUTH). A 401 is every
+  # rejected bearer token and every failed sign-in (one uniform, non-enumerating response); a 429
+  # RATE_LIMITED is the per-client limiter on the public credential routes. Thresholds are proposals
+  # to tune against a real baseline; a pilot cohort of 20-30 children produces a handful per hour.
+  - name: taleem-auth
+    rules:
+      - alert: TaleemAuthFailureSpike
+        expr: sum(increase(taleem_problem_responses_total{status="401"}[10m])) > 200
+        for: 5m
+        labels:
+          severity: warning
+          service: core-api
+        annotations:
+          summary: "Authentication failures above 200 in 10 minutes"
+          description: "Rejected tokens or failed sign-ins at an unusual rate: credential stuffing, PIN guessing, a key rotation that dropped the previous kid from the JWKS, or a client sending expired tokens."
+          runbook: "MONITORING_RUNBOOK.md#taleemauthfailurespike"
+
+      - alert: TaleemAuthRateLimitedSpike
+        expr: sum(increase(taleem_problem_responses_total{code="RATE_LIMITED"}[10m])) > 30
+        for: 0m
+        labels:
+          severity: warning
+          service: core-api
+        annotations:
+          summary: "Sign-in rate limits are refusing clients"
+          description: "More than 30 rate-limited credential requests in 10 minutes: a guessing campaign, or many families behind one address if the client-IP header is not configured."
+          runbook: "MONITORING_RUNBOOK.md#taleemauthfailurespike"
+
+      - alert: TaleemTokenSigningFailing
+        expr: sum(increase(taleem_signer_errors_total[5m])) > 0
+        for: 0m
+        labels:
+          severity: critical
+          service: core-api
+        annotations:
+          summary: "Token signing is failing: sign-in and session refresh cannot issue tokens"
+          description: "The KMS-held signing key refused, timed out, or returned a signature that does not verify against the published public key (wrong key, disabled key, revoked permission)."
+          runbook: "MONITORING_RUNBOOK.md#taleemtokensigningfailing"
 
   - name: taleem-sync
     rules:

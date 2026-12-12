@@ -50,6 +50,11 @@ a child.
 3. **Notify:** DPO + safeguarding lead; follow the breach process (residency/PDPB obligations, M-Gov).
 4. **Remediate:** fix + verify; if a learner is de-enrolled, the **purge** clears on-device C2 at next
    connect (6.2C-1).
+5. **Signing-key compromise** (a token or package signing key may be known to someone else, or
+   `TaleemTokenSigningFailing` fires with `kind="invalid_signature"`): S1. Rotate without overlap
+   and disable the old key at once, per
+   [MONITORING_RUNBOOK.md §10](MONITORING_RUNBOOK.md#10-rotating-the-token-signing-key-kms-backends);
+   every session signed by the old key ends and children sign in again.
 
 ## 4. S1 — Content safety
 

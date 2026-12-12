@@ -17,10 +17,13 @@ from __future__ import annotations
 import contextlib
 import os
 import time
+import traceback
 from collections.abc import Iterator
 from typing import Any
 
 from fastapi import Depends, FastAPI, Request
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, PlainTextResponse
 from pydantic import BaseModel, ConfigDict, Field
@@ -1223,11 +1226,33 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             response = JSONResponse(
                 status_code=problem.status, content=problem.to_dict(str(request.url.path))
             )
-        except Exception:
-            # An unhandled error becomes a 500 further out (ServerErrorMiddleware). Count it here,
-            # or the 5xx golden signal — and the alert on it — would miss exactly these.
+        except Exception as exc:
+            # Count it here, or the 5xx golden signal — and the alert on it — would miss exactly
+            # these. Then answer with a generic Problem that carries the hardening headers and the
+            # correlation id but never the exception text or a stack trace (13-security-model §4):
+            # the server log gets the exception type and code locations (no values, so no PII).
             _record_request(request, start, status=500)
-            raise
+            log.error(
+                "unhandled_exception",
+                error=type(exc).__name__,
+                path=obs.route_label(request.scope),
+                frames=[
+                    f"{os.path.basename(f.filename)}:{f.lineno}:{f.name}"
+                    for f in traceback.extract_tb(exc.__traceback__)[-8:]
+                ],
+            )
+            response = JSONResponse(
+                status_code=500,
+                content=Problem(
+                    500,
+                    "INTERNAL_ERROR",
+                    "Internal server error",
+                    "an unexpected error occurred; quote the traceId when reporting it",
+                ).to_dict(str(request.url.path)),
+            )
+            response.headers["x-correlation-id"] = cid
+            apply_security_headers(response.headers)
+            return response
         duration_ms = _record_request(request, start, status=response.status_code)
         response.headers["x-correlation-id"] = cid
         apply_security_headers(response.headers)
@@ -1260,6 +1285,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         elif status >= 400:
             registry().inc("taleem_errors_total", kind="client")
         return duration_ms
+
+    @app.exception_handler(RequestValidationError)
+    async def validation_handler(request: Request, exc: RequestValidationError) -> JSONResponse:
+        # FastAPI's default 422 body echoes each rejected value back ("input"): a mistyped PIN,
+        # passphrase or recovery code would be reflected into the response, client logs and any
+        # proxy that records bodies. Keep the shape and the location/message; drop the value.
+        errors = [
+            {k: v for k, v in error.items() if k not in {"input", "url", "ctx"}}
+            for error in exc.errors()
+        ]
+        return JSONResponse(status_code=422, content={"detail": jsonable_encoder(errors)})
 
     @app.exception_handler(Problem)
     async def problem_handler(request: Request, exc: Problem) -> JSONResponse:

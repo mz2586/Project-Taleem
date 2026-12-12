@@ -10,6 +10,11 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass, field
 from enum import StrEnum
+from urllib.parse import parse_qs, urlsplit
+
+# Development default kid for the seed-held token key. A KMS-held key left on this default is
+# published under its RFC 7638 thumbprint instead (auth/setup.py), so each key version differs.
+DEFAULT_JWT_SIGNING_KID = "taleem-ed25519-1"
 
 
 class Environment(StrEnum):
@@ -21,6 +26,38 @@ class Environment(StrEnum):
 
 def _get(name: str, default: str) -> str:
     return os.environ.get(name, default)
+
+
+class SecretFileError(RuntimeError):
+    """A ``*_FILE`` secret reference is set but cannot be used (fail closed)."""
+
+
+# Settings that carry secret material. Each may be injected as ``NAME_FILE=/path`` instead of a
+# plaintext environment value: the platform secret store mounts the secret as a file (Kubernetes /
+# Docker secrets, a Cloud Run secret volume, an ECS / Container Apps secret mount). See
+# docs/03-security-privacy/SECRETS_AND_SIGNING_KEYS.md.
+SECRET_SETTINGS: tuple[str, ...] = (
+    "TALEEM_JWT_SIGNING_SEED",
+    "TALEEM_OFFLINE_SIGNING_SEED",
+    "TALEEM_DATABASE_URL",
+    "TALEEM_AI_ANTHROPIC_API_KEY",
+    "TALEEM_JWT_DEV_SECRET",
+)
+
+
+def _get_secret(name: str, default: str) -> str:
+    """A secret setting: ``NAME_FILE`` (file contents, trailing newline stripped) if set, else
+    ``NAME``, else ``default``. Setting both is ambiguous and refused."""
+    path = os.environ.get(f"{name}_FILE", "").strip()
+    if not path:
+        return os.environ.get(name, default)
+    if name in os.environ:
+        raise SecretFileError(f"both {name} and {name}_FILE are set; set exactly one")
+    try:
+        with open(path, encoding="utf-8") as handle:
+            return handle.read().rstrip("\r\n")
+    except OSError as exc:
+        raise SecretFileError(f"{name}_FILE is set but unreadable ({type(exc).__name__})") from None
 
 
 def _get_bool(name: str, default: bool) -> bool:
@@ -57,35 +94,52 @@ class Settings:
     # Auth (dev/test only): HS256 verification secret — a placeholder for the walking skeleton.
     # Rejected in production, which is asymmetric-only (below).
     jwt_dev_secret: str = field(
-        default_factory=lambda: _get("TALEEM_JWT_DEV_SECRET", "dev-only-not-secret")
+        default_factory=lambda: _get_secret("TALEEM_JWT_DEV_SECRET", "dev-only-not-secret"),
+        repr=False,
     )
     # Auth (production): asymmetric token signing/verification — Ed25519/EdDSA, rotating JWKS keys
     # (FD-14, docs/03 §11 §7, §13). The signing seed is a 32-byte Ed25519 seed as hex; the Identity
     # node holds it and issues tokens, resource servers hold only the derived public key. Empty in
     # dev (HS256 path). ``TALEEM_JWT_VERIFICATION_KEYS`` = extra "kid:hexpub,.." public keys held
     # during a rotation overlap. iss/aud bind tokens to this issuer + audience.
-    jwt_signing_seed_hex: str = field(default_factory=lambda: _get("TALEEM_JWT_SIGNING_SEED", ""))
+    jwt_signing_seed_hex: str = field(
+        default_factory=lambda: _get_secret("TALEEM_JWT_SIGNING_SEED", ""), repr=False
+    )
     jwt_signing_kid: str = field(
-        default_factory=lambda: _get("TALEEM_JWT_SIGNING_KID", "taleem-ed25519-1")
+        default_factory=lambda: _get("TALEEM_JWT_SIGNING_KID", DEFAULT_JWT_SIGNING_KID)
     )
     jwt_verification_keys_csv: str = field(
         default_factory=lambda: _get("TALEEM_JWT_VERIFICATION_KEYS", "")
     )
-    # Signer port backend (FD-14): "env" signs with TALEEM_JWT_SIGNING_SEED held in memory (the
-    # only backend that can be built today); "kms" needs a key reference, its public key, and a
-    # provider adapter that does not exist until FD-14 is decided, so it fails closed at startup.
+    # Signer port backend (FD-14): "env" signs with TALEEM_JWT_SIGNING_SEED held in memory
+    # (development, test, synthetic pilot); "aws-kms" / "gcp-kms" sign inside that KMS through the
+    # adapters in auth/kms_providers.py (key reference = key ARN / CryptoKeyVersion name; public key
+    # read from the KMS at startup and, if TALEEM_KMS_TOKEN_PUBLIC_KEY is set, pinned to it);
+    # "kms" is the generic port for an injected remote signer and fails closed without one. Which
+    # KMS production uses is the open FD-14 / FD-02 decision.
     signer_backend: str = field(default_factory=lambda: _get("TALEEM_SIGNER_BACKEND", "env"))
     kms_token_key_ref: str = field(default_factory=lambda: _get("TALEEM_KMS_TOKEN_KEY_REF", ""))
     kms_token_public_key_hex: str = field(
         default_factory=lambda: _get("TALEEM_KMS_TOKEN_PUBLIC_KEY", "")
     )
+    # Rotation overlap for KMS-held keys: "[kid=]key_ref,..." of previous signing keys whose public
+    # halves stay in the JWKS (and verify) until their last token expires. A kid left out is the
+    # key's RFC 7638 thumbprint — the same default the active KMS key uses.
+    kms_token_previous_key_refs: str = field(
+        default_factory=lambda: _get("TALEEM_KMS_TOKEN_PREVIOUS_KEY_REFS", "")
+    )
+    # Region for the AWS KMS client (blank => the SDK's default chain). Google Cloud KMS takes its
+    # location from the key name. Credentials are never settings: the host's workload identity.
+    kms_region: str = field(default_factory=lambda: _get("TALEEM_KMS_REGION", ""))
     jwt_issuer: str = field(default_factory=lambda: _get("TALEEM_JWT_ISSUER", "taleem-identity"))
     jwt_audience: str = field(
         default_factory=lambda: _get("TALEEM_JWT_AUDIENCE", "taleem-core-api")
     )
     # Database URL for the SQL persistence adapters. Empty => in-memory SQLite (governance-safe
     # local/dev default). Production MUST set a real PostgreSQL URL (enforced in load_settings).
-    database_url: str = field(default_factory=lambda: _get("TALEEM_DATABASE_URL", ""))
+    database_url: str = field(
+        default_factory=lambda: _get_secret("TALEEM_DATABASE_URL", ""), repr=False
+    )
     request_timeout_ms: int = field(
         default_factory=lambda: _get_int("TALEEM_REQUEST_TIMEOUT_MS", 30000)
     )
@@ -93,7 +147,10 @@ class Settings:
     # a fixed, well-known seed for local/dev; production MUST supply a real seed (ideally KMS-held,
     # FD-14) via env. The private seed never leaves the server; clients hold only the public key.
     offline_signing_seed_hex: str = field(
-        default_factory=lambda: _get("TALEEM_OFFLINE_SIGNING_SEED", DEFAULT_OFFLINE_SIGNING_SEED)
+        default_factory=lambda: _get_secret(
+            "TALEEM_OFFLINE_SIGNING_SEED", DEFAULT_OFFLINE_SIGNING_SEED
+        ),
+        repr=False,
     )
     offline_signing_key_id: str = field(
         default_factory=lambda: _get("TALEEM_OFFLINE_SIGNING_KEY_ID", "dev-ed25519-1")
@@ -135,7 +192,7 @@ class Settings:
     # founder records the six FD-03 approvals (docs/decisions/FD-03-ai-provider-residency.md).
     # A dedicated key variable: the SDK's ANTHROPIC_API_KEY / profile discovery is never used.
     ai_anthropic_api_key: str = field(
-        default_factory=lambda: _get("TALEEM_AI_ANTHROPIC_API_KEY", ""), repr=False
+        default_factory=lambda: _get_secret("TALEEM_AI_ANTHROPIC_API_KEY", ""), repr=False
     )
     ai_inference_geo: str = field(default_factory=lambda: _get("TALEEM_AI_INFERENCE_GEO", ""))
     ai_zdr_confirmed: str = field(default_factory=lambda: _get("TALEEM_AI_ZDR_CONFIRMED", ""))
@@ -195,8 +252,58 @@ DEFAULT_JWT_DEV_SECRET = "dev-only-not-secret"  # noqa: S105 (sentinel default, 
 DEFAULT_OFFLINE_SIGNING_SEED = "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
 
 
+KMS_PROVIDER_BACKENDS = ("aws-kms", "gcp-kms")
+
+# Secret values that exist in this repository (compose files, examples, tests) or are the usual
+# placeholder words. A production secret equal to one of them is not a secret. Compared
+# case-insensitively.
+KNOWN_PLAINTEXT_DEFAULTS: frozenset[str] = frozenset(
+    {
+        DEFAULT_JWT_DEV_SECRET,
+        "local-dev-only",  # docker-compose.yml PostgreSQL password
+        "changeme",
+        "change-me",
+        "password",
+        "postgres",
+        "secret",
+        "example",
+        "test",
+    }
+)
+
+
 class InsecureConfigurationError(RuntimeError):
     """Raised when production would boot with an insecure default (fail closed)."""
+
+
+def _plaintext_default_problems(settings: Settings) -> list[str]:
+    """Production refuses secrets that are repository defaults or placeholders, and a database
+    connection that explicitly disables TLS."""
+    problems: list[str] = []
+    try:
+        parts = urlsplit(settings.database_url.strip())
+        password = parts.password or ""
+        query = parse_qs(parts.query)
+    except ValueError:
+        password, query = "", {}
+    if password and password.lower() in KNOWN_PLAINTEXT_DEFAULTS:
+        problems.append(
+            "TALEEM_DATABASE_URL uses a development/placeholder password (inject the real one "
+            "from the platform secret store, e.g. TALEEM_DATABASE_URL_FILE)"
+        )
+    if any(mode.lower() in {"disable", "allow"} for mode in query.get("sslmode", [])):
+        problems.append(
+            "TALEEM_DATABASE_URL sets sslmode=disable/allow (plaintext database traffic)"
+        )
+    api_key = settings.ai_anthropic_api_key.strip()
+    if api_key and api_key.lower() in KNOWN_PLAINTEXT_DEFAULTS:
+        problems.append("TALEEM_AI_ANTHROPIC_API_KEY is a placeholder value")
+    for origin in settings.cors_allowed_origins():
+        if "*" in origin or not origin.startswith("https://"):
+            problems.append(
+                f"TALEEM_CORS_ALLOWED_ORIGINS entry {origin!r} is not an exact https:// origin"
+            )
+    return problems
 
 
 def _assert_production_safe(settings: Settings) -> None:
@@ -206,10 +313,10 @@ def _assert_production_safe(settings: Settings) -> None:
     problems: list[str] = []
     # Production is asymmetric-only (FD-14): require a real Ed25519 signing seed; the HS256 dev path
     # is not used in production, so a lingering default dev secret is not itself the gate.
-    backend = settings.signer_backend.strip().lower() or "env"
+    backend = settings.signer_backend.strip().lower().replace("_", "-") or "env"
     if backend == "kms":
         # The key never leaves the KMS, so there is no seed to check. Startup still fails closed in
-        # build_auth_context until a provider adapter exists (FD-14).
+        # build_auth_context unless a remote signer is injected.
         if not settings.kms_token_key_ref.strip() or not settings.kms_token_public_key_hex.strip():
             problems.append(
                 "TALEEM_SIGNER_BACKEND=kms needs TALEEM_KMS_TOKEN_KEY_REF and "
@@ -219,6 +326,26 @@ def _assert_production_safe(settings: Settings) -> None:
             problems.append(
                 "TALEEM_JWT_SIGNING_SEED must be unset when tokens are signed by a KMS key"
             )
+    elif backend in KMS_PROVIDER_BACKENDS:
+        # The public key is read from the KMS at startup (auth/kms_providers.py); a key that cannot
+        # be read, or that has the wrong type, stops the boot there.
+        if not settings.kms_token_key_ref.strip():
+            problems.append(f"TALEEM_SIGNER_BACKEND={backend} needs TALEEM_KMS_TOKEN_KEY_REF")
+        if settings.has_asymmetric_signing:
+            problems.append(
+                "TALEEM_JWT_SIGNING_SEED must be unset when tokens are signed by a KMS key"
+            )
+        pin = settings.kms_token_public_key_hex.strip()
+        if pin:
+            try:
+                pin_len = len(bytes.fromhex(pin))
+            except ValueError:
+                pin_len = 0
+            if pin_len not in (32, 65):
+                problems.append(
+                    "TALEEM_KMS_TOKEN_PUBLIC_KEY must be a hex Ed25519 (32-byte) or P-256 "
+                    "(65-byte uncompressed) public key"
+                )
     elif backend != "env":
         problems.append(f"TALEEM_SIGNER_BACKEND={settings.signer_backend!r} is not a known backend")
     elif not settings.has_asymmetric_signing:
@@ -243,6 +370,7 @@ def _assert_production_safe(settings: Settings) -> None:
         problems.append(
             "TALEEM_DATABASE_URL is unset (production must use PostgreSQL, not in-memory)"
         )
+    problems.extend(_plaintext_default_problems(settings))
     if settings.kdf_iterations < MIN_KDF_ITERATIONS:
         problems.append(
             f"TALEEM_KDF_ITERATIONS is {settings.kdf_iterations}, below the minimum "

@@ -1,4 +1,4 @@
-"""JWT verification seam (pure-stdlib) — HS256 (dev) and EdDSA/Ed25519 (production).
+"""JWT verification seam (pure-stdlib) — HS256 (dev), EdDSA/Ed25519 and ES256/P-256 (production).
 
 Services are resource servers: verify a bearer token, then delegate the *authorization* decision to
 the PDP (docs/03 §11–§12). Production signs tokens **asymmetrically** with rotating JWKS keys
@@ -18,13 +18,15 @@ import time
 from dataclasses import dataclass
 from typing import Any
 
-from ..platform import ed25519
 from ..platform.errors import unauthorized
 from .keys import KeySet, SigningKey
 from .signer import EnvSeedSigner, Signer
 
 ALG_HS256 = "HS256"
 ALG_EDDSA = "EdDSA"
+# ES256 (P-256) is accepted for KMS-held signing keys (FD-14): every KMS offers P-256, while Ed25519
+# support varies by provider. Verified only against a key whose own algorithm is ES256.
+ALG_ES256 = "ES256"
 
 
 def _b64url_decode(segment: str) -> bytes:
@@ -162,6 +164,59 @@ def sign_eddsa(claims: dict[str, object], signer: Signer | SigningKey) -> str:
     return f"{h}.{p}.{_b64url_encode(sig)}"
 
 
+def sign_jws(claims: dict[str, object], signer: Signer) -> str:
+    """Mint an asymmetric token (``EdDSA`` or ``ES256``) through the signer port (FD-14).
+
+    The header ``alg`` is the signer's algorithm, so a KMS-held P-256 key and the Ed25519 seed
+    signer issue through the same call. ``EdDSA`` output is byte-identical to ``sign_eddsa``.
+    """
+    if signer.algorithm not in (ALG_EDDSA, ALG_ES256):
+        raise ValueError(f"unsupported token signing algorithm {signer.algorithm!r}")
+    header = {"alg": signer.algorithm, "typ": "JWT", "kid": signer.kid}
+    h = _b64url_encode(json.dumps(header, separators=(",", ":")).encode())
+    p = _b64url_encode(json.dumps(claims, separators=(",", ":")).encode())
+    signing_input = f"{h}.{p}".encode()
+    sig = signer.sign(signing_input)
+    return f"{h}.{p}.{_b64url_encode(sig)}"
+
+
+def _verify_asymmetric(
+    token: str,
+    keyset: KeySet,
+    alg: str,
+    *,
+    now: int | None,
+    issuer: str | None,
+    audience: str | None,
+) -> Claims:
+    """Verify an asymmetric signature against the kid-addressed key set + registered claims.
+
+    The key named by ``kid`` must be a key *of the header's algorithm*: an ES256 header can never be
+    checked against an Ed25519 key or the reverse (algorithm confusion, RFC 8725 §2.1).
+    """
+    h, p, s = _split(token)
+    header = _decode_json_segment(h, "header")
+    if header.get("alg") != alg:
+        raise unauthorized("Unexpected token algorithm")
+    kid = header.get("kid")
+    if not isinstance(kid, str) or not kid:
+        raise unauthorized("Missing key id")
+    key = keyset.by_kid(kid)
+    if key is None:
+        raise unauthorized("Unknown signing key")
+    if key.alg != alg:
+        raise unauthorized("Unexpected token algorithm")
+    try:
+        signature = _b64url_decode(s)
+    except (ValueError, binascii.Error):
+        raise unauthorized("Malformed signature") from None
+    signing_input = f"{h}.{p}".encode()
+    if not key.verify(signature, signing_input):
+        raise unauthorized("Bad signature")
+    payload = _decode_json_segment(p, "claims")
+    return _validate_and_build(payload, now, issuer=issuer, audience=audience)
+
+
 def verify_eddsa(
     token: str,
     keyset: KeySet,
@@ -171,25 +226,19 @@ def verify_eddsa(
     audience: str | None = None,
 ) -> Claims:
     """Verify an EdDSA signature against the kid-addressed public key set + registered claims."""
-    h, p, s = _split(token)
-    header = _decode_json_segment(h, "header")
-    if header.get("alg") != ALG_EDDSA:
-        raise unauthorized("Unexpected token algorithm")
-    kid = header.get("kid")
-    if not isinstance(kid, str) or not kid:
-        raise unauthorized("Missing key id")
-    key = keyset.by_kid(kid)
-    if key is None:
-        raise unauthorized("Unknown signing key")
-    try:
-        signature = _b64url_decode(s)
-    except (ValueError, binascii.Error):
-        raise unauthorized("Malformed signature") from None
-    signing_input = f"{h}.{p}".encode()
-    if not ed25519.verify(signature, signing_input, key.public_key):
-        raise unauthorized("Bad signature")
-    payload = _decode_json_segment(p, "claims")
-    return _validate_and_build(payload, now, issuer=issuer, audience=audience)
+    return _verify_asymmetric(token, keyset, ALG_EDDSA, now=now, issuer=issuer, audience=audience)
+
+
+def verify_es256(
+    token: str,
+    keyset: KeySet,
+    *,
+    now: int | None = None,
+    issuer: str | None = None,
+    audience: str | None = None,
+) -> Claims:
+    """Verify an ES256 (P-256, KMS-held key) signature against the key set + registered claims."""
+    return _verify_asymmetric(token, keyset, ALG_ES256, now=now, issuer=issuer, audience=audience)
 
 
 # --------------------------------------------------------------------------- unified verifier
@@ -219,6 +268,10 @@ class TokenVerifier:
         alg = header.get("alg")
         if alg == ALG_EDDSA and self.keyset is not None:
             return verify_eddsa(
+                token, self.keyset, now=now, issuer=self.issuer, audience=self.audience
+            )
+        if alg == ALG_ES256 and self.keyset is not None:
+            return verify_es256(
                 token, self.keyset, now=now, issuer=self.issuer, audience=self.audience
             )
         if alg == ALG_HS256 and self.allow_hs256 and self.hs256_secret is not None:

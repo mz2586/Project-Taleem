@@ -66,8 +66,23 @@ backup-drill: ## Backup + restore drill (pg_dump -> scratch DB -> verify counts 
 
 .PHONY: audit
 audit: ## Dependency vulnerability scan: pip-audit (core-api lock) + npm audit (web, prod deps, high+)
-	python3 -m pip_audit --strict -r $(CORE)/requirements.lock
-	cd $(WEB) && npm audit --omit=dev --audit-level=high
+	./scripts/security/dependency_audit.sh
+
+.PHONY: security-tests
+security-tests: ## Security hardening checks: headers, CORS, auth rate limits, errors, KMS signer, config
+	cd $(CORE) && . .venv/bin/activate && pytest -q -o addopts= -p no:cacheprovider \
+	 tests/test_security_hardening.py tests/test_kms_providers.py tests/test_signer_port.py \
+	 tests/test_secrets_config.py tests/test_auth_asymmetric.py tests/test_security_headers.py \
+	 tests/test_cors.py
+
+.PHONY: security
+security: security-tests audit ## Security gate: hardening tests + dependency audit (audit needs network)
+	@echo "Security checks passed."
+
+.PHONY: infra-check
+infra-check: ## terraform fmt -check + validate (no provider, no backend) + alert rules
+	cd infra/terraform && terraform fmt -check -recursive && terraform init -backend=false -input=false >/dev/null && terraform validate
+	./infra/monitoring/check_rules.sh
 
 .PHONY: a11y
 a11y: ## Automated WCAG 2.2 A/AA scan (axe + Playwright) of every web route, ur + en, real API sign-in

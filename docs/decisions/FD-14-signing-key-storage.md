@@ -25,6 +25,15 @@ signature over bytes and never touch key material. The environment-seed signer r
 development and test implementation. A KMS-backed signer can then be added without touching any
 caller. No production key is generated or deployed by engineering under an unapproved arrangement.
 
+**Engineering status (2026-12-12):** adapters for AWS KMS and Google Cloud KMS exist behind the
+port (`auth/kms_providers.py`, selected by `TALEEM_SIGNER_BACKEND=aws-kms|gcp-kms`, tested with
+fake clients only). The verifier now accepts ES256 (P-256) as well as Ed25519, so the algorithm no
+longer constrains the choice. Rotation publishes current and previous keys in the JWKS. The
+Terraform `security` module refuses a seed-held signer in production. Approving this decision now
+means choosing the provider and region and creating the key; see
+[SECRETS_AND_SIGNING_KEYS.md](../03-security-privacy/SECRETS_AND_SIGNING_KEYS.md). Offline-package
+signing still needs an Ed25519-capable KMS or a client change.
+
 ## Options
 
 | | (a) Cloud KMS asymmetric signing (key never leaves KMS) | (b) Dedicated / cloud HSM | (c) Platform-managed signing service on the hosting provider | (d) Secrets manager holding the seed (status quo, hardened) |
