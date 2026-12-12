@@ -31,7 +31,8 @@ if [ -f "$CORE/.venv/bin/activate" ]; then
   # shellcheck disable=SC1091
   . "$CORE/.venv/bin/activate"
 fi
-export PYTHONPATH="$CORE/src${PYTHONPATH:+:$PYTHONPATH}"
+# E2E_CORE_SRC lets a run target another checkout's backend source (default: this worktree).
+export PYTHONPATH="${E2E_CORE_SRC:-$CORE/src}${PYTHONPATH:+:$PYTHONPATH}"
 
 rm -f "$DB_FILE" "$DB_FILE-journal" "$DB_FILE-wal" "$DB_FILE-shm"
 export TALEEM_ENV=local

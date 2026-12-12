@@ -68,10 +68,12 @@ ESLint (jsx-a11y strict) runs in `make web-test` and in the release workflow's w
 | Spec | Flow |
 | --- | --- |
 | `guardian.e2e.ts` | Guardian sign-in; enrol a synthetic child and give consent; read the demo learner's progress |
-| `learner.e2e.ts` | Family code + PIN sign-in; a chosen lesson with the deterministic AI Teacher ("explain another way", "ask your teacher"); homework submit with the contact-details redaction note; the unit check that lesson opens |
+| `learner.e2e.ts` | Family code + PIN sign-in; the examinations overview (internal, online only, closed until practice is done); a chosen lesson with the deterministic AI Teacher ("explain another way", "ask your teacher"); homework submit with the contact-details redaction note; the unit check that lesson opens; the math end-of-grade examination it opens |
+| `offline-packages.e2e.ts` | Save a whole grade-4 subject to the phone (signed package, verified in the browser), survive a reload, remove it |
+| `placement.e2e.ts` | Grade placement ("Find your level"): choose who is answering, answer every subject's adaptive run, see a starting point per subject |
 | `studio.e2e.ts` | Author creates a draft through the form (and sees it is not yet submittable); submits a complete draft; a different person (subject expert) approves the stage |
 | `safeguarding.e2e.ts` | A child uses "Tell a grown-up"; a non-lead staff account is refused the queue; the safeguarding lead sees the concern |
-| `pending.e2e.ts` | `test.fixme` placeholders (placement, offline packages, report cards) for pages still being built |
+| `pending.e2e.ts` | `test.fixme` placeholders (report cards, offline play + sync) for flows not yet covered |
 
 Selectors are roles, labels and the app's own i18n strings (`t()` from `lib/i18n`), so copy
 changes do not break the suite and a removed message key fails `tsc`. Specs are `*.e2e.ts`, so the
@@ -80,7 +82,7 @@ vitest unit suite never collects them.
 The same journey runs **without a browser** in the normal pytest gate:
 `services/core-api/tests/test_e2e_journey.py` (`TestClient` over the composed app).
 
-When a new page lands (placement, offline packages, report cards), replace its `test.fixme` in
+When a pending flow is signed off (report cards, offline play), replace its `test.fixme` in
 `pending.e2e.ts` with a real spec in the same PR.
 
 ## 4. Releasing
@@ -139,6 +141,9 @@ npm run e2e:report                    # open the last HTML report
 
 Ports default to API `8780` and web `3280`; override with `E2E_API_PORT` / `E2E_WEB_PORT`. The
 SQLite file defaults to `$TMPDIR/taleem-e2e.sqlite` (`E2E_DB_FILE`) and is re-created every run.
+`E2E_CORE_SRC` points the API at another checkout's `services/core-api/src` (default: this one).
+Output (traces, screenshots, the HTML report) goes to `apps/web/.e2e-output/` (`E2E_OUT`), which
+is git-ignored.
 
 The migration round trip against a local PostgreSQL (a disposable database only):
 

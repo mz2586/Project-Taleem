@@ -1,5 +1,6 @@
 // Learner ("Demo Learner", synthetic): family code + PIN sign-in, a lesson with the deterministic
-// AI Teacher, homework (contact-details redaction note), and a unit check. One page for the whole
+// AI Teacher, homework (contact-details redaction note), a unit check and the end-of-grade math
+// examination (gated until every math lesson's practice is done). One page for the whole
 // describe: the child signs in once, like a child does.
 //
 // Seeded state (tools/demo_cohort.py): every math lesson but MATH-G4-GE-01 is complete, so finishing
@@ -20,6 +21,11 @@ interface Path {
 }
 
 let page: Page;
+
+/** The math card on /student/exams (subject titles are server text; the key is "math"). */
+function mathExamCard() {
+  return page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: /^math$/i, level: 3 }) });
+}
 
 async function mathCheckOpen(): Promise<boolean> {
   const session = await readSession(page);
@@ -44,6 +50,17 @@ test.describe("learner", () => {
     await signInLearner(page, familyCode);
     await expect(page.getByRole("link", { name: t("student.today.start"), exact: true })).toBeVisible();
     expect(await mathCheckOpen(), "seeded state: the math unit check is not open yet").toBe(false);
+  });
+
+  test("sees its examinations: internal, online only, closed until practice is done", async () => {
+    await page.goto("/student/exams");
+    await expect(page.getByText(t("examination.claim")).first()).toBeVisible();
+    await expect(page.getByText(t("examination.onlineOnly")).first()).toBeVisible();
+    const math = mathExamCard();
+    await expect(math).toBeVisible();
+    await expect(math).toHaveAttribute("data-status", "not_ready");
+    await expect(math.getByText(t("examination.status.not_ready"))).toBeVisible();
+    await expect(math.getByRole("link")).toHaveCount(0);
   });
 
   test("learns a chosen lesson with the deterministic AI Teacher", async () => {
@@ -153,5 +170,44 @@ test.describe("learner", () => {
     await expect(
       page.getByText(t("progression.result.passedTitle")).or(page.getByText(t("progression.result.notYetTitle"))),
     ).toBeVisible();
+  });
+
+  test("sits the math end-of-grade examination and sees the result", async () => {
+    test.setTimeout(180_000);
+    await page.goto("/student/exams");
+    const math = mathExamCard();
+    await expect(math, "finishing every math lesson's practice opens the examination").toHaveAttribute("data-status", "available");
+    await tap(math.getByRole("link"));
+    await page.waitForURL("**/student/exams/math");
+    await expect(page.getByText(t("examination.claim")).first()).toBeVisible();
+    await tap(page.getByRole("button", { name: t("examination.start"), exact: true }));
+
+    const screen = { chooseGroup: t("progression.check.answers"), submitLabel: t("progression.check.save"), chooseSubmits: true };
+    const submit = page.getByRole("button", { name: t("examination.submit"), exact: true });
+    const position = page.getByText(pattern("examination.questionOf"));
+    const where = async () => ((await position.first().isVisible()) ? await position.first().innerText() : "");
+    let answered = 0;
+    let idle = 0;
+    for (let q = 0; q < 40 && !(await submit.isVisible()); q += 1) {
+      const shown = await where();
+      if (await answerItem(page, screen)) {
+        answered += 1;
+        await expect.poll(async () => (await submit.isVisible()) || (await where()) !== shown).toBe(true);
+        idle = 0;
+      } else {
+        idle += 1;
+        expect(idle, "the examination stalled").toBeLessThan(50);
+        await page.waitForTimeout(300);
+      }
+    }
+    expect(answered).toBeGreaterThan(0);
+    await expect(page.getByText(pattern("examination.allAnswered"))).toBeVisible();
+    await tap(submit);
+    await expect(
+      page.getByRole("heading", { name: t("examination.result.passedTitle") }).or(
+        page.getByRole("heading", { name: t("examination.result.notYetTitle") }),
+      ),
+    ).toBeVisible();
+    await expect(page.getByText(pattern("examination.result.score", ["score"]))).toBeVisible();
   });
 });

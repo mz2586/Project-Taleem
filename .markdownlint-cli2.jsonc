@@ -18,6 +18,10 @@
     "**/venv/**",
     "**/site-packages/**",
     "**/.next/**",
-    "**/dist/**"
+    "**/dist/**",
+    // Playwright output (apps/web e2e): generated error-context.md files, git-ignored.
+    "**/.e2e-output/**",
+    "**/test-results/**",
+    "**/playwright-report/**"
   ]
 }

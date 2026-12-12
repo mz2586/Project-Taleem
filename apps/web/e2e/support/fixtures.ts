@@ -23,10 +23,14 @@ export function prefix(key: MessageKey): string {
   return t(key).split("{")[0]!.trim();
 }
 
-/** A message as a whole-text pattern, every {placeholder} matching a number. */
-export function pattern(key: MessageKey): RegExp {
+/**
+ * A message as a whole-text pattern: every {placeholder} matches a number, except those named in
+ * `text`, which match any text (a subject name, a grade label).
+ */
+export function pattern(key: MessageKey, text: readonly string[] = []): RegExp {
   const escaped = t(key).replace(/[.*+?^$()|[\]\\]/g, "\\$&");
-  return new RegExp(`^${escaped.replace(/\{\w+\}/g, "[\\d٠-٩۰-۹]+")}$`);
+  const filled = escaped.replace(/\{(\w+)\}/g, (_, name: string) => (text.includes(name) ? ".+?" : "[\\d٠-٩۰-۹]+"));
+  return new RegExp(`^${filled}$`);
 }
 
 export const test = base.extend({

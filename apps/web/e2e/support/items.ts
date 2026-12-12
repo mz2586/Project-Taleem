@@ -18,6 +18,15 @@ async function visible(locator: Locator): Promise<boolean> {
   return locator.first().isVisible();
 }
 
+/**
+ * A retry ("Try again") keeps the child's last answer to fix, and tapping a placed tile takes it
+ * back out — so start from empty before placing everything again.
+ */
+async function startAgain(page: Page): Promise<void> {
+  const clear = page.getByRole("button", { name: t("student.session.items.clear"), exact: true });
+  if ((await visible(clear)) && (await clear.first().isEnabled())) await tap(clear.first());
+}
+
 /** Answer the item on screen. Returns false when no answerable item is visible. */
 export async function answerItem(page: Page, screen: ItemScreen): Promise<boolean> {
   const submit = page.getByRole("button", { name: screen.submitLabel, exact: true });
@@ -43,6 +52,7 @@ export async function answerItem(page: Page, screen: ItemScreen): Promise<boolea
   const sortGroups = page.getByRole("group", { name: t("student.session.items.sortGroups"), exact: true });
   const pairTargets = (await visible(matchTargets)) ? matchTargets : (await visible(sortGroups)) ? sortGroups : null;
   if (pairTargets) {
+    await startAgain(page);
     const isMatch = pairTargets === matchTargets;
     const items = page.getByRole("group", {
       name: isMatch ? t("student.session.items.matchItems") : t("student.session.items.sortCards"),
@@ -53,7 +63,6 @@ export async function answerItem(page: Page, screen: ItemScreen): Promise<boolea
     for (let i = 0; i < left; i += 1) {
       await tap(items.getByRole("button").nth(i));
       await tap(pairTargets.getByRole("button").nth(i % Math.max(right, 1)));
-      if (process.env.E2E_DEBUG_ITEMS) console.log("pair", i, await page.getByText(/ of \d+ done$/).first().innerText().catch(() => "?"), await items.getByRole("button").nth(i).getAttribute("aria-pressed"));
     }
     await tap(submit);
     return true;
@@ -62,6 +71,7 @@ export async function answerItem(page: Page, screen: ItemScreen): Promise<boolea
   // Order: tap every item once, in the order shown; then submit.
   const order = page.getByRole("group", { name: t("student.session.items.orderChoices"), exact: true });
   if (await visible(order)) {
+    await startAgain(page);
     const count = await order.getByRole("button").count();
     for (let i = 0; i < count; i += 1) await tap(order.getByRole("button").nth(i));
     await tap(submit);

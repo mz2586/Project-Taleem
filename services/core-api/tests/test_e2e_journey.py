@@ -350,6 +350,71 @@ def test_unit_check_opens_after_the_lesson_and_is_scored(journey: Journey) -> No
     assert _math_unit(journey)["check"]["last_sitting_id"] == sid
 
 
+def test_examinations_are_internal_and_open_once_practice_is_done(journey: Journey) -> None:
+    c, base = journey.client, f"/v1/learning/students/{journey.student_ref}/exams"
+    _study_chosen_lesson(journey)  # every math lesson's practice is now done
+    overview = c.get(base, headers=journey.learner)
+    assert overview.status_code == 200, overview.text
+    body = overview.json()
+    assert body["accredited"] is False and body["online_only"] is True
+    status = {s["subject_key"]: s["status"] for s in body["subjects"]}
+    assert status["math"] == "available"
+    assert status["science"] == "not_ready"  # a subject whose practice is unfinished stays closed
+    assert c.post(f"{base}/science/sittings", headers=journey.learner).status_code >= 400
+
+    started = c.post(f"{base}/math/sittings", headers=journey.learner)
+    assert started.status_code == 201, started.text
+    sitting = started.json()
+    sid, item = sitting["sitting_id"], sitting["item"]
+    for _ in range(int(sitting["total"])):
+        assert item is not None
+        answered = c.post(
+            f"{base}/math/sittings/{sid}:answer",
+            json={"item_ref": item["item_ref"], **_fitting_answer(item)},
+            headers=journey.learner,
+        )
+        assert answered.status_code == 200, answered.text
+        item = answered.json()["next_item"]
+    assert item is None
+    submitted = c.post(f"{base}/math/sittings/{sid}:submit", headers=journey.learner)
+    assert submitted.status_code == 200, submitted.text
+    result = submitted.json()
+    assert result["score_percent"] is not None and result["total"] == sitting["total"]
+    after = {s["subject_key"]: s for s in c.get(base, headers=journey.learner).json()["subjects"]}
+    assert after["math"]["status"] in ("passed", "retake_later")
+    assert after["math"]["last_sitting_id"] == sid
+
+
+def test_grade_placement_runs_every_subject_to_a_starting_point(journey: Journey) -> None:
+    c, url = journey.client, f"/v1/learning/students/{journey.student_ref}/grade-placement"
+    assert c.get(url, headers=journey.learner).json()["status"] == "not_started"
+    started = c.post(url, json={"mode": "standard"}, headers=journey.learner)
+    assert started.status_code == 201, started.text
+    state = started.json()
+    pid, asked = state["placement_id"], 0
+    while state["status"] == "in_progress":
+        item = state["next_item"]
+        assert item is not None and asked < 200, "placement never stopped asking"
+        answered = c.post(
+            f"{url}/{pid}:answer",
+            json={"item_ref": item["item_ref"], **_fitting_answer(item)},
+            headers=journey.learner,
+        )
+        assert answered.status_code == 200, answered.text
+        state, asked = answered.json(), asked + 1
+    assert state["status"] == "completed" and asked > 0
+    assert state["subjects"] and all(s.get("done", True) for s in state["subjects"])
+
+
+def test_offline_curriculum_packages_cover_the_learners_grade(journey: Journey) -> None:
+    listed = journey.client.get("/v1/offline/curriculum", headers=journey.learner)
+    assert listed.status_code == 200, listed.text
+    packages = listed.json()["packages"]
+    g4 = {p["subject"] for p in packages if p["grade"] == "G4"}
+    assert {"math", "science", "urdu"} <= g4
+    assert all(p["content_hash"] and p["totals"]["lesson_count"] > 0 for p in packages)
+
+
 def test_guardian_progress_reflects_the_new_work(journey: Journey) -> None:
     _study_chosen_lesson(journey)
     child = journey.client.get(

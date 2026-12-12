@@ -40,12 +40,12 @@ test.describe("guardian", () => {
   });
 
   test("reads the demo learner's progress", async ({ page }) => {
-    const card = page
-      .getByRole("listitem")
-      .filter({ hasText: DEMO.learnerName })
-      .filter({ has: page.getByRole("link", { name: t("guardian.dashboard.viewProgress") }) })
-      .first();
-    await tap(card.getByRole("link", { name: t("guardian.dashboard.viewProgress") }));
+    // Only a child with learning history has a progress link: the seeded demo learner. (The child
+    // enrolled above has none yet.) Cards are plain containers, so the link is found page-wide.
+    await expect(page.getByRole("heading", { name: DEMO.learnerName, exact: true })).toBeVisible();
+    const progress = page.getByRole("link", { name: t("guardian.dashboard.viewProgress") });
+    await expect(progress).toHaveCount(1);
+    await tap(progress);
     await page.waitForURL("**/guardian/children/**");
     await expect(page.getByRole("heading", { level: 1, name: t("guardian.child.title", { name: DEMO.learnerName }) })).toBeVisible();
     // Seeded history (16 sessions in Sept-Oct 2026): the timeline is not the empty state.
