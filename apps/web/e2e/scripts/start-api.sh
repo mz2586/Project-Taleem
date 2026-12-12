@@ -9,7 +9,8 @@
 #   E2E_API_PORT  (8780)                     the API port (must match playwright.config.ts)
 #   E2E_WEB_PORT  (3280)                     the web origin allowed by CORS
 #   E2E_DB_FILE   (<tmp>/taleem-e2e.sqlite)  the SQLite file (deleted first)
-#   E2E_JWT_SECRET, E2E_GUARDIAN_PASSPHRASE, E2E_LEARNER_PIN, E2E_TEACHER_PASSPHRASE
+#   E2E_JWT_SECRET, E2E_GUARDIAN_PASSPHRASE, E2E_LEARNER_PIN, E2E_TEACHER_PASSPHRASE,
+#   E2E_GUARDIAN_B_PASSPHRASE
 #                 synthetic credentials (defaults in e2e/support/env.ts; same defaults here)
 set -euo pipefail
 
@@ -43,6 +44,9 @@ export TALEEM_LOG_LEVEL="${TALEEM_LOG_LEVEL:-WARNING}"
 export TALEEM_DEMO_GUARDIAN_PASSPHRASE="${E2E_GUARDIAN_PASSPHRASE:-synthetic e2e guardian passphrase 7719}"
 export TALEEM_DEMO_LEARNER_PIN="${E2E_LEARNER_PIN:-4826}"
 export TALEEM_DEMO_TEACHER_PASSPHRASE="${E2E_TEACHER_PASSPHRASE:-synthetic e2e teacher passphrase 3307}"
+# Family B (the isolation family: its learner is in no class of the demo teacher) gets a known
+# synthetic passphrase so the teacher spec can read that learner's ref. This throwaway database only.
+export TALEEM_DEMO_GUARDIAN_B_PASSPHRASE="${E2E_GUARDIAN_B_PASSPHRASE:-synthetic e2e family b passphrase 8843}"
 # The deterministic AI Teacher: no provider configured, so explanations come from the lesson only.
 unset TALEEM_AI_PROVIDER
 

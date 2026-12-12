@@ -19,6 +19,24 @@ export const DEMO = {
   learnerPin: process.env.E2E_LEARNER_PIN ?? "4826",
 } as const;
 
+/** The demo cohort's teacher and their one class (seeded by tools/demo_cohort.py from start-api.sh). */
+export const DEMO_TEACHER = {
+  email: "taleem.demo.teacher@example.org",
+  passphrase: process.env.E2E_TEACHER_PASSPHRASE ?? "synthetic e2e teacher passphrase 3307",
+  className: "Grade 4 · Demo class (synthetic)",
+} as const;
+
+/**
+ * The demo cohort's second family (isolation checks): its learner is in NO class of the demo
+ * teacher. start-api.sh gives this guardian a known synthetic passphrase so a spec can read the
+ * learner's ref; without it the seeder sets a random, unrecoverable one.
+ */
+export const DEMO_FAMILY_B = {
+  guardianEmail: "taleem.demo.family.b@example.org",
+  guardianPassphrase: process.env.E2E_GUARDIAN_B_PASSPHRASE ?? "synthetic e2e family b passphrase 8843",
+  learnerName: "Demo Learner B",
+} as const;
+
 /** Operator-provisioned staff accounts (created by global-setup.ts through POST /v1/identity/staff). */
 export const STAFF = {
   author: {
