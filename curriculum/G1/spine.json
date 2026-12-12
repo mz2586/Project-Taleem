@@ -1,0 +1,6612 @@
+{
+ "schema": "taleem.curriculum-spine",
+ "schema_version": 2,
+ "generated_by": "curriculum/ncp/extraction/build_ncp_spines.py",
+ "notice": "GENERATED from official National Curriculum of Pakistan (NCP) 2022-23 documents by OCR / PDF table extraction. Objective statements are short quotations that have NOT been checked against the source pages by a person (text_verified: false). This is not an official NCC document and implies no NCC endorsement. NCP documents are (c) Ministry of Federal Education and Professional Training, all rights reserved; quotations here are for curriculum alignment only. Lesson plans are titles only: no lesson content exists for them.",
+ "system": "PK-NCP",
+ "curriculum_edition": "National Curriculum of Pakistan 2022-23",
+ "accessed": "2026-12-12",
+ "grade": "G1",
+ "grade_label": "Grade 1",
+ "stage": "primary",
+ "subjects": [
+  {
+   "key": "english",
+   "title": "English",
+   "status": "sourced",
+   "source_ids": [
+    "ncp-english-pg"
+   ],
+   "source_required": null,
+   "units": [
+    {
+     "key": "G1-ENG-A1",
+     "source_ref": "Competency A, A1",
+     "title": "Oral Communication Skills: Listening and Viewing",
+     "objectives": [
+      "E-01-A1-01",
+      "E-01-A1-02",
+      "E-01-A1-03"
+     ],
+     "lessons": [
+      {
+       "id": "G1-ENG-A1-L01",
+       "title": "Show awareness of the listener through non-verbal communication",
+       "objectives": [
+        "E-01-A1-01"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-ENG-A1-L02",
+       "title": "Recognise sounds, words or phrases in the language and …",
+       "objectives": [
+        "E-01-A1-02"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-ENG-A1-L03",
+       "title": "1 Begin to use contextual clues to predict content …",
+       "objectives": [
+        "E-01-A1-03"
+       ],
+       "optional": false,
+       "status": "not_started"
+      }
+     ],
+     "assessment_requirements": [
+      {
+       "kind": "formative-mastery",
+       "basis": "taleem-policy",
+       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
+      },
+      {
+       "kind": "unit-check",
+       "basis": "taleem-policy",
+       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
+      }
+     ],
+     "mastery_outcomes": {
+      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
+      "required_objectives": [
+       "E-01-A1-01",
+       "E-01-A1-02",
+       "E-01-A1-03"
+      ],
+      "optional_objectives": []
+     }
+    },
+    {
+     "key": "G1-ENG-A2",
+     "source_ref": "Competency A, A2",
+     "title": "Oral Communication Skills: Listening and Speaking Readiness",
+     "objectives": [
+      "E-01-A2-01",
+      "E-01-A2-02",
+      "E-01-A2-03",
+      "E-01-A2-04",
+      "E-01-A2-05",
+      "E-01-A2-04.dup2"
+     ],
+     "lessons": [
+      {
+       "id": "G1-ENG-A2-L01",
+       "title": "Listen to others and",
+       "objectives": [
+        "E-01-A2-01"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-ENG-A2-L02",
+       "title": "Take turns to speak",
+       "objectives": [
+        "E-01-A2-02"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-ENG-A2-L03",
+       "title": "Ask questions for clarity",
+       "objectives": [
+        "E-01-A2-03"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-ENG-A2-L04",
+       "title": "Recognise 'stress' and 'intonation' patterns as used in statements …",
+       "objectives": [
+        "E-01-A2-04"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-ENG-A2-L05",
+       "title": "Engage in role play, enacting simple characters or situations",
+       "objectives": [
+        "E-01-A2-05"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-ENG-A2-L06",
+       "title": "Identify rhetorical patterns and make simple inferences while listening",
+       "objectives": [
+        "E-01-A2-04.dup2"
+       ],
+       "optional": false,
+       "status": "not_started"
+      }
+     ],
+     "assessment_requirements": [
+      {
+       "kind": "formative-mastery",
+       "basis": "taleem-policy",
+       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
+      },
+      {
+       "kind": "unit-check",
+       "basis": "taleem-policy",
+       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
+      }
+     ],
+     "mastery_outcomes": {
+      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
+      "required_objectives": [
+       "E-01-A2-01",
+       "E-01-A2-02",
+       "E-01-A2-03",
+       "E-01-A2-04",
+       "E-01-A2-05",
+       "E-01-A2-04.dup2"
+      ],
+      "optional_objectives": []
+     }
+    },
+    {
+     "key": "G1-ENG-A3",
+     "source_ref": "Competency A, A3",
+     "title": "Oral Communication Skills: Listening and Speaking for Different Purposes",
+     "objectives": [
+      "E-01-A3-01",
+      "E-01-A3-02",
+      "E-01-A3-03"
+     ],
+     "lessons": [
+      {
+       "id": "G1-ENG-A3-L01",
+       "title": "Attempt to express feelings and ideas using appropriate",
+       "objectives": [
+        "E-01-A3-01"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-ENG-A3-L02",
+       "title": "Interact minimally by naming things and asking simple questions",
+       "objectives": [
+        "E-01-A3-02"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-ENG-A3-L03",
+       "title": "Participate in small group discussions",
+       "objectives": [
+        "E-01-A3-03"
+       ],
+       "optional": false,
+       "status": "not_started"
+      }
+     ],
+     "assessment_requirements": [
+      {
+       "kind": "formative-mastery",
+       "basis": "taleem-policy",
+       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
+      },
+      {
+       "kind": "unit-check",
+       "basis": "taleem-policy",
+       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
+      }
+     ],
+     "mastery_outcomes": {
+      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
+      "required_objectives": [
+       "E-01-A3-01",
+       "E-01-A3-02",
+       "E-01-A3-03"
+      ],
+      "optional_objectives": []
+     }
+    },
+    {
+     "key": "G1-ENG-A4",
+     "source_ref": "Competency A, A4",
+     "title": "Oral Communication Skills: Listening and Speaking for different audience",
+     "objectives": [
+      "E-01-A4-01",
+      "E-01-A4-02"
+     ],
+     "lessons": [
+      {
+       "id": "G1-ENG-A4-L01",
+       "title": "E-01-A4-01 (title pending: statement not yet transcribed)",
+       "objectives": [
+        "E-01-A4-01"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-ENG-A4-L02",
+       "title": "Converse in basic language using simple words and phrases …",
+       "objectives": [
+        "E-01-A4-02"
+       ],
+       "optional": false,
+       "status": "not_started"
+      }
+     ],
+     "assessment_requirements": [
+      {
+       "kind": "formative-mastery",
+       "basis": "taleem-policy",
+       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
+      },
+      {
+       "kind": "unit-check",
+       "basis": "taleem-policy",
+       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
+      }
+     ],
+     "mastery_outcomes": {
+      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
+      "required_objectives": [
+       "E-01-A4-01",
+       "E-01-A4-02"
+      ],
+      "optional_objectives": []
+     }
+    },
+    {
+     "key": "G1-ENG-B1",
+     "source_ref": "Competency B, B1",
+     "title": "Reading and Critical Thinking: Reading Readiness and Fluency",
+     "objectives": [
+      "E-01-B1-01",
+      "E-01-B1-02",
+      "E-01-B1-03",
+      "E-01-B1-04",
+      "E-01-B1-05",
+      "E-01-B1-06",
+      "E-01-B1-07",
+      "E-01-B1-08",
+      "E-01-B1-09",
+      "E-01-B1-10"
+     ],
+     "lessons": [
+      {
+       "id": "G1-ENG-B1-L01",
+       "title": "Recognise the name of the common sound associated with …",
+       "objectives": [
+        "E-01-B1-01"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-ENG-B1-L02",
+       "title": "1 Apply grade-level word analysis skills to",
+       "objectives": [
+        "E-01-B1-02"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-ENG-B1-L03",
+       "title": "Use phonic knowledge to read decodable words and to",
+       "objectives": [
+        "E-01-B1-03"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-ENG-B1-L04",
+       "title": "Match sounds to their correspondi ng letters/letter patterns",
+       "objectives": [
+        "E-01-B1-04"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-ENG-B1-L05",
+       "title": "E-01-B1-05 (title pending: statement not yet transcribed)",
+       "objectives": [
+        "E-01-B1-05"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-ENG-B1-L06",
+       "title": "Identify common words with silent letters",
+       "objectives": [
+        "E-01-B1-06"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-ENG-B1-L07",
+       "title": "Use punctuation cues to aid reading aloud",
+       "objectives": [
+        "E-01-B1-07"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-ENG-B1-L08",
+       "title": "Use prior pre-reading predict a story the picture(s) text",
+       "objectives": [
+        "E-01-B1-08"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-ENG-B1-L09",
+       "title": "Read with simple books",
+       "objectives": [
+        "E-01-B1-09"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-ENG-B1-L10",
+       "title": "1 Read grade-level prose and poetry orally",
+       "objectives": [
+        "E-01-B1-10"
+       ],
+       "optional": false,
+       "status": "not_started"
+      }
+     ],
+     "assessment_requirements": [
+      {
+       "kind": "formative-mastery",
+       "basis": "taleem-policy",
+       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
+      },
+      {
+       "kind": "unit-check",
+       "basis": "taleem-policy",
+       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
+      }
+     ],
+     "mastery_outcomes": {
+      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
+      "required_objectives": [
+       "E-01-B1-01",
+       "E-01-B1-02",
+       "E-01-B1-03",
+       "E-01-B1-04",
+       "E-01-B1-05",
+       "E-01-B1-06",
+       "E-01-B1-07",
+       "E-01-B1-08",
+       "E-01-B1-09",
+       "E-01-B1-10"
+      ],
+      "optional_objectives": []
+     }
+    },
+    {
+     "key": "G1-ENG-B2",
+     "source_ref": "Competency B, B2",
+     "title": "Reading and Critical Thinking: Reading for Understanding",
+     "objectives": [
+      "E-01-B2-01",
+      "E-01-B2-02",
+      "E-01-B2-03",
+      "E-01-B2-04",
+      "E-01-B2-05"
+     ],
+     "lessons": [
+      {
+       "id": "G1-ENG-B2-L01",
+       "title": "Recognise and read common sight words",
+       "objectives": [
+        "E-01-B2-01"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-ENG-B2-L02",
+       "title": "1 Recognise conventions and identify purpose, theme and ideas …",
+       "objectives": [
+        "E-01-B2-02"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-ENG-B2-L03",
+       "title": "1 Identify common terms relating to books",
+       "objectives": [
+        "E-01-B2-03"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-ENG-B2-L04",
+       "title": "Recognise the distinguishin g features of a sentence",
+       "objectives": [
+        "E-01-B2-04"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-ENG-B2-L05",
+       "title": "Give one-word answers to questions",
+       "objectives": [
+        "E-01-B2-05"
+       ],
+       "optional": false,
+       "status": "not_started"
+      }
+     ],
+     "assessment_requirements": [
+      {
+       "kind": "formative-mastery",
+       "basis": "taleem-policy",
+       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
+      },
+      {
+       "kind": "unit-check",
+       "basis": "taleem-policy",
+       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
+      }
+     ],
+     "mastery_outcomes": {
+      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
+      "required_objectives": [
+       "E-01-B2-01",
+       "E-01-B2-02",
+       "E-01-B2-03",
+       "E-01-B2-04",
+       "E-01-B2-05"
+      ],
+      "optional_objectives": []
+     }
+    },
+    {
+     "key": "G1-ENG-B3",
+     "source_ref": "Competency B, B3",
+     "title": "Reading and Critical Thinking: Reading for Meaning",
+     "objectives": [
+      "E-01-B3-01",
+      "E-01-B3-02",
+      "E-01-B3-03",
+      "E-01-B3-04",
+      "E-01-B3-05",
+      "E-01-B3-06",
+      "E-01-B3-07",
+      "E-01-B3-08",
+      "E-01-B3-09",
+      "E-01-B3-10",
+      "E-01-B3-11",
+      "E-01-B3-12"
+     ],
+     "lessons": [
+      {
+       "id": "G1-ENG-B3-L01",
+       "title": "Use a dictionary to find the spelling and meaning …",
+       "objectives": [
+        "E-01-B3-01"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-ENG-B3-L02",
+       "title": "Read title, labels, lists and captions to find information",
+       "objectives": [
+        "E-01-B3-02"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-ENG-B3-L03",
+       "title": "E-01-B3-03 (title pending: statement not yet transcribed)",
+       "objectives": [
+        "E-01-B3-03"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-ENG-B3-L04",
+       "title": "Read and follow instructions",
+       "objectives": [
+        "E-01-B3-04"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-ENG-B3-L05",
+       "title": "Anticipate what happens next in predict story endings",
+       "objectives": [
+        "E-01-B3-05"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-ENG-B3-L06",
+       "title": "1 Talk about events in a story and make …",
+       "objectives": [
+        "E-01-B3-06"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-ENG-B3-L07",
+       "title": "1 Recognise main elements of",
+       "objectives": [
+        "E-01-B3-07"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-ENG-B3-L08",
+       "title": "Show some awareness that texts for different purposes look …",
+       "objectives": [
+        "E-01-B3-08"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-ENG-B3-L09",
+       "title": "Develop an understandi ng of the parts of a …",
+       "objectives": [
+        "E-01-B3-09"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-ENG-B3-L10",
+       "title": "1 Show awareness rhythmic structure or song by through",
+       "objectives": [
+        "E-01-B3-10"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-ENG-B3-L11",
+       "title": "Tell the meaning of sentences",
+       "objectives": [
+        "E-01-B3-11"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-ENG-B3-L12",
+       "title": "E-01-B3-12 (title pending: statement not yet transcribed)",
+       "objectives": [
+        "E-01-B3-12"
+       ],
+       "optional": false,
+       "status": "not_started"
+      }
+     ],
+     "assessment_requirements": [
+      {
+       "kind": "formative-mastery",
+       "basis": "taleem-policy",
+       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
+      },
+      {
+       "kind": "unit-check",
+       "basis": "taleem-policy",
+       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
+      }
+     ],
+     "mastery_outcomes": {
+      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
+      "required_objectives": [
+       "E-01-B3-01",
+       "E-01-B3-02",
+       "E-01-B3-03",
+       "E-01-B3-04",
+       "E-01-B3-05",
+       "E-01-B3-06",
+       "E-01-B3-07",
+       "E-01-B3-08",
+       "E-01-B3-09",
+       "E-01-B3-10",
+       "E-01-B3-11",
+       "E-01-B3-12"
+      ],
+      "optional_objectives": []
+     }
+    },
+    {
+     "key": "G1-ENG-C1",
+     "source_ref": "Competency C, C1",
+     "title": "Vocabulary and Grammar: Vocabulary",
+     "objectives": [
+      "E-01-C1-01",
+      "E-01-C1-02",
+      "E-01-C1-03",
+      "E-01-C1-04",
+      "E-01-C1-05",
+      "E-01-C1-06",
+      "E-01-C1-07"
+     ],
+     "lessons": [
+      {
+       "id": "G1-ENG-C1-L01",
+       "title": "Demonstrat e the ability to name various objects through …",
+       "objectives": [
+        "E-01-C1-01"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-ENG-C1-L02",
+       "title": "Identify and act simple words that show feelings and …",
+       "objectives": [
+        "E-01-C1-02"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-ENG-C1-L03",
+       "title": "1 Articulate and identify simple rhyming words in text",
+       "objectives": [
+        "E-01-C1-03"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-ENG-C1-L04",
+       "title": "Arrange words alphabetically based on the first letter",
+       "objectives": [
+        "E-01-C1-04"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-ENG-C1-L05",
+       "title": "Identify days of the week and month Take dictation …",
+       "objectives": [
+        "E-01-C1-05"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-ENG-C1-L06",
+       "title": "Provide the missing letter in simple one/two-syll able words",
+       "objectives": [
+        "E-01-C1-06"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-ENG-C1-L07",
+       "title": "Match the familiar words with their opposites through pictures …",
+       "objectives": [
+        "E-01-C1-07"
+       ],
+       "optional": false,
+       "status": "not_started"
+      }
+     ],
+     "assessment_requirements": [
+      {
+       "kind": "formative-mastery",
+       "basis": "taleem-policy",
+       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
+      },
+      {
+       "kind": "unit-check",
+       "basis": "taleem-policy",
+       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
+      }
+     ],
+     "mastery_outcomes": {
+      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
+      "required_objectives": [
+       "E-01-C1-01",
+       "E-01-C1-02",
+       "E-01-C1-03",
+       "E-01-C1-04",
+       "E-01-C1-05",
+       "E-01-C1-06",
+       "E-01-C1-07"
+      ],
+      "optional_objectives": []
+     }
+    },
+    {
+     "key": "G1-ENG-C2",
+     "source_ref": "Competency C, C2",
+     "title": "Vocabulary and Grammar: Grammar",
+     "objectives": [
+      "E-01-C2-01",
+      "E-01-C2-02",
+      "E-01-C2-03",
+      "E-01-C2-04",
+      "E-01-C2-05",
+      "E-01-C2-06",
+      "E-01-C2-07",
+      "E-01-C2-08",
+      "E-01-C2-09"
+     ],
+     "lessons": [
+      {
+       "id": "G1-ENG-C2-L01",
+       "title": "Recognise and naming words environment them into different categories …",
+       "objectives": [
+        "E-01-C2-01"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-ENG-C2-L02",
+       "title": "Recognise and change the number of simple naming words …",
+       "objectives": [
+        "E-01-C2-02"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-ENG-C2-L03",
+       "title": "1 Illustrate the gender of naming words",
+       "objectives": [
+        "E-01-C2-03"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-ENG-C2-L04",
+       "title": "Recognise and use substitution words",
+       "objectives": [
+        "E-01-C2-04"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-ENG-C2-L05",
+       "title": "Recognise and use questioning words",
+       "objectives": [
+        "E-01-C2-05"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-ENG-C2-L06",
+       "title": "Identify and differentiate between 'a' or'an' articles",
+       "objectives": [
+        "E-01-C2-06"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-ENG-C2-L07",
+       "title": "Identify and use describing words quality, size and soft …",
+       "objectives": [
+        "E-01-C2-07"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-ENG-C2-L08",
+       "title": "Identify and use some common action words",
+       "objectives": [
+        "E-01-C2-08"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-ENG-C2-L09",
+       "title": "Recognise and simple words position",
+       "objectives": [
+        "E-01-C2-09"
+       ],
+       "optional": false,
+       "status": "not_started"
+      }
+     ],
+     "assessment_requirements": [
+      {
+       "kind": "formative-mastery",
+       "basis": "taleem-policy",
+       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
+      },
+      {
+       "kind": "unit-check",
+       "basis": "taleem-policy",
+       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
+      }
+     ],
+     "mastery_outcomes": {
+      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
+      "required_objectives": [
+       "E-01-C2-01",
+       "E-01-C2-02",
+       "E-01-C2-03",
+       "E-01-C2-04",
+       "E-01-C2-05",
+       "E-01-C2-06",
+       "E-01-C2-07",
+       "E-01-C2-08",
+       "E-01-C2-09"
+      ],
+      "optional_objectives": []
+     }
+    },
+    {
+     "key": "G1-ENG-C3",
+     "source_ref": "Competency C, C3",
+     "title": "Vocabulary and Grammar: Punctuation",
+     "objectives": [
+      "E-01-C3-01",
+      "E-01-C3-02"
+     ],
+     "lessons": [
+      {
+       "id": "G1-ENG-C3-L01",
+       "title": "Apply capitalization to the initial letter of the first …",
+       "objectives": [
+        "E-01-C3-01"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-ENG-C3-L02",
+       "title": "Recognise and use a full stop at the end …",
+       "objectives": [
+        "E-01-C3-02"
+       ],
+       "optional": false,
+       "status": "not_started"
+      }
+     ],
+     "assessment_requirements": [
+      {
+       "kind": "formative-mastery",
+       "basis": "taleem-policy",
+       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
+      },
+      {
+       "kind": "unit-check",
+       "basis": "taleem-policy",
+       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
+      }
+     ],
+     "mastery_outcomes": {
+      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
+      "required_objectives": [
+       "E-01-C3-01",
+       "E-01-C3-02"
+      ],
+      "optional_objectives": []
+     }
+    },
+    {
+     "key": "G1-ENG-C4",
+     "source_ref": "Competency C, C4",
+     "title": "Vocabulary and Grammar: Tenses",
+     "objectives": [
+      "E-01-C4-01"
+     ],
+     "lessons": [
+      {
+       "id": "G1-ENG-C4-L01",
+       "title": "Recognise simple present verbs to show habitual actions",
+       "objectives": [
+        "E-01-C4-01"
+       ],
+       "optional": false,
+       "status": "not_started"
+      }
+     ],
+     "assessment_requirements": [
+      {
+       "kind": "formative-mastery",
+       "basis": "taleem-policy",
+       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
+      },
+      {
+       "kind": "unit-check",
+       "basis": "taleem-policy",
+       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
+      }
+     ],
+     "mastery_outcomes": {
+      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
+      "required_objectives": [
+       "E-01-C4-01"
+      ],
+      "optional_objectives": []
+     }
+    },
+    {
+     "key": "G1-ENG-C5",
+     "source_ref": "Competency C, C5",
+     "title": "Vocabulary and Grammar: Sentence Structure",
+     "objectives": [
+      "E-01-C5-01",
+      "E-01-C5-02",
+      "E-01-C5-03",
+      "E-01-C5-02.dup2"
+     ],
+     "lessons": [
+      {
+       "id": "G1-ENG-C5-L01",
+       "title": "Recognise and construct simple sentences using nouns and verbs",
+       "objectives": [
+        "E-01-C5-01"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-ENG-C5-L02",
+       "title": "1 Recognise simple sentences showing request and command in …",
+       "objectives": [
+        "E-01-C5-02"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-ENG-C5-L03",
+       "title": "Comprehend simple what, where and when questions",
+       "objectives": [
+        "E-01-C5-03"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-ENG-C5-L04",
+       "title": "Identify and use simple sentences that show instructions, commands …",
+       "objectives": [
+        "E-01-C5-02.dup2"
+       ],
+       "optional": false,
+       "status": "not_started"
+      }
+     ],
+     "assessment_requirements": [
+      {
+       "kind": "formative-mastery",
+       "basis": "taleem-policy",
+       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
+      },
+      {
+       "kind": "unit-check",
+       "basis": "taleem-policy",
+       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
+      }
+     ],
+     "mastery_outcomes": {
+      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
+      "required_objectives": [
+       "E-01-C5-01",
+       "E-01-C5-02",
+       "E-01-C5-03",
+       "E-01-C5-02.dup2"
+      ],
+      "optional_objectives": []
+     }
+    },
+    {
+     "key": "G1-ENG-D1",
+     "source_ref": "Competency D, D1",
+     "title": "Writing: Writing Readiness and Spelling",
+     "objectives": [
+      "E-01-D1-01",
+      "E-01-D1-02",
+      "E-01-D1-03",
+      "E-01-D1-04",
+      "E-01-D1-05",
+      "E-01-D1-06"
+     ],
+     "lessons": [
+      {
+       "id": "G1-ENG-D1-L01",
+       "title": "Practise a comfortable and efficient pencil grip and learn …",
+       "objectives": [
+        "E-01-D1-01"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-ENG-D1-L02",
+       "title": "A)Practise handwriting patterns and writing letters both capital and …",
+       "objectives": [
+        "E-01-D1-02"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-ENG-D1-L03",
+       "title": "Write letters and appropriate speed understanding that is for …",
+       "objectives": [
+        "E-01-D1-03"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-ENG-D1-L04",
+       "title": "Use phonetic knowledge and rhyme to attempt to write …",
+       "objectives": [
+        "E-01-D1-04"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-ENG-D1-L05",
+       "title": "Use the common spelling of long vowel phonemes",
+       "objectives": [
+        "E-01-D1-05"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-ENG-D1-L06",
+       "title": "Spell and write familiar common words accurately, drawing on …",
+       "objectives": [
+        "E-01-D1-06"
+       ],
+       "optional": false,
+       "status": "not_started"
+      }
+     ],
+     "assessment_requirements": [
+      {
+       "kind": "formative-mastery",
+       "basis": "taleem-policy",
+       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
+      },
+      {
+       "kind": "unit-check",
+       "basis": "taleem-policy",
+       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
+      }
+     ],
+     "mastery_outcomes": {
+      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
+      "required_objectives": [
+       "E-01-D1-01",
+       "E-01-D1-02",
+       "E-01-D1-03",
+       "E-01-D1-04",
+       "E-01-D1-05",
+       "E-01-D1-06"
+      ],
+      "optional_objectives": []
+     }
+    },
+    {
+     "key": "G1-ENG-D2",
+     "source_ref": "Competency D, D2",
+     "title": "Writing: Writing for Understanding",
+     "objectives": [
+      "E-01-D2-01",
+      "E-01-D2-02",
+      "E-01-D2-03",
+      "E-01-D2-ADD.1"
+     ],
+     "lessons": [
+      {
+       "id": "G1-ENG-D2-L01",
+       "title": "Write a simple and short opening sentence which highlights …",
+       "objectives": [
+        "E-01-D2-01"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-ENG-D2-L02",
+       "title": "Write short sentences personal information",
+       "objectives": [
+        "E-01-D2-02"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-ENG-D2-L03",
+       "title": "Recognise and write for a purpose using some basic …",
+       "objectives": [
+        "E-01-D2-03"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-ENG-D2-L04",
+       "title": "Select a suitable concluding sentence",
+       "objectives": [
+        "E-01-D2-ADD.1"
+       ],
+       "optional": true,
+       "status": "not_started"
+      }
+     ],
+     "assessment_requirements": [
+      {
+       "kind": "formative-mastery",
+       "basis": "taleem-policy",
+       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
+      },
+      {
+       "kind": "unit-check",
+       "basis": "taleem-policy",
+       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
+      }
+     ],
+     "mastery_outcomes": {
+      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
+      "required_objectives": [
+       "E-01-D2-01",
+       "E-01-D2-02",
+       "E-01-D2-03"
+      ],
+      "optional_objectives": [
+       "E-01-D2-ADD.1"
+      ]
+     }
+    },
+    {
+     "key": "G1-ENG-D3",
+     "source_ref": "Competency D, D3",
+     "title": "Writing: Writing for Meaning",
+     "objectives": [
+      "E-01-D3-01",
+      "E-01-D3-02"
+     ],
+     "lessons": [
+      {
+       "id": "G1-ENG-D3-L01",
+       "title": "Fill in missing information to complete simple sentences",
+       "objectives": [
+        "E-01-D3-01"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-ENG-D3-L02",
+       "title": "Construct simple sentences of three/four words expressing likes/dislikes or …",
+       "objectives": [
+        "E-01-D3-02"
+       ],
+       "optional": false,
+       "status": "not_started"
+      }
+     ],
+     "assessment_requirements": [
+      {
+       "kind": "formative-mastery",
+       "basis": "taleem-policy",
+       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
+      },
+      {
+       "kind": "unit-check",
+       "basis": "taleem-policy",
+       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
+      }
+     ],
+     "mastery_outcomes": {
+      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
+      "required_objectives": [
+       "E-01-D3-01",
+       "E-01-D3-02"
+      ],
+      "optional_objectives": []
+     }
+    },
+    {
+     "key": "G1-ENG-D4",
+     "source_ref": "Competency D, D4",
+     "title": "Writing: Various Text Types",
+     "objectives": [
+      "E-01-D4-01",
+      "E-01-D4-02",
+      "E-01-D4-03"
+     ],
+     "lessons": [
+      {
+       "id": "G1-ENG-D4-L01",
+       "title": "Draw or sequence pictures to tell a story",
+       "objectives": [
+        "E-01-D4-01"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-ENG-D4-L02",
+       "title": "Write simple sentences giving information on what students observe",
+       "objectives": [
+        "E-01-D4-02"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-ENG-D4-L03",
+       "title": "Write rhyming words according to grade-level vocabulary",
+       "objectives": [
+        "E-01-D4-03"
+       ],
+       "optional": false,
+       "status": "not_started"
+      }
+     ],
+     "assessment_requirements": [
+      {
+       "kind": "formative-mastery",
+       "basis": "taleem-policy",
+       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
+      },
+      {
+       "kind": "unit-check",
+       "basis": "taleem-policy",
+       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
+      }
+     ],
+     "mastery_outcomes": {
+      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
+      "required_objectives": [
+       "E-01-D4-01",
+       "E-01-D4-02",
+       "E-01-D4-03"
+      ],
+      "optional_objectives": []
+     }
+    }
+   ],
+   "review_requirements": [
+    "verify each extracted statement against the cited source page",
+    "subject_expert",
+    "instructional_designer",
+    "a11y_specialist",
+    "language_editor",
+    "safety_officer"
+   ]
+  },
+  {
+   "key": "urdu",
+   "title": "Urdu",
+   "status": "source_required",
+   "source_ids": [],
+   "source_required": {
+    "reason": "The official Urdu progression grid is a scanned Urdu (Nastaliq) document. Its OCR text layer is garbled and the available OCR engine does not read Urdu, so the SLO statements could not be extracted without inventing text.",
+    "needed": "An Urdu reader transcribes the Urdu SLOs (codes U-GG-X-NN) for this grade from the official grid, then a second person checks the transcription against the page.",
+    "located_documents": [
+     "ncp-urdu-pg",
+     "ncc-urdu-af"
+    ],
+    "grade": "G1"
+   },
+   "units": [],
+   "review_requirements": [
+    "verify each extracted statement against the cited source page",
+    "subject_expert",
+    "instructional_designer",
+    "a11y_specialist",
+    "language_editor",
+    "safety_officer"
+   ]
+  },
+  {
+   "key": "math",
+   "title": "Mathematics",
+   "status": "sourced",
+   "source_ids": [
+    "ncp-math-pg"
+   ],
+   "source_required": null,
+   "units": [
+    {
+     "key": "G1-MATH-A",
+     "source_ref": "Domain A",
+     "title": "Numbers and Operations",
+     "objectives": [
+      "M-01-A-01",
+      "M-01-A-02",
+      "M-01-A-03",
+      "M-01-A-04",
+      "M-01-A-05",
+      "M-01-A-06",
+      "M-01-A-07",
+      "M-01-A-08",
+      "M-01-A-09",
+      "M-01-A-10",
+      "M-01-A-11",
+      "M-01-A-12",
+      "M-01-A-14",
+      "M-01-A-15",
+      "M-01-A-16",
+      "M-01-A-17",
+      "M-01-A-18",
+      "M-01-A-19",
+      "M-01-A-20",
+      "M-01-A-21"
+     ],
+     "lessons": [
+      {
+       "id": "G1-MATH-A-L01",
+       "title": "Count objects and numbers to and across 99(2-digit numbers …",
+       "objectives": [
+        "M-01-A-01"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-MATH-A-L02",
+       "title": "Read and write numbers up to 99 2- digit …",
+       "objectives": [
+        "M-01-A-02"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-MATH-A-L03",
+       "title": "Recognise the place value of each digit in 2-digit …",
+       "objectives": [
+        "M-01-A-03"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-MATH-A-L04",
+       "title": "Compare and order numbers up to 99 using appropriate …",
+       "objectives": [
+        "M-01-A-04"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-MATH-A-L05",
+       "title": "Identify numbers before, after and between two numbers",
+       "objectives": [
+        "M-01-A-05"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-MATH-A-L06",
+       "title": "Recognise the position of objects and write it using …",
+       "objectives": [
+        "M-01-A-06"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-MATH-A-L07",
+       "title": "Find, recall and use addition and subtraction facts to …",
+       "objectives": [
+        "M-01-A-07"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-MATH-A-L08",
+       "title": "Compare numbers to find how many more and how …",
+       "objectives": [
+        "M-01-A-08"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-MATH-A-L09",
+       "title": "Add and subtract numbers mentally and in written form …",
+       "objectives": [
+        "M-01-A-09"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-MATH-A-L10",
+       "title": "Add and subtract numbers mentally and in written form …",
+       "objectives": [
+        "M-01-A-10"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-MATH-A-L11",
+       "title": "Solve real-world word problems with addition and subtraction using …",
+       "objectives": [
+        "M-01-A-11"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-MATH-A-L12",
+       "title": "Identify Pakistani 1,2, 5 and coins",
+       "objectives": [
+        "M-01-A-12"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-MATH-A-L13",
+       "title": "Count and write in 2's, 5s and 10s using …",
+       "objectives": [
+        "M-01-A-14"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-MATH-A-L14",
+       "title": "Recognise counting in 2s, 5s and 10s as multiplication …",
+       "objectives": [
+        "M-01-A-15"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-MATH-A-L15",
+       "title": "Recognise multiplication as repeated addition using concrete objects and …",
+       "objectives": [
+        "M-01-A-16"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-MATH-A-L16",
+       "title": "Recognise using concrete objects and pictorial representations that the …",
+       "objectives": [
+        "M-01-A-17"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-MATH-A-L17",
+       "title": "Recognise division as repeated subtraction using concrete objects and …",
+       "objectives": [
+        "M-01-A-18"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-MATH-A-L18",
+       "title": "Recognise using concrete objects and pictorial representation that the …",
+       "objectives": [
+        "M-01-A-19"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-MATH-A-L19",
+       "title": "Solve simple real world problems involving multiplication and division …",
+       "objectives": [
+        "M-01-A-20"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-MATH-A-L20",
+       "title": "Recognise, find, name and write fractions",
+       "objectives": [
+        "M-01-A-21"
+       ],
+       "optional": false,
+       "status": "not_started"
+      }
+     ],
+     "assessment_requirements": [
+      {
+       "kind": "formative-mastery",
+       "basis": "taleem-policy",
+       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
+      },
+      {
+       "kind": "unit-check",
+       "basis": "taleem-policy",
+       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
+      }
+     ],
+     "mastery_outcomes": {
+      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
+      "required_objectives": [
+       "M-01-A-01",
+       "M-01-A-02",
+       "M-01-A-03",
+       "M-01-A-04",
+       "M-01-A-05",
+       "M-01-A-06",
+       "M-01-A-07",
+       "M-01-A-08",
+       "M-01-A-09",
+       "M-01-A-10",
+       "M-01-A-11",
+       "M-01-A-12",
+       "M-01-A-14",
+       "M-01-A-15",
+       "M-01-A-16",
+       "M-01-A-17",
+       "M-01-A-18",
+       "M-01-A-19",
+       "M-01-A-20",
+       "M-01-A-21"
+      ],
+      "optional_objectives": []
+     }
+    },
+    {
+     "key": "G1-MATH-B",
+     "source_ref": "Domain B",
+     "title": "Algebra",
+     "objectives": [
+      "M-01-B-01",
+      "M-01-B-02"
+     ],
+     "lessons": [
+      {
+       "id": "G1-MATH-B-L01",
+       "title": "Identify and extend the next shape in patterns with …",
+       "objectives": [
+        "M-01-B-01"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-MATH-B-L02",
+       "title": "Identify and extend patterns using 2-D and 3-D shapes …",
+       "objectives": [
+        "M-01-B-02"
+       ],
+       "optional": false,
+       "status": "not_started"
+      }
+     ],
+     "assessment_requirements": [
+      {
+       "kind": "formative-mastery",
+       "basis": "taleem-policy",
+       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
+      },
+      {
+       "kind": "unit-check",
+       "basis": "taleem-policy",
+       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
+      }
+     ],
+     "mastery_outcomes": {
+      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
+      "required_objectives": [
+       "M-01-B-01",
+       "M-01-B-02"
+      ],
+      "optional_objectives": []
+     }
+    },
+    {
+     "key": "G1-MATH-C",
+     "source_ref": "Domain C",
+     "title": "Measurement",
+     "objectives": [
+      "M-01-C-01",
+      "M-01-C-02",
+      "M-01-C-03",
+      "M-01-C-04",
+      "M-01-C-05",
+      "M-01-C-06",
+      "M-01-C-07",
+      "M-01-C-08",
+      "M-01-C-09"
+     ],
+     "lessons": [
+      {
+       "id": "G1-MATH-C-L01",
+       "title": "Use mathematical language to compare the height/length of two …",
+       "objectives": [
+        "M-01-C-01"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-MATH-C-L02",
+       "title": "Measure and compare the length of objects using non …",
+       "objectives": [
+        "M-01-C-02"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-MATH-C-L03",
+       "title": "Use mathematical language to compare the mass of two …",
+       "objectives": [
+        "M-01-C-03"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-MATH-C-L04",
+       "title": "Measure and compare the mass of objects using non …",
+       "objectives": [
+        "M-01-C-04"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-MATH-C-L05",
+       "title": "Use mathematical language to compare the capacity of two …",
+       "objectives": [
+        "M-01-C-05"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-MATH-C-L06",
+       "title": "Measure and compare the capacity of objects using non …",
+       "objectives": [
+        "M-01-C-06"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-MATH-C-L07",
+       "title": "Read and write temperature to the nearest appropriate unit",
+       "objectives": [
+        "M-01-C-07"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-MATH-C-L08",
+       "title": "Read and write time in hours",
+       "objectives": [
+        "M-01-C-08"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-MATH-C-L09",
+       "title": "Show time in an hour on an analogue clock",
+       "objectives": [
+        "M-01-C-09"
+       ],
+       "optional": false,
+       "status": "not_started"
+      }
+     ],
+     "assessment_requirements": [
+      {
+       "kind": "formative-mastery",
+       "basis": "taleem-policy",
+       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
+      },
+      {
+       "kind": "unit-check",
+       "basis": "taleem-policy",
+       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
+      }
+     ],
+     "mastery_outcomes": {
+      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
+      "required_objectives": [
+       "M-01-C-01",
+       "M-01-C-02",
+       "M-01-C-03",
+       "M-01-C-04",
+       "M-01-C-05",
+       "M-01-C-06",
+       "M-01-C-07",
+       "M-01-C-08",
+       "M-01-C-09"
+      ],
+      "optional_objectives": []
+     }
+    },
+    {
+     "key": "G1-MATH-D",
+     "source_ref": "Domain D",
+     "title": "Geometry",
+     "objectives": [
+      "M-01-D-01",
+      "M-01-D-02",
+      "M-01-D-03"
+     ],
+     "lessons": [
+      {
+       "id": "G1-MATH-D-L01",
+       "title": "Recognise and identify 2-D shapes",
+       "objectives": [
+        "M-01-D-01"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-MATH-D-L02",
+       "title": "Recognise and identify 3-D Shapes",
+       "objectives": [
+        "M-01-D-02"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-MATH-D-L03",
+       "title": "Describe the position, movement and direction of an object …",
+       "objectives": [
+        "M-01-D-03"
+       ],
+       "optional": false,
+       "status": "not_started"
+      }
+     ],
+     "assessment_requirements": [
+      {
+       "kind": "formative-mastery",
+       "basis": "taleem-policy",
+       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
+      },
+      {
+       "kind": "unit-check",
+       "basis": "taleem-policy",
+       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
+      }
+     ],
+     "mastery_outcomes": {
+      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
+      "required_objectives": [
+       "M-01-D-01",
+       "M-01-D-02",
+       "M-01-D-03"
+      ],
+      "optional_objectives": []
+     }
+    },
+    {
+     "key": "G1-MATH-E",
+     "source_ref": "Domain E",
+     "title": "Statistics and Probability",
+     "objectives": [
+      "M-01-E-01",
+      "M-01-E-02"
+     ],
+     "lessons": [
+      {
+       "id": "G1-MATH-E-L01",
+       "title": "Read and interpret data using pictographs, block graphs and …",
+       "objectives": [
+        "M-01-E-01"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-MATH-E-L02",
+       "title": "Describe the likelihood that everyday events will occur, using …",
+       "objectives": [
+        "M-01-E-02"
+       ],
+       "optional": false,
+       "status": "not_started"
+      }
+     ],
+     "assessment_requirements": [
+      {
+       "kind": "formative-mastery",
+       "basis": "taleem-policy",
+       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
+      },
+      {
+       "kind": "unit-check",
+       "basis": "taleem-policy",
+       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
+      }
+     ],
+     "mastery_outcomes": {
+      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
+      "required_objectives": [
+       "M-01-E-01",
+       "M-01-E-02"
+      ],
+      "optional_objectives": []
+     }
+    }
+   ],
+   "review_requirements": [
+    "verify each extracted statement against the cited source page",
+    "subject_expert",
+    "instructional_designer",
+    "a11y_specialist",
+    "language_editor",
+    "safety_officer"
+   ]
+  },
+  {
+   "key": "islamiat",
+   "title": "Islamiat (incl. Nazra Quran / Translation of the Holy Quran)",
+   "status": "source_required",
+   "source_ids": [],
+   "source_required": {
+    "reason": "The official Islamiat curriculum guidelines are a scanned Urdu document with no text layer, and the Islamiat assessment-framework PDFs produce Urdu text in broken glyph order. No SLO could be extracted without inventing text.",
+    "needed": "A qualified Islamiat reviewer (scholar) transcribes the SLOs for this grade, including the Nazra Quran (Grades 1-5) / Translation of the Holy Quran (Grades 6-12) surah lists named in the Scheme of Studies, and a second person checks them.",
+    "located_documents": [
+     "ncp-islamiat-cg",
+     "ncc-islamiat-af",
+     "sos-2025"
+    ],
+    "grade": "G1"
+   },
+   "units": [],
+   "review_requirements": [
+    "verify each extracted statement against the cited source page",
+    "subject_expert",
+    "instructional_designer",
+    "a11y_specialist",
+    "language_editor",
+    "safety_officer",
+    "scholar"
+   ]
+  },
+  {
+   "key": "religious_education",
+   "title": "Religious Education (for minority students; replaces Ethics)",
+   "status": "source_required",
+   "source_ids": [],
+   "source_required": {
+    "reason": "The official Religious Education standards (seven religions, Grades 1-12) are located and machine-readable, but were not extracted in this pass. NCP 2022-23 states that Religious Education replaces the subject 'Ethics' of the 2006 curriculum.",
+    "needed": "Extract the progression grid of each religion for this grade from the RE document, then have a member of each faith community and a subject expert verify it.",
+    "located_documents": [
+     "ncp-re"
+    ],
+    "grade": "G1"
+   },
+   "units": [],
+   "review_requirements": [
+    "verify each extracted statement against the cited source page",
+    "subject_expert",
+    "instructional_designer",
+    "a11y_specialist",
+    "language_editor",
+    "safety_officer"
+   ]
+  },
+  {
+   "key": "general_knowledge",
+   "title": "General Knowledge",
+   "status": "sourced",
+   "source_ids": [
+    "ncp-gk-pg"
+   ],
+   "source_required": null,
+   "units": [
+    {
+     "key": "G1-GK-A",
+     "source_ref": "Domain A",
+     "title": "Discovering Self And Immediate Environment",
+     "objectives": [
+      "GK-01-A-01",
+      "GK-01-A-02",
+      "GK-01-A-03",
+      "GK-01-A-04",
+      "GK-01-A-05",
+      "GK-01-A-06",
+      "GK-01-A-07",
+      "GK-01-A-08",
+      "GK-01-A-ADD.1",
+      "GK-01-A-ADD.2",
+      "GK-01-A-ADD.3"
+     ],
+     "lessons": [
+      {
+       "id": "G1-GK-A-L01",
+       "title": "Describe themselves briefly",
+       "objectives": [
+        "GK-01-A-01"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-GK-A-L02",
+       "title": "Identify good qualities in themselves and others",
+       "objectives": [
+        "GK-01-A-02"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-GK-A-L03",
+       "title": "Recognise and explain that individuals have different needs and …",
+       "objectives": [
+        "GK-01-A-03"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-GK-A-L04",
+       "title": "Analyze and describe the ways in which they are …",
+       "objectives": [
+        "GK-01-A-04"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-GK-A-L05",
+       "title": "Identify some family members",
+       "objectives": [
+        "GK-01-A-05"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-GK-A-L06",
+       "title": "Tell the name and location of their school",
+       "objectives": [
+        "GK-01-A-06"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-GK-A-L07",
+       "title": "Name and identify the people they interact with in …",
+       "objectives": [
+        "GK-01-A-07"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-GK-A-L08",
+       "title": "Describe the activities they engage in at school",
+       "objectives": [
+        "GK-01-A-08"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-GK-A-L09",
+       "title": "Recognise that they should respect all family members and …",
+       "objectives": [
+        "GK-01-A-ADD.1"
+       ],
+       "optional": true,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-GK-A-L10",
+       "title": "Narrate the special qualities of some of their friends",
+       "objectives": [
+        "GK-01-A-ADD.2"
+       ],
+       "optional": true,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-GK-A-L11",
+       "title": "Share and understand the rules they follow in class …",
+       "objectives": [
+        "GK-01-A-ADD.3"
+       ],
+       "optional": true,
+       "status": "not_started"
+      }
+     ],
+     "assessment_requirements": [
+      {
+       "kind": "formative-mastery",
+       "basis": "taleem-policy",
+       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
+      },
+      {
+       "kind": "unit-check",
+       "basis": "taleem-policy",
+       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
+      }
+     ],
+     "mastery_outcomes": {
+      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
+      "required_objectives": [
+       "GK-01-A-01",
+       "GK-01-A-02",
+       "GK-01-A-03",
+       "GK-01-A-04",
+       "GK-01-A-05",
+       "GK-01-A-06",
+       "GK-01-A-07",
+       "GK-01-A-08"
+      ],
+      "optional_objectives": [
+       "GK-01-A-ADD.1",
+       "GK-01-A-ADD.2",
+       "GK-01-A-ADD.3"
+      ]
+     }
+    },
+    {
+     "key": "G1-GK-B",
+     "source_ref": "Domain B",
+     "title": "Ethics And Values",
+     "objectives": [
+      "GK-01-B-01",
+      "GK-01-B-02",
+      "GK-01-B-03",
+      "GK-01-B-04",
+      "GK-01-B-ADD.1"
+     ],
+     "lessons": [
+      {
+       "id": "G1-GK-B-L01",
+       "title": "Greet others by saying Assalam o Alaikum, Hello, Good …",
+       "objectives": [
+        "GK-01-B-01"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-GK-B-L02",
+       "title": "Demonstrate aspects of good character",
+       "objectives": [
+        "GK-01-B-02"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-GK-B-L03",
+       "title": "Demonstrate etiquettes of eating",
+       "objectives": [
+        "GK-01-B-03"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-GK-B-L04",
+       "title": "Recognise and identify the etiquettes of using the washroom",
+       "objectives": [
+        "GK-01-B-04"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-GK-B-L05",
+       "title": "Recognise that they should respect everyone",
+       "objectives": [
+        "GK-01-B-ADD.1"
+       ],
+       "optional": true,
+       "status": "not_started"
+      }
+     ],
+     "assessment_requirements": [
+      {
+       "kind": "formative-mastery",
+       "basis": "taleem-policy",
+       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
+      },
+      {
+       "kind": "unit-check",
+       "basis": "taleem-policy",
+       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
+      }
+     ],
+     "mastery_outcomes": {
+      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
+      "required_objectives": [
+       "GK-01-B-01",
+       "GK-01-B-02",
+       "GK-01-B-03",
+       "GK-01-B-04"
+      ],
+      "optional_objectives": [
+       "GK-01-B-ADD.1"
+      ]
+     }
+    },
+    {
+     "key": "G1-GK-C",
+     "source_ref": "Domain C",
+     "title": "Responsible Citizenship",
+     "objectives": [
+      "GK-01-C-01",
+      "GK-01-C-02",
+      "GK-01-C-03",
+      "GK-01-C-04",
+      "GK-01-C-05"
+     ],
+     "lessons": [
+      {
+       "id": "G1-GK-C-L01",
+       "title": "Name the games they like to play",
+       "objectives": [
+        "GK-01-C-01"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-GK-C-L02",
+       "title": "Demonstrate the importance of collaboration by participating in group …",
+       "objectives": [
+        "GK-01-C-02"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-GK-C-L03",
+       "title": "Recognise the importance of following rules",
+       "objectives": [
+        "GK-01-C-03"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-GK-C-L04",
+       "title": "Observe and identify the rules when playing a game",
+       "objectives": [
+        "GK-01-C-04"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-GK-C-L05",
+       "title": "Describe the importance of playing games and exercise for …",
+       "objectives": [
+        "GK-01-C-05"
+       ],
+       "optional": false,
+       "status": "not_started"
+      }
+     ],
+     "assessment_requirements": [
+      {
+       "kind": "formative-mastery",
+       "basis": "taleem-policy",
+       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
+      },
+      {
+       "kind": "unit-check",
+       "basis": "taleem-policy",
+       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
+      }
+     ],
+     "mastery_outcomes": {
+      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
+      "required_objectives": [
+       "GK-01-C-01",
+       "GK-01-C-02",
+       "GK-01-C-03",
+       "GK-01-C-04",
+       "GK-01-C-05"
+      ],
+      "optional_objectives": []
+     }
+    },
+    {
+     "key": "G1-GK-D",
+     "source_ref": "Domain D",
+     "title": "Patriotism And Knowledge Of Country",
+     "objectives": [
+      "GK-01-D-01",
+      "GK-01-D-02",
+      "GK-01-D-03"
+     ],
+     "lessons": [
+      {
+       "id": "G1-GK-D-L01",
+       "title": "Tell the full name of our country and date …",
+       "objectives": [
+        "GK-01-D-01"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-GK-D-L02",
+       "title": "Recognise that all the countries have a flag",
+       "objectives": [
+        "GK-01-D-02"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-GK-D-L03",
+       "title": "Draw the flag of Pakistan",
+       "objectives": [
+        "GK-01-D-03"
+       ],
+       "optional": false,
+       "status": "not_started"
+      }
+     ],
+     "assessment_requirements": [
+      {
+       "kind": "formative-mastery",
+       "basis": "taleem-policy",
+       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
+      },
+      {
+       "kind": "unit-check",
+       "basis": "taleem-policy",
+       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
+      }
+     ],
+     "mastery_outcomes": {
+      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
+      "required_objectives": [
+       "GK-01-D-01",
+       "GK-01-D-02",
+       "GK-01-D-03"
+      ],
+      "optional_objectives": []
+     }
+    },
+    {
+     "key": "G1-GK-E",
+     "source_ref": "Domain E",
+     "title": "Goods And Services",
+     "objectives": [
+      "GK-01-E-01",
+      "GK-01-E-02",
+      "GK-01-E-ADD.1",
+      "GK-01-E-ADD.2"
+     ],
+     "lessons": [
+      {
+       "id": "G1-GK-E-L01",
+       "title": "Identify the means of transportation which people use",
+       "objectives": [
+        "GK-01-E-01"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-GK-E-L02",
+       "title": "Differentiate between slow & fast means of transportation",
+       "objectives": [
+        "GK-01-E-02"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-GK-E-L03",
+       "title": "Identify the places where buses and trains stop, airplanes …",
+       "objectives": [
+        "GK-01-E-ADD.1"
+       ],
+       "optional": true,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-GK-E-L04",
+       "title": "Describe the activities that take place at a bus …",
+       "objectives": [
+        "GK-01-E-ADD.2"
+       ],
+       "optional": true,
+       "status": "not_started"
+      }
+     ],
+     "assessment_requirements": [
+      {
+       "kind": "formative-mastery",
+       "basis": "taleem-policy",
+       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
+      },
+      {
+       "kind": "unit-check",
+       "basis": "taleem-policy",
+       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
+      }
+     ],
+     "mastery_outcomes": {
+      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
+      "required_objectives": [
+       "GK-01-E-01",
+       "GK-01-E-02"
+      ],
+      "optional_objectives": [
+       "GK-01-E-ADD.1",
+       "GK-01-E-ADD.2"
+      ]
+     }
+    },
+    {
+     "key": "G1-GK-F",
+     "source_ref": "Domain F",
+     "title": "Life Sciences",
+     "objectives": [
+      "GK-01-F-01",
+      "GK-01-F-02",
+      "GK-01-F-03",
+      "GK-01-F-04",
+      "GK-01-F-05",
+      "GK-01-F-06",
+      "GK-01-F-07",
+      "GK-01-F-08",
+      "GK-01-F-09",
+      "GK-01-F-10",
+      "GK-01-F-11",
+      "GK-01-F-12",
+      "GK-01-F-13",
+      "GK-01-F-14",
+      "GK-01-F-15",
+      "GK-01-F-16",
+      "GK-01-F-17",
+      "GK-01-F-18",
+      "GK-01-F-19",
+      "GK-01-F-ADD.1",
+      "GK-01-F-ADD.2",
+      "GK-01-F-ADD.3",
+      "GK-01-F-ADD.4",
+      "GK-01-F-ADD.5",
+      "GK-01-F-ADD.6",
+      "GK-01-F-ADD.7",
+      "GK-01-F-ADD.8"
+     ],
+     "lessons": [
+      {
+       "id": "G1-GK-F-L01",
+       "title": "Name and identify",
+       "objectives": [
+        "GK-01-F-01"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-GK-F-L02",
+       "title": "Identify the functions of various body parts",
+       "objectives": [
+        "GK-01-F-02"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-GK-F-L03",
+       "title": "Name the five senses",
+       "objectives": [
+        "GK-01-F-03"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-GK-F-L04",
+       "title": "Relate their body parts with the five senses",
+       "objectives": [
+        "GK-01-F-04"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-GK-F-L05",
+       "title": "Match the sensory descriptions of each of the five …",
+       "objectives": [
+        "GK-01-F-05"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-GK-F-L06",
+       "title": "Recognise the importance of keeping themselves, their clothes and …",
+       "objectives": [
+        "GK-01-F-06"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-GK-F-L07",
+       "title": "Apply different ways to keep themselves clean",
+       "objectives": [
+        "GK-01-F-07"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-GK-F-L08",
+       "title": "Differentiate between healthy and unhealthy food with examples, and …",
+       "objectives": [
+        "GK-01-F-08"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-GK-F-L09",
+       "title": "Recognise living and non- living things around them in …",
+       "objectives": [
+        "GK-01-F-09"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-GK-F-L10",
+       "title": "Understand that living things need air, water, and food",
+       "objectives": [
+        "GK-01-F-10"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-GK-F-L11",
+       "title": "Identify plants in their environment",
+       "objectives": [
+        "GK-01-F-11"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-GK-F-L12",
+       "title": "Recognise the importance of plants/ trees as a source …",
+       "objectives": [
+        "GK-01-F-12"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-GK-F-L13",
+       "title": "Identify the things around them that are made up …",
+       "objectives": [
+        "GK-01-F-13"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-GK-F-L14",
+       "title": "Demonstrate measures for better care of plants",
+       "objectives": [
+        "GK-01-F-14"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-GK-F-L15",
+       "title": "Identify some common domestic and wild animals",
+       "objectives": [
+        "GK-01-F-15"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-GK-F-L16",
+       "title": "Identify the food which different animals eat",
+       "objectives": [
+        "GK-01-F-16"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-GK-F-L17",
+       "title": "Recognise the importance of animals as a source of …",
+       "objectives": [
+        "GK-01-F-17"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-GK-F-L18",
+       "title": "Identify places where animals are found",
+       "objectives": [
+        "GK-01-F-18"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-GK-F-L19",
+       "title": "Recognise measures for better care of domestic and wild …",
+       "objectives": [
+        "GK-01-F-19"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-GK-F-L20",
+       "title": "Recognise that some people don't have all the body …",
+       "objectives": [
+        "GK-01-F-ADD.1"
+       ],
+       "optional": true,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-GK-F-L21",
+       "title": "Recognise the fact that germs can cause diseases and …",
+       "objectives": [
+        "GK-01-F-ADD.2"
+       ],
+       "optional": true,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-GK-F-L22",
+       "title": "Identify the unhealthy habits that cause illnesses",
+       "objectives": [
+        "GK-01-F-ADD.3"
+       ],
+       "optional": true,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-GK-F-L23",
+       "title": "Discuss the importance of keeping their school clean",
+       "objectives": [
+        "GK-01-F-ADD.4"
+       ],
+       "optional": true,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-GK-F-L24",
+       "title": "Differentiate between the plants around them based on their …",
+       "objectives": [
+        "GK-01-F-ADD.5"
+       ],
+       "optional": true,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-GK-F-L25",
+       "title": "Extend their knowledge to analyze different scenarios like 'if …",
+       "objectives": [
+        "GK-01-F-ADD.6"
+       ],
+       "optional": true,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-GK-F-L26",
+       "title": "Identify the differences between common, domestic and wild animals …",
+       "objectives": [
+        "GK-01-F-ADD.7"
+       ],
+       "optional": true,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-GK-F-L27",
+       "title": "Differentiate between animals that can and cannot be kept …",
+       "objectives": [
+        "GK-01-F-ADD.8"
+       ],
+       "optional": true,
+       "status": "not_started"
+      }
+     ],
+     "assessment_requirements": [
+      {
+       "kind": "formative-mastery",
+       "basis": "taleem-policy",
+       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
+      },
+      {
+       "kind": "unit-check",
+       "basis": "taleem-policy",
+       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
+      }
+     ],
+     "mastery_outcomes": {
+      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
+      "required_objectives": [
+       "GK-01-F-01",
+       "GK-01-F-02",
+       "GK-01-F-03",
+       "GK-01-F-04",
+       "GK-01-F-05",
+       "GK-01-F-06",
+       "GK-01-F-07",
+       "GK-01-F-08",
+       "GK-01-F-09",
+       "GK-01-F-10",
+       "GK-01-F-11",
+       "GK-01-F-12",
+       "GK-01-F-13",
+       "GK-01-F-14",
+       "GK-01-F-15",
+       "GK-01-F-16",
+       "GK-01-F-17",
+       "GK-01-F-18",
+       "GK-01-F-19"
+      ],
+      "optional_objectives": [
+       "GK-01-F-ADD.1",
+       "GK-01-F-ADD.2",
+       "GK-01-F-ADD.3",
+       "GK-01-F-ADD.4",
+       "GK-01-F-ADD.5",
+       "GK-01-F-ADD.6",
+       "GK-01-F-ADD.7",
+       "GK-01-F-ADD.8"
+      ]
+     }
+    },
+    {
+     "key": "G1-GK-G",
+     "source_ref": "Domain G",
+     "title": "Physical Sciences",
+     "objectives": [
+      "GK-01-G-01",
+      "GK-01-G-02",
+      "GK-01-G-03",
+      "GK-01-G-04"
+     ],
+     "lessons": [
+      {
+       "id": "G1-GK-G-L01",
+       "title": "Identify what makes objects move",
+       "objectives": [
+        "GK-01-G-01"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-GK-G-L02",
+       "title": "Show that an object moves when we push it …",
+       "objectives": [
+        "GK-01-G-02"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-GK-G-L03",
+       "title": "Understand and explore how push action moves things away …",
+       "objectives": [
+        "GK-01-G-03"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-GK-G-L04",
+       "title": "Recognise from pictures of the past that force applied …",
+       "objectives": [
+        "GK-01-G-04"
+       ],
+       "optional": false,
+       "status": "not_started"
+      }
+     ],
+     "assessment_requirements": [
+      {
+       "kind": "formative-mastery",
+       "basis": "taleem-policy",
+       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
+      },
+      {
+       "kind": "unit-check",
+       "basis": "taleem-policy",
+       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
+      }
+     ],
+     "mastery_outcomes": {
+      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
+      "required_objectives": [
+       "GK-01-G-01",
+       "GK-01-G-02",
+       "GK-01-G-03",
+       "GK-01-G-04"
+      ],
+      "optional_objectives": []
+     }
+    },
+    {
+     "key": "G1-GK-H",
+     "source_ref": "Domain H",
+     "title": "Earth And Space Science",
+     "objectives": [
+      "GK-01-H-01",
+      "GK-01-H-02",
+      "GK-01-H-03",
+      "GK-01-H-04",
+      "GK-01-H-05",
+      "GK-01-H-06",
+      "GK-01-H-07"
+     ],
+     "lessons": [
+      {
+       "id": "G1-GK-H-L01",
+       "title": "Recognise that the Earth is covered with land and …",
+       "objectives": [
+        "GK-01-H-01"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-GK-H-L02",
+       "title": "Recognise the concept of planets",
+       "objectives": [
+        "GK-01-H-02"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-GK-H-L03",
+       "title": "Identify Earth as a planet",
+       "objectives": [
+        "GK-01-H-03"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-GK-H-L04",
+       "title": "Recognise the shape of the Earth",
+       "objectives": [
+        "GK-01-H-04"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-GK-H-L05",
+       "title": "Identify celestial objects in the sky during day and …",
+       "objectives": [
+        "GK-01-H-05"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-GK-H-L06",
+       "title": "Recognise that the sun shines very brightly during the …",
+       "objectives": [
+        "GK-01-H-06"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G1-GK-H-L07",
+       "title": "Recognise that the moon and stars shine at night",
+       "objectives": [
+        "GK-01-H-07"
+       ],
+       "optional": false,
+       "status": "not_started"
+      }
+     ],
+     "assessment_requirements": [
+      {
+       "kind": "formative-mastery",
+       "basis": "taleem-policy",
+       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
+      },
+      {
+       "kind": "unit-check",
+       "basis": "taleem-policy",
+       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
+      }
+     ],
+     "mastery_outcomes": {
+      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
+      "required_objectives": [
+       "GK-01-H-01",
+       "GK-01-H-02",
+       "GK-01-H-03",
+       "GK-01-H-04",
+       "GK-01-H-05",
+       "GK-01-H-06",
+       "GK-01-H-07"
+      ],
+      "optional_objectives": []
+     }
+    }
+   ],
+   "review_requirements": [
+    "verify each extracted statement against the cited source page",
+    "subject_expert",
+    "instructional_designer",
+    "a11y_specialist",
+    "language_editor",
+    "safety_officer"
+   ]
+  }
+ ],
+ "objectives": [
+  {
+   "id": "E-01-A1-01",
+   "code": "E-01-A1-01",
+   "subject_key": "english",
+   "unit": "G1-ENG-A1",
+   "statement": "Show awareness of the listener through non-verbal communication (e.g., through maintaining eye contact with the speaker and nodding in response).",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 7,
+   "source_pages": [
+    7
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-A1-02",
+   "code": "E-01-A1-02",
+   "subject_key": "english",
+   "unit": "G1-ENG-A1",
+   "statement": "Recognise sounds, words or phrases in the language and repeat them",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 8,
+   "source_pages": [
+    8
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-A1-03",
+   "code": "E-01-A1-03",
+   "subject_key": "english",
+   "unit": "G1-ENG-A1",
+   "statement": "1 Begin to use contextual clues to predict content in short supported talk on a limited range of general and curricular topics",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 8,
+   "source_pages": [
+    8,
+    9
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-A2-01",
+   "code": "E-01-A2-01",
+   "subject_key": "english",
+   "unit": "G1-ENG-A2",
+   "statement": "Listen to others and",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 9,
+   "source_pages": [
+    9
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [
+    "statement_possibly_incomplete"
+   ],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-A2-02",
+   "code": "E-01-A2-02",
+   "subject_key": "english",
+   "unit": "G1-ENG-A2",
+   "statement": "Take turns to speak.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 10,
+   "source_pages": [
+    10
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [
+    "statement_possibly_incomplete"
+   ],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-A2-03",
+   "code": "E-01-A2-03",
+   "subject_key": "english",
+   "unit": "G1-ENG-A2",
+   "statement": "Ask questions for clarity.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 10,
+   "source_pages": [
+    10
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [
+    "statement_possibly_incomplete"
+   ],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-A2-04",
+   "code": "E-01-A2-04",
+   "subject_key": "english",
+   "unit": "G1-ENG-A2",
+   "statement": "Recognise 'stress' and 'intonation' patterns as used in statements and questions.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 11,
+   "source_pages": [
+    11
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-A2-05",
+   "code": "E-01-A2-05",
+   "subject_key": "english",
+   "unit": "G1-ENG-A2",
+   "statement": "Engage in role play, enacting simple characters or situations.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 11,
+   "source_pages": [
+    11
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null,
+   "shared_statement_with": "E-02-A2-05"
+  },
+  {
+   "id": "E-01-A2-04.dup2",
+   "code": "E-01-A2-04",
+   "subject_key": "english",
+   "unit": "G1-ENG-A2",
+   "statement": "Identify rhetorical patterns and make simple inferences while listening. (e.g., following command S, instruction S, procedure s etc",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 11,
+   "source_pages": [
+    11
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [
+    "duplicate_code_in_source_or_ocr"
+   ],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-A3-01",
+   "code": "E-01-A3-01",
+   "subject_key": "english",
+   "unit": "G1-ENG-A3",
+   "statement": "Attempt to express feelings and ideas using appropriate",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 12,
+   "source_pages": [
+    12
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-A3-02",
+   "code": "E-01-A3-02",
+   "subject_key": "english",
+   "unit": "G1-ENG-A3",
+   "statement": "Interact minimally by naming things and asking simple questions.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 13,
+   "source_pages": [
+    13
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-A3-03",
+   "code": "E-01-A3-03",
+   "subject_key": "english",
+   "unit": "G1-ENG-A3",
+   "statement": "Participate in small group discussions.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 14,
+   "source_pages": [
+    14
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-A4-01",
+   "code": "E-01-A4-01",
+   "subject_key": "english",
+   "unit": "G1-ENG-A4",
+   "statement": null,
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 14,
+   "source_pages": [
+    14
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [
+    "statement_not_extracted"
+   ],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-A4-02",
+   "code": "E-01-A4-02",
+   "subject_key": "english",
+   "unit": "G1-ENG-A4",
+   "statement": "Converse in basic language using simple words and phrases with a group to share an experience",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 15,
+   "source_pages": [
+    15
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-B1-01",
+   "code": "E-01-B1-01",
+   "subject_key": "english",
+   "unit": "G1-ENG-B1",
+   "statement": "Recognise the name of the common sound associated with every letter in the English alphabet",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 16,
+   "source_pages": [
+    16,
+    17
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-B1-02",
+   "code": "E-01-B1-02",
+   "subject_key": "english",
+   "unit": "G1-ENG-B1",
+   "statement": "1 Apply grade-level word analysis skills to: a. Recognis e one's own name and familiar common signs and labels (e.g., STOP). Read common high-freque ncy words by sight",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 17,
+   "source_pages": [
+    17,
+    18
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-B1-03",
+   "code": "E-01-B1-03",
+   "subject_key": "english",
+   "unit": "G1-ENG-B1",
+   "statement": "Use phonic knowledge to read decodable words and to",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 18,
+   "source_pages": [
+    18
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-B1-04",
+   "code": "E-01-B1-04",
+   "subject_key": "english",
+   "unit": "G1-ENG-B1",
+   "statement": "Match sounds to their correspondi ng letters/letter patterns: /Initial and final consonants : m, j, f, s, b, t, w, r, p, h, v, d, k, z, 1, g, n, с, у. Initial short vowel sounds: a, e, i, o …",
+   "statement_form": "quotation",
+   "statement_truncated": true,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 19,
+   "source_pages": [
+    19,
+    20,
+    21
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [
+    "ocr_unusual_characters",
+    "spans_multiple_pages"
+   ],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-B1-05",
+   "code": "E-01-B1-05",
+   "subject_key": "english",
+   "unit": "G1-ENG-B1",
+   "statement": null,
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 21,
+   "source_pages": [
+    21
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [
+    "statement_not_extracted"
+   ],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-B1-06",
+   "code": "E-01-B1-06",
+   "subject_key": "english",
+   "unit": "G1-ENG-B1",
+   "statement": "Identify common words with silent letters e.g., listen,",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 22,
+   "source_pages": [
+    22
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-B1-07",
+   "code": "E-01-B1-07",
+   "subject_key": "english",
+   "unit": "G1-ENG-B1",
+   "statement": "Use punctuation cues to aid reading aloud (capitalizatio n, comma, full stop)",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 23,
+   "source_pages": [
+    23
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-B1-08",
+   "code": "E-01-B1-08",
+   "subject_key": "english",
+   "unit": "G1-ENG-B1",
+   "statement": "Use prior pre-reading predict a story the picture(s) text. (preview visuals; ask about? What this? What do know?\"",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 24,
+   "source_pages": [
+    24
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null,
+   "shared_statement_with": "E-02-B1-08"
+  },
+  {
+   "id": "E-01-B1-09",
+   "code": "E-01-B1-09",
+   "subject_key": "english",
+   "unit": "G1-ENG-B1",
+   "statement": "Read with simple books",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 24,
+   "source_pages": [
+    24
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [
+    "statement_possibly_incomplete"
+   ],
+   "prerequisites": [],
+   "prerequisite_basis": null,
+   "shared_statement_with": "E-02-B1-09"
+  },
+  {
+   "id": "E-01-B1-10",
+   "code": "E-01-B1-10",
+   "subject_key": "english",
+   "unit": "G1-ENG-B1",
+   "statement": "1 Read grade-level prose and poetry orally",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 24,
+   "source_pages": [
+    24
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-B2-01",
+   "code": "E-01-B2-01",
+   "subject_key": "english",
+   "unit": "G1-ENG-B2",
+   "statement": "Recognise and read common sight words.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 25,
+   "source_pages": [
+    25,
+    26
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-B2-02",
+   "code": "E-01-B2-02",
+   "subject_key": "english",
+   "unit": "G1-ENG-B2",
+   "statement": "1 Recognise conventions and identify purpose, theme and ideas in texts",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 26,
+   "source_pages": [
+    26
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-B2-03",
+   "code": "E-01-B2-03",
+   "subject_key": "english",
+   "unit": "G1-ENG-B2",
+   "statement": "1 Identify common terms relating to books (e.g., title page, author, illustrator, front/back cover, table of contents).",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 27,
+   "source_pages": [
+    27
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-B2-04",
+   "code": "E-01-B2-04",
+   "subject_key": "english",
+   "unit": "G1-ENG-B2",
+   "statement": "Recognise the distinguishin g features of a sentence (e.g., first word, capitalizatio n, ending punctuation.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 28,
+   "source_pages": [
+    28
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-B2-05",
+   "code": "E-01-B2-05",
+   "subject_key": "english",
+   "unit": "G1-ENG-B2",
+   "statement": "Give one-word answers to questions.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 30,
+   "source_pages": [
+    30
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-B3-01",
+   "code": "E-01-B3-01",
+   "subject_key": "english",
+   "unit": "G1-ENG-B3",
+   "statement": "Use a dictionary to find the spelling and meaning of words",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 31,
+   "source_pages": [
+    31
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-B3-02",
+   "code": "E-01-B3-02",
+   "subject_key": "english",
+   "unit": "G1-ENG-B3",
+   "statement": "Read title, labels, lists and captions to find information",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 32,
+   "source_pages": [
+    32
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-B3-03",
+   "code": "E-01-B3-03",
+   "subject_key": "english",
+   "unit": "G1-ENG-B3",
+   "statement": null,
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 32,
+   "source_pages": [
+    32
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [
+    "statement_not_extracted"
+   ],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-B3-04",
+   "code": "E-01-B3-04",
+   "subject_key": "english",
+   "unit": "G1-ENG-B3",
+   "statement": "Read and follow instructions,",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 34,
+   "source_pages": [
+    34
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [
+    "statement_possibly_incomplete"
+   ],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-B3-05",
+   "code": "E-01-B3-05",
+   "subject_key": "english",
+   "unit": "G1-ENG-B3",
+   "statement": "Anticipate what happens next in predict story endings",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 35,
+   "source_pages": [
+    35
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-B3-06",
+   "code": "E-01-B3-06",
+   "subject_key": "english",
+   "unit": "G1-ENG-B3",
+   "statement": "1 Talk about events in a story and make simple inferences about characters and events to show understandi ng",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 36,
+   "source_pages": [
+    36
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-B3-07",
+   "code": "E-01-B3-07",
+   "subject_key": "english",
+   "unit": "G1-ENG-B3",
+   "statement": "1 Recognise main elements of",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 36,
+   "source_pages": [
+    36
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-B3-08",
+   "code": "E-01-B3-08",
+   "subject_key": "english",
+   "unit": "G1-ENG-B3",
+   "statement": "Show some awareness that texts for different purposes look different, e.g., use of photographs , diagrams",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 38,
+   "source_pages": [
+    38
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-B3-09",
+   "code": "E-01-B3-09",
+   "subject_key": "english",
+   "unit": "G1-ENG-B3",
+   "statement": "Develop an understandi ng of the parts of a book, e.g., title page, contents, front and back cover etc.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 39,
+   "source_pages": [
+    39
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-B3-10",
+   "code": "E-01-B3-10",
+   "subject_key": "english",
+   "unit": "G1-ENG-B3",
+   "statement": "1 Show awareness rhythmic structure or song by through",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 40,
+   "source_pages": [
+    40
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-B3-11",
+   "code": "E-01-B3-11",
+   "subject_key": "english",
+   "unit": "G1-ENG-B3",
+   "statement": "Tell the meaning of sentences.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 41,
+   "source_pages": [
+    41
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-B3-12",
+   "code": "E-01-B3-12",
+   "subject_key": "english",
+   "unit": "G1-ENG-B3",
+   "statement": null,
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 42,
+   "source_pages": [
+    42
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [
+    "statement_not_extracted"
+   ],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-C1-01",
+   "code": "E-01-C1-01",
+   "subject_key": "english",
+   "unit": "G1-ENG-C1",
+   "statement": "Demonstrat e the ability to name various objects through pictures and real life objects to: Sort, group, pick the odd one out etc.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 46,
+   "source_pages": [
+    46
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-C1-02",
+   "code": "E-01-C1-02",
+   "subject_key": "english",
+   "unit": "G1-ENG-C1",
+   "statement": "Identify and act simple words that show feelings and emotions (e.g., sad, happy, angry)",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 46,
+   "source_pages": [
+    46,
+    47
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-C1-03",
+   "code": "E-01-C1-03",
+   "subject_key": "english",
+   "unit": "G1-ENG-C1",
+   "statement": "1 Articulate and identify simple rhyming words in text (eg -at,-ot,-ap,- op, -an,",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 47,
+   "source_pages": [
+    47
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-C1-04",
+   "code": "E-01-C1-04",
+   "subject_key": "english",
+   "unit": "G1-ENG-C1",
+   "statement": "Arrange words alphabetically based on the first letter (ABC order apple, bag, cat).",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 48,
+   "source_pages": [
+    48
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-C1-05",
+   "code": "E-01-C1-05",
+   "subject_key": "english",
+   "unit": "G1-ENG-C1",
+   "statement": "Identify days of the week and month Take dictation of familiar words studied in class. Keep a record of words (e.g., word wall).",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 50,
+   "source_pages": [
+    50
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-C1-06",
+   "code": "E-01-C1-06",
+   "subject_key": "english",
+   "unit": "G1-ENG-C1",
+   "statement": "Provide the missing letter in simple one/two-syll able words.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 51,
+   "source_pages": [
+    51
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-C1-07",
+   "code": "E-01-C1-07",
+   "subject_key": "english",
+   "unit": "G1-ENG-C1",
+   "statement": "Match the familiar words with their opposites through pictures and text (e.g., black-white, tall-short).",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 53,
+   "source_pages": [
+    53
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-C2-01",
+   "code": "E-01-C2-01",
+   "subject_key": "english",
+   "unit": "G1-ENG-C2",
+   "statement": "Recognise and naming words environment them into different categories such",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 57,
+   "source_pages": [
+    57
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-C2-02",
+   "code": "E-01-C2-02",
+   "subject_key": "english",
+   "unit": "G1-ENG-C2",
+   "statement": "Recognise and change the number of simple naming words by adding or removing \"s\" (singular/plu ral).",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 58,
+   "source_pages": [
+    58
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-C2-03",
+   "code": "E-01-C2-03",
+   "subject_key": "english",
+   "unit": "G1-ENG-C2",
+   "statement": "1 Illustrate the gender of naming words (masculine/f eminine)",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 58,
+   "source_pages": [
+    58,
+    59
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-C2-04",
+   "code": "E-01-C2-04",
+   "subject_key": "english",
+   "unit": "G1-ENG-C2",
+   "statement": "Recognise and use substitution words (e.g., 1, we, you, he, she, it, they).",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 59,
+   "source_pages": [
+    59
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-C2-05",
+   "code": "E-01-C2-05",
+   "subject_key": "english",
+   "unit": "G1-ENG-C2",
+   "statement": "Recognise and use questioning words: what, who, where, when, why.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 60,
+   "source_pages": [
+    60
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-C2-06",
+   "code": "E-01-C2-06",
+   "subject_key": "english",
+   "unit": "G1-ENG-C2",
+   "statement": "Identify and differentiate between 'a' or'an' articles (e.g., a book, an apple). Recognise that plural nouns do not take the articles a or an.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 61,
+   "source_pages": [
+    61
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-C2-07",
+   "code": "E-01-C2-07",
+   "subject_key": "english",
+   "unit": "G1-ENG-C2",
+   "statement": "Identify and use describing words quality, size and soft, big, yellow.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 61,
+   "source_pages": [
+    61
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-C2-08",
+   "code": "E-01-C2-08",
+   "subject_key": "english",
+   "unit": "G1-ENG-C2",
+   "statement": "Identify and use some common action words.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 64,
+   "source_pages": [
+    64
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-C2-09",
+   "code": "E-01-C2-09",
+   "subject_key": "english",
+   "unit": "G1-ENG-C2",
+   "statement": "Recognise and simple words position i.e. in, behind, next.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 67,
+   "source_pages": [
+    67
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-C3-01",
+   "code": "E-01-C3-01",
+   "subject_key": "english",
+   "unit": "G1-ENG-C3",
+   "statement": "Apply capitalization to the initial letter of the first word of a sentence. Recognise and apply capitalization to the initial letters of names of people and dates.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 70,
+   "source_pages": [
+    70
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-C3-02",
+   "code": "E-01-C3-02",
+   "subject_key": "english",
+   "unit": "G1-ENG-C3",
+   "statement": "Recognise and use a full stop at the end of a sentence. Recognise and use commas in a list.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 71,
+   "source_pages": [
+    71
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-C4-01",
+   "code": "E-01-C4-01",
+   "subject_key": "english",
+   "unit": "G1-ENG-C4",
+   "statement": "Recognise simple present verbs to show habitual actions e.g., He walks daily.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 73,
+   "source_pages": [
+    73
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-C5-01",
+   "code": "E-01-C5-01",
+   "subject_key": "english",
+   "unit": "G1-ENG-C5",
+   "statement": "Recognise and construct simple sentences using nouns and verbs e.g., Ali runs.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 77,
+   "source_pages": [
+    77
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-C5-02",
+   "code": "E-01-C5-02",
+   "subject_key": "english",
+   "unit": "G1-ENG-C5",
+   "statement": "1 Recognise simple sentences showing request and command in a school scenario.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 78,
+   "source_pages": [
+    78
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-C5-03",
+   "code": "E-01-C5-03",
+   "subject_key": "english",
+   "unit": "G1-ENG-C5",
+   "statement": "Comprehend simple what, where and when questions.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 79,
+   "source_pages": [
+    79
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-C5-02.dup2",
+   "code": "E-01-C5-02",
+   "subject_key": "english",
+   "unit": "G1-ENG-C5",
+   "statement": "Identify and use simple sentences that show instructions, commands and requests,",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 78,
+   "source_pages": [
+    78
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [
+    "duplicate_code_in_source_or_ocr"
+   ],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-D1-01",
+   "code": "E-01-D1-01",
+   "subject_key": "english",
+   "unit": "G1-ENG-D1",
+   "statement": "Practise a comfortable and efficient pencil grip and learn to form letter correctly",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 81,
+   "source_pages": [
+    81
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-D1-02",
+   "code": "E-01-D1-02",
+   "subject_key": "english",
+   "unit": "G1-ENG-D1",
+   "statement": "a)Practise handwriting patterns and writing letters both capital and small with correct formation b) Practise writing letters and words from left to right with regular spaces between letters an words",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 81,
+   "source_pages": [
+    81
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-D1-03",
+   "code": "E-01-D1-03",
+   "subject_key": "english",
+   "unit": "G1-ENG-D1",
+   "statement": "Write letters and appropriate speed understanding that is for the start of a",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 82,
+   "source_pages": [
+    82
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-D1-04",
+   "code": "E-01-D1-04",
+   "subject_key": "english",
+   "unit": "G1-ENG-D1",
+   "statement": "Use phonetic knowledge and rhyme to attempt to write and spell simple words (e.g., bat, cat, is, was etc).",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 82,
+   "source_pages": [
+    82
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-D1-05",
+   "code": "E-01-D1-05",
+   "subject_key": "english",
+   "unit": "G1-ENG-D1",
+   "statement": "Use the common spelling of long vowel phonemes, e.g., 'ee\", 'ai\", 'oo'",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 83,
+   "source_pages": [
+    83
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-D1-06",
+   "code": "E-01-D1-06",
+   "subject_key": "english",
+   "unit": "G1-ENG-D1",
+   "statement": "Spell and write familiar common words accurately, drawing on sight words",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 84,
+   "source_pages": [
+    84
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-D2-01",
+   "code": "E-01-D2-01",
+   "subject_key": "english",
+   "unit": "G1-ENG-D2",
+   "statement": "Write a simple and short opening sentence which highlights the topic sentence",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 85,
+   "source_pages": [
+    85
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-D2-02",
+   "code": "E-01-D2-02",
+   "subject_key": "english",
+   "unit": "G1-ENG-D2",
+   "statement": "Write short sentences personal information,",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 85,
+   "source_pages": [
+    85
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null,
+   "shared_statement_with": "E-02-D2-02"
+  },
+  {
+   "id": "E-01-D2-03",
+   "code": "E-01-D2-03",
+   "subject_key": "english",
+   "unit": "G1-ENG-D2",
+   "statement": "Recognise and write for a purpose using some basic features of a text",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 86,
+   "source_pages": [
+    86
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-D2-ADD.1",
+   "code": "E-01-D2-ADD",
+   "subject_key": "english",
+   "unit": "G1-ENG-D2",
+   "statement": "Select a suitable concluding sentence. (For example, We all enjoyed the picnic.)",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": true,
+   "source_id": "ncp-english-pg",
+   "source_page": 87,
+   "source_pages": [
+    87
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-D3-01",
+   "code": "E-01-D3-01",
+   "subject_key": "english",
+   "unit": "G1-ENG-D3",
+   "statement": "Fill in missing information to complete simple sentences. (For example. My name is )",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 90,
+   "source_pages": [
+    90
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-D3-02",
+   "code": "E-01-D3-02",
+   "subject_key": "english",
+   "unit": "G1-ENG-D3",
+   "statement": "Construct simple sentences of three/four words expressing likes/dislikes or an opinion, using correct capitalisation, punctuation and spelling using pre-writing strategies (brainstorming, etc.)",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 91,
+   "source_pages": [
+    91
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-D4-01",
+   "code": "E-01-D4-01",
+   "subject_key": "english",
+   "unit": "G1-ENG-D4",
+   "statement": "Draw or sequence pictures to tell a story.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 94,
+   "source_pages": [
+    94
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-D4-02",
+   "code": "E-01-D4-02",
+   "subject_key": "english",
+   "unit": "G1-ENG-D4",
+   "statement": "Write simple sentences giving information on what students observe. (e.g., This is a book.)",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 97,
+   "source_pages": [
+    97
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "E-01-D4-03",
+   "code": "E-01-D4-03",
+   "subject_key": "english",
+   "unit": "G1-ENG-D4",
+   "statement": "Write rhyming words according to grade-level vocabulary (word amilies).",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-english-pg",
+   "source_page": 107,
+   "source_pages": [
+    107
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "M-01-A-01",
+   "code": "M-01-A-01",
+   "subject_key": "math",
+   "unit": "G1-MATH-A",
+   "statement": "Count objects and numbers to and across 99(2-digit numbers forwards and backwards, beginning from zero one, or from any given number.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-math-pg",
+   "source_page": 6,
+   "source_pages": [
+    6
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "M-01-A-02",
+   "code": "M-01-A-02",
+   "subject_key": "math",
+   "unit": "G1-MATH-A",
+   "statement": "Read and write numbers up to 99 2- digit numbers) in numerals and in words.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-math-pg",
+   "source_page": 6,
+   "source_pages": [
+    6,
+    7
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "M-01-A-03",
+   "code": "M-01-A-03",
+   "subject_key": "math",
+   "unit": "G1-MATH-A",
+   "statement": "Recognise the place value of each digit in 2-digit numbers (tens, ones/units).",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-math-pg",
+   "source_page": 7,
+   "source_pages": [
+    7
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "M-01-A-04",
+   "code": "M-01-A-04",
+   "subject_key": "math",
+   "unit": "G1-MATH-A",
+   "statement": "Compare and order numbers up to 99 using appropriate language (for instance: more and less, greater, smaller, equal to, same as, increasing, decreasing, smallest to largest and vice versa etc.)",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-math-pg",
+   "source_page": 7,
+   "source_pages": [
+    7
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "M-01-A-05",
+   "code": "M-01-A-05",
+   "subject_key": "math",
+   "unit": "G1-MATH-A",
+   "statement": "Identify numbers before, after and between two numbers.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-math-pg",
+   "source_page": 7,
+   "source_pages": [
+    7,
+    8
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "M-01-A-06",
+   "code": "M-01-A-06",
+   "subject_key": "math",
+   "unit": "G1-MATH-A",
+   "statement": "Recognise the position of objects and write it using ordinal numbers up to 10.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-math-pg",
+   "source_page": 8,
+   "source_pages": [
+    8,
+    9
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "M-01-A-07",
+   "code": "M-01-A-07",
+   "subject_key": "math",
+   "unit": "G1-MATH-A",
+   "statement": "Find, recall and use addition and subtraction facts to 20.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-math-pg",
+   "source_page": 9,
+   "source_pages": [
+    9
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "M-01-A-08",
+   "code": "M-01-A-08",
+   "subject_key": "math",
+   "unit": "G1-MATH-A",
+   "statement": "Compare numbers to find how many more and how many less I",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-math-pg",
+   "source_page": 9,
+   "source_pages": [
+    9
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "M-01-A-09",
+   "code": "M-01-A-09",
+   "subject_key": "math",
+   "unit": "G1-MATH-A",
+   "statement": "Add and subtract numbers mentally and in written form including: up to three 1- digit numbers 2-digit numbers and tens.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-math-pg",
+   "source_page": 9,
+   "source_pages": [
+    9
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "M-01-A-10",
+   "code": "M-01-A-10",
+   "subject_key": "math",
+   "unit": "G1-MATH-A",
+   "statement": "Add and subtract numbers mentally and in written form including: • 2-digit numbers and 1-digit numbers (without regrouping) • Two 2-digit numbers (without regrouping)",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-math-pg",
+   "source_page": 9,
+   "source_pages": [
+    9,
+    10
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "M-01-A-11",
+   "code": "M-01-A-11",
+   "subject_key": "math",
+   "unit": "G1-MATH-A",
+   "statement": "Solve real-world word problems with addition and subtraction using concrete objects and pictorial representations (involving missing numbers, money, quantities and measures)",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-math-pg",
+   "source_page": 10,
+   "source_pages": [
+    10
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "M-01-A-12",
+   "code": "M-01-A-12",
+   "subject_key": "math",
+   "unit": "G1-MATH-A",
+   "statement": "Identify Pakistani 1,2, 5 and coins (Rs. 10) and notes (Rs. 10, 20,50, 100, and 500 O: M-01-A-13] SI Solve money problems involving addition and subtraction of Pakistani money.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-math-pg",
+   "source_page": 11,
+   "source_pages": [
+    11,
+    12
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "M-01-A-14",
+   "code": "M-01-A-14",
+   "subject_key": "math",
+   "unit": "G1-MATH-A",
+   "statement": "Count and write in 2's, 5s and 10s using concrete objects (such as counters, pebbles, popsicle sticks etc) and pictorial representations (such as number line, hundred square grid)",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-math-pg",
+   "source_page": 12,
+   "source_pages": [
+    12
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "M-01-A-15",
+   "code": "M-01-A-15",
+   "subject_key": "math",
+   "unit": "G1-MATH-A",
+   "statement": "Recognise counting in 2s, 5s and 10s as multiplication tables of two, five and ten.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-math-pg",
+   "source_page": 12,
+   "source_pages": [
+    12
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "M-01-A-16",
+   "code": "M-01-A-16",
+   "subject_key": "math",
+   "unit": "G1-MATH-A",
+   "statement": "Recognise multiplication as repeated addition using concrete objects and pictorial representations (for instance materials, groups and arrays)",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-math-pg",
+   "source_page": 12,
+   "source_pages": [
+    12
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "M-01-A-17",
+   "code": "M-01-A-17",
+   "subject_key": "math",
+   "unit": "G1-MATH-A",
+   "statement": "Recognise using concrete objects and pictorial representations that the multiplication of any two numbers can be done in any order.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-math-pg",
+   "source_page": 13,
+   "source_pages": [
+    13
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "M-01-A-18",
+   "code": "M-01-A-18",
+   "subject_key": "math",
+   "unit": "G1-MATH-A",
+   "statement": "Recognise division as repeated subtraction using concrete objects and pictorial representation. (groups, arrays and haring)",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-math-pg",
+   "source_page": 14,
+   "source_pages": [
+    14
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "M-01-A-19",
+   "code": "M-01-A-19",
+   "subject_key": "math",
+   "unit": "G1-MATH-A",
+   "statement": "Recognise using concrete objects and pictorial representation that the division of one number by another number cannot be done in any order.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-math-pg",
+   "source_page": 15,
+   "source_pages": [
+    15
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "M-01-A-20",
+   "code": "M-01-A-20",
+   "subject_key": "math",
+   "unit": "G1-MATH-A",
+   "statement": "Solve simple real world problems involving multiplication and division using any method (for instance materials, repeated addition, groups and arrays, mental methods, and known multiplication tables).",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-math-pg",
+   "source_page": 15,
+   "source_pages": [
+    15,
+    16
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "M-01-A-21",
+   "code": "M-01-A-21",
+   "subject_key": "math",
+   "unit": "G1-MATH-A",
+   "statement": "Recognise, find, name and write fractions: - half (½) - quarter (¼) - two-quarters (2/4) - three-quarters (4) of a length, shape, set of objects or quantity using pictorial representations.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-math-pg",
+   "source_page": 20,
+   "source_pages": [
+    20
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "M-01-B-01",
+   "code": "M-01-B-01",
+   "subject_key": "math",
+   "unit": "G1-MATH-B",
+   "statement": "Identify and extend the next shape in patterns with 2 or 3 orientations.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-math-pg",
+   "source_page": 35,
+   "source_pages": [
+    35
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "M-01-B-02",
+   "code": "M-01-B-02",
+   "subject_key": "math",
+   "unit": "G1-MATH-B",
+   "statement": "Identify and extend patterns using 2-D and 3-D shapes as well as through pictorial illustrations.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-math-pg",
+   "source_page": 35,
+   "source_pages": [
+    35
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "M-01-C-01",
+   "code": "M-01-C-01",
+   "subject_key": "math",
+   "unit": "G1-MATH-C",
+   "statement": "Use mathematical language to compare the height/length of two or more objects. I",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-math-pg",
+   "source_page": 47,
+   "source_pages": [
+    47
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "M-01-C-02",
+   "code": "M-01-C-02",
+   "subject_key": "math",
+   "unit": "G1-MATH-C",
+   "statement": "Measure and compare the length of objects using non- standard units.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-math-pg",
+   "source_page": 47,
+   "source_pages": [
+    47
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "M-01-C-03",
+   "code": "M-01-C-03",
+   "subject_key": "math",
+   "unit": "G1-MATH-C",
+   "statement": "Use mathematical language to compare the mass of two or more objects.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-math-pg",
+   "source_page": 48,
+   "source_pages": [
+    48
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "M-01-C-04",
+   "code": "M-01-C-04",
+   "subject_key": "math",
+   "unit": "G1-MATH-C",
+   "statement": "Measure and compare the mass of objects using non- standard units.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-math-pg",
+   "source_page": 48,
+   "source_pages": [
+    48
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "M-01-C-05",
+   "code": "M-01-C-05",
+   "subject_key": "math",
+   "unit": "G1-MATH-C",
+   "statement": "Use mathematical language to compare the capacity of two or more objects.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-math-pg",
+   "source_page": 49,
+   "source_pages": [
+    49
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "M-01-C-06",
+   "code": "M-01-C-06",
+   "subject_key": "math",
+   "unit": "G1-MATH-C",
+   "statement": "Measure and compare the capacity of objects using non- standard units",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-math-pg",
+   "source_page": 49,
+   "source_pages": [
+    49,
+    50
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "M-01-C-07",
+   "code": "M-01-C-07",
+   "subject_key": "math",
+   "unit": "G1-MATH-C",
+   "statement": "Read and write temperature to the nearest appropriate unit i.e., (°C) using pictorial representations and relating temperature scale to number line.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-math-pg",
+   "source_page": 50,
+   "source_pages": [
+    50
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "M-01-C-08",
+   "code": "M-01-C-08",
+   "subject_key": "math",
+   "unit": "G1-MATH-C",
+   "statement": "Read and write time in hours (o'clock) from analogue clock and digital clock.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-math-pg",
+   "source_page": 50,
+   "source_pages": [
+    50,
+    51
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "M-01-C-09",
+   "code": "M-01-C-09",
+   "subject_key": "math",
+   "unit": "G1-MATH-C",
+   "statement": "Show time in an hour on an analogue clock.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-math-pg",
+   "source_page": 51,
+   "source_pages": [
+    51
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "M-01-D-01",
+   "code": "M-01-D-01",
+   "subject_key": "math",
+   "unit": "G1-MATH-D",
+   "statement": "Recognise and identify 2-D shapes (Rectangle, square, circle and triangle) with respect to their characteristics (i.e., sides and corners).",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-math-pg",
+   "source_page": 55,
+   "source_pages": [
+    55
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "M-01-D-02",
+   "code": "M-01-D-02",
+   "subject_key": "math",
+   "unit": "G1-MATH-D",
+   "statement": "Recognise and identify 3-D Shapes (cube, cuboid, cone, cylinder and sphere) with respect to their characteristics.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-math-pg",
+   "source_page": 56,
+   "source_pages": [
+    56
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "M-01-D-03",
+   "code": "M-01-D-03",
+   "subject_key": "math",
+   "unit": "G1-MATH-D",
+   "statement": "Describe the position, movement and direction of an object including moving in a straight line using positional language (for instance: inside, outside, above, below, over, under, far, near, before, after, straight, backward, right and left).",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-math-pg",
+   "source_page": 57,
+   "source_pages": [
+    57
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "M-01-E-01",
+   "code": "M-01-E-01",
+   "subject_key": "math",
+   "unit": "G1-MATH-E",
+   "statement": "Read and interpret data using pictographs, block graphs and tally charts. (including real-world problems)",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-math-pg",
+   "source_page": 64,
+   "source_pages": [
+    64
+   ],
+   "text_source": "pdf-text-layer",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "M-01-E-02",
+   "code": "M-01-E-02",
+   "subject_key": "math",
+   "unit": "G1-MATH-E",
+   "statement": "Describe the likelihood that everyday events will occur, using mathematical language (i.e., impossible, less likely and more likely).",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-math-pg",
+   "source_page": 66,
+   "source_pages": [
+    66
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-A-01",
+   "code": "GK-01-A-01",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-A",
+   "statement": "Describe themselves briefly. For example, their name, age, likes, games, favorite food, what they want to be when they grow up, etc.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-gk-pg",
+   "source_page": 6,
+   "source_pages": [
+    6
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-A-02",
+   "code": "GK-01-A-02",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-A",
+   "statement": "Identify good qualities in themselves and others (telling the truth; respecting elders and listening to their advice; getting up early in the morning etc.).",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-gk-pg",
+   "source_page": 6,
+   "source_pages": [
+    6
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-A-03",
+   "code": "GK-01-A-03",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-A",
+   "statement": "Recognise and explain that individuals have different needs and qualities, and different likes and dislikes.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-gk-pg",
+   "source_page": 6,
+   "source_pages": [
+    6
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-A-04",
+   "code": "GK-01-A-04",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-A",
+   "statement": "Analyze and describe the ways in which they are same as and different from others with respect to likes and dislikes.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-gk-pg",
+   "source_page": 6,
+   "source_pages": [
+    6
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-A-05",
+   "code": "GK-01-A-05",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-A",
+   "statement": "Identify some family members (parents, brothers and sisters, grand- parents, aunts, uncles and cousins (paternal and maternal).",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-gk-pg",
+   "source_page": 6,
+   "source_pages": [
+    6
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-A-06",
+   "code": "GK-01-A-06",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-A",
+   "statement": "Tell the name and location of their school",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-gk-pg",
+   "source_page": 7,
+   "source_pages": [
+    7
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-A-07",
+   "code": "GK-01-A-07",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-A",
+   "statement": "Name and identify the people they interact with in school (teachers, students, principal, service providing staff etc.).",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-gk-pg",
+   "source_page": 7,
+   "source_pages": [
+    7
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-A-08",
+   "code": "GK-01-A-08",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-A",
+   "statement": "Describe the activities they engage in at school",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-gk-pg",
+   "source_page": 7,
+   "source_pages": [
+    7
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-A-ADD.1",
+   "code": "GK-01-A-ADD",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-A",
+   "statement": "Recognise that they should respect all family members and friends.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": true,
+   "source_id": "ncp-gk-pg",
+   "source_page": 7,
+   "source_pages": [
+    7
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-A-ADD.2",
+   "code": "GK-01-A-ADD",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-A",
+   "statement": "Narrate the special qualities of some of their friends",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": true,
+   "source_id": "ncp-gk-pg",
+   "source_page": 7,
+   "source_pages": [
+    7
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-A-ADD.3",
+   "code": "GK-01-A-ADD",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-A",
+   "statement": "Share and understand the rules they follow in class and school",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": true,
+   "source_id": "ncp-gk-pg",
+   "source_page": 7,
+   "source_pages": [
+    7
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-B-01",
+   "code": "GK-01-B-01",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-B",
+   "statement": "Greet others by saying Assalam o Alaikum, Hello, Good Morning etc.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-gk-pg",
+   "source_page": 9,
+   "source_pages": [
+    9
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-B-02",
+   "code": "GK-01-B-02",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-B",
+   "statement": "Demonstrate aspects of good character (punctuality, speaking politely, kindness, caring, honesty and truthfulness)",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-gk-pg",
+   "source_page": 9,
+   "source_pages": [
+    9
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-B-03",
+   "code": "GK-01-B-03",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-B",
+   "statement": "Demonstrate etiquettes of eating (don't waste food, eat with clean hands, don't drop food around).",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-gk-pg",
+   "source_page": 9,
+   "source_pages": [
+    9
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-B-04",
+   "code": "GK-01-B-04",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-B",
+   "statement": "Recognise and identify the etiquettes of using the washroom. (",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-gk-pg",
+   "source_page": 9,
+   "source_pages": [
+    9
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-B-ADD.1",
+   "code": "GK-01-B-ADD",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-B",
+   "statement": "Recognise that they should respect everyone.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": true,
+   "source_id": "ncp-gk-pg",
+   "source_page": 9,
+   "source_pages": [
+    9
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-C-01",
+   "code": "GK-01-C-01",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-C",
+   "statement": "Name the games they like to play.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-gk-pg",
+   "source_page": 11,
+   "source_pages": [
+    11
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-C-02",
+   "code": "GK-01-C-02",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-C",
+   "statement": "Demonstrate the importance of collaboration by participating in group activities and games.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-gk-pg",
+   "source_page": 11,
+   "source_pages": [
+    11
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-C-03",
+   "code": "GK-01-C-03",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-C",
+   "statement": "Recognise the importance of following rules.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-gk-pg",
+   "source_page": 11,
+   "source_pages": [
+    11
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-C-04",
+   "code": "GK-01-C-04",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-C",
+   "statement": "Observe and identify the rules when playing a game.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-gk-pg",
+   "source_page": 11,
+   "source_pages": [
+    11
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-C-05",
+   "code": "GK-01-C-05",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-C",
+   "statement": "Describe the importance of playing games and exercise for better health for girls, boys, and differently abled groups.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-gk-pg",
+   "source_page": 11,
+   "source_pages": [
+    11
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-D-01",
+   "code": "GK-01-D-01",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-D",
+   "statement": "Tell the full name of our country and date of formation",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-gk-pg",
+   "source_page": 13,
+   "source_pages": [
+    13
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-D-02",
+   "code": "GK-01-D-02",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-D",
+   "statement": "Recognise that all the countries have a flag",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-gk-pg",
+   "source_page": 13,
+   "source_pages": [
+    13
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-D-03",
+   "code": "GK-01-D-03",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-D",
+   "statement": "Draw the flag of Pakistan.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-gk-pg",
+   "source_page": 13,
+   "source_pages": [
+    13
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-E-01",
+   "code": "GK-01-E-01",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-E",
+   "statement": "Identify the means of transportation which people use.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-gk-pg",
+   "source_page": 14,
+   "source_pages": [
+    14
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-E-02",
+   "code": "GK-01-E-02",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-E",
+   "statement": "Differentiate between slow & fast means of transportation.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-gk-pg",
+   "source_page": 15,
+   "source_pages": [
+    15
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-E-ADD.1",
+   "code": "GK-01-E-ADD",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-E",
+   "statement": "Identify the places where buses and trains stop, airplanes land and ships berth.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": true,
+   "source_id": "ncp-gk-pg",
+   "source_page": 15,
+   "source_pages": [
+    15
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-E-ADD.2",
+   "code": "GK-01-E-ADD",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-E",
+   "statement": "Describe the activities that take place at a bus stop, railway station, airport, and harbor.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": true,
+   "source_id": "ncp-gk-pg",
+   "source_page": 15,
+   "source_pages": [
+    15,
+    16
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-F-01",
+   "code": "GK-01-F-01",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-F",
+   "statement": "Name and identify e.g. through labelling) major parts of the human body (eyes, nose, ears, mouth, arms, feet, hands and legs).",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-gk-pg",
+   "source_page": 16,
+   "source_pages": [
+    16
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-F-02",
+   "code": "GK-01-F-02",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-F",
+   "statement": "Identify the functions of various body parts.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-gk-pg",
+   "source_page": 16,
+   "source_pages": [
+    16
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-F-03",
+   "code": "GK-01-F-03",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-F",
+   "statement": "Name the five senses.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-gk-pg",
+   "source_page": 16,
+   "source_pages": [
+    16
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [
+    "statement_possibly_incomplete"
+   ],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-F-04",
+   "code": "GK-01-F-04",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-F",
+   "statement": "Relate their body parts with the five senses (which body part helps them to taste, touch, smell, hear and see).",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-gk-pg",
+   "source_page": 16,
+   "source_pages": [
+    16
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-F-05",
+   "code": "GK-01-F-05",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-F",
+   "statement": "Match the sensory descriptions of each of the five senses (taste:",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-gk-pg",
+   "source_page": 16,
+   "source_pages": [
+    16
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-F-06",
+   "code": "GK-01-F-06",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-F",
+   "statement": "Recognise the importance of keeping themselves, their clothes and surroundings clean for their health.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-gk-pg",
+   "source_page": 17,
+   "source_pages": [
+    17
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-F-07",
+   "code": "GK-01-F-07",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-F",
+   "statement": "Apply different ways to keep themselves clean (washing hands before and after meals and after using the toilet, clipping/trimming nails, brushing teeth daily, taking bath regularly etc.)",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-gk-pg",
+   "source_page": 17,
+   "source_pages": [
+    17
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-F-08",
+   "code": "GK-01-F-08",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-F",
+   "statement": "Differentiate between healthy and unhealthy food with examples, and state the hazards of eating unhealthy food.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-gk-pg",
+   "source_page": 17,
+   "source_pages": [
+    17
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-F-09",
+   "code": "GK-01-F-09",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-F",
+   "statement": "Recognise living and non- living things around them in nature.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-gk-pg",
+   "source_page": 18,
+   "source_pages": [
+    18
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-F-10",
+   "code": "GK-01-F-10",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-F",
+   "statement": "Understand that living things need air, water, and food.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-gk-pg",
+   "source_page": 18,
+   "source_pages": [
+    18
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-F-11",
+   "code": "GK-01-F-11",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-F",
+   "statement": "Identify plants in their environment.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-gk-pg",
+   "source_page": 18,
+   "source_pages": [
+    18
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-F-12",
+   "code": "GK-01-F-12",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-F",
+   "statement": "Recognise the importance of plants/ trees as a source of food, shade, oxygen, and shelter.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-gk-pg",
+   "source_page": 18,
+   "source_pages": [
+    18
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-F-13",
+   "code": "GK-01-F-13",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-F",
+   "statement": "Identify the things around them that are made up of plants/ trees.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-gk-pg",
+   "source_page": 18,
+   "source_pages": [
+    18
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-F-14",
+   "code": "GK-01-F-14",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-F",
+   "statement": "Demonstrate measures for better care of plants",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-gk-pg",
+   "source_page": 18,
+   "source_pages": [
+    18
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-F-15",
+   "code": "GK-01-F-15",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-F",
+   "statement": "Identify some common domestic and wild animals.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-gk-pg",
+   "source_page": 18,
+   "source_pages": [
+    18
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-F-16",
+   "code": "GK-01-F-16",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-F",
+   "statement": "Identify the food which different animals eat. I",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-gk-pg",
+   "source_page": 19,
+   "source_pages": [
+    19
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-F-17",
+   "code": "GK-01-F-17",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-F",
+   "statement": "Recognise the importance of animals as a source of food, joy, and transport.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-gk-pg",
+   "source_page": 19,
+   "source_pages": [
+    19
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-F-18",
+   "code": "GK-01-F-18",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-F",
+   "statement": "Identify places where animals are found (desert, jungle, water, mountains etc.)",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-gk-pg",
+   "source_page": 19,
+   "source_pages": [
+    19
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-F-19",
+   "code": "GK-01-F-19",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-F",
+   "statement": "Recognise measures for better care of domestic and wild animals and plants. (",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-gk-pg",
+   "source_page": 19,
+   "source_pages": [
+    19
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-F-ADD.1",
+   "code": "GK-01-F-ADD",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-F",
+   "statement": "Recognise that some people don't have all the body parts and senses and they are also valuable members of the society.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": true,
+   "source_id": "ncp-gk-pg",
+   "source_page": 17,
+   "source_pages": [
+    17
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-F-ADD.2",
+   "code": "GK-01-F-ADD",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-F",
+   "statement": "Recognise the fact that germs can cause diseases and list the ways to avoid germs.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": true,
+   "source_id": "ncp-gk-pg",
+   "source_page": 17,
+   "source_pages": [
+    17
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-F-ADD.3",
+   "code": "GK-01-F-ADD",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-F",
+   "statement": "Identify the unhealthy habits that cause illnesses (like cough and diarrhea etc.)",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": true,
+   "source_id": "ncp-gk-pg",
+   "source_page": 18,
+   "source_pages": [
+    18
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-F-ADD.4",
+   "code": "GK-01-F-ADD",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-F",
+   "statement": "Discuss the importance of keeping their school clean.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": true,
+   "source_id": "ncp-gk-pg",
+   "source_page": 18,
+   "source_pages": [
+    18
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-F-ADD.5",
+   "code": "GK-01-F-ADD",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-F",
+   "statement": "Differentiate between the plants around them based on their characteristics",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": true,
+   "source_id": "ncp-gk-pg",
+   "source_page": 18,
+   "source_pages": [
+    18
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-F-ADD.6",
+   "code": "GK-01-F-ADD",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-F",
+   "statement": "Extend their knowledge to analyze different scenarios like 'if you were given a wild animal to keep as a pet, what steps would you take for your own safety and the care of the animal?' /",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": true,
+   "source_id": "ncp-gk-pg",
+   "source_page": 19,
+   "source_pages": [
+    19
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-F-ADD.7",
+   "code": "GK-01-F-ADD",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-F",
+   "statement": "Identify the differences between common, domestic and wild animals in terms of physical features",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": true,
+   "source_id": "ncp-gk-pg",
+   "source_page": 19,
+   "source_pages": [
+    19
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-F-ADD.8",
+   "code": "GK-01-F-ADD",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-F",
+   "statement": "Differentiate between animals that can and cannot be kept at home, with reasons.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": true,
+   "source_id": "ncp-gk-pg",
+   "source_page": 19,
+   "source_pages": [
+    19,
+    20
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-G-01",
+   "code": "GK-01-G-01",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-G",
+   "statement": "Identify what makes objects move.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-gk-pg",
+   "source_page": 21,
+   "source_pages": [
+    21
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-G-02",
+   "code": "GK-01-G-02",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-G",
+   "statement": "Show that an object moves when we push it or pull it I",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-gk-pg",
+   "source_page": 21,
+   "source_pages": [
+    21
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-G-03",
+   "code": "GK-01-G-03",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-G",
+   "statement": "Understand and explore how push action moves things away from us while a pull action brings things closer to us.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-gk-pg",
+   "source_page": 21,
+   "source_pages": [
+    21
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-G-04",
+   "code": "GK-01-G-04",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-G",
+   "statement": "Recognise from pictures of the past that force applied by humans and animals moved vehicles (Tonga, bullock cart, cycle, pushcart) while today vehicles are moved by machines (bus, motorcycle and car",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-gk-pg",
+   "source_page": 21,
+   "source_pages": [
+    21,
+    22
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-H-01",
+   "code": "GK-01-H-01",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-H",
+   "statement": "Recognise that the Earth is covered with land and water.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-gk-pg",
+   "source_page": 22,
+   "source_pages": [
+    22
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-H-02",
+   "code": "GK-01-H-02",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-H",
+   "statement": "Recognise the concept of planets",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-gk-pg",
+   "source_page": 22,
+   "source_pages": [
+    22
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-H-03",
+   "code": "GK-01-H-03",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-H",
+   "statement": "Identify Earth as a planet.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-gk-pg",
+   "source_page": 22,
+   "source_pages": [
+    22
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-H-04",
+   "code": "GK-01-H-04",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-H",
+   "statement": "Recognise the shape of the Earth",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-gk-pg",
+   "source_page": 22,
+   "source_pages": [
+    22
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-H-05",
+   "code": "GK-01-H-05",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-H",
+   "statement": "Identify celestial objects in the sky during day and night.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-gk-pg",
+   "source_page": 22,
+   "source_pages": [
+    22
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-H-06",
+   "code": "GK-01-H-06",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-H",
+   "statement": "Recognise that the sun shines very brightly during the day and gives us heat and light.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-gk-pg",
+   "source_page": 22,
+   "source_pages": [
+    22
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "GK-01-H-07",
+   "code": "GK-01-H-07",
+   "subject_key": "general_knowledge",
+   "unit": "G1-GK-H",
+   "statement": "Recognise that the moon and stars shine at night. Grade 1",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-gk-pg",
+   "source_page": 22,
+   "source_pages": [
+    22,
+    23,
+    24
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [
+    "spans_multiple_pages"
+   ],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  }
+ ],
+ "scheme_of_studies": {
+  "source_id": "sos-2025",
+  "page": 18,
+  "note": "Compulsory subjects as listed in the Scheme of Studies 2025."
+ },
+ "counts": {
+  "subjects": 6,
+  "subjects_sourced": 3,
+  "subjects_source_required": 3,
+  "units": 29,
+  "objectives": 181,
+  "lessons": 181
+ }
+}
