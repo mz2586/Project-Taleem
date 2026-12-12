@@ -5,13 +5,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { useLocale } from "../../lib/i18n/useLocale";
-import type { GradeBand } from "../../lib/student/config";
-import { isActive, navItemsFor } from "../../lib/student/navModel";
+import { isItemActive, type NavItem } from "../../lib/student/navModel";
 
-export function BottomNav({ band }: { band: GradeBand }) {
+// `items` come from the learner's stage (lib/student/navModel.ts `navItemsForStage`).
+export function BottomNav({ items, symbolSize = 20 }: { items: readonly NavItem[]; symbolSize?: number }) {
   const pathname = usePathname();
   const { t } = useLocale();
-  const items = navItemsFor(band);
   return (
     <nav
       data-print="hide"
@@ -27,7 +26,7 @@ export function BottomNav({ band }: { band: GradeBand }) {
       }}
     >
       {items.map((item) => {
-        const active = isActive(pathname, item.href);
+        const active = isItemActive(pathname, item);
         return (
           <Link
             key={item.href}
@@ -52,7 +51,7 @@ export function BottomNav({ band }: { band: GradeBand }) {
               fontSize: "var(--font-size-body-min)",
             }}
           >
-            <span aria-hidden="true" style={{ fontSize: "20px" }}>
+            <span aria-hidden="true" style={{ fontSize: `${symbolSize}px` }}>
               {item.symbol}
             </span>
             <span>{t(item.labelKey)}</span>

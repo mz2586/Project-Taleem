@@ -11,25 +11,32 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { buttonStyle } from "../../design-system/Button";
+import { stageStyle } from "../../design-system/stagePresets";
 import { useLocale } from "../../lib/i18n/useLocale";
 import { helpHref } from "../../lib/safeguarding/context";
 import type { GradeBand } from "../../lib/student/config";
+import { navItemsForStage } from "../../lib/student/navModel";
+import { useLearnerStage } from "../../lib/student/useLearnerStage";
 import { DemoAccountBadge } from "../session/DemoAccountBadge";
 import { BottomNav } from "./BottomNav";
 import { SyncStatusBadge } from "./SyncStatusBadge";
 
+// The learner's school stage (lib/student/useLearnerStage.tsx) shapes the shell: its design-system
+// token overlay (touch targets, type size, density) applies to everything inside, the content column
+// widens for the denser stages, and the bottom nav carries the stage's destinations.
 export function AppShell({
   title,
-  band,
   showNav = true,
   children,
 }: {
   title: string;
-  band: GradeBand;
+  /** @deprecated The stage now comes from useLearnerStage(); kept so existing callers compile. */
+  band?: GradeBand;
   showNav?: boolean;
   children: ReactNode;
 }) {
   const { t } = useLocale();
+  const { stage, preset } = useLearnerStage();
   const pathname = usePathname() ?? "";
   const [help, setHelp] = useState(() => helpHref(pathname));
   useEffect(() => {
@@ -41,7 +48,11 @@ export function AppShell({
     // App-shell layout: a full-height column where only <main> scrolls and the bottom nav is the
     // last row. A sticky nav over scrolling content covered whatever control sat beneath it (axe
     // target-size caught "Why this next?" left with a 17px visible strip).
-    <div data-print-shell="" style={{ display: "flex", flexDirection: "column", height: "100dvh", maxWidth: 720, margin: "0 auto" }}>
+    <div
+      data-print-shell=""
+      data-stage={stage}
+      style={{ ...stageStyle(stage), display: "flex", flexDirection: "column", height: "100dvh", maxWidth: preset.shellMaxWidth, margin: "0 auto" }}
+    >
       <a href="#main" className="skip-link">
         {t("common.skipToContent")}
       </a>
@@ -80,7 +91,7 @@ export function AppShell({
       >
         {children}
       </main>
-      {showNav ? <BottomNav band={band} /> : null}
+      {showNav ? <BottomNav items={navItemsForStage(stage)} symbolSize={preset.symbolSize} /> : null}
     </div>
   );
 }

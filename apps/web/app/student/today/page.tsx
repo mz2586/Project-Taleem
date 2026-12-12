@@ -11,6 +11,7 @@ import { AppShell } from "@/components/student/AppShell";
 import { LoadFailure } from "@/components/student/LoadFailure";
 import { ReadAloud } from "@/components/student/ReadAloud";
 import { ObjectiveName } from "@/components/student/ObjectiveName";
+import { GuardianAssistHint } from "@/components/student/StagePanels";
 import { TodayIdeas } from "@/components/student/TodayIdeas";
 import { Card, EmptyState, ProgressRing, Skeleton } from "@/components/student/ui";
 import { ButtonLink } from "@/design-system/ButtonLink";
@@ -21,6 +22,7 @@ import { whyNextModel, type WhyNextModel } from "@/lib/student/aiTeacher";
 import { lessonHref } from "@/lib/student/chosenLesson";
 import { objectiveName, type ObjectiveTitles } from "@/lib/student/objectiveName";
 import { placementEntry, type PlacementEntry } from "@/lib/student/placement";
+import { useLearnerStage } from "@/lib/student/useLearnerStage";
 import {
   classifyLoadError,
   emptyKnowledge,
@@ -99,7 +101,7 @@ function WhyNext({ studentRef, titles }: { studentRef: string; titles: Objective
 }
 
 export default function TodayPage() {
-  const { studentRef: ref, band, displayName } = useLearner();
+  const { studentRef: ref, displayName } = useLearner();
   const { t, locale, formatPercent } = useLocale();
   const [model, setModel] = useState<TodayModel | null>(null);
   const [entry, setEntry] = useState<PlacementEntry | null>(null);
@@ -133,21 +135,36 @@ export default function TodayPage() {
   }, [load]);
 
   const greeting = displayName ? t("student.today.greeting", { name: displayName }) : t("student.today.greetingNoName");
+  // Early years: audio first (the Listen button leads), minimal text, and a grown-up hint.
+  const { preset } = useLearnerStage();
+  const greetingAudio = (
+    // Interface text, so it is read in the interface locale.
+    <ReadAloud label={t("student.today.greetingAudio")} text={`${greeting} ${t("student.today.subtitle")}`} lang={locale} />
+  );
 
   return (
-    <AppShell title={t("common.appName")} band={band}>
+    <AppShell title={t("common.appName")}>
       <section style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "var(--space-2)" }}>
+        {preset.audioFirst ? greetingAudio : null}
         <div>
           <h2 style={{ margin: 0 }}>{greeting}</h2>
-          <p style={{ margin: 0 }}>{t("student.today.subtitle")}</p>
+          {preset.minimalText ? null : <p style={{ margin: 0 }}>{t("student.today.subtitle")}</p>}
         </div>
-        {/* Interface text, so it is read in the interface locale. */}
-        <ReadAloud
-          label={t("student.today.greetingAudio")}
-          text={`${greeting} ${t("student.today.subtitle")}`}
-          lang={locale}
-        />
+        {preset.audioFirst ? null : greetingAudio}
       </section>
+
+      {preset.guardianAssist ? (
+        <GuardianAssistHint
+          ctx={{ t }}
+          listen={<ReadAloud label={t("student.stage.early.listen")} text={`${t("student.stage.early.grownUpTitle")} ${t("student.stage.early.grownUpBody")}`} lang={locale} />}
+        />
+      ) : null}
+
+      {preset.studyTools ? (
+        <div>
+          <ButtonLink href="/student/study" variant="ghost" label={t("student.stage.study.todayLink")} icon={<span aria-hidden="true">{"☷︎"}</span>} />
+        </div>
+      ) : null}
 
       <div aria-live="polite" style={{ display: "grid", gap: "var(--space-4)" }}>
         {status === "loading" ? <Skeleton lines={4} label={t("common.loading")} /> : null}
@@ -229,7 +246,7 @@ export default function TodayPage() {
 
         {/* Always reachable — including offline, when Today itself cannot load. */}
         <section style={{ display: "grid", gap: "var(--space-1)", justifyItems: "start" }}>
-          <p style={{ margin: 0 }}>{t("student.offline.entryBody")}</p>
+          {preset.minimalText ? null : <p style={{ margin: 0 }}>{t("student.offline.entryBody")}</p>}
           <ButtonLink href="/student/offline" variant="ghost" label={t("student.offline.entry")} icon={<span aria-hidden="true">📥</span>} />
         </section>
       </div>

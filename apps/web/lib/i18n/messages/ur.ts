@@ -1,6 +1,7 @@
 // Urdu interface catalog — the launch locale. Typed as `Messages`, so a key missing here (or a key
 // that does not exist in `en`) is a compile error, not a blank button on a child's phone.
 import { examinationUr } from "./examination";
+import { learnerStageUr } from "./learnerStage";
 import { progressionUr } from "./progression";
 import type { Messages } from "./types";
 
@@ -199,6 +200,7 @@ export const ur: Messages = {
       "کوئی بچہ اپنے سرپرست کی اجازت کے بغیر داخل نہیں ہو سکتا۔ ہم بچوں کی ای میل، فون نمبر یا پتہ محفوظ نہیں کرتے۔ سرپرست جب چاہیں اجازت واپس لے سکتے ہیں۔",
   },
   student: {
+    stage: learnerStageUr,
     nav: {
       label: "مرکزی",
       today: "آج",

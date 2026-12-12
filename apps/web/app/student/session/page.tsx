@@ -66,6 +66,7 @@ import {
 import { itemKind, type AnswerBody } from "@/lib/student/itemAnswer";
 import { CHOICE_COPY, choiceNotice, readChosenLesson, type ChoiceNoticeView } from "@/lib/student/chosenLesson";
 import type { TodayView } from "@/lib/student/types";
+import { useLearnerStage } from "@/lib/student/useLearnerStage";
 
 /**
  * "Explain it another way" — verified authored text shown like the lesson; an AI-written rephrase
@@ -184,6 +185,16 @@ function SessionFromParams() {
 function SessionPlayer({ chosenLesson }: { chosenLesson: string | null }) {
   const { studentRef: ref, band } = useLearner();
   const { t, locale, formatPercent, formatNumber } = useLocale();
+  // Early years: Listen leads each teacher turn and question (visually first, either direction), and
+  // answer choices are big two-up tiles. Other stages keep the original layout.
+  const { preset } = useLearnerStage();
+  const leadRow = {
+    display: "flex",
+    flexDirection: preset.audioFirst ? ("row-reverse" as const) : undefined,
+    justifyContent: preset.audioFirst ? "flex-end" : "space-between",
+    gap: "var(--space-2)",
+    alignItems: "start",
+  };
   const preference = useMemo(() => [locale, ...INSTRUCTION_LOCALE_PREFERENCE], [locale]);
   // "You chose this lesson" (+ any gentle prerequisite hint) while the chosen lesson is on screen;
   // `chosenMissing`: the chosen lesson was not found, so the AI teacher picked instead.
@@ -479,7 +490,7 @@ function SessionPlayer({ chosenLesson }: { chosenLesson: string | null }) {
           <section aria-label={t("student.session.lessonLabel")} style={{ display: "grid", gap: "var(--space-3)" }}>
             <p style={{ margin: 0 }}>{t("student.session.stepOf", { current: step + 1, total: steps.length })}</p>
             <Card>
-              <div style={{ display: "flex", justifyContent: "space-between", gap: "var(--space-2)", alignItems: "start" }}>
+              <div style={leadRow}>
                 {step === 0 ? (
                   <h2 {...contentAttrs({ text: steps[step].text })} style={{ margin: 0, fontSize: "var(--font-size-body-min-urdu)" }}>
                     {steps[step].text}
@@ -513,14 +524,14 @@ function SessionPlayer({ chosenLesson }: { chosenLesson: string | null }) {
           <Card>
             <div style={{ display: "grid", gap: "var(--space-3)" }}>
               <p style={{ margin: 0 }}>{t("student.session.questionOf", { current: itemIndex + 1, total: teach.items.length })}</p>
-              <div style={{ display: "flex", justifyContent: "space-between", gap: "var(--space-2)", alignItems: "start" }}>
+              <div style={leadRow}>
                 <p {...contentAttrs({ locale: prompt?.locale, text: prompt?.text })} style={{ margin: 0, fontSize: "var(--font-size-body-min-urdu)" }}>
                   {prompt?.text ?? ""}
                 </p>
                 <ReadAloud label={t("student.session.questionAudio")} text={prompt?.text} lang={prompt?.locale} />
               </div>
               {itemKind(item) === "choose" ? (
-                <div role="group" aria-label={t("student.session.answers")} style={{ display: "grid", gap: "var(--space-2)" }}>
+                <div role="group" aria-label={t("student.session.answers")} style={{ display: "grid", gap: "var(--space-2)", gridTemplateColumns: preset.pictureChoices ? "repeat(2, minmax(0, 1fr))" : undefined }}>
                   {item.options.map((opt, i) => (
                     <Button
                       key={i}

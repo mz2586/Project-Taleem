@@ -11,6 +11,7 @@ import { ButtonLink } from "@/design-system/ButtonLink";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { useLearner } from "@/lib/session/useLearner";
 import { learningApi } from "@/lib/student/api";
+import { useLearnerStage } from "@/lib/student/useLearnerStage";
 import { classifyLoadError, type LoadFailure as Failure } from "@/lib/student/journey";
 import type { ProgressView } from "@/lib/student/types";
 
@@ -26,7 +27,8 @@ function StatTile({ label, value }: { label: string; value: string }) {
 }
 
 export default function ProgressPage() {
-  const { studentRef: ref, band } = useLearner();
+  const { studentRef: ref } = useLearner();
+  const { preset } = useLearnerStage();
   const { t, formatNumber, formatPercent } = useLocale();
   const [progress, setProgress] = useState<ProgressView | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | Failure>("loading");
@@ -48,7 +50,7 @@ export default function ProgressPage() {
   const hasProgress = !!progress && progress.total_attempts > 0;
 
   return (
-    <AppShell title={t("student.progress.title")} band={band}>
+    <AppShell title={t("student.progress.title")}>
       <div aria-live="polite" style={{ display: "grid", gap: "var(--space-4)" }}>
         {status === "loading" ? <Skeleton lines={4} label={t("common.loading")} /> : null}
         {status !== "loading" && status !== "ready" ? (
@@ -72,7 +74,7 @@ export default function ProgressPage() {
         {status === "ready" && progress && hasProgress ? (
           <section
             aria-label={t("student.progress.statsLabel")}
-            style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--space-2)" }}
+            style={{ display: "grid", gridTemplateColumns: preset.density === "compact" ? "repeat(auto-fill, minmax(160px, 1fr))" : "1fr 1fr", gap: "var(--space-2)" }}
           >
             <StatTile label={t("student.progress.mastered")} value={formatNumber(progress.objectives_mastered)} />
             <StatTile label={t("student.progress.inProgress")} value={formatNumber(progress.objectives_in_progress)} />
@@ -83,6 +85,14 @@ export default function ProgressPage() {
           </section>
         ) : null}
       </div>
+
+      <Card>
+        <div style={{ display: "grid", gap: "var(--space-2)", justifyItems: "start" }}>
+          <h2 style={{ margin: 0, fontSize: "var(--font-size-body-min-urdu)" }}>{t("student.stage.history.title")}</h2>
+          {preset.minimalText ? null : <p style={{ margin: 0 }}>{t("student.stage.history.linkIntro")}</p>}
+          <ButtonLink href="/student/history" variant="primary" label={t("student.stage.history.link")} icon={<span aria-hidden="true">📒</span>} />
+        </div>
+      </Card>
 
       <Card>
         <div style={{ display: "grid", gap: "var(--space-2)", justifyItems: "start" }}>

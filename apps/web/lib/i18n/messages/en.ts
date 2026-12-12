@@ -12,6 +12,7 @@
 // pre-format a number into a string before interpolating it.
 
 import { examinationEn } from "./examination";
+import { learnerStageEn } from "./learnerStage";
 import { progressionEn } from "./progression";
 
 export const en = {
@@ -210,6 +211,8 @@ export const en = {
       "No child can sign in without their guardian's permission. We do not store children's email addresses, phone numbers or home addresses. Guardians can withdraw permission whenever they choose.",
   },
   student: {
+    // Stage-aware copy (stage names, Study hub, learning history) — ./learnerStage.ts.
+    stage: learnerStageEn,
     nav: {
       label: "Main",
       today: "Today",

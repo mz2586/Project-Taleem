@@ -20,9 +20,11 @@ import {
   type LoadFailure as Failure,
 } from "@/lib/student/journey";
 import type { KnowledgeView } from "@/lib/student/types";
+import { useLearnerStage } from "@/lib/student/useLearnerStage";
 
 export default function ProfilePage() {
-  const { studentRef: ref, band, displayName, learner } = useLearner();
+  const { studentRef: ref, displayName, learner } = useLearner();
+  const { stage } = useLearnerStage();
   const { t, locale, setLocale } = useLocale();
   const languageId = useId();
   const [knowledge, setKnowledge] = useState<KnowledgeView | null>(null);
@@ -48,12 +50,12 @@ export default function ProfilePage() {
   const grade = gradeLabel(learner?.grade_level);
 
   return (
-    <AppShell title={t("student.profile.title")} band={band}>
+    <AppShell title={t("student.profile.title")}>
       <section style={{ display: "grid", gap: "var(--space-1)" }}>
         <h2 style={{ margin: 0 }} dir="auto">
           {displayName}
         </h2>
-        {grade ? <span>{t(grade.key, grade.params)}</span> : null}
+        {grade ? <span>{t("student.stage.gradeStage", { grade: t(grade.key, grade.params), stage: t(`student.stage.name.${stage}`) })}</span> : null}
       </section>
 
       <section style={{ display: "grid", gap: "var(--space-1)", justifyItems: "start" }}>
