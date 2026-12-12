@@ -81,6 +81,15 @@ export async function apiGet<T>(path: string, token: string): Promise<{ status: 
   return { status: response.status, body: (await response.json().catch(() => ({}))) as T };
 }
 
+export async function apiPost<T>(path: string, token: string, body: unknown = {}): Promise<{ status: number; body: T }> {
+  const response = await fetch(`${API_URL}${path}`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  return { status: response.status, body: (await response.json().catch(() => ({}))) as T };
+}
+
 // -------------------------------------------------------------------------------------- sign-in
 
 export async function signInGuardian(page: Page): Promise<void> {

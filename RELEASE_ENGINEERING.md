@@ -68,7 +68,7 @@ ESLint (jsx-a11y strict) runs in `make web-test` and in the release workflow's w
 | Spec | Flow |
 | --- | --- |
 | `guardian.e2e.ts` | Guardian sign-in; enrol a synthetic child and give consent; read the demo learner's progress |
-| `learner.e2e.ts` | Family code + PIN sign-in; the examinations overview (internal, online only, closed until practice is done); a chosen lesson with the deterministic AI Teacher ("explain another way", "ask your teacher"); homework submit with the contact-details redaction note; the unit check that lesson opens; the math end-of-grade examination it opens |
+| `learner.e2e.ts` | Family code + PIN sign-in; the examinations overview (internal, online only, closed until practice is done); a chosen lesson with the deterministic AI Teacher ("explain another way", "ask your teacher", answering until the teacher steps back; the rest of its practice is then answered through the sessions API, as the suite has no answer key); homework submit with the contact-details redaction note; the unit check that lesson opens; the math end-of-grade examination it opens |
 | `offline-packages.e2e.ts` | Save a whole grade-4 subject to the phone (signed package, verified in the browser), survive a reload, remove it |
 | `placement.e2e.ts` | Grade placement ("Find your level"): choose who is answering, answer every subject's adaptive run, see a starting point per subject |
 | `studio.e2e.ts` | Author creates a draft through the form (and sees it is not yet submittable); submits a complete draft; a different person (subject expert) approves the stage |

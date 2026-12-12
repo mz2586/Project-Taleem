@@ -8,7 +8,7 @@
 import type { Page } from "@playwright/test";
 
 import { WEB_URL } from "./support/env";
-import { apiGet, demoFamily, expect, pattern, readSession, signInLearner, t, tap, test } from "./support/fixtures";
+import { apiGet, apiPost, demoFamily, expect, pattern, readSession, signInLearner, t, tap, test } from "./support/fixtures";
 import { answerItem } from "./support/items";
 
 test.describe.configure({ mode: "serial" });
@@ -21,6 +21,39 @@ interface Path {
 }
 
 let page: Page;
+
+interface TaughtItem {
+  item_ref: string;
+  kind: string;
+  options?: string[];
+  left_count?: number;
+}
+
+/** Any answer that fits the item's kind (right or wrong does not matter to the journey). */
+function fittingAnswer(item: TaughtItem): Record<string, unknown> {
+  const options = item.options ?? [];
+  if (item.kind === "choose") return { option: 0 };
+  if (item.kind === "fill") return { text: "3" };
+  if (item.kind === "order") return { order: options.map((_, i) => i) };
+  const left = item.left_count ?? 1;
+  const right = Math.max(options.length - left, 1);
+  return { pairs: Array.from({ length: left }, (_, i) => [i, left + (i % right)]) };
+}
+
+/** One learning session on `objective` with every practice item answered once (sessions API). */
+async function finishPracticeByApi(studentRef: string, token: string, objective: string): Promise<void> {
+  const base = "/v1/learning/sessions";
+  const started = await apiPost<{ session_id: string }>(base, token, { student_ref: studentRef });
+  expect(started.status).toBe(201);
+  const sid = started.body.session_id;
+  const taught = await apiPost<{ items: TaughtItem[] }>(`${base}/${sid}:teach`, token, { objective_code: objective, learner_chosen: true });
+  expect(taught.status).toBe(200);
+  for (const item of taught.body.items) {
+    const answered = await apiPost(`${base}/${sid}:answer`, token, { objective_code: objective, item_ref: item.item_ref, ...fittingAnswer(item) });
+    expect(answered.status).toBe(200);
+  }
+  expect((await apiPost(`${base}/${sid}:end`, token)).status).toBe(200);
+}
 
 /** The math card on /student/exams (subject titles are server text; the key is "math"). */
 function mathExamCard() {
@@ -118,6 +151,12 @@ test.describe("learner", () => {
       idle = 0;
     }
     expect(answered, "the lesson reached questions and the server graded the answers").toBeGreaterThan(0);
+
+    // The suite has no answer key. After repeated misses the AI teacher steps back and re-plans (by
+    // design), so a learner who is always wrong never reaches the lesson's last items in the UI.
+    // Finish the remaining practice through the same session API the page uses, so the next tests
+    // start from "every math lesson practised".
+    if (!(await mathCheckOpen())) await finishPracticeByApi(session.subject, session.accessToken, CHOSEN_LESSON);
     expect(await mathCheckOpen(), `finishing ${CHOSEN_LESSON} practice opens the math unit check`).toBe(true);
 
     const after = await apiGet<{ total_attempts?: number }>(

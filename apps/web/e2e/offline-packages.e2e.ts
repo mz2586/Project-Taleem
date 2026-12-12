@@ -21,17 +21,26 @@ test("saves a whole subject to the phone and removes it", async ({ page }) => {
   const available = await save.count();
   await tap(save.first());
 
-  const saved = page.getByText(t("offlinePackages.saved"), { exact: false });
-  await expect(saved.first()).toBeVisible({ timeout: 60_000 });
-  await expect(page.getByRole("alert")).toHaveCount(0);
+  // Installed = the card offers "Remove" and shows "✓ On this phone" (matched as the card's own
+  // status, not the "… on this phone" storage line).
+  const remove = page.getByRole("button", { name: t("offlinePackages.remove"), exact: true });
+  const saved = page.getByText(new RegExp(`^✓ ${t("offlinePackages.saved")}$`));
+  await expect(remove).toHaveCount(1, { timeout: 60_000 });
+  await expect(saved).toHaveCount(1);
+  // No package failure (signature / integrity / storage) was shown. (Not role=alert: Next's route
+  // announcer is one.)
+  for (const reason of ["signature", "integrity", "storage"] as const) {
+    await expect(page.getByText(t(`offlinePackages.failed.${reason}`))).toHaveCount(0);
+  }
   await expect(save).toHaveCount(available - 1);
   await expect(page.getByText(prefix("offlinePackages.storageUsed"))).toBeVisible();
 
-  // Still there after a reload: it lives in this browser's storage, not in page state.
+  // Still there after a reload: it lives in this browser's storage (IndexedDB), not in page state.
   await page.reload();
-  await expect(saved.first()).toBeVisible();
+  await expect(remove).toHaveCount(1);
+  await expect(saved).toHaveCount(1);
 
-  await tap(page.getByRole("button", { name: t("offlinePackages.remove"), exact: true }).first());
+  await tap(remove);
   await expect(page.getByText(t("offlinePackages.removed"))).toBeVisible();
   await expect(save).toHaveCount(available);
 });

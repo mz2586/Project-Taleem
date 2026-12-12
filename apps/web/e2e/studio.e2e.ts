@@ -39,7 +39,7 @@ test.describe("studio author -> review", () => {
     const form = author.getByRole("region", { name: t("studio.draft.heading") });
     await form.getByLabel(t("studio.draft.lessonId")).fill(id);
     const pack = form.getByLabel(t("studio.draft.pack"));
-    await pack.selectOption({ index: 1 });
+    await pack.selectOption("PK-NCP"); // the demo cohort's pack (Pakistan National Curriculum)
     await form.getByLabel(t("studio.draft.title", { locale: "English · en" })).fill("[E2E synthetic] Draft from the form");
     await form.getByLabel(t("studio.draft.grade")).selectOption("G4");
     await form.getByLabel(t("studio.draft.subject")).selectOption("math");
