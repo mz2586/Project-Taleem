@@ -329,6 +329,7 @@ export const ur: Messages = {
       question: "سوال {number}",
       questionAudio: "سوال",
       hintsTitle: "اشارے",
+      contactRemoved: "ہم نے آپ کے جواب سے فون نمبر، ای میل یا گھر کا نمبر محفوظ نہیں کیا۔ یہ باتیں آن لائن کبھی کسی کو نہ بتائیں۔",
       answerLabel: "آپ کا جواب",
       answerHint: "اردو یا انگریزی میں لکھیں۔",
       counter: "{max} میں سے {count} حروف",

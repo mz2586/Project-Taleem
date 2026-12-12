@@ -444,7 +444,9 @@ paths:
         item of the assignment's lesson and the assignment one of the learner's classes (`404`).
         `403 SHARING_REQUIRED` when the guardian does not share progress with the teacher. Every
         text passes the disclosure screen (a match raises a system safeguarding concern; the
-        response never changes). Audited with refs only.
+        response never changes). Phone numbers, email addresses and house or street numbers are
+        replaced with `[…]` before the text is stored (`contact_details_removed`); the disclosure
+        screen reads the text as typed. Audited with refs only.
       security: [{ bearerAuth: [] }]
       parameters:
         - { name: studentRef, in: path, required: true, schema: { type: string } }
@@ -741,6 +743,12 @@ components:
           oneOf:
             - { $ref: "#/components/schemas/CompareYourAnswer" }
             - { type: "null" }
+        contact_details_removed:
+          type: array
+          items: { type: string, enum: [address, email, phone] }
+          description: >-
+            Kinds of contact detail left out of the saved text (each replaced with `[…]`), so the
+            app can tell the child why. Never the removed text. Empty on an offline-sync replay.
     Rubric:
       type: object
       description: Teacher-only marking rubric.

@@ -341,6 +341,7 @@ export const en = {
       question: "Question {number}",
       questionAudio: "Question",
       hintsTitle: "Hints",
+      contactRemoved: "We did not save a phone number, email or house number from your answer. Never share these with anyone online.",
       answerLabel: "Your answer",
       answerHint: "Write in Urdu or English.",
       counter: "{count} of {max} letters",

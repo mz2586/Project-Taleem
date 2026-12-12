@@ -483,8 +483,8 @@
       "type": "short",
       "competency": "application",
       "stem": {
-        "ur": "کاپی میں 'ہماری گلی' یا 'ہمارا محلہ' پر پیراگراف کا خاکہ بنائیں: ایک پہلا جملہ، تین باتیں اور ایک آخری جملہ۔",
-        "en": "In your notebook, plan a paragraph on 'our lane' or 'our neighbourhood': one opening sentence, three points and one closing sentence."
+        "ur": "کاپی میں 'ہماری گلی' یا 'ہمارا محلہ' پر پیراگراف کا خاکہ بنائیں: ایک پہلا جملہ، تین باتیں اور ایک آخری جملہ۔ اپنی گلی یا علاقے کا نام یا نمبر نہ لکھیں۔",
+        "en": "In your notebook, plan a paragraph on 'our lane' or 'our neighbourhood': one opening sentence, three points and one closing sentence. Do not write the name or number of your street or area."
       },
       "answer_key": {
         "sample_answer": "Opening + 3 bullet points + closing."
@@ -592,6 +592,7 @@
   },
   "review_flags": [
     "mentor team: the 4-level paragraph rubric is new; check it against how Grade 4 composition is usually marked",
-    "subject expert: model paragraph mentions pakoras 'in some homes'; confirm it is inclusive and natural"
+    "subject expert: model paragraph mentions pakoras 'in some homes'; confirm it is inclusive and natural",
+    "child safety (2026-12-12): homework stem now tells the child not to write identifying details, because self-paced homework is typed into the app; the server also removes phone numbers, emails and house/street numbers (platform/contact_details.py). Confirm the wording."
   ]
 }

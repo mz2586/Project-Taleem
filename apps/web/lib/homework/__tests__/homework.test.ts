@@ -7,6 +7,7 @@ import { CATALOGS } from "../../i18n/messages";
 import { ApiError } from "../../student/types";
 import { clearHomeworkDrafts, draftKey, localDrafts, type DraftStore } from "../drafts";
 import { HOMEWORK_PATHS } from "../api";
+import { flattenSubmitView } from "../wire";
 import {
   afterSent,
   charCount,
@@ -227,6 +228,35 @@ describe("sendHomework — never claims a send that did not happen", () => {
     expect(drafts.read(key)).toBeNull();
     if (out.kind !== "sent") throw new Error("unreachable");
     expect(afterSent(item({ state: "returned", feedback: "redo" }), out)).toMatchObject({ state: "submitted", sentText: "hi", feedback: null });
+  });
+
+  it("contact details the server left out: the child sees the saved text and a note", async () => {
+    const drafts = memoryDrafts();
+    const saved = "From Sara, […]";
+    const send = vi.fn().mockResolvedValue(
+      flattenSubmitView({ state: "submitted", contact_details_removed: ["phone"], submission: { submission_id: "s1", state: "submitted", text: saved } }),
+    );
+    const out = await sendHomework({ online: true, text: "From Sara, 0300-1234567", maxChars: 200, state: "not_started", draftKey: key, drafts, send });
+    if (out.kind !== "sent") throw new Error("unreachable");
+    expect(out.text).toBe(saved);
+    expect(out.submission?.contact_details_removed).toEqual(["phone"]);
+    expect(drafts.read(key)).toBeNull(); // the number is not kept on the phone either
+  });
+
+  it("nothing removed (or a malformed list): the text the child sent is shown", async () => {
+    for (const removed of [[], null, "phone", [1]]) {
+      const view = flattenSubmitView({ state: "submitted", contact_details_removed: removed, submission: { submission_id: "s1", state: "submitted", text: "srv" } });
+      expect(view?.contact_details_removed).toBeNull();
+      const out = await sendHomework({ online: true, text: "mine", maxChars: 200, state: "not_started", draftKey: key, drafts: memoryDrafts(), send: vi.fn().mockResolvedValue(view) });
+      if (out.kind !== "sent") throw new Error("unreachable");
+      expect(out.text).toBe("mine");
+    }
+  });
+
+  it("the note exists in every catalog", () => {
+    for (const catalog of Object.values(CATALOGS)) {
+      expect((catalog as { student: { homework: { contactRemoved?: string } } }).student.homework.contactRemoved).toBeTruthy();
+    }
   });
 
   it("a marked item is never sent; a 409 from the server reads as final", async () => {

@@ -453,7 +453,9 @@ def test_an_english_disclosure_raises_one_system_concern_and_changes_nothing(s: 
         "can_retry",
         "submission",
         "compare",
+        "contact_details_removed",
     }
+    assert body["contact_details_removed"] == []
     sid = body["submission"]["submission_id"]
     (concern,) = _concerns(s.app)
     assert concern.raised_by_role == "system" and concern.raised_by_ref == "disclosure_screen"

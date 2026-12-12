@@ -27,6 +27,7 @@ from typing import Any
 from ....platform import observability
 from ....platform.cohort import COHORTS, reading_as
 from ....platform.concurrency import ConcurrencyConflictError
+from ....platform.contact_details import remove_contact_details
 from ....platform.errors import Problem, conflict, not_found, unauthorized, validation_error
 from ..domain.model import (
     AUTO_REVIEWER,
@@ -646,6 +647,12 @@ class SchoolService:
                 "a grown-up must allow sharing work with the teacher first",
             )
 
+        # Contact details never reach storage (data minimisation); the disclosure screen still
+        # reads what the child typed, so a safeguarding concern keeps its full evidence.
+        raw_text = text
+        redaction = remove_contact_details(text)
+        text, removed = redaction.text, redaction.removed
+
         def find(uow: SchoolUnitOfWork) -> Submission | None:
             return uow.submissions.find(assignment_id, item_ref, student_ref)
 
@@ -668,8 +675,9 @@ class SchoolService:
             start=start,
             client_key=client_key,
             expected_attempt=expected_attempt,
+            screen_text=raw_text,
         )
-        return _learner_submit_view(sub, item)
+        return _with_removed(_learner_submit_view(sub, item), removed)
 
     def learner_submit_self_paced(
         self,
@@ -707,6 +715,12 @@ class SchoolService:
         if item is None:
             raise not_found("item not found")  # unpublished, another cohort's, or not written
 
+        # Contact details never reach storage (data minimisation); the disclosure screen still
+        # reads what the child typed, so a safeguarding concern keeps its full evidence.
+        raw_text = text
+        redaction = remove_contact_details(text)
+        text, removed = redaction.text, redaction.removed
+
         def find(uow: SchoolUnitOfWork) -> Submission | None:
             return uow.submissions.find_self_paced(objective_code, item_ref, student_ref)
 
@@ -729,8 +743,9 @@ class SchoolService:
             start=start,
             client_key=client_key,
             expected_attempt=expected_attempt,
+            screen_text=raw_text,
         )
-        return _learner_submit_view(sub, item)
+        return _with_removed(_learner_submit_view(sub, item), removed)
 
     def synced_submission(
         self,
@@ -770,6 +785,7 @@ class SchoolService:
         start: Callable[[float], Submission],
         client_key: str | None = None,
         expected_attempt: int | None = None,
+        screen_text: str | None = None,
     ) -> Submission:
         """Create or resubmit the answer, auto-mark it when its key is exact, then record the
         evidence (idempotent), the audit (refs only) and the disclosure screen (never blocks).
@@ -828,10 +844,10 @@ class SchoolService:
         if sub.status is SubmissionStatus.MARKED:
             self._ensure_evidence(sub)
             self._record_submission("submission.marked", AUTO_REVIEWER, "system", sub)
-        self._screen(sub)
+        self._screen(sub, screen_text)
         return sub
 
-    def _screen(self, sub: Submission) -> None:
+    def _screen(self, sub: Submission, text: str | None = None) -> None:
         """The disclosure screen (contract §6). It only escalates to a human: a failure here is
         logged (refs only) and never changes or blocks the child's submission."""
         if self._disclosures is None:
@@ -840,7 +856,7 @@ class SchoolService:
             self._disclosures.screen_submission(
                 student_ref=sub.student_ref,
                 submission_id=sub.submission_id,
-                text=sub.text,
+                text=sub.text if text is None else text,
                 attempt=sub.attempt,
                 submitted_at=sub.submitted_at,
                 item_ref=sub.item_ref,
@@ -1292,6 +1308,13 @@ def _learner_homework_item(
     }
 
 
+def _with_removed(view: dict[str, Any], removed: tuple[str, ...]) -> dict[str, Any]:
+    """Tell the learner which kinds of contact detail were left out of the saved answer, so the
+    app can say why (never the removed text itself)."""
+    view["contact_details_removed"] = list(removed)
+    return view
+
+
 def _learner_submit_view(sub: Submission, item: WrittenItem) -> dict[str, Any]:
     return {
         "source": sub.source.value,
@@ -1303,6 +1326,7 @@ def _learner_submit_view(sub: Submission, item: WrittenItem) -> dict[str, Any]:
         "can_retry": sub.can_retry,
         "submission": _learner_submission_view(sub),
         "compare": _compare_view(item, sub),
+        "contact_details_removed": [],  # only a fresh submit knows; a replay says none
     }
 
 
@@ -1319,6 +1343,7 @@ def _learner_submit_view_without_item(sub: Submission) -> dict[str, Any]:
         "can_retry": sub.can_retry,
         "submission": _learner_submission_view(sub),
         "compare": None,
+        "contact_details_removed": [],  # only a fresh submit knows; a replay says none
     }
 
 

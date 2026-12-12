@@ -306,6 +306,11 @@ export function HomeworkItemCard({
       >
         {outcome ? t(sendOutcomeKey(outcome, item)) : syncKey ? t(syncKey) : ""}
       </p>
+      {outcome?.kind === "sent" && outcome.submission?.contact_details_removed?.length ? (
+        <p data-note="contact-removed" role="note" style={{ margin: 0, fontSize: "var(--font-size-body-min)" }}>
+          {t("student.homework.contactRemoved")}
+        </p>
+      ) : null}
     </article>
   );
 }

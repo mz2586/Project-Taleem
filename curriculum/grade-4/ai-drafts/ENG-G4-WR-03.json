@@ -394,8 +394,8 @@
       "type": "long",
       "competency": "application",
       "stem": {
-        "ur": "گھر پر 'My Home' کے لیے منصوبہ بنائیں: ایک موضوع کا جملہ، دو تفصیلات، ایک آخری جملہ۔ پھر صاف لکھیں۔",
-        "en": "At home, plan 'My Home': one topic sentence, two details, one closing sentence. Then write it neatly."
+        "ur": "گھر پر 'My Home' کے لیے منصوبہ بنائیں: ایک موضوع کا جملہ، دو تفصیلات، ایک آخری جملہ۔ پھر صاف لکھیں۔ کمروں اور چیزوں کے بارے میں لکھیں، یہ نہ لکھیں کہ گھر کہاں ہے۔",
+        "en": "At home, plan 'My Home': one topic sentence, two details, one closing sentence. Then write it neatly. Write about the rooms and things in it, not where it is."
       },
       "answer_key": {},
       "rubric": {
@@ -522,6 +522,7 @@
     "mentor-mediated: confirm the 4-level rubric for c1 is usable by mentors in limited time",
     "check the paragraph-order activity accepts either order of the two middle detail sentences",
     "inclusion: 'My Home' homework must not pressure children with insecure housing; reviewer may prefer a different topic",
-    "interaction contract: a1-order-paragraph is now a sort into first / middle / last sentence, so both accepted middle orders score as correct; confirm the activity still reads well"
+    "interaction contract: a1-order-paragraph is now a sort into first / middle / last sentence, so both accepted middle orders score as correct; confirm the activity still reads well",
+    "child safety (2026-12-12): homework stem now tells the child not to write identifying details, because self-paced homework is typed into the app; the server also removes phone numbers, emails and house/street numbers (platform/contact_details.py). Confirm the wording."
   ]
 }

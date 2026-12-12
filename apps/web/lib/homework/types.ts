@@ -52,6 +52,8 @@ export interface LearnerSubmissionWire {
   compare?: CompareWire | null;
   /** §6: true after an auto-marked `not_yet` — the child may try again. Missing ⇒ false. */
   can_retry?: boolean | null;
+  /** Kinds of contact detail (`phone`, `email`, `address`) the server left out of the saved text. */
+  contact_details_removed?: string[] | null;
 }
 
 export interface HomeworkItemWire {

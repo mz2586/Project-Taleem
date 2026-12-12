@@ -20,7 +20,7 @@ recorded in the Curriculum Studio workflow, never here.
 ## Summary
 
 - Objectives: **139**, every one `ai-draft-unreviewed`.
-- Open review flags: **361**.
+- Open review flags: **364**.
 - Lessons needing a scholar: **16**; scripture placeholders to fill: **7**.
 - Lessons needing the safeguarding reviewer: **8**.
 - Activities that are bespoke widgets (not playable yet): **21**.
@@ -32,13 +32,13 @@ them its author: `subject_expert` → `instructional_designer` → `a11y_special
 | Track | Studio subject | Objectives | Units | Exemplar ★ | Mentor-mediated | Open flags | Flags per objective | Scholar | Safeguarding | Placeholders | Widgets | Audio blockers |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Mathematics (`MATH`) | `math` | 31 | 8 | 8 | 0 | 82 | 2.6 | 0 | 0 | 0 | 13 | 0 |
-| Urdu (`URD`) | `urdu` | 20 | 6 | 6 | 9 | 46 | 2.3 | 0 | 0 | 0 | 1 | 1 |
-| English (`ENG`) | `english` | 20 | 6 | 6 | 8 | 46 | 2.3 | 0 | 0 | 0 | 0 | 2 |
+| Urdu (`URD`) | `urdu` | 20 | 6 | 6 | 9 | 47 | 2.4 | 0 | 0 | 0 | 1 | 1 |
+| English (`ENG`) | `english` | 20 | 6 | 6 | 8 | 48 | 2.4 | 0 | 0 | 0 | 0 | 2 |
 | General Science (`SCI`) | `science` | 20 | 5 | 5 | 2 | 44 | 2.2 | 0 | 0 | 0 | 1 | 0 |
 | Social Studies (`SOC`) | `social_studies` | 16 | 4 | 4 | 0 | 52 | 3.2 | 0 | 0 | 0 | 6 | 0 |
 | Islamiat (`ISL`) | `islamiat_ethics` | 16 | 4 | 4 | 4 | 48 | 3.0 | 16 | 0 | 7 | 0 | 0 |
 | Ethics / Akhlaqiat (`ETH`) | `islamiat_ethics` | 16 | 4 | 4 | 0 | 43 | 2.7 | 0 | 8 | 0 | 0 | 0 |
-| **Total** | | **139** | **37** | **37** | **23** | **361** | **2.6** | **16** | **8** | **7** | **21** | **3** |
+| **Total** | | **139** | **37** | **37** | **23** | **364** | **2.6** | **16** | **8** | **7** | **21** | **3** |
 
 ## Flags by review lane
 
@@ -47,13 +47,13 @@ Each flag is routed to the lane that should resolve it first (a flag naming two 
 | Track | `subject_expert` | `instructional_designer` | `a11y_specialist` | `language_editor` | `safety_officer` | `scholar` | `safeguarding` |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `MATH` | 45 | 14 | 4 | 19 | 0 | 0 | 0 |
-| `URD` | 21 | 17 | 2 | 5 | 1 | 0 | 0 |
-| `ENG` | 23 | 15 | 2 | 4 | 2 | 0 | 0 |
+| `URD` | 21 | 17 | 2 | 5 | 2 | 0 | 0 |
+| `ENG` | 23 | 15 | 2 | 4 | 4 | 0 | 0 |
 | `SCI` | 31 | 5 | 0 | 3 | 5 | 0 | 0 |
 | `SOC` | 23 | 7 | 2 | 14 | 9 | 0 | 0 |
 | `ISL` | 1 | 1 | 6 | 0 | 12 | 29 | 0 |
 | `ETH` | 18 | 2 | 2 | 14 | 0 | 0 | 8 |
-| **Total** | **162** | **61** | **18** | **59** | **29** | **29** | **8** |
+| **Total** | **162** | **61** | **18** | **59** | **32** | **29** | **8** |
 
 Lane abbreviations in the tables below: SE = `subject_expert`, ID = `instructional_designer`, A11y = `a11y_specialist`, LE = `language_editor`, SO = `safety_officer`, Scholar = `scholar`, Safeg. = `safeguarding`.
 
@@ -324,7 +324,7 @@ Open flags:
 | --- | --- | --- | --- | --- | --- | --- |
 | `URD-G4-WR-01` | Write neat, correctly-formed Urdu letters/words | `ai-draft-unreviewed` | 2 | SE 1 · A11y 1 | 5 stages | exemplar ★; mentor-mediated; 20 drafted fields |
 | `URD-G4-WR-02` | Write correct, complete sentences | `ai-draft-unreviewed` | 2 | ID 1 · LE 1 | 5 stages | mentor-mediated; 20 drafted fields |
-| `URD-G4-WR-03` | Write a short guided paragraph on a familiar topic | `ai-draft-unreviewed` | 2 | SE 1 · ID 1 | 5 stages | mentor-mediated; 20 drafted fields |
+| `URD-G4-WR-03` | Write a short guided paragraph on a familiar topic | `ai-draft-unreviewed` | 3 | SE 1 · ID 1 · SO 1 | 5 stages | mentor-mediated; 20 drafted fields |
 | `URD-G4-WR-04` | Write a short informal note/letter | `ai-draft-unreviewed` | 3 | SE 1 · ID 1 · SO 1 | 5 stages | mentor-mediated; 20 drafted fields |
 
 Open flags:
@@ -335,6 +335,7 @@ Open flags:
 - `URD-G4-WR-02` F2 [ID] mentor team: confirm how typed vs notebook answers reach the mentor for rubric marking
 - `URD-G4-WR-03` F1 [ID] mentor team: the 4-level paragraph rubric is new; check it against how Grade 4 composition is usually marked
 - `URD-G4-WR-03` F2 [SE] subject expert: model paragraph mentions pakoras 'in some homes'; confirm it is inclusive and natural
+- `URD-G4-WR-03` F3 [SO] child safety (2026-12-12): homework stem now tells the child not to write identifying details, because self-paced homework is typed into the app; the server also removes phone numbers, emails and house/street numbers (platform/contact_details.py). Confirm the wording.
 - `URD-G4-WR-04` F1 [SE] subject expert: confirm the order and Urdu names of letter parts (شہر/تاریخ، القاب، سلام، نفسِ مضمون/اصل بات، اختتام) and where the date sits in Grade 4 practice
 - `URD-G4-WR-04` F2 [ID] inclusion: the model letter uses 'السلام علیکم'; the mentor note accepts other greetings — confirm that is the policy
 - `URD-G4-WR-04` F3 [SO] safety: letters are written as story characters so no real personal details are collected; confirm
@@ -438,8 +439,8 @@ Open flags:
 | --- | --- | --- | --- | --- | --- | --- |
 | `ENG-G4-WR-01` | Write neat, correctly-spelled words | `ai-draft-unreviewed` | 2 | SE 1 · ID 1 | 5 stages | exemplar ★; mentor-mediated; 19 drafted fields |
 | `ENG-G4-WR-02` | Write correct, complete sentences | `ai-draft-unreviewed` | 2 | ID 2 | 5 stages | mentor-mediated; 20 drafted fields |
-| `ENG-G4-WR-03` | Write a short guided paragraph | `ai-draft-unreviewed` | 4 | SE 1 · ID 3 | 5 stages | mentor-mediated; 20 drafted fields |
-| `ENG-G4-WR-04` | Write a short note/message | `ai-draft-unreviewed` | 2 | ID 1 · SO 1 | 5 stages | mentor-mediated; 20 drafted fields |
+| `ENG-G4-WR-03` | Write a short guided paragraph | `ai-draft-unreviewed` | 5 | SE 1 · ID 3 · SO 1 | 5 stages | mentor-mediated; 20 drafted fields |
+| `ENG-G4-WR-04` | Write a short note/message | `ai-draft-unreviewed` | 3 | ID 1 · SO 2 | 5 stages | mentor-mediated; 20 drafted fields |
 
 Open flags:
 
@@ -451,8 +452,10 @@ Open flags:
 - `ENG-G4-WR-03` F2 [SE] check the paragraph-order activity accepts either order of the two middle detail sentences
 - `ENG-G4-WR-03` F3 [ID] inclusion: 'My Home' homework must not pressure children with insecure housing; reviewer may prefer a different topic
 - `ENG-G4-WR-03` F4 [ID] interaction contract: a1-order-paragraph is now a sort into first / middle / last sentence, so both accepted middle orders score as correct; confirm the activity still reads well
+- `ENG-G4-WR-03` F5 [SO] child safety (2026-12-12): homework stem now tells the child not to write identifying details, because self-paced homework is typed into the app; the server also removes phone numbers, emails and house/street numbers (platform/contact_details.py). Confirm the wording.
 - `ENG-G4-WR-04` F1 [SO] child safety: confirm the 'never write your address or phone number' rule is worded as the programme wants
 - `ENG-G4-WR-04` F2 [ID] mentor-mediated: confirm rubric levels for c1 and homework
+- `ENG-G4-WR-04` F3 [SO] child safety (2026-12-12): homework stem now tells the child not to write identifying details, because self-paced homework is typed into the app; the server also removes phone numbers, emails and house/street numbers (platform/contact_details.py). Confirm the wording.
 
 ### `ENG-G4-U6` — Listening & speaking
 

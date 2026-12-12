@@ -70,6 +70,11 @@ export function compareText(value: CompareWire | null | undefined, preference: r
  * view models read a flat `LearnerSubmissionWire`. Item-level fields fill only what the nested
  * submission leaves out. An already-flat or non-object value is returned as it is (or null).
  */
+/** Only a non-empty list of strings counts; anything else means nothing was removed. */
+function removedKinds(value: unknown): string[] | null {
+  return Array.isArray(value) && value.length > 0 && value.every((v) => typeof v === "string") ? (value as string[]) : null;
+}
+
 export function flattenSubmitView(value: unknown): LearnerSubmissionWire | null {
   if (!value || typeof value !== "object") return null;
   const view = value as Record<string, unknown>;
@@ -83,5 +88,6 @@ export function flattenSubmitView(value: unknown): LearnerSubmissionWire | null 
     marking: (pick("marking") as HomeworkMarking | null | undefined) ?? null,
     compare: (pick("compare") as CompareWire | null | undefined) ?? null,
     can_retry: (pick("can_retry") as boolean | null | undefined) ?? null,
+    contact_details_removed: removedKinds(view["contact_details_removed"]),
   };
 }

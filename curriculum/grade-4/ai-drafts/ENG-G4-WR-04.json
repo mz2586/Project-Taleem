@@ -354,8 +354,8 @@
       "type": "long",
       "competency": "application",
       "stem": {
-        "ur": "گھر میں کسی کے لیے شکریے کا ایک مختصر انگریزی نوٹ لکھیں، جیسے کھانے کے لیے۔",
-        "en": "Write a short English thank-you note for someone at home, for example for a meal."
+        "ur": "گھر میں کسی کے لیے شکریے کا ایک مختصر انگریزی نوٹ لکھیں، جیسے کھانے کے لیے۔ آخر میں صرف اپنا پہلا نام لکھیں۔ اپنا پتا یا فون نمبر کبھی نہ لکھیں۔",
+        "en": "Write a short English thank-you note for someone at home, for example for a meal. Sign it with your first name only. Never write your address or phone number."
       },
       "answer_key": {},
       "rubric": {
@@ -481,6 +481,7 @@
   },
   "review_flags": [
     "child safety: confirm the 'never write your address or phone number' rule is worded as the programme wants",
-    "mentor-mediated: confirm rubric levels for c1 and homework"
+    "mentor-mediated: confirm rubric levels for c1 and homework",
+    "child safety (2026-12-12): homework stem now tells the child not to write identifying details, because self-paced homework is typed into the app; the server also removes phone numbers, emails and house/street numbers (platform/contact_details.py). Confirm the wording."
   ]
 }

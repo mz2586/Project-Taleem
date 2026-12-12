@@ -403,9 +403,13 @@ export async function sendHomework(input: {
   if (!input.online) return body || !input.queue ? enqueue() : { kind: "invalid" };
   if (!body) return { kind: "invalid" };
   try {
-    const submission = await input.send(body);
+    const sent = await input.send(body);
     input.drafts.clear(input.draftKey);
-    return { kind: "sent", submission: submission && typeof submission === "object" ? submission : null, text: body.text };
+    const submission = sent && typeof sent === "object" ? sent : null;
+    // The server may have left contact details out: show the child what was actually saved.
+    const removed = Boolean(submission?.contact_details_removed?.length);
+    const text = removed && typeof submission?.text === "string" ? submission.text : body.text;
+    return { kind: "sent", submission, text };
   } catch (error) {
     if (!(error instanceof ApiError)) return { kind: "error" };
     if (error.status === 0) return enqueue(); // the connection dropped: queue it like offline
