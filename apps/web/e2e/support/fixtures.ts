@@ -11,7 +11,7 @@ import { expect, test as base, type Locator, type Page } from "@playwright/test"
 import type { MessageKey } from "../../lib/i18n/messages";
 import { translate, type MessageParams } from "../../lib/i18n/translate";
 
-import { API_URL, DEMO, STAFF, type StaffKey } from "./env";
+import { API_URL, DEMO, DEMO_FAMILY_B, DEMO_TEACHER, STAFF, type StaffKey } from "./env";
 
 /** The app's own English string for `key`. */
 export function t(key: MessageKey, params?: MessageParams): string {
@@ -59,13 +59,13 @@ interface GuardianEnvelope {
   session: { access_token: string };
 }
 
-/** The demo family's code, read the way a guardian sees it (sign-in envelope). */
-export async function demoFamily(): Promise<{ familyCode: string; guardianToken: string }> {
+/** A guardian's sign-in envelope through the real API (the same route the guardian form calls). */
+async function guardianSignIn(email: string, passphrase: string): Promise<GuardianEnvelope> {
   const signIn = () =>
     fetch(`${API_URL}/v1/identity/guardians:signin`, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ email: DEMO.guardianEmail, passphrase: DEMO.guardianPassphrase }),
+      body: JSON.stringify({ email, passphrase }),
     });
   let response = await signIn();
   if (response.status === 429) {
@@ -73,9 +73,30 @@ export async function demoFamily(): Promise<{ familyCode: string; guardianToken:
     await new Promise((resolve) => setTimeout(resolve, 61_000));
     response = await signIn();
   }
-  if (!response.ok) throw new Error(`demo guardian sign-in failed: ${response.status}`);
-  const body = (await response.json()) as GuardianEnvelope;
+  if (!response.ok) throw new Error(`guardian sign-in failed: ${response.status}`);
+  return (await response.json()) as GuardianEnvelope;
+}
+
+/** The demo family's code, read the way a guardian sees it (sign-in envelope). */
+export async function demoFamily(): Promise<{ familyCode: string; guardianToken: string }> {
+  const body = await guardianSignIn(DEMO.guardianEmail, DEMO.guardianPassphrase);
   return { familyCode: body.guardian.family_code, guardianToken: body.session.access_token };
+}
+
+/**
+ * Demo family B's learner (in no class of the demo teacher), read the way its own guardian sees
+ * it — the isolation check needs a real learner the teacher must NOT reach, not a made-up ref.
+ */
+export async function familyBLearner(): Promise<{ studentRef: string; guardianToken: string }> {
+  const body = await guardianSignIn(DEMO_FAMILY_B.guardianEmail, DEMO_FAMILY_B.guardianPassphrase);
+  const token = body.session.access_token;
+  const { status, body: list } = await apiGet<{ learners?: { student_ref: string; display_name: string }[] }>(
+    "/v1/identity/learners",
+    token,
+  );
+  const learner = list.learners?.find((l) => l.display_name === DEMO_FAMILY_B.learnerName);
+  if (status !== 200 || !learner) throw new Error(`family B learner not found: ${status}`);
+  return { studentRef: learner.student_ref, guardianToken: token };
 }
 
 /** The signed-in browser session (subject + access token) the app keeps in localStorage. */
@@ -127,6 +148,29 @@ export async function signInLearner(page: Page, familyCode: string, name: string
     await page.getByRole("button", { name: t("auth.learner.start") }).click();
   }
   await page.waitForURL("**/student/today");
+}
+
+/**
+ * Teacher sign-in through the real form (/teacher/signin -> POST /v1/school/teachers:signin), as the
+ * demo cohort's teacher that tools/demo_cohort.py seeds with a synthetic passphrase. Lands on "My
+ * classes". No shortcut: the same route, limits and token checks as any teacher.
+ */
+export async function signInTeacher(page: Page): Promise<void> {
+  const submit = async () => {
+    await page.getByLabel(t("teacher.signIn.email")).fill(DEMO_TEACHER.email);
+    await page.getByLabel(t("teacher.signIn.passphrase")).fill(DEMO_TEACHER.passphrase);
+    await page.getByRole("button", { name: t("teacher.signIn.submit") }).click();
+  };
+  await page.goto("/teacher/signin");
+  await expect(page.getByRole("heading", { name: t("teacher.signIn.title") })).toBeVisible();
+  await submit();
+  // The per-client sign-in limit (10 a minute) is real and shared by the suite: wait it out once.
+  await page.waitForURL(/\/teacher$/, { timeout: 10_000 }).catch(() => undefined);
+  if (!/\/teacher$/.test(new URL(page.url()).pathname) && (await page.getByText(t("teacher.signIn.tooMany")).isVisible())) {
+    await page.waitForTimeout(61_000);
+    await submit();
+  }
+  await page.waitForURL(/\/teacher$/);
 }
 
 /** Staff sign-in through the gate a Studio or safeguarding route renders when signed out. */

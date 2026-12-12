@@ -7,7 +7,9 @@ import { test } from "./support/fixtures";
 
 test.describe("pending surfaces", () => {
   // TODO(report cards, teacher): the demo teacher signs in and /teacher/classes/<id>/report-cards
-  // lists the same issued card the guardian and learner see (report-cards.e2e.ts). Needs a teacher
-  // sign-in helper for the seeded demo teacher (E2E_TEACHER_PASSPHRASE in e2e/scripts/start-api.sh).
+  // lists the same issued card the guardian and learner see (report-cards.e2e.ts). The sign-in
+  // helper exists now (signInTeacher) and teacher-records.e2e.ts covers the preview and records;
+  // still open: the class page previews/issues only — it has no list of issued cards to assert on,
+  // and the seeded cards are system-issued, not class cards.
   test.fixme("report cards: the teacher's class view lists the issued card", async () => {});
 });
