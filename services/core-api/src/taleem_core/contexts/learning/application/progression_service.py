@@ -29,6 +29,7 @@ from ..domain.progression import (
     RESUME_WINDOW_S,
     SITTING_PREFIX,
     GradePath,
+    GradeScheme,
     GradeState,
     LessonProgress,
     PathUnit,
@@ -101,18 +102,27 @@ class ProgressionService:
         knowledge: KnowledgeService,
         grade_of: Callable[[str], int | None],
         clock: Callable[[], float],
+        grades: GradeScheme | None = None,
     ) -> None:
         self._uow = uow_factory
         self._curriculum = curriculum
         self._knowledge = knowledge
         self._grade_of = grade_of
         self._now = clock
+        if grades is None:
+            # The default curriculum pack: grade keys, levels and labels are pack data.
+            from ...curriculum_studio.domain.packs import default_pack
+
+            grades = default_pack()
+        self._grades: GradeScheme = grades
 
     # ----------------------------------------------------------------------- derivation
 
     def _grade_key(self, student_ref: str) -> str:
-        level = self._grade_of(student_ref)
-        return grade_key_for(DEFAULT_GRADE_LEVEL if level is None else level)
+        level = DEFAULT_GRADE_LEVEL if (found := self._grade_of(student_ref)) is None else found
+        key = grade_key_for(level, self._grades)
+        # A level the curriculum does not have yields an empty path (no grade, no lessons).
+        return key if key is not None else f"level:{level}"
 
     def _derive(self, student_ref: str) -> _Derived:
         path = self._curriculum.grade_path(self._grade_key(student_ref))
@@ -152,9 +162,8 @@ class ProgressionService:
             d.sittings_for(unit.unit_id)
         )
 
-    @staticmethod
-    def _grade(d: _Derived) -> int | str:
-        level = grade_level_of(d.path.grade_key)
+    def _grade(self, d: _Derived) -> int | str:
+        level = grade_level_of(d.path.grade_key, self._grades)
         return level if level is not None else d.path.grade_key
 
     # ------------------------------------------------------------------------------ path
@@ -620,7 +629,11 @@ class ProgressionService:
                         )
         completion: dict[str, Any] | None = None
         if d.grade is GradeState.COMPLETED:
-            label = grade_label(d.path.grade_key)
+            names = grade_label(d.path.grade_key, self._grades)
+            # The completion notice is written in en + ur; a pack without one of those locales
+            # falls back to its other label, then to the grade key.
+            fallback = next(iter(names.values()), d.path.grade_key)
+            label = {loc: names.get(loc, fallback) for loc in ("en", "ur")}
             completed_at = max(
                 min(
                     s.finished_at or 0.0

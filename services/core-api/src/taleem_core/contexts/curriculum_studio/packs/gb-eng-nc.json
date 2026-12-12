@@ -1,0 +1,1405 @@
+{
+  "schema_version": 2,
+  "pack_id": "GB-ENG-NC",
+  "version": "0.1.0",
+  "country": "GB",
+  "education_system": "National curriculum in England (Department for Education)",
+  "provenance": {
+    "validation_status": "unvalidated",
+    "notes": "Configuration only. Shipping this pack is not a claim that Taleem supports learners in England: no content, locale review or qualified validation exists. The structure follows the 2013 framework as updated in 2014; a revised national curriculum would need a new pack version. 'Key stage 5' is a common name for 16 to 19 study, not a national curriculum key stage. Readability limits, audio rules and unit-check settings are Taleem publish rules mirrored from PK-NCP by school year, not DfE requirements. Only structural facts are recorded, no curriculum text.",
+    "sources": [
+      {
+        "id": "dfe-nc-framework-2014",
+        "title": "The national curriculum in England: framework for key stages 1 to 4 (DFE-00177-2013, updated 2 December 2014)",
+        "publisher": "Department for Education",
+        "url": "https://www.gov.uk/government/publications/national-curriculum-in-england-framework-for-key-stages-1-to-4",
+        "accessed": "2026-12-12",
+        "licence": "Open Government Licence v3.0 (as stated by the publisher)",
+        "notes": "Figure 1 (section 3.5): key stages, ages, year groups, core and foundation subjects. Section 2.3: RE, relationships, sex and health education."
+      },
+      {
+        "id": "govuk-national-curriculum",
+        "title": "The national curriculum (guide, with key stage and assessment table)",
+        "publisher": "GOV.UK",
+        "url": "https://www.gov.uk/national-curriculum",
+        "accessed": "2026-12-12",
+        "licence": "Open Government Licence v3.0 (as stated by the publisher)",
+        "notes": "Sub-pages key-stage-1-and-2 and key-stage-3-and-4 list compulsory subjects and the key stage 4 entitlement areas."
+      },
+      {
+        "id": "dfe-eyfs-2026",
+        "title": "Early years foundation stage statutory framework for group and school-based providers (effective 1 September 2026)",
+        "publisher": "Department for Education",
+        "url": "https://www.gov.uk/government/publications/early-years-foundation-stage-framework--2",
+        "accessed": "2026-12-12",
+        "licence": "Open Government Licence v3.0 (as stated by the publisher)",
+        "notes": "Paragraphs 1.4-1.6: the seven areas of learning; 2.11-2.13: Reception Baseline Assessment and EYFS Profile; Annex B: autumn, spring and summer terms."
+      },
+      {
+        "id": "uis-isced2011-uk",
+        "title": "ISCED 2011 mapping: United Kingdom (school year 2020/2021) and diagram",
+        "publisher": "UNESCO Institute for Statistics",
+        "url": "https://download.uis.unesco.org/ISCED%20mapping/ISCED_2011_Mapping_United_Kingdom.xlsx",
+        "accessed": "2026-12-12",
+        "licence": "Not checked.",
+        "notes": "Reception and nursery classes: ISCED 0 (020). Primary (key stages 1-2): ISCED 1. Key stage 3: age 11, 3 years, ISCED 2. Key stage 4: age 14, 2 years, ISCED 3. A level: age 16, 2 years, ISCED 3."
+      },
+      {
+        "id": "govuk-leaving-school",
+        "title": "School leaving age",
+        "publisher": "GOV.UK",
+        "url": "https://www.gov.uk/know-when-you-can-leave-school",
+        "accessed": "2026-12-12",
+        "licence": "Open Government Licence v3.0 (as stated by the publisher)",
+        "notes": "England: education or training until 18."
+      },
+      {
+        "id": "education-act-1996-s579",
+        "title": "Education Act 1996, section 579 (definition of school year)",
+        "publisher": "legislation.gov.uk",
+        "url": "https://www.legislation.gov.uk/ukpga/1996/56/section/579",
+        "accessed": "2026-12-12",
+        "licence": "Open Government Licence v3.0 (as stated by the publisher)",
+        "notes": "The school year begins with the first school term to begin after July."
+      },
+      {
+        "id": "si-1999-3181-reg3",
+        "title": "The Education (School Day and School Year) (England) Regulations 1999, regulation 3",
+        "publisher": "legislation.gov.uk",
+        "url": "https://www.legislation.gov.uk/uksi/1999/3181/regulation/3/made",
+        "accessed": "2026-12-12",
+        "licence": "Open Government Licence v3.0 (as stated by the publisher)",
+        "notes": "At least 380 sessions (two per school day) in a school year; text as made, later amendments not checked."
+      }
+    ]
+  },
+  "stages": [
+    {
+      "key": "eyfs",
+      "kind": "kindergarten",
+      "label": {
+        "en": "Early years foundation stage (Reception)"
+      },
+      "sources": [
+        "dfe-eyfs-2026",
+        "govuk-national-curriculum"
+      ]
+    },
+    {
+      "key": "ks1",
+      "kind": "primary",
+      "label": {
+        "en": "Key stage 1"
+      },
+      "sources": [
+        "dfe-nc-framework-2014"
+      ]
+    },
+    {
+      "key": "ks2",
+      "kind": "primary",
+      "label": {
+        "en": "Key stage 2"
+      },
+      "sources": [
+        "dfe-nc-framework-2014"
+      ]
+    },
+    {
+      "key": "ks3",
+      "kind": "middle",
+      "label": {
+        "en": "Key stage 3"
+      },
+      "sources": [
+        "dfe-nc-framework-2014"
+      ]
+    },
+    {
+      "key": "ks4",
+      "kind": "secondary",
+      "label": {
+        "en": "Key stage 4"
+      },
+      "sources": [
+        "dfe-nc-framework-2014"
+      ]
+    },
+    {
+      "key": "post16",
+      "kind": "senior_secondary",
+      "label": {
+        "en": "Key stage 5 (16 to 19, qualification-led)"
+      },
+      "sources": [
+        "govuk-leaving-school",
+        "uis-isced2011-uk"
+      ]
+    }
+  ],
+  "subjects": {
+    "communication_language": {
+      "label": {
+        "en": "Communication and language"
+      }
+    },
+    "physical_development": {
+      "label": {
+        "en": "Physical development"
+      }
+    },
+    "personal_social_emotional": {
+      "label": {
+        "en": "Personal, social and emotional development"
+      }
+    },
+    "literacy": {
+      "label": {
+        "en": "Literacy"
+      }
+    },
+    "mathematics": {
+      "label": {
+        "en": "Mathematics (EYFS area of learning)"
+      }
+    },
+    "understanding_world": {
+      "label": {
+        "en": "Understanding the world"
+      }
+    },
+    "expressive_arts_design": {
+      "label": {
+        "en": "Expressive arts and design"
+      }
+    },
+    "english": {
+      "label": {
+        "en": "English"
+      }
+    },
+    "math": {
+      "label": {
+        "en": "Mathematics"
+      }
+    },
+    "science": {
+      "label": {
+        "en": "Science"
+      }
+    },
+    "art_design": {
+      "label": {
+        "en": "Art and design"
+      }
+    },
+    "citizenship": {
+      "label": {
+        "en": "Citizenship"
+      }
+    },
+    "computing": {
+      "label": {
+        "en": "Computing"
+      }
+    },
+    "design_technology": {
+      "label": {
+        "en": "Design and technology"
+      }
+    },
+    "languages": {
+      "label": {
+        "en": "Languages (foreign language at key stage 2, modern foreign language at key stage 3)"
+      }
+    },
+    "geography": {
+      "label": {
+        "en": "Geography"
+      }
+    },
+    "history": {
+      "label": {
+        "en": "History"
+      }
+    },
+    "music": {
+      "label": {
+        "en": "Music"
+      }
+    },
+    "pe": {
+      "label": {
+        "en": "Physical education"
+      }
+    },
+    "religious_education": {
+      "label": {
+        "en": "Religious education"
+      }
+    },
+    "relationships_health_education": {
+      "label": {
+        "en": "Relationships education and health education"
+      }
+    },
+    "relationships_sex_health_education": {
+      "label": {
+        "en": "Relationships and sex education and health education"
+      }
+    }
+  },
+  "grades": [
+    {
+      "key": "R",
+      "level": 0,
+      "stage": "eyfs",
+      "label": {
+        "en": "Reception"
+      },
+      "name": {
+        "en": "Reception (early years foundation stage)"
+      },
+      "typical_age": {
+        "min": 4,
+        "max": 5
+      },
+      "equivalence": {
+        "isced_level": 0,
+        "school_year": 0
+      },
+      "roster_status": "sourced",
+      "subjects": [
+        {
+          "key": "communication_language",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "physical_development",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "personal_social_emotional",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "literacy",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "mathematics",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "understanding_world",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "expressive_arts_design",
+          "requirement": "compulsory"
+        }
+      ],
+      "sources": [
+        "dfe-eyfs-2026",
+        "govuk-national-curriculum",
+        "uis-isced2011-uk"
+      ],
+      "notes": "The seven EYFS areas of learning and development: three prime areas (communication and language; physical development; personal, social and emotional development) and four specific areas (literacy; mathematics; understanding the world; expressive arts and design). Reception is before compulsory school age."
+    },
+    {
+      "key": "Y1",
+      "level": 1,
+      "label": {
+        "en": "Year 1"
+      },
+      "typical_age": {
+        "min": 5,
+        "max": 6
+      },
+      "stage": "ks1",
+      "name": {
+        "en": "Year 1 (key stage 1)"
+      },
+      "equivalence": {
+        "isced_level": 1,
+        "school_year": 1
+      },
+      "roster_status": "sourced",
+      "subjects": [
+        {
+          "key": "english",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "math",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "science",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "art_design",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "computing",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "design_technology",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "geography",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "history",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "music",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "pe",
+          "requirement": "compulsory",
+          "note": "Including swimming in primary school."
+        },
+        {
+          "key": "religious_education",
+          "requirement": "statutory_other",
+          "note": "Schools must teach RE at every key stage; it is not a national curriculum subject, and parents may withdraw their child."
+        },
+        {
+          "key": "relationships_health_education",
+          "requirement": "statutory_other",
+          "note": "Primary schools must teach relationships education and health education; not national curriculum subjects."
+        }
+      ],
+      "sources": [
+        "dfe-nc-framework-2014",
+        "govuk-national-curriculum",
+        "uis-isced2011-uk"
+      ],
+      "notes": "Key stage 1 subjects from Figure 1 of the national curriculum framework."
+    },
+    {
+      "key": "Y2",
+      "level": 2,
+      "label": {
+        "en": "Year 2"
+      },
+      "typical_age": {
+        "min": 6,
+        "max": 7
+      },
+      "stage": "ks1",
+      "name": {
+        "en": "Year 2 (key stage 1)"
+      },
+      "equivalence": {
+        "isced_level": 1,
+        "school_year": 2
+      },
+      "roster_status": "sourced",
+      "subjects": [
+        {
+          "key": "english",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "math",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "science",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "art_design",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "computing",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "design_technology",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "geography",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "history",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "music",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "pe",
+          "requirement": "compulsory",
+          "note": "Including swimming in primary school."
+        },
+        {
+          "key": "religious_education",
+          "requirement": "statutory_other",
+          "note": "Schools must teach RE at every key stage; it is not a national curriculum subject, and parents may withdraw their child."
+        },
+        {
+          "key": "relationships_health_education",
+          "requirement": "statutory_other",
+          "note": "Primary schools must teach relationships education and health education; not national curriculum subjects."
+        }
+      ],
+      "sources": [
+        "dfe-nc-framework-2014",
+        "govuk-national-curriculum",
+        "uis-isced2011-uk"
+      ],
+      "notes": "Key stage 1 subjects from Figure 1 of the national curriculum framework."
+    },
+    {
+      "key": "Y3",
+      "level": 3,
+      "label": {
+        "en": "Year 3"
+      },
+      "typical_age": {
+        "min": 7,
+        "max": 8
+      },
+      "stage": "ks2",
+      "name": {
+        "en": "Year 3 (key stage 2)"
+      },
+      "equivalence": {
+        "isced_level": 1,
+        "school_year": 3
+      },
+      "roster_status": "sourced",
+      "subjects": [
+        {
+          "key": "english",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "math",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "science",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "art_design",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "computing",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "design_technology",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "geography",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "history",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "music",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "languages",
+          "requirement": "compulsory",
+          "note": "Foreign language (ancient or modern)."
+        },
+        {
+          "key": "pe",
+          "requirement": "compulsory",
+          "note": "Including swimming in primary school."
+        },
+        {
+          "key": "religious_education",
+          "requirement": "statutory_other",
+          "note": "Schools must teach RE at every key stage; it is not a national curriculum subject, and parents may withdraw their child."
+        },
+        {
+          "key": "relationships_health_education",
+          "requirement": "statutory_other",
+          "note": "Primary schools must teach relationships education and health education; not national curriculum subjects."
+        }
+      ],
+      "sources": [
+        "dfe-nc-framework-2014",
+        "govuk-national-curriculum",
+        "uis-isced2011-uk"
+      ],
+      "notes": "Key stage 2 subjects from Figure 1 of the national curriculum framework."
+    },
+    {
+      "key": "Y4",
+      "level": 4,
+      "label": {
+        "en": "Year 4"
+      },
+      "typical_age": {
+        "min": 8,
+        "max": 9
+      },
+      "stage": "ks2",
+      "name": {
+        "en": "Year 4 (key stage 2)"
+      },
+      "equivalence": {
+        "isced_level": 1,
+        "school_year": 4
+      },
+      "roster_status": "sourced",
+      "subjects": [
+        {
+          "key": "english",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "math",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "science",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "art_design",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "computing",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "design_technology",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "geography",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "history",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "music",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "languages",
+          "requirement": "compulsory",
+          "note": "Foreign language (ancient or modern)."
+        },
+        {
+          "key": "pe",
+          "requirement": "compulsory",
+          "note": "Including swimming in primary school."
+        },
+        {
+          "key": "religious_education",
+          "requirement": "statutory_other",
+          "note": "Schools must teach RE at every key stage; it is not a national curriculum subject, and parents may withdraw their child."
+        },
+        {
+          "key": "relationships_health_education",
+          "requirement": "statutory_other",
+          "note": "Primary schools must teach relationships education and health education; not national curriculum subjects."
+        }
+      ],
+      "sources": [
+        "dfe-nc-framework-2014",
+        "govuk-national-curriculum",
+        "uis-isced2011-uk"
+      ],
+      "notes": "Key stage 2 subjects from Figure 1 of the national curriculum framework."
+    },
+    {
+      "key": "Y5",
+      "level": 5,
+      "label": {
+        "en": "Year 5"
+      },
+      "typical_age": {
+        "min": 9,
+        "max": 10
+      },
+      "stage": "ks2",
+      "name": {
+        "en": "Year 5 (key stage 2)"
+      },
+      "equivalence": {
+        "isced_level": 1,
+        "school_year": 5
+      },
+      "roster_status": "sourced",
+      "subjects": [
+        {
+          "key": "english",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "math",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "science",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "art_design",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "computing",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "design_technology",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "geography",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "history",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "music",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "languages",
+          "requirement": "compulsory",
+          "note": "Foreign language (ancient or modern)."
+        },
+        {
+          "key": "pe",
+          "requirement": "compulsory",
+          "note": "Including swimming in primary school."
+        },
+        {
+          "key": "religious_education",
+          "requirement": "statutory_other",
+          "note": "Schools must teach RE at every key stage; it is not a national curriculum subject, and parents may withdraw their child."
+        },
+        {
+          "key": "relationships_health_education",
+          "requirement": "statutory_other",
+          "note": "Primary schools must teach relationships education and health education; not national curriculum subjects."
+        }
+      ],
+      "sources": [
+        "dfe-nc-framework-2014",
+        "govuk-national-curriculum",
+        "uis-isced2011-uk"
+      ],
+      "notes": "Key stage 2 subjects from Figure 1 of the national curriculum framework."
+    },
+    {
+      "key": "Y6",
+      "level": 6,
+      "label": {
+        "en": "Year 6"
+      },
+      "typical_age": {
+        "min": 10,
+        "max": 11
+      },
+      "stage": "ks2",
+      "name": {
+        "en": "Year 6 (key stage 2)"
+      },
+      "equivalence": {
+        "isced_level": 1,
+        "school_year": 6
+      },
+      "roster_status": "sourced",
+      "subjects": [
+        {
+          "key": "english",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "math",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "science",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "art_design",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "computing",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "design_technology",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "geography",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "history",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "music",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "languages",
+          "requirement": "compulsory",
+          "note": "Foreign language (ancient or modern)."
+        },
+        {
+          "key": "pe",
+          "requirement": "compulsory",
+          "note": "Including swimming in primary school."
+        },
+        {
+          "key": "religious_education",
+          "requirement": "statutory_other",
+          "note": "Schools must teach RE at every key stage; it is not a national curriculum subject, and parents may withdraw their child."
+        },
+        {
+          "key": "relationships_health_education",
+          "requirement": "statutory_other",
+          "note": "Primary schools must teach relationships education and health education; not national curriculum subjects."
+        }
+      ],
+      "sources": [
+        "dfe-nc-framework-2014",
+        "govuk-national-curriculum",
+        "uis-isced2011-uk"
+      ],
+      "notes": "Key stage 2 subjects from Figure 1 of the national curriculum framework."
+    },
+    {
+      "key": "Y7",
+      "level": 7,
+      "label": {
+        "en": "Year 7"
+      },
+      "typical_age": {
+        "min": 11,
+        "max": 12
+      },
+      "stage": "ks3",
+      "name": {
+        "en": "Year 7 (key stage 3)"
+      },
+      "equivalence": {
+        "isced_level": 2,
+        "school_year": 7
+      },
+      "roster_status": "sourced",
+      "subjects": [
+        {
+          "key": "english",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "math",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "science",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "art_design",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "citizenship",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "computing",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "design_technology",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "languages",
+          "requirement": "compulsory",
+          "note": "Modern foreign language."
+        },
+        {
+          "key": "geography",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "history",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "music",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "pe",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "religious_education",
+          "requirement": "statutory_other",
+          "note": "Schools must teach RE at every key stage; it is not a national curriculum subject, and parents may withdraw their child."
+        },
+        {
+          "key": "relationships_sex_health_education",
+          "requirement": "statutory_other",
+          "note": "Secondary schools must teach relationships and sex education and health education; parents may withdraw their child from sex education."
+        }
+      ],
+      "sources": [
+        "dfe-nc-framework-2014",
+        "govuk-national-curriculum",
+        "uis-isced2011-uk"
+      ],
+      "notes": "Key stage 3 subjects from Figure 1 of the national curriculum framework."
+    },
+    {
+      "key": "Y8",
+      "level": 8,
+      "label": {
+        "en": "Year 8"
+      },
+      "typical_age": {
+        "min": 12,
+        "max": 13
+      },
+      "stage": "ks3",
+      "name": {
+        "en": "Year 8 (key stage 3)"
+      },
+      "equivalence": {
+        "isced_level": 2,
+        "school_year": 8
+      },
+      "roster_status": "sourced",
+      "subjects": [
+        {
+          "key": "english",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "math",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "science",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "art_design",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "citizenship",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "computing",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "design_technology",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "languages",
+          "requirement": "compulsory",
+          "note": "Modern foreign language."
+        },
+        {
+          "key": "geography",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "history",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "music",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "pe",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "religious_education",
+          "requirement": "statutory_other",
+          "note": "Schools must teach RE at every key stage; it is not a national curriculum subject, and parents may withdraw their child."
+        },
+        {
+          "key": "relationships_sex_health_education",
+          "requirement": "statutory_other",
+          "note": "Secondary schools must teach relationships and sex education and health education; parents may withdraw their child from sex education."
+        }
+      ],
+      "sources": [
+        "dfe-nc-framework-2014",
+        "govuk-national-curriculum",
+        "uis-isced2011-uk"
+      ],
+      "notes": "Key stage 3 subjects from Figure 1 of the national curriculum framework."
+    },
+    {
+      "key": "Y9",
+      "level": 9,
+      "label": {
+        "en": "Year 9"
+      },
+      "typical_age": {
+        "min": 13,
+        "max": 14
+      },
+      "stage": "ks3",
+      "name": {
+        "en": "Year 9 (key stage 3)"
+      },
+      "equivalence": {
+        "isced_level": 2,
+        "school_year": 9
+      },
+      "roster_status": "sourced",
+      "subjects": [
+        {
+          "key": "english",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "math",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "science",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "art_design",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "citizenship",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "computing",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "design_technology",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "languages",
+          "requirement": "compulsory",
+          "note": "Modern foreign language."
+        },
+        {
+          "key": "geography",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "history",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "music",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "pe",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "religious_education",
+          "requirement": "statutory_other",
+          "note": "Schools must teach RE at every key stage; it is not a national curriculum subject, and parents may withdraw their child."
+        },
+        {
+          "key": "relationships_sex_health_education",
+          "requirement": "statutory_other",
+          "note": "Secondary schools must teach relationships and sex education and health education; parents may withdraw their child from sex education."
+        }
+      ],
+      "sources": [
+        "dfe-nc-framework-2014",
+        "govuk-national-curriculum",
+        "uis-isced2011-uk"
+      ],
+      "notes": "Key stage 3 subjects from Figure 1 of the national curriculum framework."
+    },
+    {
+      "key": "Y10",
+      "level": 10,
+      "label": {
+        "en": "Year 10"
+      },
+      "typical_age": {
+        "min": 14,
+        "max": 15
+      },
+      "stage": "ks4",
+      "name": {
+        "en": "Year 10 (key stage 4)"
+      },
+      "equivalence": {
+        "isced_level": 3,
+        "school_year": 10
+      },
+      "roster_status": "sourced",
+      "subjects": [
+        {
+          "key": "english",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "math",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "science",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "computing",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "pe",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "citizenship",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "religious_education",
+          "requirement": "statutory_other",
+          "note": "Schools must teach RE at every key stage; it is not a national curriculum subject, and parents may withdraw their child."
+        },
+        {
+          "key": "relationships_sex_health_education",
+          "requirement": "statutory_other",
+          "note": "Secondary schools must teach relationships and sex education and health education; parents may withdraw their child from sex education."
+        }
+      ],
+      "sources": [
+        "dfe-nc-framework-2014",
+        "govuk-national-curriculum",
+        "uis-isced2011-uk"
+      ],
+      "notes": "Key stage 4 core (English, mathematics, science) and foundation (computing, physical education, citizenship) subjects. Schools must also offer at least one subject from each entitlement area: the arts, design and technology, the humanities and modern foreign languages. Most pupils work towards national qualifications, usually GCSEs."
+    },
+    {
+      "key": "Y11",
+      "level": 11,
+      "label": {
+        "en": "Year 11"
+      },
+      "typical_age": {
+        "min": 15,
+        "max": 16
+      },
+      "stage": "ks4",
+      "name": {
+        "en": "Year 11 (key stage 4)"
+      },
+      "equivalence": {
+        "isced_level": 3,
+        "school_year": 11
+      },
+      "roster_status": "sourced",
+      "subjects": [
+        {
+          "key": "english",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "math",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "science",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "computing",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "pe",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "citizenship",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "religious_education",
+          "requirement": "statutory_other",
+          "note": "Schools must teach RE at every key stage; it is not a national curriculum subject, and parents may withdraw their child."
+        },
+        {
+          "key": "relationships_sex_health_education",
+          "requirement": "statutory_other",
+          "note": "Secondary schools must teach relationships and sex education and health education; parents may withdraw their child from sex education."
+        }
+      ],
+      "sources": [
+        "dfe-nc-framework-2014",
+        "govuk-national-curriculum",
+        "uis-isced2011-uk"
+      ],
+      "notes": "Key stage 4 core (English, mathematics, science) and foundation (computing, physical education, citizenship) subjects. Schools must also offer at least one subject from each entitlement area: the arts, design and technology, the humanities and modern foreign languages. Most pupils work towards national qualifications, usually GCSEs."
+    },
+    {
+      "key": "Y12",
+      "level": 12,
+      "label": {
+        "en": "Year 12"
+      },
+      "typical_age": {
+        "min": 16,
+        "max": 17
+      },
+      "stage": "post16",
+      "name": {
+        "en": "Year 12 (16 to 19 study)"
+      },
+      "equivalence": {
+        "isced_level": 3,
+        "school_year": 12
+      },
+      "roster_status": "qualification_led",
+      "subjects": [],
+      "sources": [
+        "govuk-leaving-school",
+        "uis-isced2011-uk"
+      ],
+      "notes": "Qualification-led: the national curriculum ends at key stage 4, so there is no national subject roster. Until 18 a young person must stay in full-time education, start an apprenticeship, or work or volunteer 20 hours or more a week while in part-time education or training. Study follows the qualifications chosen (for example A levels or T Levels)."
+    },
+    {
+      "key": "Y13",
+      "level": 13,
+      "label": {
+        "en": "Year 13"
+      },
+      "typical_age": {
+        "min": 17,
+        "max": 18
+      },
+      "stage": "post16",
+      "name": {
+        "en": "Year 13 (16 to 19 study)"
+      },
+      "equivalence": {
+        "isced_level": 3,
+        "school_year": 13
+      },
+      "roster_status": "qualification_led",
+      "subjects": [],
+      "sources": [
+        "govuk-leaving-school",
+        "uis-isced2011-uk"
+      ],
+      "notes": "Qualification-led: the national curriculum ends at key stage 4, so there is no national subject roster. Until 18 a young person must stay in full-time education, start an apprenticeship, or work or volunteer 20 hours or more a week while in part-time education or training. Study follows the qualifications chosen (for example A levels or T Levels)."
+    }
+  ],
+  "assessment_conventions": [
+    {
+      "key": "reception-baseline",
+      "kind": "national_check",
+      "grades": [
+        "R"
+      ],
+      "summary": "Reception Baseline Assessment in the first six weeks of Reception: starting points in language, communication, literacy and maths.",
+      "sources": [
+        "dfe-eyfs-2026",
+        "govuk-national-curriculum"
+      ]
+    },
+    {
+      "key": "eyfs-profile",
+      "kind": "school_based",
+      "grades": [
+        "R"
+      ],
+      "summary": "EYFS Profile against the early learning goals in the final term of Reception (between April and June).",
+      "sources": [
+        "dfe-eyfs-2026",
+        "govuk-national-curriculum"
+      ]
+    },
+    {
+      "key": "phonics-check",
+      "kind": "national_check",
+      "grades": [
+        "Y1"
+      ],
+      "summary": "Phonics screening check.",
+      "sources": [
+        "govuk-national-curriculum"
+      ]
+    },
+    {
+      "key": "ks1-optional-tests",
+      "kind": "school_based",
+      "grades": [
+        "Y2"
+      ],
+      "summary": "Optional tests in maths, English reading, and grammar, punctuation and spelling.",
+      "sources": [
+        "govuk-national-curriculum"
+      ]
+    },
+    {
+      "key": "times-tables-check",
+      "kind": "national_check",
+      "grades": [
+        "Y4"
+      ],
+      "summary": "Multiplication tables check.",
+      "sources": [
+        "govuk-national-curriculum"
+      ]
+    },
+    {
+      "key": "ks2-national-tests",
+      "kind": "national_test",
+      "grades": [
+        "Y6"
+      ],
+      "summary": "National tests in English reading, maths, and grammar, punctuation and spelling.",
+      "sources": [
+        "govuk-national-curriculum"
+      ]
+    },
+    {
+      "key": "gcse",
+      "kind": "external_examination",
+      "grades": [
+        "Y10",
+        "Y11"
+      ],
+      "summary": "Some pupils take GCSEs in Year 10; most take GCSEs or other national qualifications in Year 11.",
+      "sources": [
+        "govuk-national-curriculum"
+      ]
+    },
+    {
+      "key": "post16-qualifications",
+      "kind": "external_examination",
+      "grades": [
+        "Y12",
+        "Y13"
+      ],
+      "summary": "Qualification-led study, for example A levels (two years from age 16) or T Levels.",
+      "sources": [
+        "uis-isced2011-uk",
+        "govuk-leaving-school"
+      ]
+    }
+  ],
+  "academic_calendar": {
+    "year_start_month": 9,
+    "terms": [
+      {
+        "key": "autumn",
+        "name": "Autumn term"
+      },
+      {
+        "key": "spring",
+        "name": "Spring term"
+      },
+      {
+        "key": "summer",
+        "name": "Summer term"
+      }
+    ],
+    "notes": "Descriptive only, not enforced. The school year begins with the first term to begin after July (usually September; the month is an approximation). Term and holiday dates are set locally. At least 380 sessions, two per school day, so 190 days, as the 1999 regulations were made; later amendments not checked.",
+    "sources": [
+      "education-act-1996-s579",
+      "si-1999-3181-reg3",
+      "dfe-eyfs-2026"
+    ]
+  },
+  "language_of_instruction": "en",
+  "default_numeral_system": "western",
+  "locales": {
+    "en": {
+      "name": "English",
+      "direction": "ltr"
+    }
+  },
+  "instructional_locales": {
+    "en": {
+      "required_locales": [
+        "en"
+      ],
+      "audio_required_locales": [
+        "en"
+      ],
+      "readability_locales": [
+        "en"
+      ]
+    }
+  },
+  "readability": {
+    "en": {
+      "max_words_per_sentence": {
+        "R": 8,
+        "Y1": 8,
+        "Y2": 8,
+        "Y3": 8,
+        "Y4": 12,
+        "Y5": 12,
+        "Y6": 16,
+        "Y7": 16,
+        "Y8": 16,
+        "Y9": 20,
+        "Y10": 20,
+        "Y11": 20,
+        "Y12": 20,
+        "Y13": 20
+      },
+      "default_max_words": 20
+    }
+  },
+  "unit_check": {
+    "items": 10,
+    "pass_mark_percent": 70
+  }
+}

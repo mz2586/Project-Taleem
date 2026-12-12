@@ -527,7 +527,8 @@ def test_api_hierarchy_falls_back_to_the_pack_then_serves_the_persisted_tree() -
     c = TestClient(app)
     before = c.get("/v1/studio/hierarchy", headers=_auth()).json()
     assert before["source"] == "pack" and before["tree"] == []
-    assert before["grades"][0] == "KG" and len(before["grades"]) == 11
+    # ECE and KG, then Grades 1-12 (PK-NCP academic structure).
+    assert before["grades"][:2] == ["ECE", "KG"] and len(before["grades"]) == 14
 
     with unit_of_work(app.state.studio_session_factory) as uow:
         CurriculumStudioService(

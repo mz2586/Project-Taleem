@@ -47,7 +47,7 @@ class Subject:
 @dataclass
 class Grade:
     grade_id: str
-    key: str  # a grade key of the education system's curriculum pack (PK-NCP: KG, G1..G10)
+    key: str  # a grade key of the education system's curriculum pack (its academic structure)
     subjects: list[Subject] = field(default_factory=list)
 
 

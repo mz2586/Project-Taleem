@@ -1,68 +1,1527 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "pack_id": "PK-NCP",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "country": "PK",
   "education_system": "Pakistan National Curriculum (NCP)",
-  "grades": ["KG", "G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8", "G9", "G10"],
-  "subject_roster": {
-    "KG": ["ece"],
-    "G1": ["urdu", "english", "math", "gk"],
-    "G2": ["urdu", "english", "math", "gk"],
-    "G3": ["urdu", "english", "math", "gk", "islamiat_ethics"],
-    "G4": ["urdu", "english", "math", "science", "social_studies", "islamiat_ethics"],
-    "G5": ["urdu", "english", "math", "science", "social_studies", "islamiat_ethics"],
-    "G6": ["urdu", "english", "math", "science", "social_studies", "islamiat_ethics", "computer"],
-    "G7": ["urdu", "english", "math", "science", "social_studies", "islamiat_ethics", "computer"],
-    "G8": ["urdu", "english", "math", "science", "social_studies", "islamiat_ethics", "computer"],
-    "G9": [
-      "urdu", "english", "math", "physics", "chemistry", "biology", "pak_studies", "islamiat_ethics"
-    ],
-    "G10": [
-      "urdu", "english", "math", "physics", "chemistry", "biology", "pak_studies", "islamiat_ethics"
+  "provenance": {
+    "validation_status": "unvalidated",
+    "notes": "Stages, grades, subject rosters, terms and assessment conventions come from the cited sources; only structural facts are recorded, never curriculum text. Urdu labels are Taleem translations awaiting language review. Readability limits and unit-check settings are Taleem publish rules, not curriculum requirements. ncc.gov.pk also lists a New National Curriculum of Pakistan (NNCP) 2026, which is not modelled here. A qualified Pakistani curriculum reviewer must validate this pack before it is marked validated.",
+    "sources": [
+      {
+        "id": "ncc-sos-2024-r1",
+        "title": "Inclusive Scheme of Studies 2024, Revised Version-I (ECE to Grade XII)",
+        "publisher": "National Curriculum Council, Ministry of Federal Education and Professional Training, Government of Pakistan",
+        "url": "https://ncc.gov.pk/SiteImage/Misc/files/SoS%20notified%202025.pdf",
+        "accessed": "2026-12-12",
+        "licence": "No licence stated (government publication; treated as all rights reserved). Only structural facts are recorded.",
+        "notes": "Printed pages: guidelines and ECE 14-15, Grades I-III 16, IV-V 17, VI-VIII 18-19, SSC 24-30, HSSC 34-41."
+      },
+      {
+        "id": "uis-isced2011-pk",
+        "title": "ISCED 2011 mapping: Pakistan (school year reference 2023)",
+        "publisher": "UNESCO Institute for Statistics",
+        "url": "https://download.uis.unesco.org/ISCED%20mapping/ISCED_2011_Mapping_Pakistan.xlsx",
+        "accessed": "2026-12-12",
+        "licence": "Not checked.",
+        "notes": "Pre-primary/Katchi: entrance age 3, 2 years, ISCED 0. Primary I-V: age 5, 5 years, ISCED 1. Middle VI-VIII: age 10, 3 years, ISCED 2. Secondary IX-X: age 13, 2 years, ISCED 3. Higher Secondary XI-XII: age 15, 2 years, ISCED 3."
+      },
+      {
+        "id": "ncc-home",
+        "title": "National Curriculum Council home page",
+        "publisher": "National Curriculum Council, Government of Pakistan",
+        "url": "https://ncc.gov.pk/",
+        "accessed": "2026-12-12",
+        "licence": "No licence stated.",
+        "notes": "Lists the Scheme of Studies, subject curricula and the New National Curriculum of Pakistan (NNCP) 2026."
+      }
     ]
   },
+  "stages": [
+    {
+      "key": "ece",
+      "kind": "early_childhood",
+      "label": {
+        "ur": "ابتدائی بچپن کی تعلیم (ECE)",
+        "en": "Early Childhood Education (ECE)"
+      },
+      "sources": [
+        "ncc-sos-2024-r1",
+        "uis-isced2011-pk"
+      ]
+    },
+    {
+      "key": "primary",
+      "kind": "primary",
+      "label": {
+        "ur": "پرائمری (جماعت اول تا پنجم)",
+        "en": "Primary (Grades I-V)"
+      },
+      "sources": [
+        "ncc-sos-2024-r1",
+        "uis-isced2011-pk"
+      ]
+    },
+    {
+      "key": "middle",
+      "kind": "middle",
+      "label": {
+        "ur": "مڈل (جماعت ششم تا ہشتم)",
+        "en": "Middle (Grades VI-VIII)"
+      },
+      "sources": [
+        "ncc-sos-2024-r1",
+        "uis-isced2011-pk"
+      ]
+    },
+    {
+      "key": "secondary",
+      "kind": "secondary",
+      "label": {
+        "ur": "سیکنڈری اسکول سرٹیفکیٹ (جماعت نہم تا دہم)",
+        "en": "Secondary School Certificate (Grades IX-X)"
+      },
+      "sources": [
+        "ncc-sos-2024-r1",
+        "uis-isced2011-pk"
+      ]
+    },
+    {
+      "key": "senior_secondary",
+      "kind": "senior_secondary",
+      "label": {
+        "ur": "ہائر سیکنڈری اسکول سرٹیفکیٹ (جماعت یازدہم تا دوازدہم)",
+        "en": "Higher Secondary School Certificate (Grades XI-XII)"
+      },
+      "sources": [
+        "ncc-sos-2024-r1",
+        "uis-isced2011-pk"
+      ]
+    }
+  ],
+  "subjects": {
+    "urdu": {
+      "label": {
+        "ur": "اردو",
+        "en": "Urdu"
+      }
+    },
+    "english": {
+      "label": {
+        "ur": "انگریزی",
+        "en": "English"
+      }
+    },
+    "math": {
+      "label": {
+        "ur": "ریاضی",
+        "en": "Mathematics"
+      }
+    },
+    "islamiat_ethics": {
+      "label": {
+        "ur": "اسلامیات / مذہبی تعلیم (اقلیتی طلبہ کے لیے)",
+        "en": "Islamiat / Religious Education (for minority students)"
+      }
+    },
+    "nazra_quran_ethics": {
+      "label": {
+        "ur": "ناظرہ قرآن / اخلاقیات (اقلیتی طلبہ کے لیے)",
+        "en": "Nazra Quran / Ethics (for minority students)"
+      }
+    },
+    "quran_translation_ethics": {
+      "label": {
+        "ur": "ترجمۃ القرآن / اخلاقیات (اقلیتی طلبہ کے لیے)",
+        "en": "Translation of the Holy Quran / Ethics (for minority students)"
+      }
+    },
+    "gk": {
+      "label": {
+        "ur": "معلومات عامہ (سائنس اور معاشرتی علوم)",
+        "en": "General Knowledge (Science and Social Studies)"
+      }
+    },
+    "science": {
+      "label": {
+        "ur": "جنرل سائنس",
+        "en": "General Science"
+      }
+    },
+    "social_studies": {
+      "label": {
+        "ur": "معاشرتی علوم",
+        "en": "Social Studies"
+      }
+    },
+    "history": {
+      "label": {
+        "ur": "تاریخ",
+        "en": "History"
+      }
+    },
+    "geography": {
+      "label": {
+        "ur": "جغرافیہ",
+        "en": "Geography"
+      }
+    },
+    "computer": {
+      "label": {
+        "ur": "کمپیوٹر سائنس",
+        "en": "Computer Science"
+      }
+    },
+    "physics": {
+      "label": {
+        "ur": "طبیعیات",
+        "en": "Physics"
+      }
+    },
+    "chemistry": {
+      "label": {
+        "ur": "کیمیا",
+        "en": "Chemistry"
+      }
+    },
+    "biology": {
+      "label": {
+        "ur": "حیاتیات",
+        "en": "Biology"
+      }
+    },
+    "pak_studies": {
+      "label": {
+        "ur": "مطالعہ پاکستان",
+        "en": "Pakistan Studies"
+      }
+    },
+    "functional_math": {
+      "label": {
+        "ur": "فنکشنل ریاضی",
+        "en": "Functional Mathematics"
+      }
+    },
+    "economics": {
+      "label": {
+        "ur": "معاشیات",
+        "en": "Economics"
+      }
+    },
+    "statistics": {
+      "label": {
+        "ur": "شماریات",
+        "en": "Statistics"
+      }
+    },
+    "regional_language": {
+      "label": {
+        "ur": "علاقائی زبان",
+        "en": "Regional language"
+      }
+    }
+  },
+  "grades": [
+    {
+      "key": "ECE",
+      "level": -1,
+      "stage": "ece",
+      "label": {
+        "ur": "ECE",
+        "en": "ECE"
+      },
+      "typical_age": {
+        "min": 3,
+        "max": 4
+      },
+      "equivalence": {
+        "isced_level": 0,
+        "school_year": -1
+      },
+      "roster_status": "sourced",
+      "subjects": [
+        {
+          "key": "urdu",
+          "requirement": "compulsory",
+          "note": "Literacy (Urdu); formative assessment"
+        },
+        {
+          "key": "english",
+          "requirement": "compulsory",
+          "note": "Literacy (English); formative assessment"
+        },
+        {
+          "key": "math",
+          "requirement": "compulsory",
+          "note": "Numeracy; formative assessment"
+        }
+      ],
+      "sources": [
+        "ncc-sos-2024-r1",
+        "uis-isced2011-pk"
+      ],
+      "notes": "First of two pre-primary years. The Scheme of Studies gives one Early Childhood Education band (age group 3-5) with one roster; UNESCO-UIS maps Pakistan's pre-primary (Katchi) programme as two years from age 3, so the band is split into ECE and KG here. Learning outcomes of the national ECCE curriculum are not modelled. Co-curricular activities, not separate subjects: health and physical education, environment and science education (understanding of the world around us, ICT), creative art and drawing. ECE school time is 3-4 hours a day. Not enrollable yet: the identity gradeLevel range is 0-12."
+    },
+    {
+      "key": "KG",
+      "level": 0,
+      "stage": "ece",
+      "label": {
+        "ur": "KG",
+        "en": "KG"
+      },
+      "typical_age": {
+        "min": 4,
+        "max": 5
+      },
+      "equivalence": {
+        "isced_level": 0,
+        "school_year": 0
+      },
+      "roster_status": "sourced",
+      "subjects": [
+        {
+          "key": "urdu",
+          "requirement": "compulsory",
+          "note": "Literacy (Urdu); formative assessment"
+        },
+        {
+          "key": "english",
+          "requirement": "compulsory",
+          "note": "Literacy (English); formative assessment"
+        },
+        {
+          "key": "math",
+          "requirement": "compulsory",
+          "note": "Numeracy; formative assessment"
+        }
+      ],
+      "sources": [
+        "ncc-sos-2024-r1",
+        "uis-isced2011-pk"
+      ],
+      "notes": "Second pre-primary year, the year before Grade I (also called Katchi or Pre-I). Same ECE roster (Scheme of Studies, age group 3-5). Co-curricular activities, not separate subjects: health and physical education, environment and science education (understanding of the world around us, ICT), creative art and drawing. ECE school time is 3-4 hours a day."
+    },
+    {
+      "key": "G1",
+      "level": 1,
+      "label": {
+        "ur": "جماعت 1",
+        "en": "Grade 1"
+      },
+      "typical_age": {
+        "min": 5,
+        "max": 6
+      },
+      "roster_status": "sourced",
+      "sources": [
+        "ncc-sos-2024-r1",
+        "uis-isced2011-pk"
+      ],
+      "stage": "primary",
+      "equivalence": {
+        "isced_level": 1,
+        "school_year": 1
+      },
+      "subjects": [
+        {
+          "key": "urdu",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "english",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "math",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "islamiat_ethics",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "nazra_quran_ethics",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "gk",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "regional_language",
+          "requirement": "conditional",
+          "note": "Compulsory where applicable (provincial); time allocation at the institution's discretion. In Sindh, Grades I-II study Urdu or Sindhi, and from Grade III students of Urdu (Compulsory) may take Asan Sindhi."
+        }
+      ],
+      "notes": "Grades I-III roster (Scheme of Studies): Islamiat, or Religious Education for minority students; Nazra Quran, or Ethics for minority students."
+    },
+    {
+      "key": "G2",
+      "level": 2,
+      "label": {
+        "ur": "جماعت 2",
+        "en": "Grade 2"
+      },
+      "typical_age": {
+        "min": 6,
+        "max": 7
+      },
+      "roster_status": "sourced",
+      "sources": [
+        "ncc-sos-2024-r1",
+        "uis-isced2011-pk"
+      ],
+      "stage": "primary",
+      "equivalence": {
+        "isced_level": 1,
+        "school_year": 2
+      },
+      "subjects": [
+        {
+          "key": "urdu",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "english",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "math",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "islamiat_ethics",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "nazra_quran_ethics",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "gk",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "regional_language",
+          "requirement": "conditional",
+          "note": "Compulsory where applicable (provincial); time allocation at the institution's discretion. In Sindh, Grades I-II study Urdu or Sindhi, and from Grade III students of Urdu (Compulsory) may take Asan Sindhi."
+        }
+      ],
+      "notes": "Grades I-III roster (Scheme of Studies): Islamiat, or Religious Education for minority students; Nazra Quran, or Ethics for minority students."
+    },
+    {
+      "key": "G3",
+      "level": 3,
+      "label": {
+        "ur": "جماعت 3",
+        "en": "Grade 3"
+      },
+      "typical_age": {
+        "min": 7,
+        "max": 8
+      },
+      "roster_status": "sourced",
+      "sources": [
+        "ncc-sos-2024-r1",
+        "uis-isced2011-pk"
+      ],
+      "stage": "primary",
+      "equivalence": {
+        "isced_level": 1,
+        "school_year": 3
+      },
+      "subjects": [
+        {
+          "key": "urdu",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "english",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "math",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "islamiat_ethics",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "nazra_quran_ethics",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "gk",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "regional_language",
+          "requirement": "conditional",
+          "note": "Compulsory where applicable (provincial); time allocation at the institution's discretion. In Sindh, Grades I-II study Urdu or Sindhi, and from Grade III students of Urdu (Compulsory) may take Asan Sindhi."
+        }
+      ],
+      "notes": "Grades I-III roster (Scheme of Studies): Islamiat, or Religious Education for minority students; Nazra Quran, or Ethics for minority students."
+    },
+    {
+      "key": "G4",
+      "level": 4,
+      "label": {
+        "ur": "جماعت 4",
+        "en": "Grade 4"
+      },
+      "typical_age": {
+        "min": 8,
+        "max": 9
+      },
+      "roster_status": "sourced",
+      "sources": [
+        "ncc-sos-2024-r1",
+        "uis-isced2011-pk"
+      ],
+      "stage": "primary",
+      "equivalence": {
+        "isced_level": 1,
+        "school_year": 4
+      },
+      "subjects": [
+        {
+          "key": "urdu",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "english",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "math",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "islamiat_ethics",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "nazra_quran_ethics",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "science",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "social_studies",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "regional_language",
+          "requirement": "conditional",
+          "note": "Compulsory where applicable (provincial); time allocation at the institution's discretion. In Sindh, Grades I-II study Urdu or Sindhi, and from Grade III students of Urdu (Compulsory) may take Asan Sindhi."
+        }
+      ],
+      "notes": "Grades IV-V roster (Scheme of Studies). Nazra Quran is completed by Grade V."
+    },
+    {
+      "key": "G5",
+      "level": 5,
+      "label": {
+        "ur": "جماعت 5",
+        "en": "Grade 5"
+      },
+      "typical_age": {
+        "min": 9,
+        "max": 10
+      },
+      "roster_status": "sourced",
+      "sources": [
+        "ncc-sos-2024-r1",
+        "uis-isced2011-pk"
+      ],
+      "stage": "primary",
+      "equivalence": {
+        "isced_level": 1,
+        "school_year": 5
+      },
+      "subjects": [
+        {
+          "key": "urdu",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "english",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "math",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "islamiat_ethics",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "nazra_quran_ethics",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "science",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "social_studies",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "regional_language",
+          "requirement": "conditional",
+          "note": "Compulsory where applicable (provincial); time allocation at the institution's discretion. In Sindh, Grades I-II study Urdu or Sindhi, and from Grade III students of Urdu (Compulsory) may take Asan Sindhi."
+        }
+      ],
+      "notes": "Grades IV-V roster (Scheme of Studies). Nazra Quran is completed by Grade V."
+    },
+    {
+      "key": "G6",
+      "level": 6,
+      "label": {
+        "ur": "جماعت 6",
+        "en": "Grade 6"
+      },
+      "typical_age": {
+        "min": 10,
+        "max": 11
+      },
+      "roster_status": "sourced",
+      "sources": [
+        "ncc-sos-2024-r1",
+        "uis-isced2011-pk"
+      ],
+      "stage": "middle",
+      "equivalence": {
+        "isced_level": 2,
+        "school_year": 6
+      },
+      "subjects": [
+        {
+          "key": "urdu",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "english",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "math",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "islamiat_ethics",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "quran_translation_ethics",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "computer",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "science",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "history",
+          "requirement": "compulsory",
+          "note": "History & Geography is one compulsory entry (3+3 periods a week); in Sindh, Social Studies is taught in lieu."
+        },
+        {
+          "key": "geography",
+          "requirement": "compulsory",
+          "note": "History & Geography is one compulsory entry (3+3 periods a week); in Sindh, Social Studies is taught in lieu."
+        },
+        {
+          "key": "social_studies",
+          "requirement": "conditional",
+          "note": "Sindh only, in lieu of History and Geography."
+        },
+        {
+          "key": "regional_language",
+          "requirement": "conditional",
+          "note": "Compulsory where applicable (provincial); time allocation at the institution's discretion. In Sindh, Grades I-II study Urdu or Sindhi, and from Grade III students of Urdu (Compulsory) may take Asan Sindhi."
+        }
+      ],
+      "notes": "Grades VI-VIII roster (Scheme of Studies). Every learner also takes one elective from the general or Middle-Tech list in the Scheme of Studies (not enumerated here)."
+    },
+    {
+      "key": "G7",
+      "level": 7,
+      "label": {
+        "ur": "جماعت 7",
+        "en": "Grade 7"
+      },
+      "typical_age": {
+        "min": 11,
+        "max": 12
+      },
+      "roster_status": "sourced",
+      "sources": [
+        "ncc-sos-2024-r1",
+        "uis-isced2011-pk"
+      ],
+      "stage": "middle",
+      "equivalence": {
+        "isced_level": 2,
+        "school_year": 7
+      },
+      "subjects": [
+        {
+          "key": "urdu",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "english",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "math",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "islamiat_ethics",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "quran_translation_ethics",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "computer",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "science",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "history",
+          "requirement": "compulsory",
+          "note": "History & Geography is one compulsory entry (3+3 periods a week); in Sindh, Social Studies is taught in lieu."
+        },
+        {
+          "key": "geography",
+          "requirement": "compulsory",
+          "note": "History & Geography is one compulsory entry (3+3 periods a week); in Sindh, Social Studies is taught in lieu."
+        },
+        {
+          "key": "social_studies",
+          "requirement": "conditional",
+          "note": "Sindh only, in lieu of History and Geography."
+        },
+        {
+          "key": "regional_language",
+          "requirement": "conditional",
+          "note": "Compulsory where applicable (provincial); time allocation at the institution's discretion. In Sindh, Grades I-II study Urdu or Sindhi, and from Grade III students of Urdu (Compulsory) may take Asan Sindhi."
+        }
+      ],
+      "notes": "Grades VI-VIII roster (Scheme of Studies). Every learner also takes one elective from the general or Middle-Tech list in the Scheme of Studies (not enumerated here)."
+    },
+    {
+      "key": "G8",
+      "level": 8,
+      "label": {
+        "ur": "جماعت 8",
+        "en": "Grade 8"
+      },
+      "typical_age": {
+        "min": 12,
+        "max": 13
+      },
+      "roster_status": "sourced",
+      "sources": [
+        "ncc-sos-2024-r1",
+        "uis-isced2011-pk"
+      ],
+      "stage": "middle",
+      "equivalence": {
+        "isced_level": 2,
+        "school_year": 8
+      },
+      "subjects": [
+        {
+          "key": "urdu",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "english",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "math",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "islamiat_ethics",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "quran_translation_ethics",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "computer",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "science",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "history",
+          "requirement": "compulsory",
+          "note": "History & Geography is one compulsory entry (3+3 periods a week); in Sindh, Social Studies is taught in lieu."
+        },
+        {
+          "key": "geography",
+          "requirement": "compulsory",
+          "note": "History & Geography is one compulsory entry (3+3 periods a week); in Sindh, Social Studies is taught in lieu."
+        },
+        {
+          "key": "social_studies",
+          "requirement": "conditional",
+          "note": "Sindh only, in lieu of History and Geography."
+        },
+        {
+          "key": "regional_language",
+          "requirement": "conditional",
+          "note": "Compulsory where applicable (provincial); time allocation at the institution's discretion. In Sindh, Grades I-II study Urdu or Sindhi, and from Grade III students of Urdu (Compulsory) may take Asan Sindhi."
+        }
+      ],
+      "notes": "Grades VI-VIII roster (Scheme of Studies). Every learner also takes one elective from the general or Middle-Tech list in the Scheme of Studies (not enumerated here)."
+    },
+    {
+      "key": "G9",
+      "level": 9,
+      "label": {
+        "ur": "جماعت 9",
+        "en": "Grade 9"
+      },
+      "typical_age": {
+        "min": 13,
+        "max": 14
+      },
+      "roster_status": "sourced",
+      "sources": [
+        "ncc-sos-2024-r1",
+        "uis-isced2011-pk"
+      ],
+      "stage": "secondary",
+      "equivalence": {
+        "isced_level": 3,
+        "school_year": 9
+      },
+      "subjects": [
+        {
+          "key": "urdu",
+          "requirement": "compulsory",
+          "note": "Geography of Pakistan in lieu of Urdu for foreign and overseas Pakistani students; Functional Urdu in the Matric-Tech group."
+        },
+        {
+          "key": "english",
+          "requirement": "compulsory",
+          "note": "Functional English in the Matric-Tech group."
+        },
+        {
+          "key": "islamiat_ethics",
+          "requirement": "compulsory",
+          "note": "Grade IX only (100 marks)."
+        },
+        {
+          "key": "quran_translation_ethics",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "math",
+          "requirement": "compulsory",
+          "streams": [
+            "sciences"
+          ]
+        },
+        {
+          "key": "functional_math",
+          "requirement": "compulsory",
+          "streams": [
+            "humanities",
+            "matric_tech"
+          ],
+          "note": "General Mathematics in session 2025-26 only; Functional Mathematics from 2026-27."
+        },
+        {
+          "key": "science",
+          "requirement": "compulsory",
+          "streams": [
+            "humanities"
+          ]
+        },
+        {
+          "key": "physics",
+          "requirement": "elective",
+          "streams": [
+            "sciences"
+          ],
+          "note": "Fixed for the Sciences group."
+        },
+        {
+          "key": "chemistry",
+          "requirement": "elective",
+          "streams": [
+            "sciences"
+          ],
+          "note": "Fixed for the Sciences group."
+        },
+        {
+          "key": "biology",
+          "requirement": "elective",
+          "streams": [
+            "sciences"
+          ],
+          "note": "Biology or Computer Science."
+        },
+        {
+          "key": "computer",
+          "requirement": "elective",
+          "streams": [
+            "sciences"
+          ],
+          "note": "Computer Science in place of Biology."
+        },
+        {
+          "key": "regional_language",
+          "requirement": "conditional",
+          "note": "Compulsory where applicable (provincial); time allocation at the institution's discretion. In Sindh, Grades I-II study Urdu or Sindhi, and from Grade III students of Urdu (Compulsory) may take Asan Sindhi."
+        }
+      ],
+      "streams": [
+        {
+          "key": "sciences",
+          "label": {
+            "ur": "سائنس",
+            "en": "Sciences"
+          }
+        },
+        {
+          "key": "humanities",
+          "label": {
+            "ur": "ہیومینیٹیز اور سوشل سائنسز",
+            "en": "Humanities & Social Sciences"
+          },
+          "elective_choice": 2,
+          "note": "Two electives from the Humanities & Social Sciences list in the Scheme of Studies (not enumerated here)."
+        },
+        {
+          "key": "matric_tech",
+          "label": {
+            "ur": "میٹرک ٹیک",
+            "en": "Matric-Tech"
+          },
+          "elective_choice": 1,
+          "note": "Two trade subjects from the Matric-Tech trade list plus one elective (Scheme of Studies; not enumerated here)."
+        }
+      ],
+      "notes": "SSC part I (Grade IX). The SSC totals 1200 marks over Grades IX-X; an optional additional subject is certified separately."
+    },
+    {
+      "key": "G10",
+      "level": 10,
+      "label": {
+        "ur": "جماعت 10",
+        "en": "Grade 10"
+      },
+      "typical_age": {
+        "min": 14,
+        "max": 15
+      },
+      "roster_status": "sourced",
+      "sources": [
+        "ncc-sos-2024-r1",
+        "uis-isced2011-pk"
+      ],
+      "stage": "secondary",
+      "equivalence": {
+        "isced_level": 3,
+        "school_year": 10
+      },
+      "subjects": [
+        {
+          "key": "urdu",
+          "requirement": "compulsory",
+          "note": "Geography of Pakistan in lieu of Urdu for foreign and overseas Pakistani students; Functional Urdu in the Matric-Tech group."
+        },
+        {
+          "key": "english",
+          "requirement": "compulsory",
+          "note": "Functional English in the Matric-Tech group."
+        },
+        {
+          "key": "quran_translation_ethics",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "pak_studies",
+          "requirement": "compulsory",
+          "note": "Grade X only (100 marks)."
+        },
+        {
+          "key": "math",
+          "requirement": "compulsory",
+          "streams": [
+            "sciences"
+          ]
+        },
+        {
+          "key": "functional_math",
+          "requirement": "compulsory",
+          "streams": [
+            "humanities",
+            "matric_tech"
+          ],
+          "note": "General Mathematics in session 2025-26 only; Functional Mathematics from 2026-27."
+        },
+        {
+          "key": "science",
+          "requirement": "compulsory",
+          "streams": [
+            "humanities"
+          ]
+        },
+        {
+          "key": "physics",
+          "requirement": "elective",
+          "streams": [
+            "sciences"
+          ],
+          "note": "Fixed for the Sciences group."
+        },
+        {
+          "key": "chemistry",
+          "requirement": "elective",
+          "streams": [
+            "sciences"
+          ],
+          "note": "Fixed for the Sciences group."
+        },
+        {
+          "key": "biology",
+          "requirement": "elective",
+          "streams": [
+            "sciences"
+          ],
+          "note": "Biology or Computer Science."
+        },
+        {
+          "key": "computer",
+          "requirement": "elective",
+          "streams": [
+            "sciences"
+          ],
+          "note": "Computer Science in place of Biology."
+        },
+        {
+          "key": "regional_language",
+          "requirement": "conditional",
+          "note": "Compulsory where applicable (provincial); time allocation at the institution's discretion. In Sindh, Grades I-II study Urdu or Sindhi, and from Grade III students of Urdu (Compulsory) may take Asan Sindhi."
+        }
+      ],
+      "streams": [
+        {
+          "key": "sciences",
+          "label": {
+            "ur": "سائنس",
+            "en": "Sciences"
+          }
+        },
+        {
+          "key": "humanities",
+          "label": {
+            "ur": "ہیومینیٹیز اور سوشل سائنسز",
+            "en": "Humanities & Social Sciences"
+          },
+          "elective_choice": 2,
+          "note": "Two electives from the Humanities & Social Sciences list in the Scheme of Studies (not enumerated here)."
+        },
+        {
+          "key": "matric_tech",
+          "label": {
+            "ur": "میٹرک ٹیک",
+            "en": "Matric-Tech"
+          },
+          "elective_choice": 1,
+          "note": "Two trade subjects from the Matric-Tech trade list plus one elective (Scheme of Studies; not enumerated here)."
+        }
+      ],
+      "notes": "SSC part II (Grade X). The SSC totals 1200 marks over Grades IX-X; an optional additional subject is certified separately."
+    },
+    {
+      "key": "G11",
+      "level": 11,
+      "label": {
+        "ur": "جماعت 11",
+        "en": "Grade 11"
+      },
+      "typical_age": {
+        "min": 15,
+        "max": 16
+      },
+      "roster_status": "sourced",
+      "sources": [
+        "ncc-sos-2024-r1",
+        "uis-isced2011-pk"
+      ],
+      "stage": "senior_secondary",
+      "equivalence": {
+        "isced_level": 3,
+        "school_year": 11
+      },
+      "subjects": [
+        {
+          "key": "urdu",
+          "requirement": "compulsory",
+          "note": "Pakistan Culture in lieu of Urdu for foreign students; Functional Urdu in the Inter-Tech stream."
+        },
+        {
+          "key": "english",
+          "requirement": "compulsory",
+          "note": "Functional English in the Inter-Tech stream."
+        },
+        {
+          "key": "islamiat_ethics",
+          "requirement": "compulsory",
+          "note": "Grade XI only (50 marks)."
+        },
+        {
+          "key": "quran_translation_ethics",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "physics",
+          "requirement": "elective",
+          "streams": [
+            "pre_medical",
+            "pre_engineering",
+            "general_science_cs"
+          ],
+          "note": "Fixed for Pre-Medical and Pre-Engineering; one of five choices in General Science / Computer Science."
+        },
+        {
+          "key": "chemistry",
+          "requirement": "elective",
+          "streams": [
+            "pre_medical",
+            "pre_engineering"
+          ],
+          "note": "Fixed for the group."
+        },
+        {
+          "key": "biology",
+          "requirement": "elective",
+          "streams": [
+            "pre_medical"
+          ],
+          "note": "Fixed for the group."
+        },
+        {
+          "key": "math",
+          "requirement": "elective",
+          "streams": [
+            "pre_engineering",
+            "general_science_cs"
+          ],
+          "note": "Fixed for Pre-Engineering; one of five choices in General Science / Computer Science."
+        },
+        {
+          "key": "economics",
+          "requirement": "elective",
+          "streams": [
+            "general_science_cs"
+          ]
+        },
+        {
+          "key": "computer",
+          "requirement": "elective",
+          "streams": [
+            "general_science_cs"
+          ],
+          "note": "Learners taking Computer Science form the Computer Science sub-group."
+        },
+        {
+          "key": "statistics",
+          "requirement": "elective",
+          "streams": [
+            "general_science_cs"
+          ]
+        },
+        {
+          "key": "regional_language",
+          "requirement": "conditional",
+          "note": "Compulsory where applicable (provincial); time allocation at the institution's discretion. In Sindh, Grades I-II study Urdu or Sindhi, and from Grade III students of Urdu (Compulsory) may take Asan Sindhi."
+        }
+      ],
+      "streams": [
+        {
+          "key": "pre_medical",
+          "label": {
+            "ur": "پری میڈیکل",
+            "en": "Pre-Medical"
+          }
+        },
+        {
+          "key": "pre_engineering",
+          "label": {
+            "ur": "پری انجینئرنگ",
+            "en": "Pre-Engineering"
+          }
+        },
+        {
+          "key": "general_science_cs",
+          "label": {
+            "ur": "جنرل سائنس / کمپیوٹر سائنس",
+            "en": "General Science / Computer Science"
+          },
+          "elective_choice": 3,
+          "note": "Any three of Physics, Mathematics, Economics, Computer Science and Statistics."
+        },
+        {
+          "key": "humanities",
+          "label": {
+            "ur": "ہیومینیٹیز اور سوشل سائنسز",
+            "en": "Humanities & Social Sciences"
+          },
+          "elective_choice": 3,
+          "note": "Any three from the Humanities & Social Sciences elective list in the Scheme of Studies (not enumerated here)."
+        }
+      ],
+      "notes": "HSSC part I (Grade XI). The HSSC totals 1200 marks over Grades XI-XII. Other groups in the Scheme of Studies (Business & Commerce, Pre-Home-Economics, Media & Communication, Agriculture, Veterinary, Inter-Tech, Allied Health) are not modelled here."
+    },
+    {
+      "key": "G12",
+      "level": 12,
+      "label": {
+        "ur": "جماعت 12",
+        "en": "Grade 12"
+      },
+      "typical_age": {
+        "min": 16,
+        "max": 17
+      },
+      "roster_status": "sourced",
+      "sources": [
+        "ncc-sos-2024-r1",
+        "uis-isced2011-pk"
+      ],
+      "stage": "senior_secondary",
+      "equivalence": {
+        "isced_level": 3,
+        "school_year": 12
+      },
+      "subjects": [
+        {
+          "key": "urdu",
+          "requirement": "compulsory",
+          "note": "Pakistan Culture in lieu of Urdu for foreign students; Functional Urdu in the Inter-Tech stream."
+        },
+        {
+          "key": "english",
+          "requirement": "compulsory",
+          "note": "Functional English in the Inter-Tech stream."
+        },
+        {
+          "key": "quran_translation_ethics",
+          "requirement": "compulsory"
+        },
+        {
+          "key": "pak_studies",
+          "requirement": "compulsory",
+          "note": "Grade XII only (50 marks)."
+        },
+        {
+          "key": "physics",
+          "requirement": "elective",
+          "streams": [
+            "pre_medical",
+            "pre_engineering",
+            "general_science_cs"
+          ],
+          "note": "Fixed for Pre-Medical and Pre-Engineering; one of five choices in General Science / Computer Science."
+        },
+        {
+          "key": "chemistry",
+          "requirement": "elective",
+          "streams": [
+            "pre_medical",
+            "pre_engineering"
+          ],
+          "note": "Fixed for the group."
+        },
+        {
+          "key": "biology",
+          "requirement": "elective",
+          "streams": [
+            "pre_medical"
+          ],
+          "note": "Fixed for the group."
+        },
+        {
+          "key": "math",
+          "requirement": "elective",
+          "streams": [
+            "pre_engineering",
+            "general_science_cs"
+          ],
+          "note": "Fixed for Pre-Engineering; one of five choices in General Science / Computer Science."
+        },
+        {
+          "key": "economics",
+          "requirement": "elective",
+          "streams": [
+            "general_science_cs"
+          ]
+        },
+        {
+          "key": "computer",
+          "requirement": "elective",
+          "streams": [
+            "general_science_cs"
+          ],
+          "note": "Learners taking Computer Science form the Computer Science sub-group."
+        },
+        {
+          "key": "statistics",
+          "requirement": "elective",
+          "streams": [
+            "general_science_cs"
+          ]
+        },
+        {
+          "key": "regional_language",
+          "requirement": "conditional",
+          "note": "Compulsory where applicable (provincial); time allocation at the institution's discretion. In Sindh, Grades I-II study Urdu or Sindhi, and from Grade III students of Urdu (Compulsory) may take Asan Sindhi."
+        }
+      ],
+      "streams": [
+        {
+          "key": "pre_medical",
+          "label": {
+            "ur": "پری میڈیکل",
+            "en": "Pre-Medical"
+          }
+        },
+        {
+          "key": "pre_engineering",
+          "label": {
+            "ur": "پری انجینئرنگ",
+            "en": "Pre-Engineering"
+          }
+        },
+        {
+          "key": "general_science_cs",
+          "label": {
+            "ur": "جنرل سائنس / کمپیوٹر سائنس",
+            "en": "General Science / Computer Science"
+          },
+          "elective_choice": 3,
+          "note": "Any three of Physics, Mathematics, Economics, Computer Science and Statistics."
+        },
+        {
+          "key": "humanities",
+          "label": {
+            "ur": "ہیومینیٹیز اور سوشل سائنسز",
+            "en": "Humanities & Social Sciences"
+          },
+          "elective_choice": 3,
+          "note": "Any three from the Humanities & Social Sciences elective list in the Scheme of Studies (not enumerated here)."
+        }
+      ],
+      "notes": "HSSC part II (Grade XII). The HSSC totals 1200 marks over Grades XI-XII. Other groups in the Scheme of Studies (Business & Commerce, Pre-Home-Economics, Media & Communication, Agriculture, Veterinary, Inter-Tech, Allied Health) are not modelled here."
+    }
+  ],
+  "assessment_conventions": [
+    {
+      "key": "ece-formative",
+      "kind": "formative",
+      "grades": [
+        "ECE",
+        "KG"
+      ],
+      "summary": "Formative assessment only. Progress reports describe learning as exceeding, meeting or approaching expectations, with rubrics set by the institution.",
+      "sources": [
+        "ncc-sos-2024-r1"
+      ]
+    },
+    {
+      "key": "school-terms",
+      "kind": "school_based",
+      "grades": [
+        "G1",
+        "G2",
+        "G3",
+        "G4",
+        "G5",
+        "G6",
+        "G7",
+        "G8"
+      ],
+      "summary": "Marks are recorded per subject for Term 1 and Term 2. Formative and/or summative assessment is carried out as the institution deems appropriate.",
+      "sources": [
+        "ncc-sos-2024-r1"
+      ]
+    },
+    {
+      "key": "ssc",
+      "kind": "external_examination",
+      "grades": [
+        "G9",
+        "G10"
+      ],
+      "summary": "Secondary School Certificate (SSC), examined by an examination board over Grades IX and X: 1200 marks in total.",
+      "sources": [
+        "ncc-sos-2024-r1",
+        "uis-isced2011-pk"
+      ]
+    },
+    {
+      "key": "hssc",
+      "kind": "external_examination",
+      "grades": [
+        "G11",
+        "G12"
+      ],
+      "summary": "Higher Secondary School Certificate (HSSC), examined by an examination board over Grades XI and XII: 1200 marks in total.",
+      "sources": [
+        "ncc-sos-2024-r1",
+        "uis-isced2011-pk"
+      ]
+    }
+  ],
   "academic_calendar": {
     "year_start_month": 4,
     "terms": [
-      { "key": "term-1", "name": "First term" },
-      { "key": "term-2", "name": "Second term" }
+      {
+        "key": "term-1",
+        "name": "First term"
+      },
+      {
+        "key": "term-2",
+        "name": "Second term"
+      }
     ],
-    "notes": "Descriptive only, not enforced. Provincial and school calendars vary; not validated."
+    "variants": [
+      {
+        "stages": [
+          "senior_secondary"
+        ],
+        "year_start_month": 8,
+        "note": "HSSC sessions start in the first week of August in summer and winter zones, with 110 net working days a year for a 5-day week and 150 for a 6-day week."
+      }
+    ],
+    "instructional_days": [
+      {
+        "days_per_week": 5,
+        "min": 170,
+        "max": 180
+      },
+      {
+        "days_per_week": 6,
+        "min": 210,
+        "max": 216
+      }
+    ],
+    "notes": "Descriptive only, not enforced. Sessions start in the first week of April in summer-zone areas and in the first week of March in winter-zone areas. Vacations are set by administrative departments, and schools divide content between terms. The instructional days apply to ECE to Grade X.",
+    "sources": [
+      "ncc-sos-2024-r1"
+    ]
   },
   "language_of_instruction": "ur",
   "default_numeral_system": "western",
   "locales": {
-    "ur": { "name": "Urdu", "direction": "rtl" },
-    "en": { "name": "English", "direction": "ltr" }
+    "ur": {
+      "name": "Urdu",
+      "direction": "rtl"
+    },
+    "en": {
+      "name": "English",
+      "direction": "ltr"
+    }
   },
   "instructional_locales": {
     "ur": {
-      "required_locales": ["ur", "en"],
-      "audio_required_locales": ["ur"],
-      "readability_locales": ["ur"]
+      "required_locales": [
+        "ur",
+        "en"
+      ],
+      "audio_required_locales": [
+        "ur"
+      ],
+      "readability_locales": [
+        "ur"
+      ]
     },
     "en": {
-      "required_locales": ["ur", "en"],
-      "audio_required_locales": ["ur", "en"],
-      "readability_locales": ["ur", "en"]
+      "required_locales": [
+        "ur",
+        "en"
+      ],
+      "audio_required_locales": [
+        "ur",
+        "en"
+      ],
+      "readability_locales": [
+        "ur",
+        "en"
+      ]
     }
   },
   "readability": {
     "ur": {
       "max_words_per_sentence": {
-        "KG": 8, "G1": 8, "G2": 8, "G3": 8, "G4": 12, "G5": 12,
-        "G6": 16, "G7": 16, "G8": 16, "G9": 20, "G10": 20
+        "ECE": 8,
+        "KG": 8,
+        "G1": 8,
+        "G2": 8,
+        "G3": 8,
+        "G4": 12,
+        "G5": 12,
+        "G6": 16,
+        "G7": 16,
+        "G8": 16,
+        "G9": 20,
+        "G10": 20,
+        "G11": 20,
+        "G12": 20
       },
       "default_max_words": 20
     },
     "en": {
       "max_words_per_sentence": {
-        "KG": 8, "G1": 8, "G2": 8, "G3": 8, "G4": 12, "G5": 12,
-        "G6": 16, "G7": 16, "G8": 16, "G9": 20, "G10": 20
+        "ECE": 8,
+        "KG": 8,
+        "G1": 8,
+        "G2": 8,
+        "G3": 8,
+        "G4": 12,
+        "G5": 12,
+        "G6": 16,
+        "G7": 16,
+        "G8": 16,
+        "G9": 20,
+        "G10": 20,
+        "G11": 20,
+        "G12": 20
       },
       "default_max_words": 20
     }
   },
-  "unit_check": { "items": 10, "pass_mark_percent": 70 }
+  "unit_check": {
+    "items": 10,
+    "pass_mark_percent": 70
+  }
 }

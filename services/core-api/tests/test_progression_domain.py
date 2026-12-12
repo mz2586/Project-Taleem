@@ -7,6 +7,7 @@ from dataclasses import dataclass
 
 import pytest
 
+from taleem_core.contexts.curriculum_studio.domain.packs import default_pack
 from taleem_core.contexts.learning.domain.curriculum_view import ItemView, LessonView
 from taleem_core.contexts.learning.domain.progression import (
     RESUME_WINDOW_S,
@@ -126,7 +127,10 @@ def test_unit_and_grade_states() -> None:
     assert grade_state([]) is GradeState.NOT_STARTED
     assert grade_state([UnitState.COMPLETED, UnitState.IN_PROGRESS]) is GradeState.IN_PROGRESS
     assert grade_state([UnitState.COMPLETED, UnitState.COMPLETED]) is GradeState.COMPLETED
-    assert grade_key_for(4) == "G4" and grade_key_for(0) == "KG"
+    pk = default_pack()  # the grade scheme is pack data (PK-NCP: 0 = KG, n = Gn)
+    assert grade_key_for(4, pk) == "G4" and grade_key_for(0, pk) == "KG"
+    assert grade_key_for(12, pk) == "G12" and grade_key_for(-1, pk) == "ECE"
+    assert grade_key_for(99, pk) is None
     assert unit_key_of("PK-NCP/G4/math/u1") == "math.u1"
 
 

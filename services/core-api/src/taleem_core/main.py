@@ -52,6 +52,7 @@ from .contexts.curriculum_studio.adapters.persistence import (
     unit_of_work,
 )
 from .contexts.curriculum_studio.application.service import CurriculumStudioService
+from .contexts.curriculum_studio.domain.packs import default_pack
 from .contexts.guardian.adapters.guardian_api import build_guardian_router
 from .contexts.guardian.adapters.identity_links import build_guardian_links
 from .contexts.guardian.application.guardian_service import GuardianService
@@ -982,8 +983,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         account = _learner_lookup(student_ref)
         return int(account.grade_level) if account is not None else None
 
+    # Grade keys, enrolment levels and labels come from the default curriculum pack (PK-NCP).
     progression_service = ProgressionService(
-        learning_uow, read_model, knowledge_service, _grade_of, time.time
+        learning_uow, read_model, knowledge_service, _grade_of, time.time, grades=default_pack()
     )
     app.state.progression_service = progression_service
     # End-of-grade examinations (EXAMINATION_CONTRACT): the internal, non-accredited promotion

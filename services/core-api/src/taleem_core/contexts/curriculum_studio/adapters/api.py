@@ -23,9 +23,10 @@ from ..application.service import CurriculumStudioService, StudioError
 from ..domain.ai_teaching import AITeachingObject
 from ..domain.assessment import AssessmentBlueprint
 from ..domain.content import Difficulty, Locale, LocalizedText
+from ..domain.equivalence import equivalence_table, equivalent_grade
 from ..domain.hierarchy import Grade
 from ..domain.lesson import Lesson, Metadata
-from ..domain.packs import DEFAULT_PACK_ID, default_registry
+from ..domain.packs import DEFAULT_PACK_ID, PackError, default_registry
 from ..domain.provenance import Derivation, Provenance
 from ..domain.workflow import ReviewAction
 from .views import (
@@ -454,6 +455,45 @@ def build_studio_router(
         # its curriculum is supported for learners.
         authorize(claims, "read", RESOURCE)
         return {"packs": [p.summary() for p in default_registry().packs()]}
+
+    @router.get("/curriculum-packs/{pack_id}/structure")
+    def curriculum_pack_structure(
+        pack_id: str, claims: Claims = Depends(claims_dependency)
+    ) -> dict[str, Any]:
+        # Read-only: stages, grades (labels, ages, equivalence, roster and its source status),
+        # assessment conventions, calendar and provenance. Not a claim of learner support.
+        authorize(claims, "read", RESOURCE)
+        found = default_registry().get(pack_id)
+        if found is None:
+            raise not_found(f"curriculum pack {pack_id}")
+        return found.structure_view()
+
+    @router.get("/grade-equivalence")
+    def grade_equivalence(
+        from_pack: str = Query(min_length=1, max_length=64),
+        to_pack: str = Query(min_length=1, max_length=64),
+        grade: str | None = Query(default=None, min_length=1, max_length=32),
+        claims: Claims = Depends(claims_dependency),
+    ) -> dict[str, Any]:
+        # Computed from each pack's equivalence index (same school year). Structural only.
+        authorize(claims, "read", RESOURCE)
+        registry = default_registry()
+        source, target = registry.get(from_pack), registry.get(to_pack)
+        if source is None:
+            raise not_found(f"curriculum pack {from_pack}")
+        if target is None:
+            raise not_found(f"curriculum pack {to_pack}")
+        try:
+            rows = (
+                [equivalent_grade(source, grade, target)]
+                if grade is not None
+                else equivalence_table(source, target)
+            )
+        except PackError as exc:
+            raise Problem(
+                422, "GRADE_EQUIVALENCE_UNAVAILABLE", "No grade equivalence", str(exc)
+            ) from exc
+        return {"equivalences": [r.view() for r in rows]}
 
     @router.get("/lessons")
     def list_lessons(

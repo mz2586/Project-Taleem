@@ -1,8 +1,11 @@
 """Curriculum packs — market rules as validated data (master scope §20.2, §24; global scope §D).
 
-Covers: pack-file validation, PK-NCP equivalence with the former hard-coded rules (asserted against
-literal values), a synthetic test-only English pack, unknown-pack/locale blockers, the open Locale
-type, persistence compatibility for pre-pack lessons, and the pack listing API.
+Covers: pack-file validation, schema-1 compatibility (the former PK-NCP file, kept as a fixture,
+reproduces the former hard-coded rules asserted against literal values), the schema-2 PK-NCP pack
+differing from it only where the cited Scheme of Studies says so, a synthetic test-only English
+pack, unknown-pack/locale blockers, the open Locale type, persistence compatibility for pre-pack
+lessons, and the pack listing API. The academic structure itself is covered in
+``test_academic_structure.py``.
 """
 
 from __future__ import annotations
@@ -87,9 +90,21 @@ OLD_VALID_LESSON_HASH = "sha256:3925055fb0066ab1b72431e97877308d8ded740acde76575
 OLD_FRACTIONS_HASH = "sha256:ce1a6c726a9210c36b2a39562f20a464c8148a3e7c37e73521734f738085c1f9"
 
 
+_FIXTURES = Path(__file__).resolve().parent / "fixtures"
+NEW_GRADE_KEYS = ("ECE", "KG", *(f"G{n}" for n in range(1, 13)))
+
+
 def _shipped_pk_ncp() -> dict[str, Any]:
     data: dict[str, Any] = json.loads(
         (shipped_packs_dir() / "pk-ncp.json").read_text(encoding="utf-8")
+    )
+    return data
+
+
+def _legacy_pk_ncp() -> dict[str, Any]:
+    """The schema-1 PK-NCP file as shipped before the academic structure (2026-12-12)."""
+    data: dict[str, Any] = json.loads(
+        (_FIXTURES / "pk-ncp-schema1.json").read_text(encoding="utf-8")
     )
     return data
 
@@ -172,18 +187,30 @@ def _gate(result: validation.ValidationResult, gate: Gate) -> Any:
 # =============================================================================================
 
 
-def test_only_pk_ncp_is_shipped() -> None:
-    # No second real country's pack may ship until it is validated.
-    assert default_registry().ids() == ["PK-NCP"]
-    assert [p.name for p in sorted(shipped_packs_dir().glob("*.json"))] == ["pk-ncp.json"]
+def test_shipped_packs_are_configuration_not_claims() -> None:
+    # A shipped pack is configuration; none is validated for learners yet.
+    assert sorted(default_registry().ids()) == ["GB-ENG-NC", "PK-NCP"]
+    assert [p.name for p in sorted(shipped_packs_dir().glob("*.json"))] == [
+        "gb-eng-nc.json",
+        "pk-ncp.json",
+    ]
+    for pack in default_registry().packs():
+        assert pack.schema_version == 2
+        assert pack.validation_status == "unvalidated"
 
 
-def test_pk_ncp_reproduces_the_former_constants_exactly() -> None:
-    pack = default_pack()
+def test_schema_1_pack_still_loads_and_reproduces_the_former_constants_exactly() -> None:
+    pack = parse_pack(_legacy_pk_ncp(), "pk-ncp-schema1.json")
+    assert pack.schema_version == 1
     assert pack.pack_id == DEFAULT_PACK_ID == "PK-NCP"
     assert pack.country == "PK"
     assert pack.version == "1.0.0"
     assert pack.grade_keys == OLD_GRADE_KEYS
+    # Schema 1 has no academic model: level = position, label = key, no equivalence.
+    assert pack.grade_key_for_level(0) == "KG" and pack.level_of("G4") == 4
+    assert pack.grade_label("G4") == {"ur": "G4", "en": "G4"}
+    assert pack.grade_spec("G4") is not None and pack.grade_spec("G4").equivalence is None
+    assert pack.validation_status == "unvalidated"
     assert dict(pack.subject_roster) == OLD_SUBJECT_ROSTER
     assert list(pack.subject_roster) == list(OLD_GRADE_KEYS)
     assert pack.language_of_instruction == "ur"
@@ -205,13 +232,72 @@ def test_pk_ncp_reproduces_the_former_constants_exactly() -> None:
     assert pack.rules_for([]) == pack.rules_for([Locale.UR])
 
 
+# Every roster change from schema 1 to schema 2, each taken from the NCC Inclusive Scheme of
+# Studies 2024 (Revised Version-I). Anything not listed here is unchanged.
+ROSTER_CHANGES_FROM_SOURCE: dict[str, tuple[set[str], set[str]]] = {
+    # grade: (added, removed)
+    "KG": ({"urdu", "english", "math"}, {"ece"}),  # ECE: Literacy (Urdu, English), Numeracy
+    **{
+        g: ({"islamiat_ethics", "nazra_quran_ethics", "regional_language"}, set())
+        for g in ("G1", "G2")
+    },
+    "G3": ({"nazra_quran_ethics", "regional_language"}, set()),
+    **{g: ({"nazra_quran_ethics", "regional_language"}, set()) for g in ("G4", "G5")},
+    **{
+        g: ({"quran_translation_ethics", "history", "geography", "regional_language"}, set())
+        for g in ("G6", "G7", "G8")
+    },
+    "G9": (
+        {"quran_translation_ethics", "computer", "functional_math", "science", "regional_language"},
+        {"pak_studies"},  # Pakistan Studies is Grade X only
+    ),
+    "G10": (
+        {"quran_translation_ethics", "computer", "functional_math", "science", "regional_language"},
+        {"islamiat_ethics"},  # Islamiat is Grade IX only
+    ),
+}
+
+
+def test_schema_2_pk_ncp_differs_from_schema_1_only_where_the_source_says() -> None:
+    pack = default_pack()
+    assert pack.version == "2.0.0"
+    assert pack.grade_keys == NEW_GRADE_KEYS
+    assert set(OLD_GRADE_KEYS) < set(pack.grade_keys)  # every former grade key is kept
+    for grade, old in OLD_SUBJECT_ROSTER.items():
+        added, removed = ROSTER_CHANGES_FROM_SOURCE.get(grade, (set(), set()))
+        assert set(pack.subjects_for(grade)) == (set(old) - removed) | added, grade
+    # Former readability limits are unchanged; new grades follow the same bands.
+    for locale in (Locale.UR, Locale.EN):
+        limits = dict(pack.readability[locale].max_words)
+        assert {g: limits[g] for g in OLD_GRADE_KEYS} == OLD_READABILITY_MAX_WORDS
+        assert (limits["ECE"], limits["G11"], limits["G12"]) == (8, 20, 20)
+    # Everything else is as before.
+    legacy = parse_pack(_legacy_pk_ncp())
+    for attr in (
+        "pack_id",
+        "country",
+        "education_system",
+        "language_of_instruction",
+        "default_numeral_system",
+        "locales",
+        "instructional_locales",
+        "unit_check_items",
+        "unit_check_pass_percent",
+    ):
+        assert getattr(pack, attr) == getattr(legacy, attr), attr
+    assert pack.academic_calendar.year_start_month == legacy.academic_calendar.year_start_month
+    assert pack.academic_calendar.terms == legacy.academic_calendar.terms
+
+
 def test_pk_ncp_english_instruction_is_never_weaker_than_urdu() -> None:
     pack = default_pack()
     ur = pack.rules_for([Locale.UR])
     en = pack.rules_for([Locale.EN])
     for attr in ("required_locales", "audio_required_locales", "readability_locales"):
         assert set(getattr(ur, attr)) <= set(getattr(en, attr)), attr
-    assert dict(pack.readability[Locale.EN].max_words) == OLD_READABILITY_MAX_WORDS
+    assert dict(pack.readability[Locale.EN].max_words) == dict(
+        pack.readability[Locale.UR].max_words
+    )
 
 
 def test_multiple_instructional_locales_union_rules() -> None:
@@ -222,14 +308,15 @@ def test_multiple_instructional_locales_union_rules() -> None:
 
 
 def test_compat_helpers_and_constants_delegate_to_default_pack() -> None:
-    assert hierarchy.GRADE_KEYS == OLD_GRADE_KEYS
-    assert hierarchy.SUBJECT_ROSTER == OLD_SUBJECT_ROSTER
-    assert validation.READABILITY_MAX_WORDS == OLD_READABILITY_MAX_WORDS
-    for grade, subjects in OLD_SUBJECT_ROSTER.items():
+    pack = default_pack()
+    assert hierarchy.GRADE_KEYS == pack.grade_keys == NEW_GRADE_KEYS
+    assert dict(pack.subject_roster) == hierarchy.SUBJECT_ROSTER
+    assert dict(pack.readability[Locale.UR].max_words) == validation.READABILITY_MAX_WORDS
+    for grade, subjects in pack.subject_roster.items():
         assert hierarchy.subjects_for(grade) == subjects
         for s in subjects:
             assert hierarchy.is_valid_grade_subject(grade, s)
-    assert hierarchy.subjects_for("G11") == ()
+    assert hierarchy.subjects_for("G13") == ()
     assert not hierarchy.is_valid_grade_subject("G1", "physics")
     with pytest.raises(AttributeError):
         _ = hierarchy.NOPE  # type: ignore[attr-defined]
@@ -358,8 +445,8 @@ def test_unknown_instructional_locale_is_a_blocker() -> None:
 # =============================================================================================
 
 
-def _mutate(path: str, value: Any) -> dict[str, Any]:
-    data = copy.deepcopy(_shipped_pk_ncp())
+def _mutate(path: str, value: Any, *, legacy: bool = False) -> dict[str, Any]:
+    data = copy.deepcopy(_legacy_pk_ncp() if legacy else _shipped_pk_ncp())
     *parents, last = path.split(".")
     node: Any = data
     for p in parents:
@@ -377,7 +464,7 @@ _DELETE = object()
 @pytest.mark.parametrize(
     ("path", "value", "error"),
     [
-        ("schema_version", 2, "unsupported schema_version"),
+        ("schema_version", 3, "unsupported schema_version"),
         ("pack_id", _DELETE, "missing required field 'pack_id'"),
         ("pack_id", "  ", "pack_id must be non-empty"),
         ("version", "", "version must be non-empty"),
@@ -385,11 +472,8 @@ _DELETE = object()
         ("country", "PAK", "ISO 3166-1 alpha-2"),
         ("country", "pk", "ISO 3166-1 alpha-2"),
         ("education_system", " ", "education_system must be non-empty"),
-        ("grades", [], "grades must not be empty"),
-        ("grades", ["G1", "G1"], "duplicates"),
-        ("subject_roster.G11", ["math"], "unknown grade 'G11'"),
-        ("subject_roster.KG", _DELETE, "no entry for grade(s) ['KG']"),
-        ("subject_roster.G1", ["math", ""], "non-empty strings"),
+        ("grades", [], "grades must be a non-empty list"),
+        ("subject_roster", {}, "derives the roster from grades[].subjects"),
         ("academic_calendar.year_start_month", 13, "1-12"),
         ("academic_calendar.year_start_month", True, "wrong type"),
         ("academic_calendar.terms", [], "terms must not be empty"),
@@ -408,7 +492,7 @@ _DELETE = object()
         ("locales.UR!", {"name": "x", "direction": "ltr"}, "not a valid locale tag"),
         ("readability.fr", {"max_words_per_sentence": {}, "default_max_words": 1}, "'fr' not"),
         ("readability.ur", 3, "must be an object"),
-        ("readability.ur.max_words_per_sentence.G11", 8, "unknown grade 'G11'"),
+        ("readability.ur.max_words_per_sentence.G13", 8, "unknown grade 'G13'"),
         ("readability.ur.max_words_per_sentence.KG", _DELETE, "no limit for grade(s) ['KG']"),
         ("readability.ur.max_words_per_sentence.KG", 0, "positive integer"),
         ("readability.ur.default_max_words", -1, "positive integer"),
@@ -431,6 +515,23 @@ def test_malformed_pack_is_rejected(path: str, value: Any, error: str) -> None:
         data["instructional_locales"]["ur"]["readability_locales"] = ["ur", "en"]
     with pytest.raises(PackError, match=None) as exc:
         parse_pack(data, "pk-ncp.json")
+    assert error in str(exc.value)
+
+
+@pytest.mark.parametrize(
+    ("path", "value", "error"),
+    [
+        ("schema_version", 3, "unsupported schema_version"),
+        ("grades", [], "grades must not be empty"),
+        ("grades", ["G1", "G1"], "duplicates"),
+        ("subject_roster.G11", ["math"], "unknown grade 'G11'"),
+        ("subject_roster.KG", _DELETE, "no entry for grade(s) ['KG']"),
+        ("subject_roster.G1", ["math", ""], "non-empty strings"),
+    ],
+)
+def test_malformed_schema_1_pack_is_rejected(path: str, value: Any, error: str) -> None:
+    with pytest.raises(PackError, match=None) as exc:
+        parse_pack(_mutate(path, value, legacy=True), "pk-ncp-schema1.json")
     assert error in str(exc.value)
 
 
@@ -538,11 +639,17 @@ def test_api_lists_packs() -> None:
     assert c.get("/v1/studio/curriculum-packs").status_code == 401
     r = c.get("/v1/studio/curriculum-packs", headers=_auth())
     assert r.status_code == 200
-    assert r.json() == {
+    packs = {p["pack_id"]: p for p in r.json()["packs"]}
+    assert set(packs) == {"GB-ENG-NC", "PK-NCP"}
+    assert packs["GB-ENG-NC"]["validation_status"] == "unvalidated"
+    assert packs["GB-ENG-NC"]["locales"] == [{"tag": "en", "name": "English", "direction": "ltr"}]
+    assert {"packs": [packs["PK-NCP"]]} == {
         "packs": [
             {
                 "pack_id": "PK-NCP",
-                "version": "1.0.0",
+                "version": "2.0.0",
+                "schema_version": 2,
+                "validation_status": "unvalidated",
                 "country": "PK",
                 "education_system": "Pakistan National Curriculum (NCP)",
                 "language_of_instruction": "ur",
@@ -564,8 +671,10 @@ def test_api_hierarchy_is_served_from_the_registry() -> None:
     body = r.json()
     assert body["source"] == "pack" and body["tree"] == []
     assert body["system"] == "PK-NCP"
-    assert body["grades"] == list(OLD_GRADE_KEYS)
-    assert body["subjects_by_grade"] == {g: list(s) for g, s in OLD_SUBJECT_ROSTER.items()}
+    assert body["grades"] == list(NEW_GRADE_KEYS)
+    assert body["subjects_by_grade"] == {
+        g: list(s) for g, s in default_pack().subject_roster.items()
+    }
     assert c.get("/v1/studio/hierarchy?pack=PK-NCP", headers=_auth()).json() == body
     assert c.get("/v1/studio/hierarchy?pack=XX-NOPE", headers=_auth()).status_code == 404
 

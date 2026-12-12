@@ -103,6 +103,47 @@ paths:
         "200": { description: Packs, content: { application/json: { schema: { $ref: "#/components/schemas/CurriculumPackList" } } } }
         "429": { description: Rate limited, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
         default: { description: Error, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+  /v1/studio/curriculum-packs/{packId}/structure:
+    get:
+      tags: [curriculum-studio]
+      operationId: getCurriculumPackStructure
+      summary: A pack's academic structure (stages, grades, equivalence, rosters, provenance)
+      description: >-
+        Read-only (docs/02-architecture/ACADEMIC_STRUCTURE.md). Each grade carries its enrolment
+        level, localized label, typical age range, stage, equivalence index (ISCED 2011 level and
+        school year) and a roster status (`sourced`, `source_required`, `qualification_led`, or
+        `unspecified` for schema-1 packs). `validation_status: unvalidated` means no qualified
+        reviewer has validated the pack; describing a structure is not a claim of learner support.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: packId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Structure, content: { application/json: { schema: { $ref: "#/components/schemas/CurriculumPackStructure" } } } }
+        "404": { description: Unknown curriculum pack, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "429": { description: Rate limited, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        default: { description: Error, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+  /v1/studio/grade-equivalence:
+    get:
+      tags: [curriculum-studio]
+      operationId: getGradeEquivalence
+      summary: Grade equivalence between two packs, computed from their equivalence indexes
+      description: >-
+        A grade of `from_pack` corresponds to the grade of `to_pack` with the same school year
+        (years since the start of ISCED 1). Without `grade`, every grade of `from_pack` is mapped.
+        Structural only: never a statement that content, standards or qualifications are
+        equivalent. 422 `GRADE_EQUIVALENCE_UNAVAILABLE` for an unknown grade or a pack without
+        equivalence data.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: from_pack, in: query, required: true, schema: { type: string, minLength: 1, maxLength: 64 } }
+        - { name: to_pack, in: query, required: true, schema: { type: string, minLength: 1, maxLength: 64 } }
+        - { name: grade, in: query, required: false, schema: { type: string, minLength: 1, maxLength: 32 } }
+      responses:
+        "200": { description: Equivalences, content: { application/json: { schema: { $ref: "#/components/schemas/GradeEquivalenceList" } } } }
+        "404": { description: Unknown curriculum pack, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "422": { description: No equivalence, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "429": { description: Rate limited, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        default: { description: Error, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
   /v1/studio/lessons:
     get:
       tags: [curriculum-studio]
@@ -436,6 +477,8 @@ components:
       properties:
         pack_id: { type: string }
         version: { type: string }
+        schema_version: { type: integer, enum: [1, 2] }
+        validation_status: { type: string, enum: [unvalidated, validated] }
         country: { type: string, description: ISO 3166-1 alpha-2 }
         education_system: { type: string }
         language_of_instruction: { type: string }
@@ -452,6 +495,109 @@ components:
       type: object
       properties:
         packs: { type: array, items: { $ref: "#/components/schemas/CurriculumPackSummary" } }
+    LocalizedLabel:
+      type: object
+      description: Locale tag → text.
+      additionalProperties: { type: string }
+    CurriculumPackStructure:
+      allOf:
+        - $ref: "#/components/schemas/CurriculumPackSummary"
+        - type: object
+          properties:
+            stages:
+              type: array
+              items:
+                type: object
+                properties:
+                  key: { type: string }
+                  kind: { type: string, enum: [early_childhood, kindergarten, primary, middle, secondary, senior_secondary] }
+                  label: { $ref: "#/components/schemas/LocalizedLabel" }
+                  grades: { type: array, items: { type: string } }
+            grades:
+              type: array
+              items:
+                type: object
+                properties:
+                  key: { type: string }
+                  level: { type: integer, description: Pack-local enrolment level (identity gradeLevel) }
+                  stage: { type: [string, "null"] }
+                  label: { $ref: "#/components/schemas/LocalizedLabel" }
+                  name: { $ref: "#/components/schemas/LocalizedLabel" }
+                  typical_age:
+                    type: [object, "null"]
+                    properties: { min: { type: integer }, max: { type: integer } }
+                  equivalence:
+                    type: [object, "null"]
+                    properties:
+                      isced_level: { type: integer, minimum: 0, maximum: 3 }
+                      school_year: { type: integer, description: Years since the start of ISCED 1 (1 = first primary year) }
+                  roster_status: { type: string, enum: [sourced, source_required, qualification_led, unspecified] }
+                  subjects:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        key: { type: string }
+                        requirement: { type: string, enum: [compulsory, elective, conditional, statutory_other] }
+                        streams: { type: array, items: { type: string } }
+                        note: { type: string }
+                  streams:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        key: { type: string }
+                        label: { $ref: "#/components/schemas/LocalizedLabel" }
+                        elective_choice: { type: [integer, "null"] }
+                        note: { type: string }
+                  sources: { type: array, items: { type: string } }
+                  notes: { type: string }
+            subjects:
+              type: object
+              additionalProperties: { $ref: "#/components/schemas/LocalizedLabel" }
+            assessment_conventions:
+              type: array
+              items:
+                type: object
+                properties:
+                  key: { type: string }
+                  kind: { type: string, enum: [formative, school_based, national_check, national_test, external_examination] }
+                  grades: { type: array, items: { type: string } }
+                  summary: { type: string }
+                  sources: { type: array, items: { type: string } }
+            academic_calendar: { type: object }
+            provenance:
+              type: object
+              properties:
+                notes: { type: string }
+                sources:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      id: { type: string }
+                      title: { type: string }
+                      publisher: { type: string }
+                      url: { type: string, format: uri }
+                      accessed: { type: string, format: date }
+                      licence: { type: string }
+                      notes: { type: string }
+    GradeEquivalenceList:
+      type: object
+      properties:
+        equivalences:
+          type: array
+          items:
+            type: object
+            properties:
+              from: { type: object, properties: { pack: { type: string }, grade: { type: string } } }
+              to: { type: object, properties: { pack: { type: string }, grade: { type: [string, "null"] } } }
+              basis: { type: string, enum: [school_year] }
+              school_year: { type: integer }
+              isced_level: { type: object, properties: { from: { type: integer }, to: { type: [integer, "null"] } } }
+              same_isced_level: { type: boolean }
+              ages_overlap: { type: boolean }
+              disclaimer: { type: string }
     ProvenanceIn:
       type: object
       properties:

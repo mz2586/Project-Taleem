@@ -1,8 +1,10 @@
 """Curriculum packs (pure-stdlib): market specifics as versioned data, not core logic.
 
-A *curriculum pack* describes one curriculum region / education system: its country, ordered grade
-structure, subject roster per grade, academic-calendar descriptor, the locales its content may be
-written in (with text direction), and the **instructional locales** it supports. Each instructional
+A *curriculum pack* describes one curriculum region / education system: its country, its **academic
+structure** (ordered stages and grades with labels, typical ages, a platform-neutral equivalence
+index and a subject roster per grade — ``academic.py``), academic-calendar and assessment-convention
+descriptors, provenance, the locales its content may be written in (with text direction), and the
+**instructional locales** it supports. Each instructional
 locale carries its own publish rules — which locales every core field must be complete in, which
 need recorded audio, and which are measured for readability (with per-locale, per-grade limits).
 
@@ -13,23 +15,36 @@ instructional locale, and curriculum region are independent settings.
 
 Packs ship as JSON under ``curriculum_studio/packs/`` and are validated on load — a malformed pack
 is an error, never a silently weaker rule set. Shipping a pack file is not a claim that the
-curriculum is supported for learners; that needs qualified validation.
+curriculum is supported for learners; that needs qualified validation (``validation_status``).
+
+Schema versions: 2 (current) declares the academic structure; 1 (grades as a list of keys plus a
+``subject_roster`` object) still loads, with enrolment level = grade position, labels = keys and no
+equivalence, so a schema-1 pack works everywhere except grade equivalence.
 """
 
 from __future__ import annotations
 
 import json
 from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import lru_cache
 from importlib import resources
 from pathlib import Path
 from typing import Any
 
+from .academic import (
+    AcademicStructure,
+    GradeSpec,
+    legacy_structure,
+    parse_structure,
+    structure_view,
+)
+from .academic import PackError as PackError  # re-exported (defined with the academic model)
 from .content import Locale
 
 DEFAULT_PACK_ID = "PK-NCP"
-PACK_SCHEMA_VERSION = 1
+PACK_SCHEMA_VERSION = 2
+SUPPORTED_SCHEMA_VERSIONS = (1, 2)
 
 TEXT_DIRECTIONS = frozenset({"ltr", "rtl"})
 # Unit-check (end-of-unit examination) defaults (PROGRESSION_AND_EXAMINATION_CONTRACT §2). A pack
@@ -40,10 +55,6 @@ MAX_UNIT_CHECK_ITEMS = 50
 NUMERAL_SYSTEMS = frozenset({"western", "eastern"})  # platform/i18n.NumeralSystem values
 
 _PACKS_PACKAGE = "taleem_core.contexts.curriculum_studio.packs"
-
-
-class PackError(ValueError):
-    """A curriculum pack file is malformed or internally inconsistent."""
 
 
 @dataclass(frozen=True)
@@ -80,12 +91,47 @@ class Term:
 
 
 @dataclass(frozen=True)
+class CalendarVariant:
+    """A different year start for some stages (Pakistan HSSC starts in August)."""
+
+    stages: tuple[str, ...]
+    year_start_month: int
+    note: str = ""
+
+
+@dataclass(frozen=True)
+class InstructionalDays:
+    days_per_week: int
+    min_days: int
+    max_days: int
+
+
+@dataclass(frozen=True)
 class AcademicCalendar:
     """Descriptive only (not enforced): when the year starts and how it is divided."""
 
     year_start_month: int  # 1-12
     terms: tuple[Term, ...]
     notes: str = ""
+    variants: tuple[CalendarVariant, ...] = ()
+    instructional_days: tuple[InstructionalDays, ...] = ()
+    sources: tuple[str, ...] = ()
+
+    def view(self) -> dict[str, Any]:
+        return {
+            "year_start_month": self.year_start_month,
+            "terms": [{"key": t.key, "name": t.name} for t in self.terms],
+            "variants": [
+                {"stages": list(v.stages), "year_start_month": v.year_start_month, "note": v.note}
+                for v in self.variants
+            ],
+            "instructional_days": [
+                {"days_per_week": d.days_per_week, "min": d.min_days, "max": d.max_days}
+                for d in self.instructional_days
+            ],
+            "notes": self.notes,
+            "sources": list(self.sources),
+        }
 
 
 @dataclass(frozen=True)
@@ -105,6 +151,49 @@ class CurriculumPack:
     # Unit checks: the paper's length and the pass mark (percent of items correct).
     unit_check_items: int = DEFAULT_UNIT_CHECK_ITEMS
     unit_check_pass_percent: int = DEFAULT_UNIT_CHECK_PASS_PERCENT
+    # The academic model (stages, grades, equivalence, provenance). Empty = derived from grade_keys.
+    academic: AcademicStructure = field(
+        default_factory=lambda: AcademicStructure(stages=(), grades=())
+    )
+    schema_version: int = PACK_SCHEMA_VERSION
+
+    # ---- academic structure ----
+    @property
+    def structure(self) -> AcademicStructure:
+        if self.academic.grades:
+            return self.academic
+        return legacy_structure(self.grade_keys, [str(t) for t in self.locales])
+
+    @property
+    def validation_status(self) -> str:
+        return self.structure.provenance.validation_status
+
+    def grade_spec(self, grade_key: str) -> GradeSpec | None:
+        return self.structure.grade(grade_key)
+
+    def grade_key_for_level(self, level: int) -> str | None:
+        """The grade at enrolment ``level`` (the identity ``gradeLevel``), or None."""
+        spec = self.structure.grade_at_level(level)
+        return spec.key if spec is not None else None
+
+    def level_of(self, grade_key: str) -> int | None:
+        spec = self.structure.grade(grade_key)
+        return spec.level if spec is not None else None
+
+    def grade_label(self, grade_key: str) -> dict[str, str]:
+        """The grade's short label per locale; an unknown grade is labelled with its key."""
+        spec = self.structure.grade(grade_key)
+        if spec is None:
+            return {str(t): grade_key for t in self.locales}
+        return {str(t): text for t, text in spec.label.items()}
+
+    def structure_view(self) -> dict[str, Any]:
+        """The public description of the pack's academic structure (the structure API)."""
+        return {
+            **self.summary(),
+            **structure_view(self.structure),
+            "academic_calendar": self.academic_calendar.view(),
+        }
 
     # ---- roster ----
     def subjects_for(self, grade_key: str) -> tuple[str, ...]:
@@ -154,6 +243,8 @@ class CurriculumPack:
         return {
             "pack_id": self.pack_id,
             "version": self.version,
+            "schema_version": self.schema_version,
+            "validation_status": self.validation_status,
             "country": self.country,
             "education_system": self.education_system,
             "language_of_instruction": str(self.language_of_instruction),
@@ -216,8 +307,11 @@ def parse_pack(data: Any, source: str = "<pack>") -> CurriculumPack:
     if not isinstance(data, dict):
         raise PackError(f"{src}: a pack must be a JSON object")
     schema = _req(data, "schema_version", int, src)
-    if schema != PACK_SCHEMA_VERSION:
-        raise PackError(f"{src}: unsupported schema_version {schema} (expected 1)")
+    if schema not in SUPPORTED_SCHEMA_VERSIONS:
+        raise PackError(
+            f"{src}: unsupported schema_version {schema} (expected one of "
+            f"{list(SUPPORTED_SCHEMA_VERSIONS)})"
+        )
 
     pack_id = _req(data, "pack_id", str, src).strip()
     if not pack_id:
@@ -233,21 +327,34 @@ def parse_pack(data: Any, source: str = "<pack>") -> CurriculumPack:
     if not education_system:
         raise PackError(f"{src}: education_system must be non-empty")
 
+    # Locales first: the academic structure's labels are checked against them.
+    locales = _locales(_req(data, "locales", dict, src), src)
+
     # Grades + roster.
-    grades = tuple(_str_list(_req(data, "grades", list, src), "grades", src))
-    if not grades:
-        raise PackError(f"{src}: grades must not be empty")
-    roster_raw = _req(data, "subject_roster", dict, src)
-    roster: dict[str, tuple[str, ...]] = {}
-    for grade, subjects in roster_raw.items():
-        if grade not in grades:
-            raise PackError(f"{src}: subject_roster names unknown grade {grade!r}")
-        roster[grade] = tuple(_str_list(subjects, f"subject_roster[{grade}]", src))
-    missing = [g for g in grades if g not in roster]
-    if missing:
-        raise PackError(f"{src}: subject_roster has no entry for grade(s) {missing}")
-    # Keep the roster in the pack's declared grade order.
-    roster = {g: roster[g] for g in grades}
+    academic: AcademicStructure
+    if schema == 1:
+        grades = tuple(_str_list(_req(data, "grades", list, src), "grades", src))
+        if not grades:
+            raise PackError(f"{src}: grades must not be empty")
+        roster_raw = _req(data, "subject_roster", dict, src)
+        roster: dict[str, tuple[str, ...]] = {}
+        for grade, subjects in roster_raw.items():
+            if grade not in grades:
+                raise PackError(f"{src}: subject_roster names unknown grade {grade!r}")
+            roster[grade] = tuple(_str_list(subjects, f"subject_roster[{grade}]", src))
+        missing = [g for g in grades if g not in roster]
+        if missing:
+            raise PackError(f"{src}: subject_roster has no entry for grade(s) {missing}")
+        # Keep the roster in the pack's declared grade order.
+        roster = {g: roster[g] for g in grades}
+        academic = legacy_structure(grades, [str(t) for t in locales])
+    else:
+        if "subject_roster" in data:
+            raise PackError(f"{src}: schema 2 derives the roster from grades[].subjects")
+        academic = parse_structure(data, src, [str(t) for t in locales])
+        grades = tuple(g.key for g in academic.grades)
+        roster = {g.key: g.subject_keys for g in academic.grades}
+    stage_keys = {s.key for s in academic.stages}
 
     # Calendar.
     cal = _req(data, "academic_calendar", dict, src)
@@ -272,26 +379,15 @@ def parse_pack(data: Any, source: str = "<pack>") -> CurriculumPack:
     notes = cal.get("notes", "")
     if not isinstance(notes, str):
         raise PackError(f"{src}: academic_calendar.notes must be a string")
-    calendar = AcademicCalendar(year_start_month=start, terms=tuple(terms), notes=notes)
-
-    # Locales (content-writing locales, each with a text direction).
-    locales_raw = _req(data, "locales", dict, src)
-    if not locales_raw:
-        raise PackError(f"{src}: locales must not be empty")
-    locales: dict[Locale, LocaleSpec] = {}
-    for tag, spec in locales_raw.items():
-        loc = _locale(tag, "locales", src)
-        if not isinstance(spec, dict):
-            raise PackError(f"{src}: locales[{tag}] must be an object")
-        if "direction" not in spec:
-            raise PackError(f"{src}: locale {tag!r} is missing its text direction")
-        direction = spec["direction"]
-        if direction not in TEXT_DIRECTIONS:
-            raise PackError(f"{src}: locale {tag!r} direction must be 'ltr' or 'rtl'")
-        name = _req(spec, "name", str, f"{src} locales[{tag}]").strip()
-        if not name:
-            raise PackError(f"{src}: locale {tag!r} needs a name")
-        locales[loc] = LocaleSpec(tag=loc, name=name, direction=direction)
+    variants, days, cal_sources = _calendar_extras(cal, src, stage_keys, academic, schema)
+    calendar = AcademicCalendar(
+        year_start_month=start,
+        terms=tuple(terms),
+        notes=notes,
+        variants=variants,
+        instructional_days=days,
+        sources=cal_sources,
+    )
 
     # Readability limits per locale.
     readability_raw = _req(data, "readability", dict, src)
@@ -385,7 +481,82 @@ def parse_pack(data: Any, source: str = "<pack>") -> CurriculumPack:
         default_numeral_system=numerals,
         unit_check_items=check_items,
         unit_check_pass_percent=check_pass,
+        academic=academic,
+        schema_version=schema,
     )
+
+
+def _locales(locales_raw: Mapping[str, Any], src: str) -> dict[Locale, LocaleSpec]:
+    """Content-writing locales, each with a text direction."""
+    if not locales_raw:
+        raise PackError(f"{src}: locales must not be empty")
+    locales: dict[Locale, LocaleSpec] = {}
+    for tag, spec in locales_raw.items():
+        loc = _locale(tag, "locales", src)
+        if not isinstance(spec, dict):
+            raise PackError(f"{src}: locales[{tag}] must be an object")
+        if "direction" not in spec:
+            raise PackError(f"{src}: locale {tag!r} is missing its text direction")
+        direction = spec["direction"]
+        if direction not in TEXT_DIRECTIONS:
+            raise PackError(f"{src}: locale {tag!r} direction must be 'ltr' or 'rtl'")
+        name = _req(spec, "name", str, f"{src} locales[{tag}]").strip()
+        if not name:
+            raise PackError(f"{src}: locale {tag!r} needs a name")
+        locales[loc] = LocaleSpec(tag=loc, name=name, direction=direction)
+    return locales
+
+
+_CALENDAR_V1_FIELDS = {"year_start_month", "terms", "notes"}
+_CALENDAR_V2_FIELDS = {*_CALENDAR_V1_FIELDS, "variants", "instructional_days", "sources"}
+
+
+def _calendar_extras(
+    cal: Mapping[str, Any],
+    src: str,
+    stage_keys: set[str],
+    academic: AcademicStructure,
+    schema: int,
+) -> tuple[tuple[CalendarVariant, ...], tuple[InstructionalDays, ...], tuple[str, ...]]:
+    """The schema-2 calendar descriptors: per-stage year starts, instructional days, sources."""
+    if schema == 1:
+        return (), (), ()
+    unknown = sorted(set(cal) - _CALENDAR_V2_FIELDS)
+    if unknown:
+        raise PackError(f"{src}: academic_calendar has unknown field(s) {unknown}")
+    variants: list[CalendarVariant] = []
+    for i, raw in enumerate(cal.get("variants") or []):
+        where = f"{src} academic_calendar.variants[{i}]"
+        if not isinstance(raw, dict):
+            raise PackError(f"{where} must be an object")
+        stages = tuple(_str_list(_req(raw, "stages", list, where), "stages", where))
+        for st in stages:
+            if st not in stage_keys:
+                raise PackError(f"{where}: unknown stage {st!r}")
+        month = _req(raw, "year_start_month", int, where)
+        if not 1 <= month <= 12:
+            raise PackError(f"{where}: year_start_month must be 1-12")
+        note = raw.get("note", "")
+        if not isinstance(note, str):
+            raise PackError(f"{where}: note must be a string")
+        variants.append(CalendarVariant(stages, month, note))
+    days: list[InstructionalDays] = []
+    for i, raw in enumerate(cal.get("instructional_days") or []):
+        where = f"{src} academic_calendar.instructional_days[{i}]"
+        if not isinstance(raw, dict):
+            raise PackError(f"{where} must be an object")
+        per_week = _positive_int(raw.get("days_per_week"), "days_per_week", where)
+        lo = _positive_int(raw.get("min"), "min", where)
+        hi = _positive_int(raw.get("max"), "max", where)
+        if per_week > 7 or lo > hi or hi > 366:
+            raise PackError(f"{where}: needs days_per_week <= 7 and min <= max <= 366")
+        days.append(InstructionalDays(per_week, lo, hi))
+    sources = tuple(_str_list(cal.get("sources", []), "academic_calendar.sources", src))
+    known = {s.id for s in academic.provenance.sources}
+    for sid in sources:
+        if sid not in known:
+            raise PackError(f"{src}: academic_calendar cites unknown source {sid!r}")
+    return tuple(variants), tuple(days), sources
 
 
 def _unit_check(value: Any, src: str) -> tuple[int, int]:

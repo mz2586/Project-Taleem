@@ -78,9 +78,21 @@ class ProgressionError(ValueError):
         self.detail = detail
 
 
-def grade_key_for(level: int) -> str:
-    """The pack grade key of an enrolment ``gradeLevel`` (0 = KG, n = Gn)."""
-    return "KG" if level == 0 else f"G{level}"
+class GradeScheme(Protocol):
+    """A curriculum's grades: enrolment level <-> grade key, and localized labels.
+
+    The grade structure is curriculum-pack data (``CurriculumPack`` satisfies this protocol), never
+    a constant here: PK-NCP maps level 0 to "KG" and 4 to "G4", another pack maps 4 to "Y4".
+    """
+
+    def grade_key_for_level(self, level: int) -> str | None: ...
+    def level_of(self, grade_key: str) -> int | None: ...
+    def grade_label(self, grade_key: str) -> dict[str, str]: ...
+
+
+def grade_key_for(level: int, scheme: GradeScheme) -> str | None:
+    """The grade key of an enrolment ``gradeLevel`` in ``scheme`` (None: no such grade)."""
+    return scheme.grade_key_for_level(level)
 
 
 def unit_key_of(unit_id: str) -> str:
@@ -89,16 +101,14 @@ def unit_key_of(unit_id: str) -> str:
     return ".".join(parts[-2:]) if len(parts) >= 2 else unit_id
 
 
-def grade_level_of(grade_key: str) -> int | None:
-    if grade_key == "KG":
-        return 0
-    return int(grade_key[1:]) if grade_key[:1] == "G" and grade_key[1:].isdigit() else None
+def grade_level_of(grade_key: str, scheme: GradeScheme) -> int | None:
+    """The enrolment level of ``grade_key`` in ``scheme`` (None: not a grade of the scheme)."""
+    return scheme.level_of(grade_key)
 
 
-def grade_label(grade_key: str) -> dict[str, str]:
-    if grade_key.startswith("G") and grade_key[1:].isdigit():
-        return {"en": f"Grade {grade_key[1:]}", "ur": f"جماعت {grade_key[1:]}"}
-    return {"en": grade_key, "ur": grade_key}
+def grade_label(grade_key: str, scheme: GradeScheme) -> dict[str, str]:
+    """The grade's short label per locale, from the scheme (its key when the grade is unknown)."""
+    return scheme.grade_label(grade_key)
 
 
 # ------------------------------------------------------------------------------ the path
