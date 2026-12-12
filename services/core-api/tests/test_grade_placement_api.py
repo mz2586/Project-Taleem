@@ -29,6 +29,7 @@ from taleem_core.contexts.curriculum_studio.domain.hierarchy import (
     Subject,
     Topic,
 )
+from taleem_core.contexts.curriculum_studio.domain.packs import default_pack
 from taleem_core.contexts.learning.adapters.persistence.models import GradePlacementRow
 from taleem_core.contexts.learning.domain.curriculum_view import SECRET_ITEM_FIELDS
 from taleem_core.contexts.privacy.domain.policy import RetainedSet
@@ -146,7 +147,8 @@ def test_unavailable_before_anything_is_published() -> None:
     url = f"/v1/learning/students/{fam.student_ref}/grade-placement"
     view = client.get(url, headers=fam.learner).json()
     assert view["status"] == "unavailable" and view["modes_available"] == []
-    assert view["grade_order"][0] == "KG"  # the pack's order, not a hard-coded one
+    # The pack's order, not a hard-coded one (pack schema 2 starts at early childhood).
+    assert view["grade_order"] == list(default_pack().grade_keys)
     res = client.post(url, json={"mode": "standard"}, headers=fam.learner)
     assert res.status_code == 409 and res.json()["code"] == "PLACEMENT_UNAVAILABLE"
 
