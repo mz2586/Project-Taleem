@@ -1,0 +1,521 @@
+openapi: 3.1.0
+info:
+  title: Project Taleem — Academic Records API
+  version: 0.1.0
+  description: >-
+    A learner's academic records for the whole journey, early years (`KG`) through senior
+    secondary (`G1` … `G12`): the live per-grade standing, signed term / year report cards and a
+    signed cumulative transcript (docs/05-education/ACADEMIC_RECORDS_CONTRACT.md).
+
+
+    Properties this contract commits to:
+
+
+    * **Not accredited.** Every response and every issued document carries
+      `notice.en: "Taleem internal record — not an accredited qualification"` and
+      `accredited: false`. A completed grade reads "<grade> completed in Taleem — not an
+      accredited certificate"; an internal promotion reads "… internal, not an accredited
+      qualification".
+    * **Derived, never typed in.** Figures come from the progression engine (lessons started,
+      practised and mastered; unit checks), the end-of-grade examination results and promotions the
+      examinations module recorded (read-only), and the curriculum pack. Grade completion is
+      measured against the pack roster's required subjects for the grade
+      (`requirements_source: pack_roster`); a subject with nothing published is
+      `content_unavailable` and the grade cannot be completed. A grade the roster lacks falls back
+      to the subjects on the published path (`requirements_source: published_path`).
+    * **One report-card implementation.** A report card is the reporting context's system card
+      (reporting.openapi.yaml) for a closed period of the pack calendar (`term-1`, `term-2`, … or
+      `year`; the academic year starts in the pack's `year_start_month`, terms are equal
+      whole-month splits). Records asks reporting for that card (issued if none exists) and signs
+      its id and hash. Asking again returns the same signed card. Its body is read through
+      `/v1/reporting/report-cards/{cardId}`.
+    * **Immutable, signed snapshots.** A transcript is canonical JSON (sorted keys, no
+      insignificant whitespace, UTF-8) with `content_hash` = SHA-256 of exactly those bytes and an
+      Ed25519 (`EdDSA`) signature over
+      `"taleem.academic-record.signature/1\n" + document_id + "\n" + content_hash`, made through the
+      platform signer port and addressed by `signature.kid`. Report-card signatures use the same
+      message with the card id and its reporting `content_hash`. A new transcript supersedes the
+      current one; nothing issued is edited. `development_key: true` marks a signature made with
+      the development key, which a production key ring never trusts. Without a records key
+      (production) issuing is `503 RECORDS_SIGNING_UNAVAILABLE`.
+    * **Public verification** reveals only `valid` (plus kind, issue time, whether superseded and
+      the key id when valid). An unknown id and a wrong hash give the same answer. Rate limited.
+    * **Relationship-scoped.** `/learners/{studentRef}`: the learner themself (behind the live
+      consent gate, halted by the kill switch), or a teacher reading a learner in one of their own
+      classes who shares progress (teachers never issue). `/children/{studentRef}`: the guardian's
+      own child while learning consent is live (`403 CONSENT_REQUIRED` otherwise). Another
+      family's child, another teacher's learner, or another role on a route family: `404`. Other
+      roles: `403` (deny by default).
+    * **Privacy.** Signatures and transcripts are C2 learning records: exported with the learner
+      and erased with them (verification then answers `valid: false`).
+  license:
+    name: Proprietary — license undecided; see repository LICENSE
+    identifier: LicenseRef-Proprietary
+servers:
+  - url: https://api.taleem.dev
+    description: Reference environment (placeholder; concrete host per FOUNDER_DECISIONS FD-02)
+tags:
+  - name: records
+    description: Academic records — signed report cards and transcripts (not accredited).
+paths:
+  /v1/records/learners/{studentRef}:
+    get:
+      tags: [records]
+      operationId: learnerRecordsOverview
+      summary: The learner's live journey (unsigned), calendar periods and issued documents
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/StudentRef"
+      responses:
+        "200":
+          description: The live overview
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Overview" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/records/learners/{studentRef}/documents:
+    get:
+      tags: [records]
+      operationId: learnerRecordDocuments
+      summary: Signed report cards and issued transcripts, newest first (no bodies)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/StudentRef"
+      responses:
+        "200":
+          description: The documents
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DocumentList" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/records/learners/{studentRef}/documents/{documentId}:
+    get:
+      tags: [records]
+      operationId: learnerRecordDocument
+      summary: One document (a transcript with its body, or a report-card signature)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/StudentRef"
+        - $ref: "#/components/parameters/DocumentId"
+      responses:
+        "200":
+          description: The document, re-verified on read (`verified`)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Document" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/records/learners/{studentRef}/report-cards:
+    post:
+      tags: [records]
+      operationId: learnerSignReportCard
+      summary: Ask Taleem for the signed report card of a closed calendar period
+      description: >-
+        `422 PERIOD_NOT_CLOSED` while the period runs; `422 INVALID_PERIOD` /
+        `INVALID_ACADEMIC_YEAR` for an unknown period or year label. Rate limited.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/StudentRef"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ReportCardIn" }
+      responses:
+        "201":
+          description: The signed card (issued by reporting if it did not exist yet)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SignedReportCard" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        "429": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/records/learners/{studentRef}/transcripts:
+    post:
+      tags: [records]
+      operationId: learnerIssueTranscript
+      summary: Issue a signed cumulative transcript (supersedes the current one)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/StudentRef"
+      responses:
+        "201":
+          description: The issued transcript
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Document" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "429": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/records/children/{studentRef}:
+    get:
+      tags: [records]
+      operationId: childRecordsOverview
+      summary: The guardian's own child's live journey, calendar periods and issued documents
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/StudentRef"
+      responses:
+        "200":
+          description: The live overview
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Overview" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/records/children/{studentRef}/documents:
+    get:
+      tags: [records]
+      operationId: childRecordDocuments
+      summary: The child's signed report cards and transcripts, newest first
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/StudentRef"
+      responses:
+        "200":
+          description: The documents
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DocumentList" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/records/children/{studentRef}/documents/{documentId}:
+    get:
+      tags: [records]
+      operationId: childRecordDocument
+      summary: One of the child's documents
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/StudentRef"
+        - $ref: "#/components/parameters/DocumentId"
+      responses:
+        "200":
+          description: The document, re-verified on read
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Document" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/records/children/{studentRef}/report-cards:
+    post:
+      tags: [records]
+      operationId: childSignReportCard
+      summary: Ask Taleem for the child's signed report card of a closed calendar period
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/StudentRef"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ReportCardIn" }
+      responses:
+        "201":
+          description: The signed card
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SignedReportCard" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        "429": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/records/children/{studentRef}/transcripts:
+    post:
+      tags: [records]
+      operationId: childIssueTranscript
+      summary: Issue the child's signed cumulative transcript
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/StudentRef"
+      responses:
+        "201":
+          description: The issued transcript
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Document" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "429": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/records/verify:
+    post:
+      tags: [records]
+      operationId: verifyRecord
+      summary: Public — is this the document Taleem issued under this id and hash?
+      description: >-
+        No token. Answers `valid` only (plus kind, issue time, superseded and key id when valid);
+        never the learner, a name or a figure. Rate limited per client.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/VerifyIn" }
+      responses:
+        "200":
+          description: The answer
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/VerifyResult" }
+        "422": { $ref: "#/components/responses/Problem" }
+        "429": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/records/signing-keys:
+    get:
+      tags: [records]
+      operationId: recordSigningKeys
+      summary: Public — the Ed25519 public keys (JWKS) records are signed with
+      security: []
+      responses:
+        "200":
+          description: The public key set
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Jwks" }
+        "429": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    StudentRef:
+      name: studentRef
+      in: path
+      required: true
+      schema: { type: string, maxLength: 64 }
+    DocumentId:
+      name: documentId
+      in: path
+      required: true
+      description: "`acr_…` (transcript) or `rpc_…` (signed report card)"
+      schema: { type: string, maxLength: 64 }
+  responses:
+    Problem:
+      description: RFC 9457 problem details
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+  schemas:
+    Problem:
+      type: object
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        code: { type: string }
+        detail: { type: string }
+        traceId: { type: string }
+    LocalizedText:
+      type: object
+      description: Locale map (ur / en).
+      additionalProperties: { type: string }
+    ReportCardIn:
+      type: object
+      additionalProperties: false
+      required: [period_key]
+      properties:
+        period_key:
+          type: string
+          maxLength: 32
+          description: A pack term key (`term-1`, …) or `year`.
+        academic_year:
+          type: string
+          maxLength: 16
+          description: "`2026-27` (or `2026` for a January-start calendar); default: current."
+    VerifyIn:
+      type: object
+      additionalProperties: false
+      required: [document_id, content_hash]
+      properties:
+        document_id: { type: string, maxLength: 64 }
+        content_hash: { type: string, maxLength: 128, description: SHA-256 hex }
+    VerifyResult:
+      type: object
+      required: [valid, checked_at, notice, accredited]
+      properties:
+        valid: { type: boolean }
+        checked_at: { type: number }
+        notice: { $ref: "#/components/schemas/LocalizedText" }
+        accredited: { type: boolean, const: false }
+        kind: { type: string, enum: [report_card, transcript] }
+        issued_at: { type: number }
+        superseded: { type: boolean }
+        signing_kid: { type: string }
+        development_key: { type: boolean }
+    Signature:
+      type: object
+      required: [alg, kid, value, development_key]
+      properties:
+        alg: { type: string, const: EdDSA }
+        kid: { type: string }
+        value: { type: string, description: 128 hex characters }
+        development_key: { type: boolean }
+    Document:
+      type: object
+      required:
+        - document_id
+        - kind
+        - issued_at
+        - status
+        - content_hash
+        - signature
+        - verified
+        - notice
+        - accredited
+      properties:
+        document_id: { type: string }
+        kind: { type: string, enum: [report_card, transcript] }
+        grade_key: { type: [string, "null"] }
+        academic_year: { type: [string, "null"] }
+        period_key: { type: [string, "null"] }
+        period_start: { type: [integer, "null"] }
+        period_end: { type: [integer, "null"] }
+        issued_at: { type: number }
+        supersedes: { type: [string, "null"] }
+        superseded_by: { type: [string, "null"] }
+        status: { type: string, enum: [current, superseded] }
+        content_hash: { type: string }
+        signature: { $ref: "#/components/schemas/Signature" }
+        verified: { type: boolean }
+        verify_href: { type: string }
+        card_href: { type: string, description: Report cards only — the reporting card. }
+        notice: { $ref: "#/components/schemas/LocalizedText" }
+        accredited: { type: boolean, const: false }
+        body:
+          type: object
+          description: Transcripts only — the hashed body (see Transcript).
+          additionalProperties: true
+        body_canonical: { type: string, description: The exact hashed bytes. }
+    SignedReportCard:
+      allOf:
+        - $ref: "#/components/schemas/Document"
+        - type: object
+          properties:
+            card:
+              type: object
+              description: The reporting card as reporting returns it (reporting.openapi.yaml).
+              additionalProperties: true
+    DocumentList:
+      type: object
+      required: [documents]
+      properties:
+        documents:
+          type: array
+          items: { $ref: "#/components/schemas/Document" }
+    GradeEntry:
+      type: object
+      properties:
+        grade_key: { type: string }
+        grade_label: { $ref: "#/components/schemas/LocalizedText" }
+        current: { type: boolean }
+        academic_years: { type: array, items: { type: string } }
+        first_activity_at: { type: [number, "null"] }
+        last_activity_at: { type: [number, "null"] }
+        completion:
+          type: object
+          properties:
+            status: { type: string, enum: [not_started, in_progress, completed] }
+            requirements_source: { type: string, enum: [pack_roster, published_path] }
+            subjects_required: { type: integer }
+            subjects_completed: { type: integer }
+            content_unavailable: { type: array, items: { type: string } }
+            completed_at: { type: [number, "null"] }
+            accredited: { type: boolean, const: false }
+            label:
+              oneOf:
+                - $ref: "#/components/schemas/LocalizedText"
+                - type: "null"
+        subjects:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        promotion:
+          oneOf:
+            - type: object
+              additionalProperties: true
+            - type: "null"
+        report_cards:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+    Overview:
+      type: object
+      required: [student_ref, current_grade_key, academic_year, periods, grades, documents]
+      properties:
+        student_ref: { type: string }
+        current_grade_key: { type: string }
+        curriculum_pack: { type: string }
+        academic_year: { type: string }
+        periods:
+          type: array
+          items:
+            type: object
+            properties:
+              key: { type: string }
+              name: { type: string }
+              start: { type: integer }
+              end: { type: integer }
+              current: { type: boolean }
+              closed: { type: boolean }
+        grades:
+          type: array
+          items: { $ref: "#/components/schemas/GradeEntry" }
+        totals: { type: object, additionalProperties: true }
+        documents:
+          type: array
+          items: { $ref: "#/components/schemas/Document" }
+        issued: { type: boolean, const: false }
+        signing_available: { type: boolean }
+        notice: { $ref: "#/components/schemas/LocalizedText" }
+        accredited: { type: boolean, const: false }
+        derived_at: { type: number }
+    Jwks:
+      type: object
+      required: [keys]
+      properties:
+        keys:
+          type: array
+          items:
+            type: object
+            properties:
+              kty: { type: string, const: OKP }
+              crv: { type: string, const: Ed25519 }
+              kid: { type: string }
+              use: { type: string }
+              alg: { type: string, const: EdDSA }
+              x: { type: string }

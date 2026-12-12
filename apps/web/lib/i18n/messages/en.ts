@@ -14,6 +14,7 @@
 import { examinationEn } from "./examination";
 import { learnerStageEn } from "./learnerStage";
 import { gradePlacementEn } from "./gradePlacement";
+import { recordsEn } from "./records";
 import { progressionEn } from "./progression";
 import { offlinePackagesEn } from "./offlinePackages";
 
@@ -1902,4 +1903,5 @@ export const en = {
   examination: examinationEn,
   offlinePackages: offlinePackagesEn,
   gradePlacement: gradePlacementEn,
+  records: recordsEn,
 };

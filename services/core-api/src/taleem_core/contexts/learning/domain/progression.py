@@ -244,6 +244,45 @@ def lesson_progress(
     return LessonProgress(state=state, completed=completed, demonstrated=demonstrated)
 
 
+@dataclass(frozen=True)
+class LessonMoments:
+    """When a lesson was first started, its practice completed, and its objectives mastered
+    (None = not yet). Read by the records context (ACADEMIC_RECORDS_CONTRACT) to derive a
+    standing as of any moment; the same evidence rules as ``lesson_progress``."""
+
+    started_at: float | None
+    completed_at: float | None
+    mastered_at: float | None
+
+
+def lesson_moments(
+    lesson: PathLesson, evidence: Iterable[EvidenceLike], first_mastered: Mapping[str, float]
+) -> LessonMoments:
+    """``completed_at``: the moment the last practice item was first answered (or the first
+    practice answer, for a lesson without practice items). ``mastered_at``: the latest first
+    ``ObjectiveMastered`` event over the lesson's objectives (None unless every one has one)."""
+    own = _lesson_evidence(lesson, evidence)
+    started = min((e.occurred_at for e in own), default=None)
+    practice = [e for e in own if e.context not in _NOT_PRACTICE]
+    refs = set(lesson.practice_refs)
+    completed: float | None
+    if refs:
+        first: dict[str, float] = {}
+        for e in practice:
+            if e.item_ref in refs:
+                first[e.item_ref] = min(first.get(e.item_ref, e.occurred_at), e.occurred_at)
+        completed = max(first.values()) if refs <= set(first) else None
+    else:
+        completed = min((e.occurred_at for e in practice), default=None)
+    codes = lesson.objective_codes
+    mastered = (
+        max(first_mastered[c] for c in codes)
+        if codes and all(c in first_mastered for c in codes)
+        else None
+    )
+    return LessonMoments(started, completed, mastered)
+
+
 def unit_state(progress: Sequence[LessonProgress], sittings: Sequence[Sitting]) -> UnitState:
     """``completed`` once a unit check is passed; ``ready_for_check`` when every lesson is
     practised; ``in_progress`` on any evidence or sitting."""

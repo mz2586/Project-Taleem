@@ -155,6 +155,20 @@ class Settings:
     offline_signing_key_id: str = field(
         default_factory=lambda: _get("TALEEM_OFFLINE_SIGNING_KEY_ID", "dev-ed25519-1")
     )
+    # Academic-record signing (ACADEMIC_RECORDS_CONTRACT): a 32-byte Ed25519 seed as hex, signed
+    # through the platform Signer port. Empty => a fixed DEVELOPMENT seed outside production (its
+    # documents say ``development_key: true``) and NO signer in production (issuing is refused,
+    # 503). A KMS-held key (FD-14) is a release condition. ``TALEEM_RECORDS_VERIFICATION_KEYS`` =
+    # retired "kid:hexpub,.." public keys, so documents signed before a rotation still verify.
+    records_signing_seed_hex: str = field(
+        default_factory=lambda: _get("TALEEM_RECORDS_SIGNING_SEED", "")
+    )
+    records_signing_kid: str = field(
+        default_factory=lambda: _get("TALEEM_RECORDS_SIGNING_KID", "taleem-records-ed25519-1")
+    )
+    records_verification_keys_csv: str = field(
+        default_factory=lambda: _get("TALEEM_RECORDS_VERIFICATION_KEYS", "")
+    )
     # Browser SPAs are served from a different origin than the API (e.g. app.taleem.dev vs
     # api.taleem.dev), so cross-origin requests need an explicit CORS allowlist. CSV of exact
     # origins; empty => same-origin only (no CORS headers). Never "*" — the API is credentialed.

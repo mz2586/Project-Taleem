@@ -37,6 +37,7 @@ from taleem_core.contexts.privacy.domain.policy import (
     RetainedSet,
     RetentionPolicy,
 )
+from taleem_core.contexts.records.adapters.persistence.base import RecordsBase
 from taleem_core.contexts.reporting.adapters.persistence.base import ReportingBase
 from taleem_core.contexts.reporting.adapters.persistence.models import (
     ReportCardAuditRow,
@@ -84,6 +85,7 @@ _SCHEMAS: tuple[tuple[MetaData, str], ...] = (
     (SchoolBase.metadata, "school_session_factory"),
     (SafeguardingBase.metadata, "safeguarding_session_factory"),
     (ReportingBase.metadata, "reporting_session_factory"),
+    (RecordsBase.metadata, "records_session_factory"),
 )
 _CHILD_WORDS = "someone at home frightens me"
 

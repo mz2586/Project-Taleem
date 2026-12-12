@@ -8,6 +8,7 @@
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 
+import { AcademicRecords } from "@/components/reporting/AcademicRecords";
 import { GenerateReport, type GenerateMessage } from "@/components/reporting/GenerateReport";
 import { ReportCardList } from "@/components/reporting/ReportCardList";
 import { RequireSession } from "@/components/RequireSession";
@@ -168,6 +169,11 @@ function GuardianReportCardsPage() {
           seenLabels={[t("guardian.reportCards.seen"), t("guardian.reportCards.notSeen")]}
           unverifiedLabel={t("common.reportCard.listUnverified")}
         />
+      ) : null}
+      {failure !== "not-available" && failure !== "consent" ? (
+        <div data-print="hide">
+          <AcademicRecords studentRef={ref} />
+        </div>
       ) : null}
     </GuardianShell>
   );

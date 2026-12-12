@@ -163,6 +163,25 @@ def _reporting_rules() -> set[tuple[str, str, str]]:
     }
 
 
+def _records_rules() -> set[tuple[str, str, str]]:
+    """Academic records: report cards, transcripts (contexts/records, ACADEMIC_RECORDS_CONTRACT).
+
+    Relationship-scoped: the PDP answers only "may this role reach academic records at all".
+    *Which* learner is settled per request in the records service: a learner only themself; a
+    guardian only their own child, and only while the child's learning consent is live; a teacher
+    reads (never issues) only a visible learner in one of their own classes. Another family's
+    child is never reachable. Operators, mentors and staff roles are denied by default. The
+    public verify route takes no token and reveals only valid / invalid (no PDP decision).
+    """
+    return {
+        ("student", "read", "records.academic_record"),
+        ("student", "issue", "records.academic_record"),
+        ("guardian", "read", "records.academic_record"),
+        ("guardian", "issue", "records.academic_record"),
+        ("teacher", "read", "records.academic_record"),
+    }
+
+
 # Policy table: (role, action, resource) -> allow. Everything not listed is DENIED (fail closed).
 # Note: the Curriculum Studio *workflow* rules (correct stage role, no self-approval) are also
 # enforced in the domain service — the PDP is the coarse authZ gate, the domain is defence in depth.
@@ -181,6 +200,7 @@ _ALLOW: frozenset[tuple[str, str, str]] = frozenset(
         *_staff_rules(),
         *_safeguarding_rules(),
         *_reporting_rules(),
+        *_records_rules(),
     }
 )
 

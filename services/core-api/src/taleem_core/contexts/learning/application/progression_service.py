@@ -44,6 +44,7 @@ from ..domain.progression import (
     grade_label,
     grade_level_of,
     grade_state,
+    lesson_moments,
     lesson_progress,
     retake_decision,
     unit_key_of,
@@ -665,6 +666,96 @@ class ProgressionService:
             "notice": CHECK_NOTICE,
             "derived_at": now,
         }
+
+    # ------------------------------------------------------------- records (read-only facts)
+
+    def current_grade_key(self, student_ref: str) -> str:
+        """The pack grade key of the learner's enrolment (``KG``, ``G1`` …)."""
+        return self._grade_key(student_ref)
+
+    def grade_facts(self, student_ref: str, grade_keys: Sequence[str]) -> list[dict[str, Any]]:
+        """Read-only facts of each grade for the records context (ACADEMIC_RECORDS_CONTRACT):
+        the published path (cohort-filtered, as this reader sees it) with, per lesson, when it
+        was started, its practice completed and its objectives mastered; every closed unit-check
+        sitting; and the times items were answered on the grade's lessons (placement excluded).
+        JSON-shaped so the records context depends on behaviour, not on these models."""
+        with self._uow() as uow:
+            reads = SqlAlchemyStudentReadModel(uow.session)
+            evidence = reads.evidence(student_ref)
+            events = reads.knowledge_events(student_ref)
+            sittings = uow.sittings.for_student(student_ref)
+        now = self._now()
+        first_mastered: dict[str, float] = {}
+        for ev in events:
+            code = str(ev.payload.get("objective_code") or "")
+            if ev.event_type == "ObjectiveMastered" and code:
+                first_mastered[code] = min(first_mastered.get(code, ev.occurred_at), ev.occurred_at)
+        out: list[dict[str, Any]] = []
+        for grade_key in dict.fromkeys(grade_keys):
+            path = self._curriculum.grade_path(grade_key)
+            lesson_ids = {lesson.lesson_id for u in path.units for lesson in u.lessons}
+            codes = {c for u in path.units for c in u.objective_codes}
+            subjects: list[dict[str, Any]] = []
+            for subject in path.subjects:
+                units: list[dict[str, Any]] = []
+                for unit in subject.units:
+                    lessons = []
+                    for lesson in unit.lessons:
+                        m = lesson_moments(lesson, evidence, first_mastered)
+                        lessons.append(
+                            {
+                                "lesson_id": lesson.lesson_id,
+                                "title": dict(lesson.title),
+                                "objective_codes": list(lesson.objective_codes),
+                                "started_at": m.started_at,
+                                "completed_at": m.completed_at,
+                                "mastered_at": m.mastered_at,
+                            }
+                        )
+                    closed = []
+                    for s in sittings:
+                        status = s.effective_status(now)
+                        if s.unit_id != unit.unit_id or status is SittingStatus.IN_PROGRESS:
+                            continue
+                        closed.append(
+                            {
+                                "sitting_id": s.sitting_id,
+                                "status": status.value,
+                                "score_percent": s.result.score_percent if s.result else None,
+                                "pass_mark": s.pass_percent,
+                                "started_at": s.started_at,
+                                "finished_at": s.finished_at,
+                            }
+                        )
+                    units.append(
+                        {
+                            "unit_key": unit.unit_key,
+                            "title": dict(unit.title),
+                            "lessons": lessons,
+                            "sittings": closed,
+                        }
+                    )
+                subjects.append(
+                    {"subject_key": subject.key, "title": dict(subject.title), "units": units}
+                )
+            out.append(
+                {
+                    "pack_id": path.pack_id,
+                    "grade_key": path.grade_key,
+                    "pass_mark": path.settings.pass_percent,
+                    "subjects": subjects,
+                    "attempt_times": [
+                        e.occurred_at
+                        for e in evidence
+                        if e.context != InteractionContext.DIAGNOSTIC.value
+                        and (
+                            e.lesson_id in lesson_ids
+                            or (not e.lesson_id and e.objective_code in codes)
+                        )
+                    ],
+                }
+            )
+        return out
 
     # -------------------------------------------------------------------------- helpers
 

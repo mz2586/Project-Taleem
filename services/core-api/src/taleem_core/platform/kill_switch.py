@@ -86,6 +86,7 @@ _CHILD_FACING_PREFIXES: tuple[str, ...] = (
     "/v1/sync",
     "/v1/school/learners",  # the learner's homework list + submissions (HOMEWORK_AND_MARKING)
     "/v1/reporting/learners",  # the learner's own report cards (REPORT_CARD_CONTRACT §3)
+    "/v1/records/learners",  # the learner's own academic records (ACADEMIC_RECORDS_CONTRACT)
     # Learner sign-in and the family roster it reads. A halt must stop children *entering* the
     # platform, not only using it. The guardian routes are deliberately NOT listed: during an
     # incident a guardian must still be able to sign in and withdraw consent, and the kill switch

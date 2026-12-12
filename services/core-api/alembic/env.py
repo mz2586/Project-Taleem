@@ -18,6 +18,7 @@ import taleem_core.contexts.offline_packages.adapters.persistence  # noqa: F401
 from taleem_core.contexts.curriculum_studio.adapters.persistence.base import SCHEMA, Base
 from taleem_core.contexts.identity.adapters.persistence.base import IdentityBase
 from taleem_core.contexts.learning.adapters.persistence.base import LearningBase
+from taleem_core.contexts.records.adapters.persistence.base import RecordsBase
 from taleem_core.contexts.reporting.adapters.persistence.base import ReportingBase
 from taleem_core.contexts.safeguarding.adapters.persistence.base import SafeguardingBase
 from taleem_core.contexts.school.adapters.persistence.base import SchoolBase
@@ -37,6 +38,7 @@ target_metadata = [
     SchoolBase.metadata,
     SafeguardingBase.metadata,
     ReportingBase.metadata,
+    RecordsBase.metadata,
 ]
 
 

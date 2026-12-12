@@ -35,7 +35,7 @@ from typing import Any
 
 from ....platform import observability
 from ....platform.concurrency import ConcurrencyConflictError
-from ....platform.errors import Problem, not_found, validation_error
+from ....platform.errors import Problem, conflict, not_found, validation_error
 from ..domain.report_card import (
     ACKNOWLEDGED,
     ALREADY_ISSUED,
@@ -253,6 +253,48 @@ class ReportingService:
             ) from exc
         observability.record_event("taleem_report_cards_issued_total", issuer="system")
         return _card_view(card, None)
+
+    def system_card_for_period(
+        self, student_ref: str, period_start: int, period_end: int
+    ) -> dict[str, Any]:
+        """The current system card of exactly this period, issued now if there is none yet.
+        Used by the records context (ACADEMIC_RECORDS_CONTRACT) to sign term / year report cards:
+        records names the period from the pack calendar; the card itself is this context's
+        (same derivation, same rules, same 403 / 422 Problems)."""
+        with self._uow() as uow:
+            existing = current_card(uow.cards.for_slot(student_ref, "", period_start, period_end))
+            if existing is not None:
+                return _card_view(existing, None)
+        try:
+            return self.issue_for_learner(student_ref, period_start, period_end)
+        except Problem as exc:
+            if exc.code != "REPORT_CARD_EXISTS":
+                raise
+        with self._uow() as uow:  # a concurrent issue won: return that card
+            raced = current_card(uow.cards.for_slot(student_ref, "", period_start, period_end))
+        if raced is None:
+            raise conflict("report card write conflict; please retry")
+        return _card_view(raced, None)
+
+    def card_integrity(self, card_id: str) -> dict[str, Any] | None:
+        """A stored card's id, learner, hash, whether it still verifies, and whether it was
+        superseded — for the records context's signature checks. No access decision is made
+        here: the records context checks the relationship or reveals only valid / invalid."""
+        with self._uow() as uow:
+            card = uow.cards.get(card_id)
+            if card is None:
+                return None
+            successor = uow.cards.successors([card_id]).get(card_id)
+        return {
+            "card_id": card.card_id,
+            "student_ref": card.student_ref,
+            "content_hash": card.content_hash,
+            "hash_verified": card.verify(),
+            "status": "superseded" if successor else "issued",
+            "period_start": card.period_start,
+            "period_end": card.period_end,
+            "issued_by": card.issued_by,
+        }
 
     def generate_for_child(
         self, *, guardian_ref: str, student_ref: str, period_start: int, period_end: int

@@ -55,7 +55,7 @@ from .contexts.curriculum_studio.adapters.persistence import (
     unit_of_work,
 )
 from .contexts.curriculum_studio.application.service import CurriculumStudioService
-from .contexts.curriculum_studio.domain.packs import default_pack
+from .contexts.curriculum_studio.domain.packs import DEFAULT_PACK_ID, default_pack, default_registry
 from .contexts.guardian.adapters.guardian_api import build_guardian_router
 from .contexts.guardian.adapters.identity_links import build_guardian_links
 from .contexts.guardian.application.guardian_service import GuardianService
@@ -144,6 +144,28 @@ from .contexts.ops.adapters.persistence.base import (
 from .contexts.ops.adapters.persistence.kill_switch_store import SqlKillSwitchState
 from .contexts.privacy.adapters.privacy_api import build_privacy_router
 from .contexts.privacy.adapters.wiring import build_privacy_service
+from .contexts.records.adapters.context_ports import (
+    CallableExaminationResults,
+    CallableLearningFacts,
+    CallablePackCatalog,
+    CallableReportCards,
+)
+from .contexts.records.adapters.context_ports import (
+    CallableLearnerDirectory as RecordsLearnerDirectory,
+)
+from .contexts.records.adapters.persistence.base import (
+    RecordsBase,
+    create_records_session_factory,
+    records_engine_sharing,
+)
+from .contexts.records.adapters.persistence.uow import SqlRecordsUnitOfWork
+from .contexts.records.adapters.records_api import (
+    build_records_guardian_router,
+    build_records_learner_router,
+    build_records_public_router,
+)
+from .contexts.records.adapters.signing import StaticKeyRing, build_records_signer
+from .contexts.records.application.service import RecordsService
 from .contexts.reporting.adapters.context_ports import (
     CallableLearnerDirectory,
     CallableLearningRecords,
@@ -294,6 +316,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             {
                 "name": "reporting",
                 "description": "Report cards: issued, immutable, derived snapshots",
+            },
+            {
+                "name": "records",
+                "description": (
+                    "Academic records: signed report cards and transcripts (not accredited)"
+                ),
             },
             {
                 "name": "identity",
@@ -1105,6 +1133,83 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         dependencies=learner_permitted,
     )
 
+    # ---- Academic records (ACADEMIC_RECORDS_CONTRACT): per-grade/year records, report cards and
+    # transcripts as immutable signed snapshots, derived from the progression engine's facts, the
+    # examinations module's results (read-only) and the curriculum pack's requirements. Report
+    # cards stay the reporting context's: records names the term / year period and signs them.
+    records_engine = records_engine_sharing(identity_engine)
+    if records_engine.dialect.name == "sqlite":
+        RecordsBase.metadata.create_all(records_engine)
+    records_sf = create_records_session_factory(records_engine)
+    app.state.records_session_factory = records_sf
+
+    def _pack_profile(pack_id: str) -> dict[str, Any] | None:
+        pack = default_registry().get(pack_id)
+        if pack is None:
+            return None
+        return {
+            "grade_keys": list(pack.grade_keys),
+            "roster": {g: list(x) for g, x in pack.subject_roster.items()},
+            "year_start_month": pack.academic_calendar.year_start_month,
+            "terms": [{"key": t.key, "name": t.name} for t in pack.academic_calendar.terms],
+            "pass_mark": pack.unit_check_pass_percent,
+            # The pack is the grade scheme (GradeScheme): its order and labels name the grades.
+            "grade_labels": {g: pack.grade_label(g) for g in pack.grade_keys},
+        }
+
+    records_signer = build_records_signer(
+        seed_hex=settings.records_signing_seed_hex,
+        kid=settings.records_signing_kid,
+        production=settings.is_production,
+    )
+    records_service = RecordsService(
+        lambda: SqlRecordsUnitOfWork(records_sf),
+        learning=CallableLearningFacts(
+            progression_service.current_grade_key, progression_service.grade_facts
+        ),
+        examinations=CallableExaminationResults(examination_service.results),
+        report_cards=CallableReportCards(
+            reporting_service.system_card_for_period, reporting_service.card_integrity
+        ),
+        packs=CallablePackCatalog(_pack_profile, DEFAULT_PACK_ID),
+        learners=RecordsLearnerDirectory(_guardian_of, _learner_status, _teacher_sees),
+        signer=records_signer,
+        keyring=StaticKeyRing.from_config(records_signer, settings.records_verification_keys_csv),
+        clock=time.time,
+    )
+    app.state.records_service = records_service
+    records_limiter: Limiter = (
+        SharedRateLimiter("records.issue", 20, 60.0, time.time, rate_limit_store)
+        if rate_limit_store is not None
+        else RateLimiter(20, 60.0, time.time)
+    )
+    verify_limiter: Limiter = (
+        SharedRateLimiter("records.verify", 60, 60.0, time.time, rate_limit_store)
+        if rate_limit_store is not None
+        else RateLimiter(60, 60.0, time.time)
+    )
+
+    def _verify_guard(request: Request) -> None:
+        key = ""
+        if school_ip_header:
+            key = request.headers.get(school_ip_header, "").split(",")[0].strip()
+        if not key:
+            key = request.client.host if request.client else "unknown"
+        verify_limiter.check(key[:64])
+
+    app.include_router(
+        build_records_learner_router(
+            records_service, claims_dependency, issue_guard=records_limiter.check
+        ),
+        dependencies=learner_permitted,
+    )
+    app.include_router(
+        build_records_guardian_router(
+            records_service, claims_dependency, issue_guard=records_limiter.check
+        )
+    )
+    app.include_router(build_records_public_router(records_service, verify_guard=_verify_guard))
+
     # ---- Privacy: per-learner export, two-step erasure, retention dry-run (R1) ----
     privacy_service = build_privacy_service(
         identity_sf=identity_sf,
@@ -1112,6 +1217,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         school_sf=school_sf,
         safeguarding_sf=safeguarding_sf,
         reporting_sf=reporting_sf,
+        records_sf=records_sf,
         session_store=session_repo,
         sync_store=sync_store,
         ai_ledger=ai_cost_ledger,
@@ -1169,6 +1275,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         Module("school", "/v1/school", lambda: True),
         Module("safeguarding", "/v1/safeguarding", lambda: True),
         Module("reporting", "/v1/reporting", lambda: True, events_published=("ReportCardIssued",)),
+        Module("records", "/v1/records", lambda: True),
     ):
         # Idempotent across reloads/tests: re-registering the same module is a no-op.
         with contextlib.suppress(ValueError):
