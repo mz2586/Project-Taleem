@@ -190,9 +190,10 @@ paths:
     patch:
       tags: [curriculum-studio]
       operationId: updateDraftLesson
-      summary: Edit a draft lesson (author role; draft state only; If-Match required)
+      summary: Edit a draft lesson (the draft's author; draft state only; If-Match required)
       description: >-
-        Partial update; omitted fields are unchanged. Localized fields are `{locale: text}` maps
+        Partial update; omitted fields are unchanged. Only the draft's author may edit it (403
+        otherwise; a draft with no recorded author is open to any subject author). Localized fields are `{locale: text}` maps
         merged per locale (an empty string removes that locale); every locale must belong to the
         lesson's curriculum pack. Optimistic locking: `If-Match` must carry the current ETag.
       security: [{ bearerAuth: [] }]
@@ -206,6 +207,7 @@ paths:
           headers:
             ETag: { description: The new ETag, schema: { type: string } }
           content: { application/json: { schema: { $ref: "#/components/schemas/LessonView" } } }
+        "403": { description: "Not the draft's author, or not an author role", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
         "404": { description: Not found, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
         "409": { description: Concurrent modification (optimistic-lock conflict; retry), content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
         "412": { description: If-Match does not match the current ETag (reload and retry), content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
@@ -319,7 +321,113 @@ paths:
                       answer_keys_included: { type: boolean }
         "404": { description: Not found, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
         default: { description: Error, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+  /v1/studio/lessons/{lessonId}/sections/{section}:
+    post:
+      tags: [curriculum-studio]
+      operationId: addDraftSectionEntry
+      summary: Add one entry to a draft's list section (author of the draft; If-Match required)
+      description: >-
+        Appends a diagram, assessment item, hint, misconception, remediation route or worked
+        example to a DRAFT lesson. Only the draft's author (a `subject_author` whose token subject
+        is the recorded author) may edit it; a draft with no recorded author is open to any
+        subject author. Reviewers and the architect are refused (403). The entry is checked on
+        save with the same rules the gates apply at submit: an item's `answer_key` must have the
+        canonical shape for its kind (ITEM_INTERACTION_CONTRACT; choose items need
+        `correct_option`), item ids are unique in the lesson (generated when omitted), and a
+        diagram must name a registered, scan-clean visual asset (POST /v1/studio/media) by id or
+        storage key; its kind comes from the registry and empty alt text is taken from the
+        asset. Editing never submits, approves or publishes; the lesson stays a draft.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: lessonId, in: path, required: true, schema: { type: string } }
+        - { $ref: "#/components/parameters/Section" }
+        - { name: If-Match, in: header, required: true, schema: { type: string } }
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/SectionEntryIn" } } } }
+      responses:
+        "200":
+          description: Added (answer keys never included)
+          headers:
+            ETag: { description: The new ETag, schema: { type: string } }
+          content: { application/json: { schema: { $ref: "#/components/schemas/LessonView" } } }
+        "403": { description: "Not the draft's author, or not an author role", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "404": { description: Unknown lesson or section, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "409": { description: Concurrent modification (optimistic-lock conflict; retry), content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "412": { description: If-Match does not match the current ETag (reload and retry), content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "422": { description: "Not a draft; malformed entry (BAD_SECTION_ENTRY, BAD_LOCALE) or a rule violation (STUDIO_RULE_VIOLATION)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "428": { description: If-Match header missing, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        default: { description: Error, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+  /v1/studio/lessons/{lessonId}/sections/{section}/{index}:
+    put:
+      tags: [curriculum-studio]
+      operationId: replaceDraftSectionEntry
+      summary: Replace one entry of a draft's list section (author of the draft; If-Match required)
+      description: >-
+        Same rules as addDraftSectionEntry. Authors do not read answer keys back, so an item sent
+        without `answer_key` keeps its stored key, accepted variants and marking guidance; the
+        kept key is checked against the new options.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: lessonId, in: path, required: true, schema: { type: string } }
+        - { $ref: "#/components/parameters/Section" }
+        - { $ref: "#/components/parameters/EntryIndex" }
+        - { name: If-Match, in: header, required: true, schema: { type: string } }
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/SectionEntryIn" } } } }
+      responses:
+        "200":
+          description: Replaced (answer keys never included)
+          headers:
+            ETag: { description: The new ETag, schema: { type: string } }
+          content: { application/json: { schema: { $ref: "#/components/schemas/LessonView" } } }
+        "403": { description: "Not the draft's author, or not an author role", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "404": { description: Unknown lesson or section, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "409": { description: Concurrent modification (optimistic-lock conflict; retry), content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "412": { description: If-Match does not match the current ETag (reload and retry), content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "422": { description: "Not a draft; no such entry; malformed entry or a rule violation", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "428": { description: If-Match header missing, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        default: { description: Error, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+    delete:
+      tags: [curriculum-studio]
+      operationId: removeDraftSectionEntry
+      summary: Remove one entry of a draft's list section (author of the draft; If-Match required)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: lessonId, in: path, required: true, schema: { type: string } }
+        - { $ref: "#/components/parameters/Section" }
+        - { $ref: "#/components/parameters/EntryIndex" }
+        - { name: If-Match, in: header, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Removed
+          headers:
+            ETag: { description: The new ETag, schema: { type: string } }
+          content: { application/json: { schema: { $ref: "#/components/schemas/LessonView" } } }
+        "403": { description: "Not the draft's author, or not an author role", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "404": { description: Unknown lesson or section, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "409": { description: Concurrent modification (optimistic-lock conflict; retry), content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "412": { description: If-Match does not match the current ETag (reload and retry), content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "422": { description: "Not a draft, or no such entry", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "428": { description: If-Match header missing, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        default: { description: Error, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
 components:
+  parameters:
+    Section:
+      name: section
+      in: path
+      required: true
+      description: >-
+        The list section. Entry body per section: `visual_concepts` VisualIn;
+        `interactive_activities`, `practice_questions`, `homework`, `challenge_problems` ItemIn;
+        `hints` HintIn; `common_misconceptions` MisconceptionIn; `adaptive_remediation`
+        RemediationIn; `worked_examples` WorkedExampleIn.
+      schema:
+        type: string
+        enum: [visual_concepts, interactive_activities, practice_questions, homework, challenge_problems, hints, common_misconceptions, adaptive_remediation, worked_examples]
+    EntryIndex:
+      name: index
+      in: path
+      required: true
+      description: 0-based position of the entry in its section.
+      schema: { type: integer, minimum: 0 }
   securitySchemes:
     bearerAuth:
       type: http
@@ -434,6 +542,97 @@ components:
         estimated_duration_min: { type: integer, minimum: 1, maximum: 600 }
         difficulty: { type: string, enum: [intro, developing, secure, challenge] }
         offline_package: { type: string }
+        audio:
+          type: object
+          description: >-
+            Recorded-audio refs of localized fields, `{field: {locale: storage_key}}`; "" removes
+            one. A ref passes the accessibility gate only if it names a registered, clean audio
+            asset (POST /v1/studio/media).
+          additionalProperties: { type: object, additionalProperties: { type: string, maxLength: 300 } }
+        ai_teaching: { $ref: "#/components/schemas/AITeachingPatchIn" }
+    SectionEntryIn:
+      description: One entry of a draft's list section; the shape depends on the section.
+      oneOf:
+        - { $ref: "#/components/schemas/VisualIn" }
+        - { $ref: "#/components/schemas/ItemIn" }
+        - { $ref: "#/components/schemas/HintIn" }
+        - { $ref: "#/components/schemas/MisconceptionIn" }
+        - { $ref: "#/components/schemas/RemediationIn" }
+        - { $ref: "#/components/schemas/WorkedExampleIn" }
+    VisualIn:
+      type: object
+      additionalProperties: false
+      required: [media_id]
+      properties:
+        media_id: { type: string, minLength: 1, maxLength: 200, description: "Id or storage key of a registered, clean visual asset" }
+        alt_text: { $ref: "#/components/schemas/LocalizedTitle" }
+    HintIn:
+      type: object
+      additionalProperties: false
+      required: [hint]
+      properties:
+        trigger: { type: string, maxLength: 64, description: "What prompts the hint (default on_request)" }
+        hint: { $ref: "#/components/schemas/LocalizedTitle" }
+    ItemIn:
+      type: object
+      additionalProperties: false
+      required: [type, objective_ref, stem]
+      description: >-
+        An assessment item. Kinds the learner scorer supports and their keys
+        (ITEM_INTERACTION_CONTRACT §1): `mcq` / `true_false` `{correct_option}`; `fill_blank`
+        `{answer}` (+ `accepted_variants`); `ordering` `{order}`; `matching` `{left_count, pairs}`;
+        `interactive` with `{mode: sort, left_count, pairs}`. Human-graded `short`, `long` and
+        `word_problem` items take no key.
+      properties:
+        item_id: { type: string, pattern: "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$", description: Generated when omitted; unique in the lesson }
+        type: { type: string, enum: [mcq, true_false, fill_blank, matching, ordering, short, long, word_problem, interactive] }
+        objective_ref: { type: string, minLength: 1, maxLength: 64, description: The SLO code the item assesses }
+        competency: { type: string, enum: [knowledge, comprehension, application, analysis], default: knowledge }
+        stem: { $ref: "#/components/schemas/LocalizedTitle" }
+        options: { type: array, maxItems: 12, items: { $ref: "#/components/schemas/LocalizedTitle" } }
+        answer_key: { type: object, additionalProperties: true, description: Omitted on replace = keep the stored key }
+        accepted_variants: { type: array, maxItems: 20, items: { type: string } }
+        auto_marking_guidance: { type: string, maxLength: 2000 }
+        mentor_review_guidance: { type: string, maxLength: 2000 }
+        hints: { type: array, maxItems: 10, items: { $ref: "#/components/schemas/HintIn" } }
+        explanation: { $ref: "#/components/schemas/LocalizedTitle" }
+    MisconceptionIn:
+      type: object
+      additionalProperties: false
+      required: [misconception, correction]
+      properties:
+        misconception: { $ref: "#/components/schemas/LocalizedTitle" }
+        correction: { $ref: "#/components/schemas/LocalizedTitle" }
+    RemediationIn:
+      type: object
+      additionalProperties: false
+      required: [signal, remediation_ref]
+      properties:
+        signal: { type: string, minLength: 1, maxLength: 200, description: "e.g. misses_prerequisite:MATH-G1-N-00" }
+        remediation_ref: { type: string, minLength: 1, maxLength: 128, description: Objective or lesson to route to }
+    WorkedExampleIn:
+      type: object
+      additionalProperties: false
+      required: [prompt]
+      properties:
+        prompt: { $ref: "#/components/schemas/LocalizedTitle" }
+        steps: { type: array, maxItems: 20, items: { $ref: "#/components/schemas/LocalizedTitle" } }
+    AITeachingPatchIn:
+      type: object
+      additionalProperties: false
+      description: Omitted fields are unchanged; blank list entries are dropped.
+      properties:
+        learning_goals: { type: array, items: { type: string } }
+        teaching_strategy: { type: string, maxLength: 4000 }
+        questioning_strategy: { type: string, maxLength: 4000 }
+        slow_down_signals: { type: array, items: { type: string } }
+        hint_policy: { type: string, maxLength: 4000 }
+        example_policy: { type: string, maxLength: 4000 }
+        misconception_detectors: { type: array, items: { type: string } }
+        critical_thinking_prompts: { type: array, items: { type: string } }
+        personalization_rules: { type: string, maxLength: 4000 }
+        escalation_rules: { type: array, items: { type: string } }
+        forbidden_behaviours: { type: array, items: { type: string } }
     Hierarchy:
       type: object
       properties:

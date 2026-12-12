@@ -10,16 +10,16 @@ import base64
 import binascii
 import copy
 from collections.abc import Callable
-from typing import Any
+from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, Header, Query, Response
+from fastapi import APIRouter, Body, Depends, Header, Query, Response
 from pydantic import BaseModel, ConfigDict, Field
 
 from ....auth.dependencies import authorize
 from ....auth.jwt_verifier import Claims
 from ....platform.concurrency import ConcurrencyConflictError
-from ....platform.errors import Problem, conflict, not_found
-from ..application.service import CurriculumStudioService, StudioError
+from ....platform.errors import Problem, conflict, forbidden, not_found
+from ..application.service import CurriculumStudioService, StudioError, StudioForbiddenError
 from ..domain.ai_teaching import AITeachingObject
 from ..domain.assessment import AssessmentBlueprint
 from ..domain.content import Difficulty, Locale, LocalizedText
@@ -29,6 +29,7 @@ from ..domain.lesson import Lesson, Metadata
 from ..domain.packs import DEFAULT_PACK_ID, PackError, default_registry
 from ..domain.provenance import Derivation, Provenance
 from ..domain.workflow import ReviewAction
+from .sections import SECTION_MODELS, keeps_answer_key, parse_entry, to_entry
 from .views import (
     LocaleError,
     etag,
@@ -108,6 +109,24 @@ LOCALIZED_FIELDS: tuple[str, ...] = (
 )
 
 
+class AITeachingPatchIn(BaseModel):
+    """The AI teaching object's authored fields; omitted fields are unchanged."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    learning_goals: list[str] | None = Field(default=None, max_length=50)
+    teaching_strategy: str | None = Field(default=None, max_length=4000)
+    questioning_strategy: str | None = Field(default=None, max_length=4000)
+    slow_down_signals: list[str] | None = Field(default=None, max_length=50)
+    hint_policy: str | None = Field(default=None, max_length=4000)
+    example_policy: str | None = Field(default=None, max_length=4000)
+    misconception_detectors: list[str] | None = Field(default=None, max_length=50)
+    critical_thinking_prompts: list[str] | None = Field(default=None, max_length=50)
+    personalization_rules: str | None = Field(default=None, max_length=4000)
+    escalation_rules: list[str] | None = Field(default=None, max_length=50)
+    forbidden_behaviours: list[str] | None = Field(default=None, max_length=50)
+
+
 class LessonPatchIn(BaseModel):
     """Partial update of a DRAFT lesson. Omitted fields are unchanged.
 
@@ -143,6 +162,10 @@ class LessonPatchIn(BaseModel):
     estimated_duration_min: int | None = Field(default=None, ge=1, le=600)
     difficulty: str | None = None
     offline_package: str | None = None
+    # Recorded-audio refs of localized fields: {field: {locale: storage_key}}; "" removes one.
+    # A ref must name a registered audio asset (POST /v1/studio/media) to pass the gates.
+    audio: dict[str, dict[str, str]] | None = None
+    ai_teaching: AITeachingPatchIn | None = None
 
 
 def _bad_locale(detail: str) -> Problem:
@@ -231,6 +254,31 @@ def _apply_patch(existing: Lesson, p: LessonPatchIn) -> Lesson:
             raise Problem(422, "BAD_DIFFICULTY", "Unknown difficulty", str(exc)) from exc
     if p.offline_package is not None:
         lesson.offline_package = p.offline_package
+    for name, raw in (p.audio or {}).items():
+        if name not in LOCALIZED_FIELDS:
+            raise Problem(
+                422, "BAD_AUDIO", "Invalid audio ref", f"{name!r} is not a localized field"
+            )
+        try:
+            refs = localized_map(raw, meta.curriculum_pack, f"{name} audio")
+        except LocaleError as exc:
+            raise _bad_locale(str(exc)) from exc
+        audio: dict[Locale, str] = getattr(lesson, name).audio_ref
+        for loc, ref in refs.items():
+            if len(ref) > 300:
+                raise Problem(422, "BAD_AUDIO", "Invalid audio ref", "audio refs are ≤ 300 chars")
+            if ref.strip():
+                audio[loc] = ref.strip()
+            else:
+                audio.pop(loc, None)
+    if p.ai_teaching is not None:
+        ato = lesson.ai_teaching_object
+        for key, value in p.ai_teaching.model_dump(exclude_none=True).items():
+            if isinstance(value, list):
+                value = [v.strip() for v in value if v.strip()]
+            else:
+                value = value.strip()
+            setattr(ato, key, value)
     return lesson
 
 
@@ -338,6 +386,8 @@ def build_studio_router(
     def _guard(fn: Any) -> Any:
         try:
             return fn()
+        except StudioForbiddenError as exc:
+            raise forbidden(str(exc)) from exc
         except StudioError as exc:
             raise Problem(
                 422, "STUDIO_RULE_VIOLATION", "Curriculum Studio rule violation", str(exc)
@@ -555,9 +605,95 @@ def build_studio_router(
         placement = s.placement_errors(updated)
         if placement:
             raise Problem(422, "BAD_PLACEMENT", "Invalid placement", "; ".join(placement))
-        saved = _guard(lambda: s.update(updated))
+        saved = _guard(lambda: s.update(updated, actor_subject=claims.sub))
         response.headers["ETag"] = etag(saved)
         return _lesson_view(saved)
+
+    # ---- a draft's list sections: one entry at a time (author, own draft, If-Match) ----
+    def _editable(
+        s: CurriculumStudioService, lesson_id: str, section: str, if_match: str | None
+    ) -> Lesson:
+        if section not in SECTION_MODELS:
+            raise not_found(f"section {section}")
+        existing = s.find(lesson_id)
+        if existing is None:
+            raise not_found(f"lesson {lesson_id}")
+        if not _etag_matches(if_match, etag(existing)):
+            raise Problem(
+                412,
+                "PRECONDITION_FAILED",
+                "Precondition failed",
+                "the lesson changed since it was read; reload and retry",
+            )
+        return existing
+
+    def _saved(saved: Lesson, response: Response) -> dict[str, Any]:
+        response.headers["ETag"] = etag(saved)
+        return _lesson_view(saved)
+
+    @router.post("/lessons/{lesson_id}/sections/{section}")
+    def add_section_entry(
+        lesson_id: str,
+        section: str,
+        response: Response,
+        body: Annotated[dict[str, Any], Body()],
+        if_match: str | None = Header(default=None, alias="If-Match"),
+        claims: Claims = Depends(claims_dependency),
+        s: CurriculumStudioService = Depends(service_provider),
+    ) -> dict[str, Any]:
+        """Append one entry (a diagram, item, hint, ...) to a draft's section."""
+        authorize(claims, "author", RESOURCE)
+        existing = _editable(s, lesson_id, section, if_match)
+        entry = to_entry(section, parse_entry(section, body), existing.metadata.curriculum_pack)
+        saved = _guard(
+            lambda: s.add_section_entry(lesson_id, section, entry, actor_subject=claims.sub)
+        )
+        return _saved(saved, response)
+
+    @router.put("/lessons/{lesson_id}/sections/{section}/{index}")
+    def replace_section_entry(
+        lesson_id: str,
+        section: str,
+        index: int,
+        response: Response,
+        body: Annotated[dict[str, Any], Body()],
+        if_match: str | None = Header(default=None, alias="If-Match"),
+        claims: Claims = Depends(claims_dependency),
+        s: CurriculumStudioService = Depends(service_provider),
+    ) -> dict[str, Any]:
+        """Replace entry ``index``; an item sent without ``answer_key`` keeps its stored key."""
+        authorize(claims, "author", RESOURCE)
+        existing = _editable(s, lesson_id, section, if_match)
+        parsed = parse_entry(section, body)
+        entry = to_entry(section, parsed, existing.metadata.curriculum_pack)
+        saved = _guard(
+            lambda: s.replace_section_entry(
+                lesson_id,
+                section,
+                index,
+                entry,
+                actor_subject=claims.sub,
+                keep_answer_key=keeps_answer_key(parsed),
+            )
+        )
+        return _saved(saved, response)
+
+    @router.delete("/lessons/{lesson_id}/sections/{section}/{index}")
+    def remove_section_entry(
+        lesson_id: str,
+        section: str,
+        index: int,
+        response: Response,
+        if_match: str | None = Header(default=None, alias="If-Match"),
+        claims: Claims = Depends(claims_dependency),
+        s: CurriculumStudioService = Depends(service_provider),
+    ) -> dict[str, Any]:
+        authorize(claims, "author", RESOURCE)
+        _editable(s, lesson_id, section, if_match)
+        saved = _guard(
+            lambda: s.remove_section_entry(lesson_id, section, index, actor_subject=claims.sub)
+        )
+        return _saved(saved, response)
 
     @router.post("/lessons/{lesson_id}:validate")
     def validate(

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Playwright `webServer` for the cross-role e2e suite: a fresh SQLite database seeded with the
-# SYNTHETIC demo cohort (services/core-api/src/taleem_core/tools/demo_cohort.py) plus one complete
-# synthetic Studio draft (../support/seed_studio_draft.py), then uvicorn in the foreground.
+# SYNTHETIC demo cohort (services/core-api/src/taleem_core/tools/demo_cohort.py), then uvicorn in
+# the foreground. (The Studio spec creates and completes its own draft through the UI.)
 #
 # Synthetic data only: the reserved @example.org demo families, a demo teacher, demo lessons
 # labelled "[DEMO · unreviewed AI draft]". The database file is deleted and re-created every run.
@@ -60,7 +60,6 @@ seed() {
   grep -v '^{' "$SEED_LOG" || true
 }
 seed python -m taleem_core.tools.demo_cohort
-seed python "$HERE/../support/seed_studio_draft.py"
 rm -f "$SEED_LOG"
 
 echo "== e2e api: uvicorn on http://127.0.0.1:$API_PORT"

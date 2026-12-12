@@ -1,9 +1,9 @@
 "use client";
 // Curriculum Studio staff sign-in form: the operator-provisioned account's email and passphrase.
 //
-// Integration point: StudioShell can render <StaffSignInForm /> in its signed-out branch in place of
-// the paste-a-token form; on success the studio session updates and the shell re-renders signed in
-// (useStudioActor subscribes to it). `onSignedIn` lets the standalone /studio/signin page navigate.
+// StudioShell renders <StaffSignInForm /> in its signed-out branch on every studio route; on success
+// the studio session updates and the shell re-renders signed in (useStudioActor subscribes to it).
+// `onSignedIn` lets a caller navigate afterwards.
 import { useId, useState, type FormEvent } from "react";
 
 import { FormError, TextField } from "@/components/form";
@@ -45,6 +45,7 @@ export function StaffSignInForm({ onSignedIn }: { onSignedIn?: () => void }) {
   return (
     <main style={{ maxWidth: 560, display: "grid", gap: "var(--space-4)" }}>
       <h1 style={{ margin: 0 }}>{t("studio.signIn.heading")}</h1>
+      <p style={{ margin: 0 }}>{t("studio.signIn.body")}</p>
       <form onSubmit={submit} style={{ display: "grid", gap: "var(--space-3)" }}>
         <div aria-live="polite">{error ? <FormError message={t(error)} /> : null}</div>
         <TextField

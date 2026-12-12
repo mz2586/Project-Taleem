@@ -13,9 +13,11 @@ from collections.abc import Callable
 from typing import Any, Protocol
 
 from ....platform import observability
+from ..domain import authoring, validation
 from ..domain import media as media_rules
-from ..domain import validation
+from ..domain.assessment import AssessmentItem
 from ..domain.audio import AudioAssetResolver
+from ..domain.content import Locale, LocalizedText, MediaRef
 from ..domain.hierarchy import (
     EducationSystem,
     check_against_pack,
@@ -23,7 +25,7 @@ from ..domain.hierarchy import (
     placement_errors,
 )
 from ..domain.lesson import Lesson
-from ..domain.media import VisualAssetResolver
+from ..domain.media import FIXTURE_VISUALS, VISUAL_KINDS, VisualAssetResolver
 from ..domain.packs import DEFAULT_PACK_ID, CurriculumPack, PackRegistry, default_registry
 from ..domain.quality import (
     ALL_GATES,
@@ -54,6 +56,10 @@ STAGE_GATES: dict[WorkflowState, tuple[Gate, ...]] = {
 
 class StudioError(ValueError):
     """Raised on an invalid Curriculum Studio operation."""
+
+
+class StudioForbiddenError(StudioError):
+    """The actor may not do this to this lesson (e.g. edit another author's draft)."""
 
 
 class MediaRegistry(Protocol):
@@ -116,10 +122,9 @@ class CurriculumStudioService:
     def list(self) -> list[Lesson]:
         return self._repo.all()
 
-    def update(self, lesson: Lesson) -> Lesson:
+    def update(self, lesson: Lesson, actor_subject: str = "") -> Lesson:
         existing = self.get(lesson.lesson_id)
-        if existing.workflow.state is not WorkflowState.DRAFT:
-            raise StudioError("only draft lessons can be edited")
+        self._require_editable(existing, actor_subject)
         lesson.workflow = existing.workflow
         lesson.version = existing.version
         lesson.version_history = existing.version_history
@@ -129,6 +134,125 @@ class CurriculumStudioService:
         self._repo.save(lesson)
         self._commit()
         return lesson
+
+    # ---- draft list sections (diagrams, activities, practice, hints, ...) ----
+    def add_section_entry(
+        self, lesson_id: str, section: str, value: Any, actor_subject: str = ""
+    ) -> Lesson:
+        """Append ``value`` to ``section`` of a draft the actor may edit."""
+        lesson = self.get(lesson_id)
+        self._require_editable(lesson, actor_subject)
+        entries = self._section(lesson, section)
+        if len(entries) >= authoring.MAX_ENTRIES_PER_SECTION:
+            raise StudioError(
+                f"{section} holds at most {authoring.MAX_ENTRIES_PER_SECTION} entries"
+            )
+        entries.append(self._checked_entry(lesson, section, value, replacing=None))
+        self._repo.save(lesson)
+        self._commit()
+        return lesson
+
+    def replace_section_entry(
+        self,
+        lesson_id: str,
+        section: str,
+        index: int,
+        value: Any,
+        actor_subject: str = "",
+        keep_answer_key: bool = False,
+    ) -> Lesson:
+        """Replace entry ``index`` of ``section``.
+
+        With ``keep_answer_key`` an item keeps the replaced item's answer key, accepted variants
+        and marking guidance (authors do not read answer keys back), and is checked against them.
+        """
+        lesson = self.get(lesson_id)
+        self._require_editable(lesson, actor_subject)
+        entries = self._section(lesson, section)
+        if not 0 <= index < len(entries):
+            raise StudioError(f"{section} has no entry {index}")
+        old = entries[index]
+        if (
+            keep_answer_key
+            and isinstance(value, AssessmentItem)
+            and isinstance(old, AssessmentItem)
+        ):
+            value.answer_key = dict(old.answer_key)
+            value.accepted_variants = list(old.accepted_variants)
+            value.auto_marking_guidance = old.auto_marking_guidance
+        entries[index] = self._checked_entry(lesson, section, value, replacing=old)
+        self._repo.save(lesson)
+        self._commit()
+        return lesson
+
+    def remove_section_entry(
+        self, lesson_id: str, section: str, index: int, actor_subject: str = ""
+    ) -> Lesson:
+        lesson = self.get(lesson_id)
+        self._require_editable(lesson, actor_subject)
+        entries = self._section(lesson, section)
+        if not 0 <= index < len(entries):
+            raise StudioError(f"{section} has no entry {index}")
+        del entries[index]
+        self._repo.save(lesson)
+        self._commit()
+        return lesson
+
+    @staticmethod
+    def _section(lesson: Lesson, section: str) -> builtins.list[Any]:
+        if section not in authoring.SECTION_TYPES:
+            raise StudioError(
+                f"unknown section {section!r} (one of {', '.join(authoring.SECTIONS)})"
+            )
+        entries: builtins.list[Any] = getattr(lesson, section)
+        return entries
+
+    def _checked_entry(self, lesson: Lesson, section: str, value: Any, replacing: Any) -> Any:
+        if isinstance(value, AssessmentItem):
+            taken = authoring.item_ids(lesson)
+            if isinstance(replacing, AssessmentItem):
+                taken.discard(replacing.item_id)
+            if value.item_id in taken:
+                raise StudioError(f"item_id {value.item_id!r} is already used in this lesson")
+        if isinstance(value, MediaRef):
+            value = self._resolved_visual(value)
+        errors = authoring.entry_errors(section, value)
+        if errors:
+            raise StudioError(f"{section}: " + "; ".join(errors))
+        return value
+
+    def _resolved_visual(self, ref: MediaRef) -> MediaRef:
+        """A diagram entry must name a registered, clean visual asset. Its kind comes from the
+        registry; alt text the author left empty is taken from the registered asset."""
+        media_id = ref.media_id.strip()
+        asset = self._media.get(media_id) if self._media is not None and media_id else None
+        if asset is not None:
+            if asset.get("kind") not in VISUAL_KINDS:
+                raise StudioError(f"visual_concepts: asset {media_id} is not a diagram or image")
+            if asset.get("scan_status") != "clean":
+                raise StudioError(f"visual_concepts: asset {media_id} did not pass the scan")
+            alt = ref.alt_text
+            if not any(v.strip() for v in alt.text.values()):
+                registered = asset.get("alt_text") or {}
+                alt = LocalizedText(text={Locale(k): v for k, v in registered.items() if v})
+            return MediaRef(media_id=media_id, kind=str(asset["kind"]), alt_text=alt)
+        resolver = self._visual_assets if self._visual_assets is not None else FIXTURE_VISUALS
+        if not resolver.exists(media_id):
+            raise StudioError(
+                f"visual_concepts: {media_id or 'no ref'} is not a registered, clean asset "
+                "(register it with POST /v1/studio/media first)"
+            )
+        return MediaRef(media_id=media_id, kind=ref.kind or "diagram", alt_text=ref.alt_text)
+
+    @staticmethod
+    def _require_editable(lesson: Lesson, actor_subject: str) -> None:
+        """Only a draft is edited, and only by its author. A draft with no recorded author
+        (seeded or imported before authorship was recorded) is open to any subject author."""
+        if lesson.workflow.state is not WorkflowState.DRAFT:
+            raise StudioError("only draft lessons can be edited")
+        owner = lesson.metadata.author_subject
+        if owner and actor_subject and actor_subject != owner:
+            raise StudioForbiddenError("only the draft's author can edit it")
 
     # ---- curriculum hierarchy (scoped by curriculum pack) ----
     def upsert_hierarchy(self, pack_id: str, system: EducationSystem) -> EducationSystem:
@@ -431,4 +555,4 @@ class CurriculumStudioService:
         lesson.quality_gate_results.append(result)
 
 
-__all__ = ["CurriculumStudioService", "StudioError"]
+__all__ = ["CurriculumStudioService", "StudioError", "StudioForbiddenError"]

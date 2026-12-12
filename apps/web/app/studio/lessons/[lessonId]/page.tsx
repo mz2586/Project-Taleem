@@ -16,7 +16,9 @@ import { lessonLocales, localizedRows, versionRows, hasContent } from "@/lib/stu
 import { gateLabelKey, gateRows, importedFrom, isProvisional, stageLabelKey } from "@/lib/studio/workflow";
 
 import { ActionPanel } from "../../ActionPanel";
+import { DraftDetails } from "../../DraftDetails";
 import { DraftEditor } from "../../DraftEditor";
+import { DraftSections } from "../../DraftSections";
 import { VersionDiff } from "../../VersionDiff";
 import { ProvisionalBadge } from "../../controls";
 import { LearnerPreview } from "../../LearnerPreview";
@@ -37,9 +39,12 @@ export default function StudioLessonPage() {
   const [validation, setValidation] = useState<ValidationResult | null>(null);
   const [validating, setValidating] = useState(false);
   const [status, setStatus] = useState<Load>("loading");
+  // Bumped on every (re)load so the draft editors drop a stale working copy after "Reload".
+  const [loads, setLoads] = useState(0);
 
   const load = useCallback(async () => {
     setStatus("loading");
+    setLoads((n) => n + 1);
     try {
       const [l, v, p] = await Promise.all([
         studioApi.get(lessonId),
@@ -70,6 +75,11 @@ export default function StudioLessonPage() {
       setValidating(false);
     }
   };
+
+  const onDraftSaved = useCallback((u: LessonView) => {
+    setLesson(u);
+    setValidation(null);
+  }, []);
 
   const pack = useMemo(() => packs.find((p) => p.pack_id === lesson?.curriculum_pack) ?? null, [packs, lesson]);
   const locales = useMemo(() => (lesson ? lessonLocales(lesson, pack) : []), [lesson, pack]);
@@ -140,16 +150,18 @@ export default function StudioLessonPage() {
       </header>
 
       {lesson.state === "draft" && actor.role === "subject_author" ? (
-        <DraftEditor
-          key={lesson.etag ?? lesson.version}
-          lesson={lesson}
-          locales={locales}
-          onSaved={(u) => {
-            setLesson(u);
-            setValidation(null);
-          }}
-          onReload={() => void load()}
-        />
+        <>
+          <p style={{ margin: 0 }}>{t("studio.sections.draftOnly")}</p>
+          <DraftEditor
+            key={`prose-${loads}`}
+            lesson={lesson}
+            locales={locales}
+            onSaved={onDraftSaved}
+            onReload={() => void load()}
+          />
+          <DraftDetails key={`details-${loads}`} lesson={lesson} locales={locales} onSaved={onDraftSaved} onReload={() => void load()} />
+          <DraftSections key={`sections-${loads}`} lesson={lesson} locales={locales} onSaved={onDraftSaved} onReload={() => void load()} />
+        </>
       ) : null}
 
       <ActionPanel

@@ -47,6 +47,24 @@ def test_preflight_options_is_allowed() -> None:
     assert "GET" in r.headers.get("access-control-allow-methods", "")
 
 
+def test_preflight_allows_studio_draft_edits_with_if_match() -> None:
+    # The Studio edits drafts with PATCH/PUT/DELETE guarded by If-Match; a preflight refusing
+    # either made every browser edit fail as "network unavailable".
+    c = _client(_ORIGIN)
+    for method in ("PATCH", "PUT", "DELETE"):
+        r = c.options(
+            "/v1/studio/lessons/L1/sections/hints/0",
+            headers={
+                "Origin": _ORIGIN,
+                "Access-Control-Request-Method": method,
+                "Access-Control-Request-Headers": "authorization,content-type,if-match",
+            },
+        )
+        assert r.status_code == 200, (method, r.text)
+        assert method in r.headers.get("access-control-allow-methods", "")
+        assert "if-match" in r.headers.get("access-control-allow-headers", "").lower()
+
+
 def test_disallowed_origin_gets_no_cors_header() -> None:
     c = _client(_ORIGIN)
     r = c.get("/health", headers={"Origin": "http://evil.example"})

@@ -42,6 +42,3 @@ export const STAFF = {
 } as const;
 
 export type StaffKey = keyof typeof STAFF;
-
-/** The complete synthetic draft e2e/support/seed_studio_draft.py stores for the review flow. */
-export const STUDIO_DRAFT_ID = process.env.E2E_STUDIO_DRAFT_ID ?? "E2E-SYNTHETIC-STUDIO-REVIEW-01";

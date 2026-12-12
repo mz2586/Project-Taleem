@@ -45,6 +45,35 @@ export interface AssessmentItemView {
   options?: LocalizedTextView[];
   hints?: HintView[];
   explanation?: LocalizedTextView;
+  competency?: string;
+  /** Present only for reviewer and architect roles on a single-lesson read. */
+  answer_key?: Record<string, unknown>;
+}
+
+export interface MediaRefView {
+  media_id: string;
+  kind?: string;
+  alt_text?: LocalizedTextView;
+}
+
+export interface MisconceptionView {
+  misconception: LocalizedTextView;
+  correction: LocalizedTextView;
+}
+
+export interface RemediationView {
+  signal: string;
+  remediation_ref: string;
+}
+
+export interface AITeachingView {
+  learning_goals?: string[];
+  teaching_strategy?: string;
+  questioning_strategy?: string;
+  hint_policy?: string;
+  escalation_rules?: string[];
+  forbidden_behaviours?: string[];
+  misconception_detectors?: string[];
 }
 
 export interface WorkedExampleView {
@@ -95,7 +124,15 @@ export interface LessonView {
   accessibility_notes?: LocalizedTextView;
   worked_examples?: WorkedExampleView[];
   practice_questions?: AssessmentItemView[];
+  interactive_activities?: AssessmentItemView[];
+  homework?: AssessmentItemView[];
+  visual_concepts?: MediaRefView[];
+  common_misconceptions?: MisconceptionView[];
+  adaptive_remediation?: RemediationView[];
   hints?: HintView[];
+  keywords?: string[];
+  offline_package?: string;
+  ai_teaching_object?: AITeachingView;
   workflow?: { state: string; history: TransitionView[] };
   /** If-Match precondition for PATCH. */
   etag?: string;
@@ -145,7 +182,95 @@ export type PatchableLocalized = (typeof PATCHABLE_LOCALIZED)[number];
 /** LessonPatchIn: partial; omitted fields unchanged; an empty string removes that locale. */
 export type LessonPatchIn = Partial<Record<PatchableLocalized, Record<string, string>>> & {
   learning_outcomes?: string[];
+  keywords?: string[];
+  offline_package?: string;
+  /** Recorded-audio refs per localized field: `{field: {locale: storage_key}}`; "" removes one. */
+  audio?: Partial<Record<PatchableLocalized, Record<string, string>>>;
+  ai_teaching?: AITeachingPatchIn;
 };
+
+/** The AI teaching object fields the draft editor sets (AITeachingPatchIn; omitted = unchanged). */
+export interface AITeachingPatchIn {
+  learning_goals?: string[];
+  teaching_strategy?: string;
+  questioning_strategy?: string;
+  hint_policy?: string;
+  escalation_rules?: string[];
+  forbidden_behaviours?: string[];
+  misconception_detectors?: string[];
+}
+
+/** A draft's list sections, edited one entry at a time (add / replace / remove). */
+export const SECTIONS = [
+  "visual_concepts",
+  "interactive_activities",
+  "practice_questions",
+  "homework",
+  "hints",
+  "common_misconceptions",
+  "adaptive_remediation",
+  "worked_examples",
+] as const;
+export type Section = (typeof SECTIONS)[number];
+export const ITEM_SECTIONS = ["interactive_activities", "practice_questions", "homework"] as const;
+export type ItemSection = (typeof ITEM_SECTIONS)[number];
+
+type Loc = Record<string, string>;
+
+/** ItemIn: one assessment item. On replace, omitting `answer_key` keeps the stored key. */
+export interface ItemIn {
+  item_id?: string;
+  type: string;
+  objective_ref: string;
+  competency?: string;
+  stem: Loc;
+  options?: Loc[];
+  answer_key?: Record<string, unknown>;
+  accepted_variants?: string[];
+  hints?: { trigger?: string; hint: Loc }[];
+  explanation?: Loc;
+}
+export interface VisualIn {
+  media_id: string;
+  alt_text?: Loc;
+}
+export interface HintIn {
+  trigger?: string;
+  hint: Loc;
+}
+export interface MisconceptionIn {
+  misconception: Loc;
+  correction: Loc;
+}
+export interface RemediationIn {
+  signal: string;
+  remediation_ref: string;
+}
+export interface WorkedExampleIn {
+  prompt: Loc;
+  steps?: Loc[];
+}
+export type SectionEntryIn = ItemIn | VisualIn | HintIn | MisconceptionIn | RemediationIn | WorkedExampleIn;
+
+export interface MediaIn {
+  kind: "svg" | "diagram" | "image" | "audio";
+  mime: string;
+  content_base64: string;
+  origin: "authored" | "cc0" | "licensed";
+  license: string;
+  alt_text?: Loc;
+  pack?: string;
+}
+
+export interface MediaAsset {
+  id: string;
+  kind: string;
+  storage_key: string;
+  mime: string;
+  scan_status: string;
+  scan_reasons?: string[];
+  alt_text?: Loc;
+}
 
 export interface PackLocale {
   tag: string;
@@ -228,6 +353,26 @@ export const studioApi = {
       body: JSON.stringify(body),
       headers: { "if-match": etag },
     }),
+  /** Section edits: guarded by If-Match like `patch`; the response carries the new etag. */
+  addEntry: (id: string, section: Section, body: SectionEntryIn, etag: string) =>
+    req<LessonView>(`/v1/studio/lessons/${encodeURIComponent(id)}/sections/${section}`, {
+      method: "POST",
+      body: JSON.stringify(body),
+      headers: { "if-match": etag },
+    }),
+  replaceEntry: (id: string, section: Section, index: number, body: SectionEntryIn, etag: string) =>
+    req<LessonView>(`/v1/studio/lessons/${encodeURIComponent(id)}/sections/${section}/${index}`, {
+      method: "PUT",
+      body: JSON.stringify(body),
+      headers: { "if-match": etag },
+    }),
+  removeEntry: (id: string, section: Section, index: number, etag: string) =>
+    req<LessonView>(`/v1/studio/lessons/${encodeURIComponent(id)}/sections/${section}/${index}`, {
+      method: "DELETE",
+      headers: { "if-match": etag },
+    }),
+  /** Register a diagram or recording (scanned server-side; the same bytes register once). */
+  registerMedia: (body: MediaIn) => post<MediaAsset>("/v1/studio/media", body),
   versions: (id: string) => req<{ versions: VersionView[] }>(`/v1/studio/lessons/${encodeURIComponent(id)}/versions`),
   create: (body: LessonDraftIn) => post<LessonView>("/v1/studio/lessons", body),
   validate: (id: string) => post<ValidationResult>(`/v1/studio/lessons/${encodeURIComponent(id)}:validate`),

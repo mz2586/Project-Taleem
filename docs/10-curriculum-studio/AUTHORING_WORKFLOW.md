@@ -71,6 +71,26 @@ Knowledge Base ([CURRICULUM_ARCHITECTURE §5](./CURRICULUM_ARCHITECTURE.md)).
 
 - A lesson in review is read-only to authors; a "request changes" unlocks it back to Draft.
 - Optimistic concurrency on edits (version check) prevents lost updates.
+- **Who edits a draft:** only its author (the token subject recorded at creation); reviewers and the
+  architect never edit. A draft with no recorded author (seeded or imported) is open to any subject
+  author.
+
+## 5a. Completing a draft
+
+A draft is completed in the Studio editor, through the API only (`curriculum-studio.openapi.yaml`):
+
+- **Prose, keywords, offline package, recorded-audio refs and the AI teaching object:**
+  `PATCH /v1/studio/lessons/{id}` (If-Match).
+- **List sections, one entry at a time:** `POST /v1/studio/lessons/{id}/sections/{section}`,
+  `PUT …/{index}`, `DELETE …/{index}` (If-Match) for diagrams, activities, practice questions,
+  homework, challenge problems, hints, misconceptions, remediation routes and worked examples.
+- **Media first:** a diagram or recording is registered and scanned with `POST /v1/studio/media`; a
+  diagram entry must name a registered, clean visual asset, and a recording ref passes the
+  accessibility gate only if it names a registered, clean audio asset.
+- Entries are checked on save with the gates' own rules (canonical answer keys per
+  [ITEM_INTERACTION_CONTRACT](./ITEM_INTERACTION_CONTRACT.md), unique item ids); the full validation
+  still runs at submit and publish. Authors never read answer keys back, so rewording an item keeps
+  its stored key. Editing never submits, approves or publishes.
 
 ## 6. Enforcement
 
@@ -82,3 +102,4 @@ UI. The publish gate is enforced server-side; the authoring UI reflects state bu
 | Date | Change | Author |
 |---|---|---|
 | 2026-07-20 | Authoring workflow: state machine, 5-role review chain → 9 gates, publish preconditions, versioning/rollback/audit, concurrency, server-side enforcement. | Curriculum Studio |
+| 2026-12-12 | §5 draft ownership; §5a completing a draft through the API and Studio editor (list sections, media, audio, AI teaching object). | Curriculum Studio |

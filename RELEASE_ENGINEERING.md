@@ -59,8 +59,7 @@ ESLint (jsx-a11y strict) runs in `make web-test` and in the release workflow's w
 `apps/web/e2e` (Playwright, Chromium only). `playwright.config.ts` starts both servers itself:
 
 1. `e2e/scripts/start-api.sh` — deletes and re-creates a SQLite database, seeds the synthetic
-   demo cohort (`services/core-api/src/taleem_core/tools/demo_cohort.py`) and one complete
-   synthetic Studio draft (`e2e/support/seed_studio_draft.py`), then runs uvicorn.
+   demo cohort (`services/core-api/src/taleem_core/tools/demo_cohort.py`), then runs uvicorn.
 2. A production `next build` of `apps/web` pointed at that API, then `next start`.
 3. `e2e/global-setup.ts` provisions synthetic staff accounts (author, subject expert,
    safeguarding lead) exactly as an operator does (`POST /v1/identity/staff`).
@@ -72,7 +71,7 @@ ESLint (jsx-a11y strict) runs in `make web-test` and in the release workflow's w
 | `offline-packages.e2e.ts` | Save a whole grade-4 subject to the phone (signed package, verified in the browser), survive a reload, remove it |
 | `offline-play.e2e.ts` | Save a lesson, cut the connection (Playwright offline context), play it from IndexedDB with every answer saved on the phone, reconnect and see the sync badge reach "All work sent" |
 | `placement.e2e.ts` | Grade placement ("Find your level"): choose who is answering, answer every subject's adaptive run, see a starting point per subject |
-| `studio.e2e.ts` | Author creates a draft through the form (and sees it is not yet submittable); submits a complete draft; a different person (subject expert) approves the stage |
+| `studio.e2e.ts` | Author creates a draft through the form (and sees it is not yet submittable), completes it in the draft editor (prose, details, recorded audio, a registered diagram, items of every scored kind, hints, misconception, remediation) and submits it; a different person (subject expert) approves the stage |
 | `safeguarding.e2e.ts` | A child uses "Tell a grown-up"; a non-lead staff account is refused the queue; the safeguarding lead sees the concern |
 | `report-cards.e2e.ts` | The guardian opens a seeded system-issued report card and marks it seen; the learner finds the same card under "My report cards" |
 | `pending.e2e.ts` | `test.fixme` placeholder (the teacher's class report-card view) for a flow not yet covered |

@@ -342,9 +342,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             CORSMiddleware,
             allow_origins=cors_origins,
             allow_credentials=True,
-            allow_methods=["GET", "POST", "OPTIONS"],
-            allow_headers=["Authorization", "Content-Type", "X-Correlation-Id"],
-            expose_headers=["X-Correlation-Id"],
+            # PATCH/PUT/DELETE + If-Match: the Studio's draft edits (optimistic locking by ETag).
+            allow_methods=["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],
+            allow_headers=["Authorization", "Content-Type", "X-Correlation-Id", "If-Match"],
+            expose_headers=["X-Correlation-Id", "ETag"],
             max_age=600,
         )
 

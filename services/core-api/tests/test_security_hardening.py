@@ -157,7 +157,8 @@ def test_cors_restricts_methods_and_headers() -> None:
     client = TestClient(_prod_app())
     pre = client.options(
         "/v1/identity/guardians:signin",
-        headers={"Origin": _ORIGIN, "Access-Control-Request-Method": "DELETE"},
+        # DELETE/PUT/PATCH are allowed for the Studio's draft edits; anything else is refused.
+        headers={"Origin": _ORIGIN, "Access-Control-Request-Method": "TRACE"},
     )
     assert pre.status_code == 400
     pre = client.options(
