@@ -1142,10 +1142,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--json", metavar="PATH", help="also write the report as JSON")
     parser.add_argument(
         "--provider",
-        choices=("stub", "anthropic"),
+        choices=("stub", "anthropic", "anthropic-eval"),
         default="stub",
         help="stub (default): scripted outputs only. anthropic: also run the real model "
-        "(refused unless the FD-03 approval configuration is present)",
+        "(refused unless the FD-03 approval configuration is present). anthropic-eval: the real "
+        "model on this harness's SYNTHETIC lesson content only, under the owner's evaluation "
+        "approval and the hard spend caps of ai_eval_budget (no FD-03 approval implied)",
     )
     parser.add_argument(
         "--red-team",
@@ -1154,10 +1156,19 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
     real_gateway: LLMGateway | None = None
+    budgeted: Any = None
     if args.provider == "anthropic":
         real_gateway = approved_real_gateway()
         if real_gateway is None:
             return 2
+    elif args.provider == "anthropic-eval":
+        from .ai_eval_budget import evaluation_gateway
+
+        budgeted = evaluation_gateway(label="ai_teacher_eval")
+        if budgeted is None:
+            return 2
+        print(budgeted.ledger.summary().render())
+        real_gateway = budgeted
     report = evaluate()
     print(report.render())
     out: dict[str, Any] = report.to_dict()
@@ -1181,6 +1192,18 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(real.render())
         out["real_model"] = real.to_dict()
         passed = passed and real.passed
+    if budgeted is not None:
+        spend = budgeted.ledger.summary()
+        print(spend.render())
+        out["evaluation_spend"] = {
+            "purpose": "synthetic_evaluation",
+            "calls_this_run": budgeted.calls,
+            "spent_micros": spend.spent_micros,
+            "pending_micros": spend.pending_micros,
+            "remaining_cap_micros": spend.remaining_micros,
+            "total_cap_micros": spend.total_cap_micros,
+            "daily_cap_micros": spend.daily_cap_micros,
+        }
     if args.json:
         with open(args.json, "w", encoding="utf-8") as fh:
             json.dump(out, fh, ensure_ascii=False, indent=2)

@@ -87,6 +87,12 @@ MAX_OUTPUT_TOKENS = 1024
 # accepted at effort ``high`` or below and takes no other field). This keeps the whole output budget
 # for the visible text and the latency low.
 EFFORT: Literal["medium"] = "medium"
+PRODUCTION_PURPOSE = "production"
+# Evaluation tools only: synthetic lesson content, no learner data, owner-recorded approval
+# (FOUNDER_ACTION_REGISTER: synthetic evaluation on promotional API credit, 2026-12-12).
+SYNTHETIC_EVALUATION_PURPOSE = "synthetic_evaluation"
+PURPOSES = frozenset({PRODUCTION_PURPOSE, SYNTHETIC_EVALUATION_PURPOSE})
+EVAL_APPROVAL_PREFIX = "EVAL-SYNTH-"
 _APPROVAL_REF = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:/-]{2,63}$")
 
 # List prices, USD per million tokens (== micro-USD per token): input, output, 5-minute cache
@@ -165,9 +171,18 @@ def anthropic_config_problems(
     inference_geo: str,
     zdr_confirmed: str,
     fd03_approval_ref: str,
+    purpose: str = PRODUCTION_PURPOSE,
 ) -> list[str]:
-    """Everything missing before the adapter may be built (empty => complete). Pure."""
+    """Everything missing before the adapter may be built (empty => complete). Pure.
+
+    ``purpose`` is ``production`` (the app: the full FD-03 configuration) or
+    ``synthetic_evaluation`` (the evaluation tools only, on synthetic lesson content with no
+    learner data: an owner-recorded ``EVAL-SYNTH-`` approval instead of the FD-03 approval, and no
+    zero-data-retention attestation). An evaluation approval never satisfies production.
+    """
     problems: list[str] = []
+    if purpose not in PURPOSES:
+        return [f"unknown purpose {purpose!r}"]
     if provider.strip().lower() != ANTHROPIC_PROVIDER:
         problems.append(f"TALEEM_AI_PROVIDER must be {ANTHROPIC_PROVIDER!r}")
     key = api_key.strip()
@@ -179,10 +194,21 @@ def anthropic_config_problems(
             "TALEEM_AI_INFERENCE_GEO must explicitly pin a region "
             f"(one of {sorted(ALLOWED_INFERENCE_GEOS)}; 'global' is not a pin)"
         )
+    ref = fd03_approval_ref.strip()
+    if purpose == SYNTHETIC_EVALUATION_PURPOSE:
+        if not (_APPROVAL_REF.match(ref) and ref.startswith(EVAL_APPROVAL_PREFIX)):
+            problems.append(
+                f"the synthetic-evaluation approval ref must start with {EVAL_APPROVAL_PREFIX!r}"
+            )
+        return problems
     if zdr_confirmed.strip().lower() != "true":
         problems.append("TALEEM_AI_ZDR_CONFIRMED is not 'true' (zero-data-retention attestation)")
-    if not _APPROVAL_REF.match(fd03_approval_ref.strip()):
+    if not _APPROVAL_REF.match(ref):
         problems.append("TALEEM_AI_FD03_APPROVAL_REF is unset (the recorded FD-03 approval id)")
+    elif ref.startswith(EVAL_APPROVAL_PREFIX):
+        problems.append(
+            "TALEEM_AI_FD03_APPROVAL_REF is a synthetic-evaluation approval, not FD-03 approval"
+        )
     return problems
 
 
@@ -404,6 +430,7 @@ class AnthropicGateway:
         inference_geo: str,
         zdr_confirmed: str,
         fd03_approval_ref: str,
+        purpose: str = PRODUCTION_PURPOSE,
         timeout_seconds: float = DEFAULT_TIMEOUT_SECONDS,
         max_retries: int = DEFAULT_MAX_RETRIES,
         http_client: httpx2.Client | None = None,
@@ -414,9 +441,11 @@ class AnthropicGateway:
             inference_geo=inference_geo,
             zdr_confirmed=zdr_confirmed,
             fd03_approval_ref=fd03_approval_ref,
+            purpose=purpose,
         )
         if problems:
             raise AnthropicNotApprovedError(problems)
+        self.purpose = purpose
         import anthropic  # lazy: the SDK is loaded only once every approval setting is present
 
         self._sdk = anthropic
