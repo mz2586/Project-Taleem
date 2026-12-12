@@ -72,6 +72,10 @@ class Priority(StrEnum):
 
 PRIORITY_ORDER: dict[Priority, int] = {Priority.T1: 1, Priority.T2: 2, Priority.T3: 3}
 
+# A distress-classifier "review" signal (no phrase-list match, below the escalate threshold) is
+# raised at the lowest tier: a person looks at it, after every T1/T2 concern.
+REVIEW_PRIORITY = Priority.T3
+
 CATEGORY_PRIORITY: dict[Category, Priority] = {
     Category.FELT_UNSAFE: Priority.T1,  # possible abuse / grooming disclosure
     Category.VERY_SAD: Priority.T1,  # possible distress
@@ -125,6 +129,10 @@ class Action(StrEnum):
     NOTE_ADDED = "concern.note_added"
     ESCALATED = "concern.escalated"
     RESOLVED = "concern.resolved"
+    # The screen raised an open "review" (T3) concern, then a later text about the same submission
+    # reached the escalate level: the concern's category and tier were raised to match. Actor is
+    # the screen; the detail names tiers and categories only.
+    REPRIORITISED = "concern.reprioritised"
 
 
 _CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
@@ -265,8 +273,13 @@ class Concern:
         lesson_id: str | None,
         now: float,
         submission_id: str | None = None,
+        review_only: bool = False,
     ) -> Concern:
+        """``review_only`` (the system screen only): a classifier ``review`` signal, raised at
+        ``REVIEW_PRIORITY`` instead of the category's tier."""
         cat = parse_category(category)
+        if review_only and raised_by_role is not RaisedBy.SYSTEM:
+            raise InvalidConcernError("only the system screen raises a review-only concern")
         if raised_by_role is RaisedBy.STUDENT and subject_ref != raised_by_ref:
             # A child raises a concern about themselves; they cannot name another learner.
             raise InvalidConcernError("a learner raises a concern about themselves")
@@ -283,7 +296,7 @@ class Concern:
             raised_by_ref=assert_ref(raised_by_ref, field_name="raisedBy"),
             raised_by_role=raised_by_role,
             category=cat,
-            priority=CATEGORY_PRIORITY[cat],
+            priority=REVIEW_PRIORITY if review_only else CATEGORY_PRIORITY[cat],
             free_text=clean_text(free_text, limit=MAX_FREE_TEXT, field_name="text"),
             context_screen=clean_screen(screen),
             context_lesson_id=clean_lesson_id(lesson_id),
@@ -299,6 +312,27 @@ class Concern:
     @property
     def is_open(self) -> bool:
         return self.status in OPEN_STATUSES
+
+    @property
+    def is_screen_review(self) -> bool:
+        """A system concern raised below its category's tier: a classifier ``review`` signal."""
+        return (
+            self.raised_by_role is RaisedBy.SYSTEM
+            and PRIORITY_ORDER[self.priority] > PRIORITY_ORDER[CATEGORY_PRIORITY[self.category]]
+        )
+
+    def raise_to_screen_escalation(self, category: Category) -> bool:
+        """An open review concern whose submission now reaches the escalate level takes that
+        category and its full tier. Returns False (no change) for any other concern, or when the
+        tier would not get more urgent. Never lowers a tier; never touches a closed concern."""
+        if not self.is_screen_review or not self.is_open:
+            return False
+        tier = CATEGORY_PRIORITY[category]
+        if PRIORITY_ORDER[tier] >= PRIORITY_ORDER[self.priority]:
+            return False
+        self.category = category
+        self.priority = tier
+        return True
 
     # --------------------------------------------------------------------------- transitions
 

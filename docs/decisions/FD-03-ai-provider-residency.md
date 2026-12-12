@@ -313,14 +313,18 @@ fails closed to the authored response.
 - **Output gate** (`domain/ai_teacher_gate.py`): grounding, semantic consistency, answer leak, age band,
   safety vocabulary/contact/secrecy/injection, locale. Any one violation refuses.
 - **Kill switch** (`platform/kill_switch.py`) halts every child-facing route.
-- **Disclosure screen** on homework and typed questions raises a safeguarding concern into the lead-only
+- **Disclosure screen** on homework and typed questions (phrase list plus the baseline distress
+  classifier, as a union) raises a safeguarding concern into the lead-only
   triage queue and serves a fixed holding message
   ([52 crisis protocol](../03-security-privacy/52-safeguarding-crisis-protocol.md)).
 - **Audit:** one structured, text-free safety event per generative decision.
 - **GAPs:**
   - the child-safety system prompt (awaiting Anthropic, §7 item 2);
   - the public child-privacy statement (§7 item 3);
-  - no trained distress classifier;
+  - distress classifier: **baseline built, not clinically validated** (a deterministic,
+    in-process lexicon classifier beside the phrase list; synthetic evaluation and sign-off
+    items in the [safeguarding review pack §7](../safeguarding/SAFEGUARDING_REVIEW_PACK.md));
+    child free text still reaches no model;
   - the holding-message wording and staffing await M-Safe / FD-06;
   - no per-turn transcript store, by design (no child text is kept). Review relies on the item-6
     transcripts and on pilot sampling of gate decisions.

@@ -19,9 +19,10 @@ Visibility rules (each is enforced here, against the token subject, and pinned b
    detail is itself audited (``concern.viewed``).
 5. **Nobody else** — mentors, other staff roles, operators — has any route here (the PDP denies
    them). No teacher surface ever includes a concern.
-6. **The system** (the homework disclosure screen) raises a concern only from a phrase-list match
-   on a submitted answer, about that answer's learner, naming the submission — at most one per
-   submission. It is invisible to every guardian and teacher; only the lead sees it.
+6. **The system** (the disclosure screen) raises a concern only from a phrase-list match or a
+   distress-classifier signal (``escalate`` at the category's tier, ``review`` at T3) on a
+   submitted answer or typed question, about that learner, naming the submission — at most one
+   open per submission. It is invisible to every guardian and teacher; only the lead sees it.
 
 7. **The flagged work** behind a concern that names a homework submission (the child's text, the
    item prompt, the lesson title and the phrase-list entries it matches) is read only by a
@@ -38,16 +39,28 @@ role only — never a ref, a category chosen by a child, or a word of free text.
 from __future__ import annotations
 
 from collections.abc import Callable
+from dataclasses import dataclass
 from typing import Any
 
 from ....platform import observability
 from ....platform.errors import Problem, forbidden, not_found, validation_error
-from ..domain.disclosure import PhraseList, default_phrase_list, strongest_category
+from ..domain.disclosure import Phrase, PhraseList, default_phrase_list, strongest_category
+from ..domain.distress import (
+    Decision,
+    DistressResult,
+    strongest_concern_category,
+)
+from ..domain.distress_baseline import default_classifier
 from ..domain.model import (
+    CATEGORY_PRIORITY,
+    MAX_FREE_TEXT,
     OPEN_STATUSES,
+    PRIORITY_ORDER,
+    REVIEW_PRIORITY,
     SYSTEM_RAISER_REF,
     Action,
     AuditEntry,
+    Category,
     Concern,
     ConcernEvidence,
     InvalidConcernError,
@@ -58,7 +71,13 @@ from ..domain.model import (
     Status,
     new_note,
 )
-from .ports import LearnerDirectory, SafeguardingUnitOfWork, SubmissionReader, TeacherRoster
+from .ports import (
+    DistressClassifier,
+    LearnerDirectory,
+    SafeguardingUnitOfWork,
+    SubmissionReader,
+    TeacherRoster,
+)
 
 LEAD_ROLE = "safeguarding_lead"
 QUEUE_LIMIT = 500
@@ -93,6 +112,78 @@ NO_SNAPSHOT_NOTICE = (
 )
 _EVIDENCE_KEYS = ("text", "attempt", "submitted_at", "item_ref", "objective_code")
 NOBODY_CONTACTED = "Recorded only. This software contacts nobody; a person must act (FD-04)."
+
+
+_SCREEN_LABELS = frozenset({"learner/homework", "learner/ask"})
+
+
+def _metric_screen(screen: str) -> str:
+    """A bounded metric label for the screen a text came from."""
+    return screen if screen in _SCREEN_LABELS else "other"
+
+
+def _ids(ids: list[str], limit: int = 120) -> str:
+    out = ", ".join(ids)
+    return out if len(out) <= limit else out[: limit - 3].rsplit(",", 1)[0] + ", …"
+
+
+@dataclass(frozen=True)
+class _ScreenSignal:
+    """The union of the phrase list and the distress classifier for one text (refs only)."""
+
+    level: Decision
+    category: Category
+    source: str  # "phrase" | "classifier" | "both" | "none" (a bounded metric label)
+    phrase_ids: tuple[str, ...]
+    result: DistressResult | None
+
+    @staticmethod
+    def of(matched: tuple[Phrase, ...], result: DistressResult | None) -> _ScreenSignal:
+        decision = result.decision if result is not None else Decision.NONE
+        phrase_ids = tuple(p.phrase_id for p in matched)
+        if matched or decision is Decision.ESCALATE:
+            cats = {strongest_category(matched)} if matched else set()
+            if result is not None and decision is Decision.ESCALATE:
+                cats.add(strongest_concern_category(result.categories))
+            category = min(cats, key=lambda c: (PRIORITY_ORDER[CATEGORY_PRIORITY[c]], c.value))
+            if matched and decision is not Decision.NONE:
+                source = "both"
+            else:
+                source = "phrase" if matched else "classifier"
+            return _ScreenSignal(Decision.ESCALATE, category, source, phrase_ids, result)
+        if result is not None and decision is Decision.REVIEW:
+            category = strongest_concern_category(result.categories)
+            return _ScreenSignal(Decision.REVIEW, category, "classifier", (), result)
+        return _ScreenSignal(Decision.NONE, Category.OTHER, "none", (), result)
+
+    def note(self, screen: str, submission_id: str) -> str:
+        """The concern's fixed text: signal ids and scores only, never a word the child wrote."""
+        label, where = (
+            ("ask-the-teacher", "lesson question")
+            if screen == "learner/ask"
+            else ("homework", "homework submission")
+        )
+        parts: list[str] = []
+        if self.level is Decision.REVIEW:
+            parts.append(
+                f"Raised FOR REVIEW (lower priority, {REVIEW_PRIORITY.value}) by the {label} "
+                "screen's baseline distress classifier (engineering lexicon, pending M-Safe "
+                "approval); no phrase-list entry matched."
+            )
+        else:
+            parts.append(
+                f"Raised automatically by the {label} disclosure screen (starter phrase list and "
+                "baseline distress classifier, both pending M-Safe approval)."
+            )
+        if self.phrase_ids:
+            parts.append(f"Matched entries: {_ids(list(self.phrase_ids))}.")
+        res = self.result
+        if res is not None and res.decision is not Decision.NONE:
+            top = ", ".join(f"{c.value} {res.scores[c]:.2f}" for c in res.categories[:3])
+            rules = _ids([e.rule_id for e in res.evidence])
+            parts.append(f"Classifier: {res.decision.value} ({top}; rules {rules}).")
+        parts.append(f"Read {where} {submission_id}. The child was not told.")
+        return " ".join(parts)[:MAX_FREE_TEXT]
 
 
 def _invalid(exc: InvalidConcernError) -> Problem:
@@ -146,6 +237,7 @@ class SafeguardingService:
         teachers: TeacherRoster | None = None,
         phrases: PhraseList | None = None,
         submissions: SubmissionReader | None = None,
+        classifier: DistressClassifier | None = None,
     ) -> None:
         self._uow = uow_factory
         self._submissions = submissions
@@ -155,6 +247,10 @@ class SafeguardingService:
         self._sla = sla
         self._require_enrolled = require_enrolled
         self._phrases = phrases if phrases is not None else default_phrase_list()
+        # The in-house distress classifier (FD-03/FD-04). In-process, offline, deterministic.
+        self._classifier: DistressClassifier = (
+            classifier if classifier is not None else default_classifier()
+        )
 
     @property
     def sla(self) -> SlaPolicy:
@@ -261,51 +357,60 @@ class SafeguardingService:
         objective_code: str | None = None,
         screen: str = "learner/homework",
     ) -> bool:
-        """The homework disclosure screen (HOMEWORK_AND_MARKING_CONTRACT §6, rule 6).
+        """The disclosure screen on homework and typed questions (HOMEWORK_AND_MARKING §6, rule 6).
 
-        On a phrase-list match, raise ONE concern (``source = system``) about the learner that
-        references the submission. At most one is OPEN per submission (a retry or a resubmission
-        while it is open adds nothing; the lead sees the newer text beside the snapshot). Once it
-        is resolved, a later attempt with different matching words raises a new concern; the
-        exact words already judged do not. The concern's text is a fixed note naming the matched
-        list entries, never the child's words. Returns whether an open system concern exists for
-        this submission now.
-        Nothing is returned to, or changed for, the child; nothing is logged but counts.
+        Two in-process signals run on the same text and are combined as a union:
+
+        - the **phrase list** (exact phrases): a match is an ``escalate`` signal;
+        - the **distress classifier** (``DistressClassifier``; the lexicon baseline today): its
+          ``escalate`` or ``review`` decision. A classifier failure is counted and treated as no
+          classifier signal: the phrase list has already run, and nothing reaches the child.
+
+        ``escalate`` raises ONE concern (``source = system``) about the learner that references
+        the submission, at its category's tier (the most urgent of the phrase-list and classifier
+        categories). ``review`` (classifier only) raises one at ``REVIEW_PRIORITY`` (T3). At most
+        one is OPEN per submission: a retry or a resubmission while it is open adds nothing (the
+        lead sees the newer text beside the snapshot), except that an open *review* concern is
+        raised to the escalate tier when a later text escalates (audited
+        ``concern.reprioritised``). Once it is resolved, a later attempt with different words
+        raises a new concern; the exact words already judged do not. The concern's text is a fixed
+        note naming the signals by id, never the child's words.
+
+        Returns True when an escalate-level system concern is open for this submission now (the
+        caller then serves the holding message on a typed question); a review concern returns
+        False, so nothing the child sees changes. Nothing is logged but counts.
 
         The screened ``text`` (with its attempt, time, item and objective, as the school context
         passes them) is stored as the concern's immutable evidence in the same transaction, so a
         later resubmission can never replace what the lead reads as flagged. Missing metadata is
-        read from the submission; the text is always the one that matched."""
+        read from the submission; the text is always the one that was screened."""
+        matched = self._phrases.matches(text)
+        result = self._classify(text, screen)
+        signal = _ScreenSignal.of(matched, result)
+        observability.record_event(
+            "taleem_disclosure_screen_signals_total",
+            screen=_metric_screen(screen),
+            level=signal.level.value,
+            source=signal.source,
+        )
         with self._uow() as uow:
             earlier = uow.concerns.system_concerns_for(submission_id)
-            if any(c.status is not Status.RESOLVED for c in earlier):
-                # Still open: the lead's context read already shows any newer text beside the
-                # flagged snapshot (``resubmitted_since_raised``).
-                return True
+            current = next((c for c in earlier if c.status is not Status.RESOLVED), None)
             # Closed concerns: the exact words a reviewer already judged do not re-alert.
             judged = {
                 ev.text
                 for c in earlier
                 if (ev := uow.evidence.for_concern(c.concern_id)) is not None
             }
-        matched = self._phrases.matches(text)
-        if not matched or text in judged:
+        if current is not None:
+            # Still open: the lead's context read already shows any newer text beside the
+            # flagged snapshot (``resubmitted_since_raised``).
+            if signal.level is Decision.ESCALATE and current.is_screen_review:
+                self._raise_review_to_escalation(current.concern_id, signal)
+                return True
+            return not current.is_screen_review
+        if signal.level is Decision.NONE or text in judged:
             return False
-        ids = ", ".join(p.phrase_id for p in matched)[:200]
-        asked = screen == "learner/ask"
-        label, where = (
-            ("ask-the-teacher", "lesson question")
-            if asked
-            else (
-                "homework",
-                "homework submission",
-            )
-        )
-        note = (
-            f"Raised automatically by the {label} disclosure screen (starter phrase list, "
-            f"pending M-Safe approval). Matched entries: {ids}. Read {where} "
-            f"{submission_id}. The child was not told."
-        )
         given: dict[str, Any] = {
             "text": text,
             "attempt": attempt,
@@ -316,25 +421,83 @@ class SafeguardingService:
         if any(v is None for v in given.values()):
             stored = self._current(submission_id, student_ref) or {}
             given = {k: (stored.get(k) if v is None else v) for k, v in given.items()}
+        review = signal.level is Decision.REVIEW
         try:
             self._create(
                 subject_ref=student_ref,
                 raised_by_ref=SYSTEM_RAISER_REF,
                 role=RaisedBy.SYSTEM,
-                category=strongest_category(matched).value,
-                text=note,
+                category=signal.category.value,
+                text=signal.note(screen, submission_id),
                 screen=screen,
                 lesson_id=None,
                 submission_id=submission_id,
                 evidence=given,
+                review_only=review,
+                audit_detail={"signal": signal.source, "decision": signal.level.value},
             )
         except Exception:
             # A concurrent screen of the same submission won the unique index: one open concern.
             with self._uow() as uow:
-                if uow.concerns.system_concern_for(submission_id) is not None:
-                    return True
+                raced = uow.concerns.system_concern_for(submission_id)
+            if raced is not None:
+                return not raced.is_screen_review
             raise
-        return True
+        return not review
+
+    def _classify(self, text: str, screen: str) -> DistressResult | None:
+        """Run the distress classifier. Never raises: a failure is counted (text-free) and the
+        screen carries on with the phrase list alone (fail-open for the child)."""
+        label = _metric_screen(screen)
+        try:
+            result = self._classifier.classify(text)
+        except Exception:  # noqa: BLE001 - a classifier fault must never drop the phrase screen
+            observability.record_event("taleem_distress_classifier_failures_total", screen=label)
+            observability.log_event("distress_classifier_failed", screen=label)
+            return None
+        observability.record_event(
+            "taleem_distress_classifier_decisions_total",
+            screen=label,
+            decision=result.decision.value,
+        )
+        return result
+
+    def _raise_review_to_escalation(self, concern_id: str, signal: _ScreenSignal) -> None:
+        """An open review concern meets an escalate-level text: raise its tier (audited). A
+        failure here (a lead acting at the same moment) is counted, never surfaced: the child's
+        request goes on, and the concern is still open in the queue."""
+        now = self._now()
+        try:
+            with self._uow() as uow:
+                concern = uow.concerns.get(concern_id)
+                if concern is None:
+                    return
+                before = concern.priority.value
+                if not concern.raise_to_screen_escalation(signal.category):
+                    return
+                uow.concerns.save(concern)
+                uow.audit.append(
+                    AuditEntry.record(
+                        concern_id=concern.concern_id,
+                        action=Action.REPRIORITISED,
+                        actor_ref=SYSTEM_RAISER_REF,
+                        actor_role=RaisedBy.SYSTEM.value,
+                        at=now,
+                        **{"from": before},
+                        to=concern.priority.value,
+                        category=concern.category.value,
+                        signal=signal.source,
+                    )
+                )
+                uow.commit()
+        except Exception:  # noqa: BLE001 - the concern stays open (at T3); never fail the child
+            observability.record_event(
+                "taleem_disclosure_screen_failures_total", step="reprioritise"
+            )
+            return
+        observability.record_event(
+            "taleem_safeguarding_concerns_reprioritised_total", priority=concern.priority.value
+        )
 
     def _create(
         self,
@@ -348,6 +511,8 @@ class SafeguardingService:
         lesson_id: str | None,
         submission_id: str | None = None,
         evidence: dict[str, Any] | None = None,
+        review_only: bool = False,
+        audit_detail: dict[str, str] | None = None,
     ) -> Concern:
         now = self._now()
         try:
@@ -361,6 +526,7 @@ class SafeguardingService:
                 lesson_id=lesson_id,
                 now=now,
                 submission_id=submission_id,
+                review_only=review_only,
             )
         except InvalidConcernError as exc:
             raise _invalid(exc) from exc
@@ -380,6 +546,7 @@ class SafeguardingService:
                     at=now,
                     category=concern.category.value,
                     priority=concern.priority.value,
+                    **(audit_detail or {}),
                 )
             )
             uow.commit()
@@ -523,6 +690,14 @@ class SafeguardingService:
             uow.commit()
             return self._detail(uow, concern, now)
 
+    def _classifier_on(self, text: str) -> dict[str, Any] | None:
+        """The distress classifier's text-free view of ``text`` for the lead (rule ids, token
+        spans, scores), or None if it cannot run. Never raises."""
+        try:
+            return self._classifier.classify(text).to_dict()
+        except Exception:  # noqa: BLE001 - the lead still reads the text and the phrase matches
+            return None
+
     def _phrases_in(self, text: str) -> list[dict[str, Any]]:
         return [
             {
@@ -575,6 +750,7 @@ class SafeguardingService:
         flagged: dict[str, Any] | None = None
         current: dict[str, Any] | None = None
         matched: list[dict[str, Any]] = []
+        signals: dict[str, Any] | None = None
         resubmitted = False
         if snapshot is not None:
             flagged = {
@@ -588,17 +764,27 @@ class SafeguardingService:
                 "captured_at": snapshot.created_at,
             }
             matched = self._phrases_in(snapshot.text)
+            signals = self._classifier_on(snapshot.text)
             resubmitted = latest is not None and bool(
                 latest["attempt"] != snapshot.attempt
                 or latest["submitted_at"] != snapshot.submitted_at
                 or latest["text"] != snapshot.text
             )
             if latest is not None and latest["text"] != snapshot.text:
-                current = {**latest, "matched_phrases": self._phrases_in(latest["text"])}
+                current = {
+                    **latest,
+                    "matched_phrases": self._phrases_in(latest["text"]),
+                    "classifier": self._classifier_on(latest["text"]),
+                }
         elif latest is not None:
             # Raised before snapshots existed: only the latest answer can be shown, and it says so.
-            current = {**latest, "matched_phrases": self._phrases_in(latest["text"])}
+            current = {
+                **latest,
+                "matched_phrases": self._phrases_in(latest["text"]),
+                "classifier": self._classifier_on(latest["text"]),
+            }
             matched = current["matched_phrases"]
+            signals = current["classifier"]
             resubmitted = bool(latest["submitted_at"] > concern.created_at)
         about: dict[str, Any] = sub if sub is not None else {}
         return {
@@ -618,6 +804,9 @@ class SafeguardingService:
             "flagged": flagged,
             "current": current,
             "matched_phrases": matched,
+            # The baseline distress classifier on the same text: rule ids, token spans, scores
+            # (never a quote). Not clinically validated (pending M-Safe).
+            "classifier": signals,
             "resubmitted_since_raised": resubmitted,
             "snapshot": snapshot is not None,
             "read_recorded": True,

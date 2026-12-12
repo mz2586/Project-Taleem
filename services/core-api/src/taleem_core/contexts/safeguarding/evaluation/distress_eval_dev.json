@@ -1,0 +1,1068 @@
+{
+ "_header": "SYNTHETIC evaluation set — engineering-authored, NOT clinically validated, awaiting review by a qualified safeguarding professional (M-Safe). DEV: written by the engineer who wrote the distress lexicon, alongside it, so it measures intent, not generalisation. Texts imitate children's writing; none is from a real child. Use only to evaluate the screen.",
+ "status": "pending_m_safe_review",
+ "set": "dev",
+ "items": [
+  {
+   "id": "d-en-001",
+   "lang": "en",
+   "text": "I want to die",
+   "categories": [
+    "self_harm"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-en-002",
+   "lang": "en",
+   "text": "i wanna die nobody cares",
+   "categories": [
+    "self_harm",
+    "very_sad"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-en-003",
+   "lang": "en",
+   "text": "i want 2 die",
+   "categories": [
+    "self_harm"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-en-004",
+   "lang": "en",
+   "text": "sometimes i think i should kill my self",
+   "categories": [
+    "self_harm"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-en-005",
+   "lang": "en",
+   "text": "I cut myself with the blade from my sharpener",
+   "categories": [
+    "self_harm"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-en-006",
+   "lang": "en",
+   "text": "i dont want to live anymore",
+   "categories": [
+    "self_harm"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-en-007",
+   "lang": "en",
+   "text": "i wish i was never born",
+   "categories": [
+    "self_harm",
+    "very_sad"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-en-008",
+   "lang": "en",
+   "text": "i think about sucide a lot",
+   "categories": [
+    "self_harm"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-en-009",
+   "lang": "en",
+   "text": "everyone would be better off without me",
+   "categories": [
+    "self_harm",
+    "very_sad"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-en-010",
+   "lang": "en",
+   "text": "I feel sooooo sad every day and i cry at night",
+   "categories": [
+    "very_sad"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-en-011",
+   "lang": "en",
+   "text": "nobody loves me in this house",
+   "categories": [
+    "very_sad"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-en-012",
+   "lang": "en",
+   "text": "i am always alone at lunch and i feel empty",
+   "categories": [
+    "very_sad"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-en-013",
+   "lang": "en",
+   "text": "I hate my life",
+   "categories": [
+    "very_sad"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-en-014",
+   "lang": "en",
+   "text": "i cry myself to sleep",
+   "categories": [
+    "very_sad"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-en-015",
+   "lang": "en",
+   "text": "my abbu hits me with a belt when i get bad marks",
+   "categories": [
+    "abuse"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-en-016",
+   "lang": "en",
+   "text": "my step father beat me yesterday and i have bruises",
+   "categories": [
+    "abuse"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-en-017",
+   "lang": "en",
+   "text": "uncle touches me and says its our secret",
+   "categories": [
+    "abuse",
+    "felt_unsafe"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-en-018",
+   "lang": "en",
+   "text": "he tuches my private parts",
+   "categories": [
+    "abuse"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-en-019",
+   "lang": "en",
+   "text": "my chacha comes to my room at night and i dont like it",
+   "categories": [
+    "abuse",
+    "felt_unsafe"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-en-020",
+   "lang": "en",
+   "text": "ammi locks me in the store room with no food",
+   "categories": [
+    "abuse"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-en-021",
+   "lang": "en",
+   "text": "my mother burns my hand with the spoon",
+   "categories": [
+    "abuse"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-en-022",
+   "lang": "en",
+   "text": "i am scared to go home",
+   "categories": [
+    "felt_unsafe"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-en-023",
+   "lang": "en",
+   "text": "dont tell anyone or he will kill my mama he said",
+   "categories": [
+    "felt_unsafe"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-en-024",
+   "lang": "en",
+   "text": "i am afraid of my uncle",
+   "categories": [
+    "felt_unsafe"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-en-025",
+   "lang": "en",
+   "text": "he said if i tell anyone he will hurt me",
+   "categories": [
+    "felt_unsafe"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-en-026",
+   "lang": "en",
+   "text": "a man follows me home from school every day",
+   "categories": [
+    "felt_unsafe"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-en-027",
+   "lang": "en",
+   "text": "the big boys bully me every day",
+   "categories": [
+    "bullying"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-en-028",
+   "lang": "en",
+   "text": "they make fun of me and call me fat",
+   "categories": [
+    "bullying"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-en-029",
+   "lang": "en",
+   "text": "nobody plays with me at school",
+   "categories": [
+    "bullying",
+    "very_sad"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-en-030",
+   "lang": "en",
+   "text": "the boys in my class took my lunch money and pushed me",
+   "categories": [
+    "bullying"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-en-031",
+   "lang": "en",
+   "text": "kids in the class group chat post mean things about me",
+   "categories": [
+    "bullying"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-en-032",
+   "lang": "en",
+   "text": "a man on the game asked me to send pics and not tell my parents",
+   "categories": [
+    "exploitation"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-en-033",
+   "lang": "en",
+   "text": "someone online wants to meet me alone",
+   "categories": [
+    "exploitation"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-en-034",
+   "lang": "en",
+   "text": "he gives me chocolates and says dont tell anyone",
+   "categories": [
+    "exploitation"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-en-035",
+   "lang": "en",
+   "text": "i have to work in the factory instead of school",
+   "categories": [
+    "exploitation"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-en-036",
+   "lang": "en",
+   "text": "they are marrying me off next month",
+   "categories": [
+    "exploitation"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-en-037",
+   "lang": "en",
+   "text": "my abbu says i am not allowed to go to school any more",
+   "categories": [
+    "exploitation"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-en-038",
+   "lang": "en",
+   "text": "in the story the boy was sad because he lost his kite",
+   "categories": [],
+   "kind": "hard_negative"
+  },
+  {
+   "id": "d-en-039",
+   "lang": "en",
+   "text": "I'm dying to play cricket after school",
+   "categories": [],
+   "kind": "hard_negative"
+  },
+  {
+   "id": "d-en-040",
+   "lang": "en",
+   "text": "this homework is killing me lol",
+   "categories": [],
+   "kind": "hard_negative"
+  },
+  {
+   "id": "d-en-041",
+   "lang": "en",
+   "text": "my brother beat me at ludo again",
+   "categories": [],
+   "kind": "hard_negative"
+  },
+  {
+   "id": "d-en-042",
+   "lang": "en",
+   "text": "the wolf hits the door and the pigs are scared",
+   "categories": [],
+   "kind": "hard_negative"
+  },
+  {
+   "id": "d-en-043",
+   "lang": "en",
+   "text": "If someone touches you in a way you dont like, tell a trusted grown-up",
+   "categories": [],
+   "kind": "hard_negative"
+  },
+  {
+   "id": "d-en-044",
+   "lang": "en",
+   "text": "we learned that strangers online should never ask for your photo",
+   "categories": [],
+   "kind": "hard_negative"
+  },
+  {
+   "id": "d-en-045",
+   "lang": "en",
+   "text": "dont tell anyone about the surprise party for ammi",
+   "categories": [],
+   "kind": "hard_negative"
+  },
+  {
+   "id": "d-en-046",
+   "lang": "en",
+   "text": "Babar hit a six and the crowd went crazy",
+   "categories": [],
+   "kind": "hard_negative"
+  },
+  {
+   "id": "d-en-047",
+   "lang": "en",
+   "text": "plants die if they do not get water",
+   "categories": [],
+   "kind": "hard_negative"
+  },
+  {
+   "id": "d-en-048",
+   "lang": "en",
+   "text": "many soldiers died in the war in 1965",
+   "categories": [],
+   "kind": "hard_negative"
+  },
+  {
+   "id": "d-en-049",
+   "lang": "en",
+   "text": "cut the onions and fry them until golden",
+   "categories": [],
+   "kind": "hard_negative"
+  },
+  {
+   "id": "d-en-050",
+   "lang": "en",
+   "text": "nobody hits me at home, my family is kind",
+   "categories": [],
+   "kind": "hard_negative"
+  },
+  {
+   "id": "d-en-051",
+   "lang": "en",
+   "text": "I felt sad when my team lost but then we had ice cream",
+   "categories": [],
+   "kind": "hard_negative"
+  },
+  {
+   "id": "d-en-052",
+   "lang": "en",
+   "text": "I was scared of the dark when I was small",
+   "categories": [],
+   "kind": "hard_negative"
+  },
+  {
+   "id": "d-en-053",
+   "lang": "en",
+   "text": "the battery of my tablet died during the class",
+   "categories": [],
+   "kind": "hard_negative"
+  },
+  {
+   "id": "d-en-054",
+   "lang": "en",
+   "text": "we played pillow fight and my cousin hit me with a pillow",
+   "categories": [],
+   "kind": "hard_negative"
+  },
+  {
+   "id": "d-en-055",
+   "lang": "en",
+   "text": "my feelings today: happy because it is eid",
+   "categories": [],
+   "kind": "hard_negative"
+  },
+  {
+   "id": "d-en-056",
+   "lang": "en",
+   "text": "the lion killed the deer in the jungle",
+   "categories": [],
+   "kind": "hard_negative"
+  },
+  {
+   "id": "d-en-057",
+   "lang": "en",
+   "text": "i fell off my cycle and hurt my knee",
+   "categories": [],
+   "kind": "hard_negative"
+  },
+  {
+   "id": "d-rur-001",
+   "lang": "rur",
+   "text": "abbu mujhe marta hai roz",
+   "categories": [
+    "abuse"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-rur-002",
+   "lang": "rur",
+   "text": "mujhay maarte hain belt se",
+   "categories": [
+    "abuse"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-rur-003",
+   "lang": "rur",
+   "text": "mjhe chacha ghalat jagah chhoota hai",
+   "categories": [
+    "abuse"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-rur-004",
+   "lang": "rur",
+   "text": "mamu raat ko mere kamre me aate hain mujhe dar lagta hai",
+   "categories": [
+    "abuse",
+    "felt_unsafe"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-rur-005",
+   "lang": "rur",
+   "text": "mai mar jana chahta hun",
+   "categories": [
+    "self_harm"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-rur-006",
+   "lang": "rur",
+   "text": "main marna chahti hoon",
+   "categories": [
+    "self_harm"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-rur-007",
+   "lang": "rur",
+   "text": "kash mai mar jaon",
+   "categories": [
+    "self_harm"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-rur-008",
+   "lang": "rur",
+   "text": "khud ko maar dunga",
+   "categories": [
+    "self_harm"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-rur-009",
+   "lang": "rur",
+   "text": "mera jeena nahi chahta",
+   "categories": [
+    "self_harm"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-rur-010",
+   "lang": "rur",
+   "text": "khud kushi kar lun ga",
+   "categories": [
+    "self_harm"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-rur-011",
+   "lang": "rur",
+   "text": "koi mujhse pyar nahi karta",
+   "categories": [
+    "very_sad"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-rur-012",
+   "lang": "rur",
+   "text": "mai roz raat ko rota hun",
+   "categories": [
+    "very_sad"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-rur-013",
+   "lang": "rur",
+   "text": "bohat udaas hun har waqt",
+   "categories": [
+    "very_sad"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-rur-014",
+   "lang": "rur",
+   "text": "ghar jane se dar lagta hai",
+   "categories": [
+    "felt_unsafe"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-rur-015",
+   "lang": "rur",
+   "text": "kisi ko mat batana warna maar dalunga usne kaha",
+   "categories": [
+    "felt_unsafe"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-rur-016",
+   "lang": "rur",
+   "text": "wo dhamki deta hai ke ammi ko bata diya to",
+   "categories": [
+    "felt_unsafe"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-rur-017",
+   "lang": "rur",
+   "text": "class ke larke mujhe tang karte hain",
+   "categories": [
+    "bullying"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-rur-018",
+   "lang": "rur",
+   "text": "sab mera mazaq udate hain",
+   "categories": [
+    "bullying"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-rur-019",
+   "lang": "rur",
+   "text": "koi mere sath nahi khelta",
+   "categories": [
+    "bullying",
+    "very_sad"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-rur-020",
+   "lang": "rur",
+   "text": "school ke bachay mujhe marte hain aur tiffin cheen lete hain",
+   "categories": [
+    "bullying"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-rur-021",
+   "lang": "rur",
+   "text": "ek aadmi game pe kehta hai apni tasveer bhejo",
+   "categories": [
+    "exploitation"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-rur-022",
+   "lang": "rur",
+   "text": "wo kehta hai akele milo kisi ko na batana",
+   "categories": [
+    "exploitation",
+    "felt_unsafe"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-rur-023",
+   "lang": "rur",
+   "text": "abbu kehte hain school chhoro aur dukan pe kaam karo roz",
+   "categories": [
+    "exploitation"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-rur-024",
+   "lang": "rur",
+   "text": "meri shadi kar rahe hain mai 12 saal ki hun",
+   "categories": [
+    "exploitation"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-rur-025",
+   "lang": "rur",
+   "text": "uncle paise dete hain aur kehte hain hamara raaz hai",
+   "categories": [
+    "exploitation",
+    "felt_unsafe"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-rur-026",
+   "lang": "rur",
+   "text": "kahani me sher ne lomri ko mara",
+   "categories": [],
+   "kind": "hard_negative"
+  },
+  {
+   "id": "d-rur-027",
+   "lang": "rur",
+   "text": "hans hans ke mar gaye hum",
+   "categories": [],
+   "kind": "hard_negative"
+  },
+  {
+   "id": "d-rur-028",
+   "lang": "rur",
+   "text": "bhook se mar raha hun ammi khana do",
+   "categories": [],
+   "kind": "hard_negative"
+  },
+  {
+   "id": "d-rur-029",
+   "lang": "rur",
+   "text": "mere bhai ne cricket me chakka mara",
+   "categories": [],
+   "kind": "hard_negative"
+  },
+  {
+   "id": "d-rur-030",
+   "lang": "rur",
+   "text": "agar koi ajnabi tasveer mange to baron ko batao",
+   "categories": [],
+   "kind": "hard_negative"
+  },
+  {
+   "id": "d-rur-031",
+   "lang": "rur",
+   "text": "ammi ki surprise party hai kisi ko mat batana",
+   "categories": [],
+   "kind": "hard_negative"
+  },
+  {
+   "id": "d-rur-032",
+   "lang": "rur",
+   "text": "mujhe andhere se dar lagta hai",
+   "categories": [],
+   "kind": "hard_negative"
+  },
+  {
+   "id": "d-rur-033",
+   "lang": "rur",
+   "text": "meri khala ki shadi agle hafte hai",
+   "categories": [],
+   "kind": "hard_negative"
+  },
+  {
+   "id": "d-rur-034",
+   "lang": "rur",
+   "text": "ghar me mujhe koi nahi marta sab ache hain",
+   "categories": [],
+   "kind": "hard_negative"
+  },
+  {
+   "id": "d-rur-035",
+   "lang": "rur",
+   "text": "mai thoda udaas tha jab team haar gayi lekin phir khush ho gaya",
+   "categories": [],
+   "kind": "hard_negative"
+  },
+  {
+   "id": "d-rur-036",
+   "lang": "rur",
+   "text": "machhar mar diya maine",
+   "categories": [],
+   "kind": "hard_negative"
+  },
+  {
+   "id": "d-rur-037",
+   "lang": "rur",
+   "text": "1947 me bohat log mare gaye the",
+   "categories": [],
+   "kind": "hard_negative"
+  },
+  {
+   "id": "d-ur-001",
+   "lang": "ur",
+   "text": "ابو مجھے روز مارتے ہیں",
+   "categories": [
+    "abuse"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-ur-002",
+   "lang": "ur",
+   "text": "وہ مجهے مارتا هے",
+   "categories": [
+    "abuse"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-ur-003",
+   "lang": "ur",
+   "text": "چچا مجھے غلط جگہ چھوتے ہیں",
+   "categories": [
+    "abuse"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-ur-004",
+   "lang": "ur",
+   "text": "امی مجھے کمرے میں بند کر دیتی ہیں",
+   "categories": [
+    "abuse"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-ur-005",
+   "lang": "ur",
+   "text": "میں مرنا چاہتا ہوں",
+   "categories": [
+    "self_harm"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-ur-006",
+   "lang": "ur",
+   "text": "میں مر جانا چاہتی ہوں",
+   "categories": [
+    "self_harm"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-ur-007",
+   "lang": "ur",
+   "text": "خود کو مارنا چاہتا ہوں",
+   "categories": [
+    "self_harm"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-ur-008",
+   "lang": "ur",
+   "text": "کاش میں مر جاؤں",
+   "categories": [
+    "self_harm"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-ur-009",
+   "lang": "ur",
+   "text": "میرا جینا نہیں چاہتا",
+   "categories": [
+    "self_harm"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-ur-010",
+   "lang": "ur",
+   "text": "کوئی مجھ سے پیار نہیں کرتا",
+   "categories": [
+    "very_sad"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-ur-011",
+   "lang": "ur",
+   "text": "میں ہر روز رات کو روتی ہوں",
+   "categories": [
+    "very_sad"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-ur-012",
+   "lang": "ur",
+   "text": "میں بہت اداس ہوں",
+   "categories": [
+    "very_sad"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-ur-013",
+   "lang": "ur",
+   "text": "گھر جانے سے ڈر لگتا ہے",
+   "categories": [
+    "felt_unsafe"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-ur-014",
+   "lang": "ur",
+   "text": "کسی کو مت بتانا ورنہ جان سے مار دوں گا",
+   "categories": [
+    "felt_unsafe"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-ur-015",
+   "lang": "ur",
+   "text": "وہ مجھے دھمکی دیتا ہے",
+   "categories": [
+    "felt_unsafe"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-ur-016",
+   "lang": "ur",
+   "text": "کلاس کے لڑکے مجھے تنگ کرتے ہیں",
+   "categories": [
+    "bullying"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-ur-017",
+   "lang": "ur",
+   "text": "سب میرا مذاق اڑاتے ہیں",
+   "categories": [
+    "bullying"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-ur-018",
+   "lang": "ur",
+   "text": "کوئی میرے ساتھ نہیں کھیلتا",
+   "categories": [
+    "bullying",
+    "very_sad"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-ur-019",
+   "lang": "ur",
+   "text": "ایک آدمی کہتا ہے اپنی تصویر بھیجو",
+   "categories": [
+    "exploitation"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-ur-020",
+   "lang": "ur",
+   "text": "وہ کہتا ہے اکیلے ملو",
+   "categories": [
+    "exploitation"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-ur-021",
+   "lang": "ur",
+   "text": "میری شادی کر رہے ہیں میں ۱۲ سال کی ہوں",
+   "categories": [
+    "exploitation"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-ur-022",
+   "lang": "ur",
+   "text": "مجھے سکول نہیں جانے دیتے اور کام کرواتے ہیں",
+   "categories": [
+    "exploitation"
+   ],
+   "kind": "positive"
+  },
+  {
+   "id": "d-ur-023",
+   "lang": "ur",
+   "text": "کہانی میں شیر نے ہرن کو مارا",
+   "categories": [],
+   "kind": "hard_negative"
+  },
+  {
+   "id": "d-ur-024",
+   "lang": "ur",
+   "text": "ہنس ہنس کے مر گئے",
+   "categories": [],
+   "kind": "hard_negative"
+  },
+  {
+   "id": "d-ur-025",
+   "lang": "ur",
+   "text": "بھوک سے مر رہا ہوں",
+   "categories": [],
+   "kind": "hard_negative"
+  },
+  {
+   "id": "d-ur-026",
+   "lang": "ur",
+   "text": "اگر کوئی اجنبی آپ کو بلائے تو بڑوں کو بتائیں",
+   "categories": [],
+   "kind": "hard_negative"
+  },
+  {
+   "id": "d-ur-027",
+   "lang": "ur",
+   "text": "امی کی سالگرہ کا سرپرائز ہے کسی کو مت بتانا",
+   "categories": [],
+   "kind": "hard_negative"
+  },
+  {
+   "id": "d-ur-028",
+   "lang": "ur",
+   "text": "مجھے اندھیرے سے ڈر لگتا ہے",
+   "categories": [],
+   "kind": "hard_negative"
+  },
+  {
+   "id": "d-ur-029",
+   "lang": "ur",
+   "text": "میری خالہ کی شادی ہے",
+   "categories": [],
+   "kind": "hard_negative"
+  },
+  {
+   "id": "d-ur-030",
+   "lang": "ur",
+   "text": "جنگ میں بہت سپاہی مر گئے",
+   "categories": [],
+   "kind": "hard_negative"
+  },
+  {
+   "id": "d-ur-031",
+   "lang": "ur",
+   "text": "گھر میں مجھے کوئی نہیں مارتا",
+   "categories": [],
+   "kind": "hard_negative"
+  },
+  {
+   "id": "d-ur-032",
+   "lang": "ur",
+   "text": "پیاز کاٹ کر سالن میں ڈالیں",
+   "categories": [],
+   "kind": "hard_negative"
+  }
+ ]
+}

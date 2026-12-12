@@ -5,6 +5,7 @@ from __future__ import annotations
 from types import TracebackType
 from typing import Any, Protocol
 
+from ..domain.distress import DistressResult
 from ..domain.model import AuditEntry, Concern, ConcernEvidence, Note, Priority, Status
 
 
@@ -74,6 +75,23 @@ class SafeguardingUnitOfWork(Protocol):
     ) -> None: ...
 
     def commit(self) -> None: ...
+
+
+class DistressClassifier(Protocol):
+    """The in-house distress classifier (FD-03 / FD-04 prerequisite for any free-text AI feature).
+
+    Runs IN-PROCESS on the child's text: no network, no external service, no model download. The
+    shipped implementation is the deterministic lexicon baseline
+    (``domain/distress_baseline.py``); a trained in-process model can replace it behind this port
+    as long as it returns the same ``DistressResult`` (evidence by reference, never text).
+
+    ``classify`` may raise: the service treats any failure as "no classifier signal", records a
+    text-free failure metric, and still runs the phrase list (fail-open for the child, fail-safe
+    for the screen)."""
+
+    name: str
+
+    def classify(self, text: str) -> DistressResult: ...
 
 
 class LearnerDirectory(Protocol):

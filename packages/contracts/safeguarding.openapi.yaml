@@ -453,6 +453,15 @@ components:
           description: Phrase-list entries the flagged text matches (the latest text, without a snapshot).
           type: array
           items: { $ref: "#/components/schemas/MatchedPhrase" }
+        classifier:
+          description: >-
+            The baseline distress classifier's view of the flagged text (the latest text, without a
+            snapshot): decision, per-category scores and the lexicon rules that fired, by id and
+            token span, never a quote. Engineering baseline, not clinically validated (pending
+            M-Safe). Null when the classifier could not run.
+          oneOf:
+            - { $ref: "#/components/schemas/DistressSignals" }
+            - { type: "null" }
         resubmitted_since_raised:
           type: boolean
           description: True when the child resubmitted after the concern was raised.
@@ -488,6 +497,31 @@ components:
         matched_phrases:
           type: array
           items: { $ref: "#/components/schemas/MatchedPhrase" }
+        classifier:
+          oneOf:
+            - { $ref: "#/components/schemas/DistressSignals" }
+            - { type: "null" }
+    DistressSignals:
+      type: object
+      required: [classifier, decision, categories, scores, evidence]
+      properties:
+        classifier: { type: string, description: "Implementation and lexicon version, e.g. lexicon-baseline/1." }
+        decision: { type: string, enum: [escalate, review, none] }
+        categories:
+          type: array
+          items: { type: string, enum: [self_harm, very_sad, abuse, felt_unsafe, bullying, exploitation] }
+        scores: { type: object, additionalProperties: { type: number } }
+        evidence:
+          type: array
+          items:
+            type: object
+            properties:
+              rule_id: { type: string }
+              category: { type: string }
+              token_span: { type: array, items: { type: integer }, minItems: 2, maxItems: 2 }
+              weight: { type: number }
+              modifiers: { type: array, items: { type: string } }
+        flags: { type: array, items: { type: string } }
     ConcernDetail:
       allOf:
         - { $ref: "#/components/schemas/ConcernSummary" }

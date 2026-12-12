@@ -52,7 +52,10 @@ def _to_domain(row: ConcernRow) -> Concern:
 
 def _apply(row: ConcernRow, concern: Concern) -> None:
     # Identity of the concern (who, about whom, what was said) is never rewritten after creation;
-    # only the triage fields change.
+    # only the triage fields change. Category and tier change only when the screen raises an open
+    # review concern to the escalate level (``Concern.raise_to_screen_escalation``, audited).
+    row.category = concern.category.value
+    row.priority = concern.priority.value
     row.status = concern.status.value
     row.outcome = concern.outcome.value if concern.outcome else None
     row.acknowledged_at = concern.acknowledged_at

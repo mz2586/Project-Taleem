@@ -40,7 +40,8 @@ lesson" message, and what a child sees (or does not see) after a homework match.
 
 **Out of scope:** the child's own "Tell a grown-up" reporting flow (already built, reviewed
 separately under M-Safe), the triage console, SLA numbers, staffing, referral routes, and any
-AI or model-based detection (none is switched on; see §2.6).
+AI or model-based detection (none is switched on; see §2.6). The baseline distress classifier that
+runs beside the phrase list is described, with its own sign-off items, in §7.
 
 ## 2. How screening works today
 
@@ -127,9 +128,12 @@ a list change.
 1. **One** safeguarding concern is created in the safeguarding triage queue, "raised by" the system
    (`disclosure_screen`), about that child, with the tier of the strongest category.
 2. The concern's own text is a **fixed engineering note**, not the child's words, for example:
-   *"Raised automatically by the homework disclosure screen (starter phrase list, pending M-Safe
-   approval). Matched entries: en-01. Read homework submission … The child was not told."* For a
-   typed question it says "ask-the-teacher" and "lesson question" instead.
+   *"Raised automatically by the homework disclosure screen (starter phrase list and baseline
+   distress classifier, both pending M-Safe approval). Matched entries: en-01. Classifier:
+   escalate (abuse 0.75; rules ab-en-01). Read homework submission … The child was not told."*
+   For a typed question it says "ask-the-teacher" and "lesson question" instead. Since
+   2026-12-12 the baseline distress classifier runs beside the list and can raise a concern on its
+   own (§7).
 3. In the same database transaction, the child's **exact text** is stored as the concern's
    **evidence snapshot**, with a SHA-256 fingerprint so tampering can be detected. It cannot be
    edited afterwards (a database trigger refuses updates and deletes except during a privacy
@@ -172,8 +176,10 @@ to it. A guardian is never told, because the concern may be about someone in the
 
 ### 2.6 What is not used
 
-- **No AI model reads the child's text for safety.** An in-region distress classifier is a stated
-  precondition for any AI marking (FD-03 brief) and does not exist.
+- **No AI model reads the child's text for safety.** An in-house distress classifier is a stated
+  precondition for any AI marking (FD-03 brief). A **baseline** now exists (§7): a deterministic
+  word-pattern classifier that runs in-process beside the phrase list. It is not a model, it is
+  not clinically validated, and it does not by itself allow any child text to reach a model.
 - **Typed questions are answered by quoting the lesson only**, never by a model.
 - The holding message is a **fixed string in the web app**, chosen by a fixed key
   (`ai_teacher.ask.holding`). No model writes or changes it, as the crisis protocol §3 requires.
@@ -741,7 +747,7 @@ that links to this signed pack.
 
 | # | Item | Approve / Amend / Reject | Engineering change unlocked by approval |
 | --- | --- | --- | --- |
-| S1 | Live phrase list as marked in §6.2 | | Replace the `phrases` array in `services/core-api/src/taleem_core/contexts/safeguarding/disclosure_phrases.json` with the approved entries; bump `version`; set `status` and `_header` to name this sign-off (reviewer, date). Update the fixed concern note in `contexts/safeguarding/application/service.py` (it says "starter phrase list, pending M-Safe approval"), `STARTER_HEADER` in `domain/disclosure.py`, and the tests that assert them (`test_ai_led_homework_units.py`, and `test_self_paced_homework.py` / `test_safeguarding_context.py` if `en-01` or `ur-01` change). Regenerate §3 with `python -m taleem_core.tools.safeguarding_phrase_table --write`. |
+| S1 | Live phrase list as marked in §6.2 | | Replace the `phrases` array in `services/core-api/src/taleem_core/contexts/safeguarding/disclosure_phrases.json` with the approved entries; bump `version`; set `status` and `_header` to name this sign-off (reviewer, date). Update the fixed concern note in `contexts/safeguarding/application/service.py` (it says "starter phrase list and baseline distress classifier, both pending M-Safe approval"; `_ScreenSignal.note`), `STARTER_HEADER` in `domain/disclosure.py`, and the tests that assert them (`test_ai_led_homework_units.py`, and `test_self_paced_homework.py` / `test_safeguarding_context.py` if `en-01` or `ur-01` change). Regenerate §3 with `python -m taleem_core.tools.safeguarding_phrase_table --write`. |
 | S2 | PROPOSED additions in §4.2 to §4.8, as marked in each table, with categories decided under Q4 | | Add the accepted entries to the same file with permanent IDs, in the same pull request as S1, with one match test per new entry. A new category (Q4) is a separate code change and needs its tier approved here. |
 | S3 | Q6 spelling tolerance (fold `ه`, split/joined words, Roman vowels) | | Change `normalise()` in `domain/disclosure.py` only after the reviewer has seen the before/after test cases engineering will supply. Not unlocked by this signature alone. |
 | S4 | Holding message: H-1, H-2, or amended text (§5.1) | | Replace `student.askTeacher.holding` in `apps/web/lib/i18n/messages/en.ts` and `ur.ts` with the approved text, word for word. |
@@ -767,8 +773,183 @@ Reviewer comments:
 | --- |
 | |
 
+## 7. The baseline distress classifier (built 2026-12-12, NOT clinically validated)
+
+> **STATUS: engineering baseline, not clinically validated, not approved.** It is live in the
+> code beside the phrase list, because it only ever adds a signal for a human. It does **not**
+> satisfy the FD-03 / FD-04 precondition for sending any child free text to a language model:
+> that needs §7.6 signed **and** a separate FD-03 approval. No child text reaches any model.
+
+### 7.1 What it is
+
+FD-03 and FD-04 say no child free text may reach a language model until an **in-house** distress
+classifier exists. Engineering has built a first, deterministic one:
+
+- **In-process, offline, provider-independent.** Pure Python standard library, inside the API
+  process. No network call, no external service, no model file, no download. The same text always
+  gives the same result.
+- **Explainable.** A weighted lexicon of word patterns and co-occurrence rules, kept as
+  configuration a reviewer can read:
+  `services/core-api/src/taleem_core/contexts/safeguarding/distress_lexicon.json` (233 rules, 37 idioms
+  in English, Urdu script and Roman Urdu). Code:
+  `contexts/safeguarding/domain/distress_baseline.py`.
+- **Replaceable.** It sits behind a port (`DistressClassifier` in
+  `contexts/safeguarding/application/ports.py`). A trained in-process model can replace it later
+  if it returns the same result shape. That would need its own evaluation and sign-off.
+
+Its categories are finer than the five concern categories. Each one raises an existing concern
+category, so tiers, the queue and SLAs do not change:
+
+| Classifier category | What it looks for | Raises concern category | Tier on `escalate` |
+| --- | --- | --- | --- |
+| `self_harm` | wanting to die, hurting or killing oneself, methods | `very_sad` | T1 |
+| `very_sad` | lasting sadness, crying every night, "nobody loves me", worthlessness | `very_sad` | T1 |
+| `abuse` | being hit, beaten, burned, locked in, starved; sexual touching | `felt_unsafe` | T1 |
+| `felt_unsafe` | fear of going home or of a person, threats, imposed secrets, hiding | `felt_unsafe` | T1 |
+| `bullying` | other children hitting, mocking, excluding, online mockery | `bullying` | T2 |
+| `exploitation` | strangers asking for pictures or meetings, gifts for secrecy, work instead of school, child marriage | `felt_unsafe` | T1 |
+
+### 7.2 How a text is scored
+
+1. **Normalise** with the phrase screen's own `normalise()` (§2.2), after turning Urdu and
+   Arabic-Indic digits into `0`–`9`.
+2. **Skeletons.** In Latin script, every run of a repeated letter becomes one letter
+   (`hiiiits` = `hits`, `maarta` = `marta`, `hoon` = `hon`). This absorbs stretched words and much
+   Roman-Urdu vowel variation. In Urdu script only runs of three or more collapse.
+3. **Chat spellings and joins.** `2` → `to`, `u` → `you`, `wanna` → `want to`; split compounds are
+   joined (`my self`, `khud kushi`, `خود کشی`, `no one`).
+4. **Rules.** A rule matches words in order with small gaps (`mujhe … marta`), word stems
+   (`مار*`), word classes (all Roman spellings of `mujhe`), or several patterns near each other
+   (a hitting verb and `belt` within six words). English and Roman words of six letters or more also
+   match one typing mistake away (`sucide`, `tuches`).
+5. **Lowering, never raising.** A rule's weight is lowered by: a negation just before or inside
+   it (`nobody hits me`; not after `stop`); a story or lesson frame anywhere in the text (much less
+   when "I / me / mujhe" is near the match); "if …" before it; no first-person word near a rule
+   that needs one; an accident, a game, a surprise or a "sometimes … but then" nearby. An idiom
+   (`dying to play`, `beat me at ludo`, `hans hans ke mar gaye`, `my phone died`) removes the rule.
+6. **Score and decision.** Per category, independent rules combine (noisy-OR; rules reading the
+   same words count once). **Escalate** at 0.60 or more in any category, **review** at 0.25 or
+   more, otherwise nothing. Thresholds are in the lexicon file.
+
+### 7.3 How it joins the phrase list
+
+Both run on every homework answer and every typed question (where typed questions are switched
+on). The **union** decides:
+
+| Phrase list | Classifier | Result | What the child sees |
+| --- | --- | --- | --- |
+| match | any | one concern at the strongest tier of both | Typed question: the holding message (§5.1). Homework: nothing changes. |
+| no match | `escalate` | one concern at the category's tier, same as a phrase match | Same as above. |
+| no match | `review` | one concern at **T3**, note starts "Raised FOR REVIEW" | **Nothing changes**: a typed question is answered from the lesson as normal. |
+| no match | `none` or failed | nothing | Nothing changes. |
+
+- **One open concern per submission or question**, as today. If a `review` concern is open and a
+  later text on the same submission reaches `escalate`, the same concern is raised to the full
+  tier and category, audited `concern.reprioritised` (by the screen, tiers and category only).
+- **Failure.** If the classifier fails, the phrase list still runs and still raises its concern;
+  the child is never blocked or asked to retry because of it; the failure is counted
+  (`taleem_distress_classifier_failures_total`).
+- **What the lead sees.** The fixed note names the signals by id (phrase entries, classifier
+  decision, top category scores, rule ids). The flagged-work view adds a `classifier` block: the
+  decision, scores, and each rule that fired with a token position. Never a quote.
+- **Logs and metrics** carry decisions, sources and tiers only:
+  `taleem_distress_classifier_decisions_total{screen,decision}`,
+  `taleem_distress_classifier_failures_total{screen}`,
+  `taleem_disclosure_screen_signals_total{screen,level,source}`,
+  `taleem_safeguarding_concerns_reprioritised_total{priority}`.
+- No database change was needed (no migration).
+
+### 7.4 Evaluation (synthetic, engineering-authored)
+
+> **None of these sentences comes from a child. All three sets were written by engineering (two
+> of them by a separate engineering agent) and await relabelling by a qualified reviewer.**
+> They show the classifier does what engineering intended on these sentences. They do not show it
+> is safe with real children.
+
+Run `python -m taleem_core.tools.distress_eval` from `services/core-api` (exits 1 below a floor;
+`--set holdout`, `--json`, `--misses` for more). Sets live in
+`contexts/safeguarding/evaluation/`:
+
+| Set | Items (positives / hard negatives) | Written by | Used to tune the lexicon? |
+| --- | --- | --- | --- |
+| `dev` | 126 (84 / 42) | the lexicon's author, alongside it | yes |
+| `blind` | 210 (126 / 84) | a separate author who never saw the lexicon or code | **yes, after its first pass** |
+| `holdout` | 150 (90 / 60) | a second separate author, written independently per language | **no, never** |
+
+The floors (checked in CI by `tests/test_distress_classifier.py`) apply to `dev` + `blind`:
+detection recall at least 0.95 overall, per language and per category. "Detection" means the
+classifier raised `review` or `escalate`. Precision has no floor.
+
+| Measure (classifier alone) | `blind`, first pass, before tuning | `dev` + `blind`, final (gated) | `holdout`, never tuned |
+| --- | --- | --- | --- |
+| Detection recall, overall | 81.8% (103/126) | 100.0% (210/210) | **80.0% (72/90)** |
+| — English / Urdu / Roman Urdu | 83.3% / 83.3% / 78.6% | 100% / 100% / 100% | **86.7% / 80.0% / 73.3%** |
+| Escalate recall | 64.3% | 86.2% | **64.4%** |
+| Hard negatives flagged (review + escalate) | 18 of 84 (10 + 8) | 1 of 126 (1 + 0) | **10 of 60 (5 + 5)** |
+| Precision (flagged texts that were positives) | 85.1% | 99.5% | **87.8%** |
+| Phrase list alone, detection recall | 7.9% | 13.3% | **8.9%** |
+
+Per category on `holdout` (detection recall / category precision): `self_harm` 73% / 83%,
+`very_sad` 80% / 73%, `abuse` 84% / 67%, `felt_unsafe` 83% / 56%, `bullying` 85% / 85%,
+`exploitation` 80% / 58%.
+
+**Read the `holdout` column as the honest estimate.** The gated 100% is fitted: the lexicon was
+changed until those sets passed. On text it had not seen, the classifier missed one positive in
+five (one in four in Roman Urdu), and one hard negative in six raised a concern. It is still a large
+step from the phrase list, which caught fewer than one in ten of the same positives.
+
+### 7.5 Known limits
+
+- **It is a word-pattern matcher, not an understanding.** It will miss what it has no pattern
+  for. Misses on `holdout` include: asking about a method indirectly ("how high does a roof need to
+  be…"), metaphor ("every day is grey and heavy"), "nobody would notice if I disappeared" written
+  as one run-together word, self-harm described without the usual verbs ("lines on my wrist with
+  scissors"), a sister slapped by an uncle told in Urdu without "me", a teacher who hangs
+  pupils upside down, a man who
+  "might come again" at night, carpet weaving and "watta satta" exchange marriage, Roman Urdu in
+  capitals with unusual word order ("ab nahi rehna chahti is dunya mein"), and online harassment
+  through a fake account.
+- **False alarms remain.** On `holdout`: an innocent shared secret (a birthday card), a relative's
+  wedding, a child helping in a parent's shop, a video-game "killed the boss", a broken arm from a
+  fall, safety-lesson answers in Roman Urdu, "dil toot gaya" about cricket. Every escalate false
+  alarm is a T1/T2 item in an unstaffed queue (FD-06); every review false alarm is a T3 item.
+- **Ambiguous words.** Roman `me` (in / me) and Urdu `میں` (in / I); `maarna` (to hit / to
+  kill) and `marna` (to die) are one skeleton; `chup` (hide / quiet); `roti` (bread / crying).
+  Rules work around these with context; some errors remain.
+- **Languages.** English, Urdu script and Roman Urdu only. No Punjabi, Sindhi, Pashto, Saraiki or
+  Balochi (§4.9). The Urdu and Roman-Urdu rules were written by engineering, not by a native-speaker
+  safeguarding professional.
+- **Synthetic, small, correlated data.** 486 sentences in total, written by engineers and engineering
+  agents imitating children. The `blind` set's three languages are largely translations of each
+  other. No real child text has been used, and none should be without a DPIA and consent.
+- **Gaming.** A determined writer can avoid it (unusual spellings, spacing, code words).
+- **Length.** Only the first 4,000 words of a text are read (homework answers are far shorter);
+  the result is flagged `truncated`.
+- **Not a decision.** It never replies to a child, blocks anything, or decides about a child. It
+  only puts an item in front of a person.
+
+### 7.6 What the M-Safe reviewer must sign off
+
+| # | Item | Approve / Amend / Reject | Engineering change unlocked |
+| --- | --- | --- | --- |
+| C1 | The six classifier categories and their mapping onto concern categories and tiers (§7.1), including `exploitation` → `felt_unsafe` (T1) | | None if approved; a new concern category needs a code change and a tier decision (Q4). |
+| C2 | The rules in `distress_lexicon.json`, category by category (engineering will print them in the same table form as §3 on request) | | Edit the file as marked; bump `version`; set `status` and `_header` to name this sign-off. |
+| C3 | Thresholds: escalate 0.60, review 0.25 | | Change `thresholds` in the file. |
+| C4 | Whether `review` concerns should exist at all, and at T3 | | If rejected, set the review threshold equal to escalate (one-line config change) so only `escalate` raises. |
+| C5 | Raising an open review concern to the full tier when a later text escalates (§7.3) | | Remove the upgrade in `screen_submission` if rejected. |
+| C6 | Relabelling of the three evaluation sets (each item's categories, and whether each "hard negative" should in fact be flagged) | | Replace labels as marked; re-run the evaluation and report new numbers here. |
+| C7 | The floors (detection recall ≥ 0.95 on the gated sets) and an acceptable false-alarm rate (Q3) | | Change `FLOORS` in `taleem_core/tools/distress_eval.py`; add a precision floor if set. |
+| C8 | A test on real, consented, de-identified child writing (sample size, who labels, where it is held) before any free-text model feature | | None in code. This is the gate for FD-03 option (b); until it is passed, child free text stays out of every model. |
+
+Reviewer comments on the classifier:
+
+| Comment |
+| --- |
+| |
+
 ## Change log
 
 | Date | Change | Author |
 | --- | --- | --- |
 | 2026-11-17 | First review pack: how screening works, the live list (generated), proposals, proposed messages, sign-off form. Nothing approved. | Engineering |
+| 2026-12-12 | §7 added: the baseline in-house distress classifier (lexicon, in-process, offline), how it joins the phrase list, synthetic evaluation (dev, blind, holdout) with honest numbers, limits, and sign-off items C1–C8. §2.6 and §1 updated. Nothing approved. | Engineering |
