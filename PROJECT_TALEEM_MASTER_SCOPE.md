@@ -1,7 +1,7 @@
 # Project Taleem — Master Product Scope & Roadmap
 
 **Status:** Living document — the single authoritative scope-status and execution reference ·
-**Last updated:** 2026-12-12 · **Repository HEAD at last update:** `ad9b425`
+**Last updated:** 2026-12-12 · **Repository HEAD at last update:** `86be05f`
 
 **Binding product definition:** [`docs/GLOBAL_PRODUCT_SCOPE.md`](docs/GLOBAL_PRODUCT_SCOPE.md)
 (revised 2026-10-24 to the definitive mission in §0). That document says *what* the product must
@@ -212,6 +212,73 @@ With the **real AI Teacher** in the pilot, add FD-03 approval, the real-model ev
 external red team. These can run in parallel, so the date is the same only if FD-03 is decided by
 February 2027; otherwise the AI Teacher follows in a later pilot. Any slip in owner decisions moves
 the date one-for-one. Engineering is not the critical path.
+
+### 0.6 Whole-school build: integrated status and live workstream register (2026-12-12, at `86be05f`)
+
+This section records what the "complete global school" build (ECE to Grade 12, configurable per
+country) has delivered **as integrated, tested code on `main`**. A capability is listed as built only
+if it is merged, its tests pass on the combined tree, and the evidence is named. Building software
+for a grade is not the same as having curriculum for it: see "Curriculum reality" below.
+
+**Combined gates at `a46b0f7`** (the last full run; `86be05f` adds only e2e specs, the API journey
+test and CI workflows, re-checked separately): ruff, black and mypy (strict) clean; backend pytest
+**2,434 passed, 0 skipped** with PostgreSQL enabled; Alembic `downgrade base` → `upgrade head`
+clean on PostgreSQL 17 (head `0031_academic_records`); web `tsc`, `eslint` clean and vitest
+**1,130 passed**. At `86be05f`: API journey test 11 passed; Playwright cross-role suite **17 passed,
+2 `test.fixme`** (report cards, offline play and sync), per the e2e workstream's run; markdownlint 0
+errors.
+
+#### Built and integrated
+
+| Capability | Evidence | Limits stated honestly |
+| --- | --- | --- |
+| Curriculum-independent academic structure: stages, grades, terms, equivalence between packs | Pack schema 2; `curriculum_studio/domain/academic.py`, `equivalence.py`; `GradeScheme` in `learning/domain/progression.py` | Equivalence is structural (age and ISCED level), not a recognised credit-transfer claim |
+| PK-NCP pack ECE, KG, G1–G12 | `packs/pk-ncp.json` (subjects from NCC Scheme of Studies 2024) | Subject rosters for ECE/KG list literacy and numeracy only; Pakistan Studies roster gap for G9/G11 is flagged by the inventory |
+| Second pack: England National Curriculum (Reception, Y1–Y13) | `packs/gb-eng-nc.json`, `validation_status: unvalidated` | **Configuration only**: no content, no locale review, not a claim that Taleem serves learners in England |
+| One AI Teacher adapting by stage and mastery | `ai_teacher_stage.py`, `adaptive_difficulty.py` | Deterministic engine; **no real model has produced output for evaluation** (see FD-03 and the `EVAL-SYNTH-2026-12-12` evaluation-only approval) |
+| Grade placement per subject (adaptive), early-years guardian-assisted mode | Migration `0030_placement`; `grade_placement_service.py`; web `/student/placement/grade`; e2e `placement.e2e.ts` | Placement does not yet drive `/path` (workstream in progress below) |
+| End-of-grade examinations and promotion | Migration `0025_end_of_grade_exams`; `examination_service.py`; `EXAMINATION_CONTRACT.md`; e2e exam spec | Internal, online-only, `accredited = false` enforced by a database CHECK |
+| Academic records: signed report cards and transcripts, public verification | Migration `0031_academic_records`; `contexts/records/`; `ACADEMIC_RECORDS_CONTRACT.md`; `records.openapi.yaml` | Every record says it is not an accredited qualification; production signing needs FD-14 (issuing returns 503 until then) |
+| Offline packages for every grade | Migration `0029_offline_packages`; signed packages, resumable manager; e2e `offline-packages.e2e.ts` | Offline unit checks and packaged media in the player are in progress below |
+| Stage-aware student experience (ECE/KG minimal text through secondary) | `apps/web/lib/learning/stage.ts`, `design-system/stagePresets.ts` | Not yet tested with real children or devices |
+| Distress classifier (prerequisite for any child free text to a model) | `safeguarding/domain/distress_baseline`; `tools/distress_eval` | Holdout recall 80%, 10 of 60 false positives; **sign-off C1–C8 is owed by the safeguarding lead** before use |
+| Media upload, scan and accessibility gate | Migration `0024_media_blob`; `tests/test_studio_media.py` | The scan is an in-house structural check of the file (type and content rules), not an antivirus engine |
+| Production security engineering | `auth/kms_providers.py` (AWS/GCP KMS, ES256 and EdDSA), secret files, `test_security_hardening.py`, `THREAT_MODEL_2026-12.md`, `SECRETS_AND_SIGNING_KEYS.md` | Provider choice is FD-02/FD-14; Terraform not validated (tool not installed here); the hand-written P-256 verifier needs an independent security review; pentest not commissioned (FD-08) |
+| Cross-role end-to-end suite and release CI | `apps/web/e2e/`, `.github/workflows/e2e.yml`, `migrations.yml`, `release.yml`, `RELEASE_ENGINEERING.md` | The release workflow only creates a tag on a manual, reviewer-approved run; nothing deploys |
+| Synthetic-only AI evaluation mode with hard budget | `tools/ai_eval_budget.py` (US$80 total, US$10 per day, file-locked ledger) | **Not yet run**: the API key has not been placed in the macOS Keychain |
+
+#### Curriculum reality (from `curriculum/CONTENT_INVENTORY.md`)
+
+| Measure | Count |
+| --- | --- |
+| Grade × subject entries (ECE–G12) | 119 |
+| Entries with an official NCP source extracted | 77 |
+| Entries marked `source_required` (Urdu, Islamiat, Quran, minority RE, G9–10 General Science) | 36 |
+| Planned lessons (one per learning objective) | 5,394 |
+| Lessons with an AI draft | 139 (all Grade 4) |
+| Lessons in review / approved / published | **0 / 0 / 0** |
+
+All extracted statements are machine-read and marked `text_verified: false`. The inventory tool
+refuses any lesson marked approved without a review record. **No grade is complete**; the software
+can now carry every grade, but the content for every grade still has to be written and reviewed.
+
+#### Live workstream register
+
+| Workstream | State | Owner | Next |
+| --- | --- | --- | --- |
+| Studio: complete a draft end to end (visuals, activities, practice items) | In progress | Agent | Found by e2e: drafts created in Studio cannot pass validation today |
+| Offline unit checks and packaged media in the player | In progress | Agent | Then the offline e2e placeholder becomes a real spec |
+| Placement drives `/path`; promotion moves the path to the next grade | In progress | Agent | No change for learners without a placement |
+| Real-model evaluation (synthetic only, US$80 cap) | Blocked | Owner | Place the key in the Keychain (`taleem-anthropic-eval`) |
+| Identity `gradeLevel` for ECE and Year 13 | Blocked | Owner and safeguarding | Decide whether accounts for under-5s are allowed and on what consent basis |
+| Urdu, Islamiat, Quran curriculum sources | Blocked | External | Machine-readable or human-transcribed official texts |
+| Classifier sign-off C1–C8 | Blocked | Safeguarding lead (FD-04/FD-06) | Review pack §7 |
+| KMS keys, hosting, secret store | Blocked | Owner (FD-02, FD-14) | Then add the app-side refusal of the `env` signer in production |
+| Terraform validation | Blocked | Owner machine | `make infra-check` where Terraform is installed |
+
+The §0.5 percentages were not re-scored for this section. Since §0.5, examinations, records,
+placement, the all-grades structure and the second pack moved from "not started" to built; the
+launch-readiness gates in §0.5 B are unchanged, because none of them depends on software.
 
 ## 1. Executive Summary
 
