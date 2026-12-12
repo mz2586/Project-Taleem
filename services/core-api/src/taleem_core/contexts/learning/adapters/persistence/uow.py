@@ -17,6 +17,7 @@ from .....platform.ids import uuid7
 from ...application.concurrency import ConcurrencyConflictError
 from ...domain.events import LearningEvent
 from .examinations import SqlAlchemyExamSittingRepository, SqlAlchemyPromotionRepository
+from .grade_placements import SqlAlchemyGradePlacementRepository
 from .models import LearningOutboxRow
 from .repository import SqlAlchemyStudentKnowledgeRepository
 from .sittings import SqlAlchemySittingRepository
@@ -52,6 +53,7 @@ class LearningUnitOfWork:
         self.sittings = SqlAlchemySittingRepository(self._session)
         self.exams = SqlAlchemyExamSittingRepository(self._session)
         self.promotions = SqlAlchemyPromotionRepository(self._session)
+        self.grade_placements = SqlAlchemyGradePlacementRepository(self._session)
         return self
 
     def __exit__(

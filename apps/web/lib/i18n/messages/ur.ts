@@ -2,6 +2,7 @@
 // that does not exist in `en`) is a compile error, not a blank button on a child's phone.
 import { examinationUr } from "./examination";
 import { learnerStageUr } from "./learnerStage";
+import { gradePlacementUr } from "./gradePlacement";
 import { progressionUr } from "./progression";
 import { offlinePackagesUr } from "./offlinePackages";
 import type { Messages } from "./types";
@@ -1871,4 +1872,5 @@ export const ur: Messages = {
   progression: progressionUr,
   examination: examinationUr,
   offlinePackages: offlinePackagesUr,
+  gradePlacement: gradePlacementUr,
 };

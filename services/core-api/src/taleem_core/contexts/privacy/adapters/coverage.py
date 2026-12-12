@@ -3,6 +3,10 @@
 Every table in every schema must be either covered by a ``LearnerDataPort`` or listed here. The
 completeness test introspects all ORM metadata (and, on PostgreSQL, the live catalog), so a newly
 added table fails CI until someone decides which side it belongs on.
+
+Classified as learner data (covered, so deliberately *not* listed here):
+``learning.grade_placement`` (migration 0030, a C2 learning record: the placement's responses,
+results and path seed), exported and erased by ``learning_data.LearningLearnerData``.
 """
 
 from __future__ import annotations

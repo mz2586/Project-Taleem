@@ -140,6 +140,75 @@ paths:
         "200": { description: Placement after the answer, content: { application/json: { schema: { $ref: "#/components/schemas/PlacementView" } } } }
         "409": { description: Not the current question / nothing to answer, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
         default: { description: Error, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+  /v1/learning/students/{studentRef}/grade-placement:
+    get:
+      tags: [learning]
+      operationId: getGradePlacement
+      summary: Grade placement — state, the next question, or the per-subject result and path seed
+      description: >-
+        Where a new learner of any age starts, per subject: a short adaptive test over published
+        lessons' items, tagged with the grade, unit and objective they come from. Grade keys and
+        their order come from the curriculum pack (`grade_order`); the enrolment grade only aims
+        the first question. `unavailable` when no published lesson has an item the placement can
+        ask. Callable by the learner (own) or their linked guardian (own child; any other: 404).
+        Never includes an answer key, and never says whether an answer was right.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: studentRef, in: path, required: true, schema: { type: string } }
+        - { name: pack_id, in: query, required: false, description: "The pack to place in before any placement exists (default PK-NCP)", schema: { type: string, maxLength: 32 } }
+      responses:
+        "200": { description: Grade placement, content: { application/json: { schema: { $ref: "#/components/schemas/GradePlacementView" } } } }
+        "403": { description: "Not the learner, no allow rule, or the learner's consent does not permit learning", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "404": { description: Not the guardian's child, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        default: { description: Error, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+    post:
+      tags: [learning]
+      operationId: startGradePlacement
+      summary: Start a grade placement (201), or resume the one in progress (200)
+      description: >-
+        `mode=early_years` asks only items that can be read aloud (or shown) and answered by
+        tapping, with shorter limits — never a written test — and requires `assisted=true` (a
+        grown-up beside the child; 422 ASSISTANCE_REQUIRED otherwise). 409
+        PLACEMENT_UNAVAILABLE when nothing can be asked; 422 UNKNOWN_PACK for an unknown pack.
+        Starting after a completed placement starts a fresh one (the latest is the placement).
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: studentRef, in: path, required: true, schema: { type: string } }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/GradePlacementStartIn" } } }
+      responses:
+        "201": { description: Placement started, content: { application/json: { schema: { $ref: "#/components/schemas/GradePlacementView" } } } }
+        "200": { description: Placement in progress resumed, content: { application/json: { schema: { $ref: "#/components/schemas/GradePlacementView" } } } }
+        "403": { description: Not the learner or no allow rule, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "404": { description: Not the guardian's child, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "409": { description: Nothing can be asked, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "422": { description: "Early years without assistance, or unknown pack", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        default: { description: Error, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+  /v1/learning/students/{studentRef}/grade-placement/{placementId}:answer:
+    post:
+      tags: [learning]
+      operationId: answerGradePlacement
+      summary: Answer the grade placement's current question
+      description: >-
+        Scored on the server against the published item and folded into the subject's estimate;
+        records who answered (`learner`, or `guardian` when a guardian's token answers for their
+        child). A repeat of an answered item is not recounted (`duplicate: true`). 409
+        PLACEMENT_ITEM_MISMATCH for any other item, 409 PLACEMENT_COMPLETE once done, 422
+        ANSWER_KIND_MISMATCH when the answer field does not fit the item.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: studentRef, in: path, required: true, schema: { type: string } }
+        - { name: placementId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/PlacementAnswerIn" } } }
+      responses:
+        "200": { description: Placement after the answer, content: { application/json: { schema: { $ref: "#/components/schemas/GradePlacementView" } } } }
+        "403": { description: Not the learner or no allow rule, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "404": { description: No such placement for this learner, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "409": { description: Not the current question / placement finished, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "422": { description: Answer does not fit the item, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        default: { description: Error, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
   /v1/learning/students/{studentRef}/path:
     get:
       tags: [learning]
@@ -449,6 +518,99 @@ components:
         objectives:
           type: array
           items: { $ref: "#/components/schemas/PlacementObjective" }
+    GradePlacementStartIn:
+      type: object
+      properties:
+        mode: { type: string, enum: [standard, early_years], default: standard }
+        assisted:
+          type: boolean
+          default: false
+          description: A grown-up is helping (required for early_years).
+        pack_id: { type: ["string", "null"], maxLength: 32, description: "Curriculum pack (default PK-NCP)" }
+    GradePlacementGap:
+      type: object
+      description: A prerequisite below the placement that was missed every time it was asked.
+      properties:
+        grade_key: { type: string }
+        unit_key: { type: string }
+        objective_code: { type: string }
+        misses: { type: integer, minimum: 1 }
+    GradePlacementSubject:
+      type: object
+      description: >-
+        One subject's placement. While a subject is being asked only `subject_key`, `done`,
+        `items_used` and `max_items` are present; a finished subject carries the result.
+      required: [subject_key, done, items_used, max_items]
+      properties:
+        subject_key: { type: string }
+        done: { type: boolean }
+        stop_reason: { type: ["string", "null"], enum: [max_items, precision, items_exhausted, no_items, null] }
+        items_used: { type: integer }
+        max_items: { type: integer }
+        correct: { type: integer }
+        grade_key: { type: ["string", "null"], description: "The placed grade (a pack grade key)" }
+        unit_key: { type: ["string", "null"], description: "The placed unit (the path's unit_key)" }
+        confidence: { type: number, minimum: 0, maximum: 1, description: "Posterior mass inside the placed grade" }
+        estimate: { type: number, description: "Position on the pack's grade scale (grade index + fraction)" }
+        standard_error: { type: number }
+        gaps: { type: array, items: { $ref: "#/components/schemas/GradePlacementGap" } }
+    GradePlacementStep:
+      type: object
+      properties:
+        kind: { type: string, enum: [lesson] }
+        reason: { type: string, enum: [placement, remediation] }
+        grade_key: { type: string }
+        unit_key: { type: string }
+        lesson_id: { type: ["string", "null"] }
+        objective_code: { type: ["string", "null"] }
+        title: { type: object, additionalProperties: { type: string } }
+    GradePlacementSeed:
+      type: object
+      description: Where the subject's path starts and what is revisited first. Nothing is marked mastered.
+      properties:
+        subject_key: { type: string }
+        grade_key: { type: ["string", "null"] }
+        grade: { type: ["integer", "string", "null"] }
+        grade_title: { type: object, additionalProperties: { type: string } }
+        start: { oneOf: [{ $ref: "#/components/schemas/GradePlacementStep" }, { type: "null" }] }
+        placed_out: { type: array, items: { type: string }, description: "Units of the placed grade before the start" }
+        remediation: { type: array, items: { $ref: "#/components/schemas/GradePlacementStep" } }
+    GradePlacementView:
+      type: object
+      required: [student_ref, status, pack_id, grade_order, modes_available, subject_titles, subjects, path_seed]
+      properties:
+        student_ref: { type: string }
+        status: { type: string, enum: [unavailable, not_started, in_progress, completed] }
+        pack_id: { type: string }
+        grade_order: { type: array, items: { type: string }, description: "The pack's grade keys, in its order" }
+        modes_available: { type: array, items: { type: string, enum: [standard, early_years] } }
+        subject_titles:
+          type: object
+          description: "Subject key -> localized subject name ({locale: text})"
+          additionalProperties: { type: object, additionalProperties: { type: string } }
+        placement_id: { type: ["string", "null"] }
+        mode: { type: ["string", "null"], enum: [standard, early_years, null] }
+        assisted: { type: boolean }
+        declared_grade_key: { type: ["string", "null"], description: "The enrolment grade (aims the first question only)" }
+        started_at: { type: ["number", "null"] }
+        completed_at: { type: ["number", "null"] }
+        current_subject: { type: ["string", "null"] }
+        resumed: { type: boolean }
+        duplicate: { type: boolean }
+        subjects: { type: array, items: { $ref: "#/components/schemas/GradePlacementSubject" } }
+        next_item:
+          type: ["object", "null"]
+          properties:
+            item_ref: { type: string }
+            subject_key: { type: string }
+            kind: { type: string, enum: [choose, fill, order, match, sort] }
+            left_count: { type: integer, minimum: 0 }
+            prompt: { type: object, additionalProperties: { type: string } }
+            options: { type: array, items: { type: string } }
+            read_aloud: { type: boolean, description: "The item may be read aloud and answered by tapping" }
+            position: { type: integer, minimum: 1 }
+            max_items: { type: integer }
+        path_seed: { type: array, items: { $ref: "#/components/schemas/GradePlacementSeed" } }
     StartSessionIn:
       type: object
       required: [student_ref]

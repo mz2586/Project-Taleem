@@ -18,6 +18,7 @@ import type {
 import { ApiError } from "./types";
 import type { AdaptivePlanWire, CapabilitiesWire, ExplainStyle, ExplanationWire } from "./aiTeacher";
 import type { AskAnswerWire, AskIntent } from "./askTeacher";
+import type { GradePlacementMode, GradePlacementWire } from "./gradePlacement";
 import type { PlacementWire } from "./placement";
 import { currentAccessToken, withSession } from "../session/store";
 import type {
@@ -130,6 +131,26 @@ export const learningApi = {
   // The same one-answer-field rule as `:answer`; a choose answer is still `{item_ref, option}`.
   placementAnswer: (studentRef: string, body: { item_ref: string; response_time_ms?: number } & AnswerBody) =>
     authed(() => post<PlacementWire>(`/v1/learning/students/${studentRef}/placement:answer`, body)),
+
+  // Grade placement ("Find your level") — see lib/student/gradePlacement.ts.
+  gradePlacement: (studentRef: string) =>
+    authed(() => req<GradePlacementWire>(`/v1/learning/students/${studentRef}/grade-placement`)),
+
+  // 201 starts a placement, 200 resumes the one in progress; early years always has `assisted`.
+  gradePlacementStart: (studentRef: string, body: { mode: GradePlacementMode; assisted: boolean }) =>
+    authed(() => post<GradePlacementWire>(`/v1/learning/students/${studentRef}/grade-placement`, body)),
+
+  gradePlacementAnswer: (
+    studentRef: string,
+    placementId: string,
+    body: { item_ref: string; response_time_ms?: number } & AnswerBody,
+  ) =>
+    authed(() =>
+      post<GradePlacementWire>(
+        `/v1/learning/students/${studentRef}/grade-placement/${encodeURIComponent(placementId)}:answer`,
+        body,
+      ),
+    ),
 };
 
 // AI Teacher (packages/contracts/ai-teacher.openapi.yaml). Templated, curriculum-grounded; any

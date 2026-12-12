@@ -113,6 +113,13 @@ def _learning_rules() -> set[tuple[str, str, str]]:
         ("student", "read", "learning.record"),
         ("guardian", "read", "learning.record"),
         ("teacher", "read", "learning.record"),
+        # Grade placement (where a new learner starts, per subject). A learner reads and takes
+        # only their own; a guardian only their own linked child's (an early-years placement is
+        # guardian-assisted). Teachers, mentors, operators and staff roles: denied by default.
+        ("student", "read", "learning.placement"),
+        ("student", "operate", "learning.placement"),
+        ("guardian", "read", "learning.placement"),
+        ("guardian", "operate", "learning.placement"),
     }
 
 

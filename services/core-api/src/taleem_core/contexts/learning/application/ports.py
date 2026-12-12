@@ -82,6 +82,17 @@ class PinnedLessons(Protocol):
     def lesson_view_at(self, lesson_id: str, version: int | None) -> LessonView | None: ...
 
 
+class PlacementCurriculum(Protocol):
+    """What grade placement reads: a pack's grade order and each grade's published path.
+
+    ``grade_order`` returns the pack's grade keys in the pack's own order (``None`` for an unknown
+    pack). The placement never assumes a grade: every key and their order come from here.
+    ``grade_path`` is cohort-filtered exactly like ``ProgressionCurriculum.grade_path``."""
+
+    def grade_order(self, pack_id: str) -> tuple[str, ...] | None: ...
+    def grade_path(self, grade_key: str, pack_id: str) -> GradePath: ...
+
+
 # --- read-model row DTOs for the student query surface (derived; no new child-data tables) ---
 
 

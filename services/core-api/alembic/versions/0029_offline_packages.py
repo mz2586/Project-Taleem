@@ -1,7 +1,7 @@
 """curriculum_studio.offline_package_release: release ledger of curriculum packages
 
 Revision ID: 0029_offline_packages
-Revises: 0024_media_blob
+Revises: 0025_end_of_grade_exams
 Create Date: 2026-12-12
 
 A downloadable curriculum package (pack, grade, subject, locale) is versioned by release number so
@@ -12,8 +12,7 @@ The newest 50 releases per package are kept. Derived from published curriculum o
 ref, no child data — so the table is exempt from learner export and erasure.
 
 The revision id ``0029_offline_packages`` was assigned for this change; it follows
-``0024_media_blob``, the head of this branch when it was written. If other revisions land first,
-re-point ``down_revision`` at the new head (the table depends on nothing else).
+``0025_end_of_grade_exams`` (re-pointed at integration; the table depends on nothing else).
 
 Reversible: ``downgrade`` drops the table. Release numbering then restarts at 1, so devices simply
 receive a full (non-delta) plan once; installed content is verified by hash either way.
@@ -26,7 +25,7 @@ from collections.abc import Sequence
 from alembic import op
 
 revision: str = "0029_offline_packages"
-down_revision: str | None = "0024_media_blob"
+down_revision: str | None = "0025_end_of_grade_exams"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

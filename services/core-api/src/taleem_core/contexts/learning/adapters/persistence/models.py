@@ -5,7 +5,8 @@ Tables: student_knowledge (aggregate root), objective_mastery (owned), assessmen
 ai_usage_ledger (per-learner AI inference usage for quotas; counts only), ai_usage_lock (striped
 row locks that make a quota reservation atomic; no learner data, migration 0023),
 unit_check_sitting (end-of-unit examination sittings, migration 0019), exam_sitting and
-grade_promotion (end-of-grade examinations and promotion events, migration 0025).
+grade_promotion (end-of-grade examinations and promotion events, migration 0025) and
+grade_placement (the diagnostic grade placement per subject, migration 0030).
 Value objects with no query need (memory/confidence/pace/threshold/misconceptions) are stored as
 JSON on the objective row; queryable facets (mastery_value, state, next_review_at) are columns.
 """
@@ -330,3 +331,54 @@ class GradePromotionRow(LearningBase):
     subjects: Mapped[list[Any]] = mapped_column(_JSON, nullable=False, default=list)
     unexamined: Mapped[list[Any]] = mapped_column(_JSON, nullable=False, default=list)
     accredited: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+
+
+# Grade placement (``domain.grade_placement``; migration 0030).
+GRADE_PLACEMENT_STATUSES: tuple[str, ...] = ("in_progress", "completed")
+GRADE_PLACEMENT_MODES: tuple[str, ...] = ("standard", "early_years")
+_GP_STATUS_IN = ", ".join(f"'{v}'" for v in GRADE_PLACEMENT_STATUSES)
+_GP_MODE_IN = ", ".join(f"'{v}'" for v in GRADE_PLACEMENT_MODES)
+
+
+class GradePlacementRow(LearningBase):
+    """One grade placement of a learner (migration 0030): per subject, the grade and unit to start.
+
+    A C2 learning record keyed by the pseudonymous ``student_ref``. ``responses`` is the
+    diagnostic evidence: each asked item as it was tagged (grade, unit, objective, modality — never
+    an answer key), whether it was right, when, and who answered (the learner, or a guardian
+    helping). ``results`` and ``path_seed`` are derived from it when the placement completes. At
+    most one ``in_progress`` placement per learner (partial unique index). Optimistic-locked.
+    """
+
+    __tablename__ = "grade_placement"
+    __table_args__ = (
+        CheckConstraint(f"status IN ({_GP_STATUS_IN})", name="ck_grade_placement_status"),
+        CheckConstraint(f"mode IN ({_GP_MODE_IN})", name="ck_grade_placement_mode"),
+        CheckConstraint("substr(placement_id, 1, 4) = 'gpl_'", name="ck_grade_placement_ref"),
+        Index("ix_grade_placement_student", "student_ref", "started_at"),
+        Index(
+            "uq_grade_placement_in_progress",
+            "student_ref",
+            unique=True,
+            postgresql_where=text("status = 'in_progress'"),
+            sqlite_where=text("status = 'in_progress'"),
+        ),
+        {"schema": LEARNING_SCHEMA},
+    )
+
+    placement_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    student_ref: Mapped[str] = mapped_column(String(64), nullable=False)
+    pack_id: Mapped[str] = mapped_column(String(32), nullable=False)
+    mode: Mapped[str] = mapped_column(String(16), nullable=False)
+    assisted: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    declared_grade_key: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    subjects: Mapped[list[Any]] = mapped_column(_JSON, nullable=False, default=list)
+    responses: Mapped[list[Any]] = mapped_column(_JSON, nullable=False, default=list)
+    results: Mapped[list[Any] | None] = mapped_column(_JSON, nullable=True)
+    path_seed: Mapped[list[Any] | None] = mapped_column(_JSON, nullable=True)
+    status: Mapped[str] = mapped_column(String(16), nullable=False)
+    started_at: Mapped[float] = mapped_column(Float, nullable=False)
+    completed_at: Mapped[float | None] = mapped_column(Float, nullable=True)
+    lock_version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+
+    __mapper_args__ = {"version_id_col": lock_version}

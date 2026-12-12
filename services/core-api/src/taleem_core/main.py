@@ -83,6 +83,9 @@ from .contexts.learning.adapters.curriculum_read_model import CurriculumStudioRe
 from .contexts.learning.adapters.examination_api import (
     ExaminationApiDeps,
     build_examination_router,
+from .contexts.learning.adapters.grade_placement_api import (
+    GradePlacementApiDeps,
+    build_grade_placement_router,
 )
 from .contexts.learning.adapters.memory import InMemorySessionRepository
 from .contexts.learning.adapters.offline_api import build_offline_router
@@ -95,6 +98,7 @@ from .contexts.learning.adapters.persistence.base import (
 )
 from .contexts.learning.adapters.persistence.uow import LearningUnitOfWork
 from .contexts.learning.adapters.placement_api import build_placement_router
+from .contexts.learning.adapters.placement_curriculum import PackPlacementCurriculum
 from .contexts.learning.adapters.progression_api import (
     ProgressionApiDeps,
     build_progression_router,
@@ -108,6 +112,7 @@ from .contexts.learning.application.ai_teacher_service import (
 )
 from .contexts.learning.application.analytics import LearningAnalytics
 from .contexts.learning.application.examination_service import ExaminationService
+from .contexts.learning.application.grade_placement_service import GradePlacementService
 from .contexts.learning.application.knowledge_service import KnowledgeService
 from .contexts.learning.application.offline_service import OfflinePackageService
 from .contexts.learning.application.placement_service import PlacementService
@@ -1072,6 +1077,25 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(
         build_examination_router(
             ExaminationApiDeps(service=examination_service, guardian_of=_guardian_of),
+            claims_dependency,
+        ),
+        dependencies=learner_permitted,
+    )
+
+    # ---- Grade placement: per subject, the grade and unit a new learner starts at (0030) ----
+    # Grade keys and their order come from the pack; the enrolment grade only aims the first
+    # question. A guardian may run (and answer) an early-years placement for their own child.
+    grade_placement_service = GradePlacementService(
+        learning_uow, PackPlacementCurriculum(read_model), _grade_of, time.time
+    )
+    app.state.grade_placement_service = grade_placement_service
+    app.include_router(
+        build_grade_placement_router(
+            GradePlacementApiDeps(
+                service=grade_placement_service,
+                guardian_of=_guardian_of,
+                learner_refusal=learner_gate.refusal,
+            ),
             claims_dependency,
         ),
         dependencies=learner_permitted,

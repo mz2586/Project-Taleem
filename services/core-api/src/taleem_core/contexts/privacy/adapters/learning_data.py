@@ -1,5 +1,5 @@
 """Learning store: knowledge, mastery, evidence, outbox events, AI usage, unit-check sittings,
-end-of-grade examination sittings and promotion events, live sessions.
+end-of-grade examination sittings and promotion events, grade placements, live sessions.
 
 Durable rows come from the learning context's ORM models; live tutoring sessions (interactions and
 turns) are in-process state held by its ``InMemorySessionRepository``, so they are erased there.
@@ -18,6 +18,7 @@ from ...learning.adapters.persistence.models import (
     AssessmentEvidenceRow,
     ExamSittingRow,
     GradePromotionRow,
+    GradePlacementRow,
     LearningOutboxRow,
     ObjectiveMasteryRow,
     StudentKnowledgeRow,
@@ -59,6 +60,7 @@ class LearningLearnerData:
             f"{_S}.unit_check_sitting",
             f"{_S}.exam_sitting",
             f"{_S}.grade_promotion",
+            f"{_S}.grade_placement",
             "memory:learning.sessions",
         )
 
@@ -137,6 +139,16 @@ class LearningLearnerData:
                         .order_by(GradePromotionRow.promoted_at)
                     ).all()
                 ],
+                # Grade placements (C2): each asked item's curriculum tags (never an answer key),
+                # the outcome, who answered, and the per-subject result and path seed.
+                "grade_placements": [
+                    row_dict(r)
+                    for r in s.scalars(
+                        select(GradePlacementRow)
+                        .where(GradePlacementRow.student_ref == student_ref)
+                        .order_by(GradePlacementRow.started_at)
+                    ).all()
+                ],
                 "live_sessions": [
                     jsonable(sess) for _sid, sess in self._live_sessions(student_ref)
                 ],
@@ -166,6 +178,7 @@ class LearningLearnerData:
                 "unit_check_sitting": self._count(s, UnitCheckSittingRow, student_ref),
                 "exam_sitting": self._count(s, ExamSittingRow, student_ref),
                 "grade_promotion": self._count(s, GradePromotionRow, student_ref),
+                "grade_placement": self._count(s, GradePlacementRow, student_ref),
                 "sessions": len(self._live_sessions(student_ref)),
             }
 
@@ -179,13 +192,16 @@ class LearningLearnerData:
             return None
         with self._sf() as s:
             count = int(s.scalar(select(func.count()).where(column < cutoff)) or 0)
-            if data_class == "learning_records":  # unit-check sittings are C2 learning records
+            if data_class == "learning_records":  # sittings and placements are C2 records
                 count += int(
                     s.scalar(select(func.count()).where(UnitCheckSittingRow.started_at < cutoff))
                     or 0
                 )
                 count += int(
                     s.scalar(select(func.count()).where(ExamSittingRow.started_at < cutoff)) or 0
+                )
+                count += int(
+                    s.scalar(select(func.count()).where(GradePlacementRow.started_at < cutoff)) or 0
                 )
             return count
 
@@ -232,6 +248,9 @@ class LearningLearnerData:
             promotions = s.execute(
                 delete(GradePromotionRow).where(GradePromotionRow.student_ref == student_ref)
             )
+            placements = s.execute(
+                delete(GradePlacementRow).where(GradePlacementRow.student_ref == student_ref)
+            )
             events = self._outbox(s, student_ref)
             for row in events:
                 s.delete(row)
@@ -248,5 +267,6 @@ class LearningLearnerData:
             "unit_check_sitting": affected(sittings),
             "exam_sitting": affected(exams),
             "grade_promotion": affected(promotions),
+            "grade_placement": affected(placements),
             "sessions": len(live),
         }

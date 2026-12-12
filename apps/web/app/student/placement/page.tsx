@@ -15,6 +15,7 @@ import { contentAttrs } from "@/lib/i18n/content";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { useLearner } from "@/lib/session/useLearner";
 import { learningApi } from "@/lib/student/api";
+import { GRADE_PLACEMENT_HREF } from "@/lib/student/gradePlacement";
 import { itemKind, type AnswerBody } from "@/lib/student/itemAnswer";
 import { classifyLoadError, type LoadFailure } from "@/lib/student/journey";
 import {
@@ -152,6 +153,9 @@ export default function PlacementPage() {
             }
           />
         ) : null}
+        <div>
+          <ButtonLink href={GRADE_PLACEMENT_HREF} variant="ghost" label={t("gradePlacement.entry")} />
+        </div>
       </div>
     </AppShell>
   );
