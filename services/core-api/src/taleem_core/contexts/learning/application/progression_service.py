@@ -540,7 +540,32 @@ class ProgressionService:
         if sitting.status is SittingStatus.INCOMPLETE:
             raise _expired()
         sitting, item = self._next_item(sitting_id, sitting, now)
-        return {**self._head(sitting, now), "item": item}
+        sitting, remaining = self._remaining(sitting_id, sitting, now)
+        return {**self._head(sitting, now), "item": item, "remaining_items": remaining}
+
+    def _remaining(
+        self, sitting_id: str, sitting: Sitting, now: float
+    ) -> tuple[Sitting, list[dict[str, Any]]]:
+        """Every still-unanswered item of the paper, in order, as the learner sees it (no key, no
+        hints) — so a check started online can be carried on offline: the answers wait in the
+        device's replay queue and are scored here, once, when they arrive. An item no longer
+        published is withdrawn on the way (as ``_next_item`` does), so the device is never shown a
+        question the finish would still wait for."""
+        out: list[dict[str, Any]] = []
+        withdrew = False
+        total = len(sitting.items)
+        for position, pending in enumerate(sitting.items, start=1):
+            if pending.item_ref in sitting.answers:
+                continue
+            item = self._item(pending.lesson_id, pending.item_ref)
+            if item is None:
+                self._withdraw(sitting_id, pending.item_ref, now)
+                withdrew = True
+                continue
+            out.append(_learner_item(item, position, total))
+        if withdrew:
+            sitting = self._load_expiring(sitting_id, now)
+        return sitting, out
 
     def _next_item(
         self, sitting_id: str, sitting: Sitting, now: float

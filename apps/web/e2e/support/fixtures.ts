@@ -61,11 +61,18 @@ interface GuardianEnvelope {
 
 /** The demo family's code, read the way a guardian sees it (sign-in envelope). */
 export async function demoFamily(): Promise<{ familyCode: string; guardianToken: string }> {
-  const response = await fetch(`${API_URL}/v1/identity/guardians:signin`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ email: DEMO.guardianEmail, passphrase: DEMO.guardianPassphrase }),
-  });
+  const signIn = () =>
+    fetch(`${API_URL}/v1/identity/guardians:signin`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ email: DEMO.guardianEmail, passphrase: DEMO.guardianPassphrase }),
+    });
+  let response = await signIn();
+  if (response.status === 429) {
+    // The per-client sign-in limit (10 a minute) is shared by the whole suite: wait it out once.
+    await new Promise((resolve) => setTimeout(resolve, 61_000));
+    response = await signIn();
+  }
   if (!response.ok) throw new Error(`demo guardian sign-in failed: ${response.status}`);
   const body = (await response.json()) as GuardianEnvelope;
   return { familyCode: body.guardian.family_code, guardianToken: body.session.access_token };
@@ -110,6 +117,15 @@ export async function signInLearner(page: Page, familyCode: string, name: string
   await page.getByRole("button", { name, exact: true }).click();
   await page.getByLabel(t("auth.learner.pinLabel", { name })).fill(pin);
   await page.getByRole("button", { name: t("auth.learner.start") }).click();
+  // The API allows 10 sign-ins per client per minute, and the whole suite signs in from one
+  // address: when a spec meets that (real, unchanged) limit, wait the window out once and retry.
+  const tooMany = page.getByText(t("auth.errors.tooMany"));
+  await page.waitForURL("**/student/today", { timeout: 10_000 }).catch(() => undefined);
+  if (!page.url().includes("/student/today") && (await tooMany.isVisible())) {
+    await page.waitForTimeout(61_000);
+    await page.getByLabel(t("auth.learner.pinLabel", { name })).fill(pin);
+    await page.getByRole("button", { name: t("auth.learner.start") }).click();
+  }
   await page.waitForURL("**/student/today");
 }
 

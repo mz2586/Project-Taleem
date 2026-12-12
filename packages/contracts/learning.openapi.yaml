@@ -922,6 +922,14 @@ components:
           oneOf:
             - { $ref: "#/components/schemas/UnitCheckItem" }
             - { type: "null" }
+        remaining_items:
+          type: array
+          description: >-
+            Every still-unanswered item of the paper, in order (learner view: no key, no hints), so
+            a check started online can be carried on offline. Answers given offline are queued on
+            the device and replayed to `:answer` (one answer per item; a replay is
+            `duplicate: true`); the score is computed here at `:finish`, never on the device.
+          items: { $ref: "#/components/schemas/UnitCheckItem" }
     UnitCheckAnswerIn:
       type: object
       description: The item plus exactly one answer field, by the item's kind.

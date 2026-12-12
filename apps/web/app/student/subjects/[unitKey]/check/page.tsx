@@ -6,10 +6,14 @@
 // - Resumable: the sitting id is kept in session storage (guarded; the check works without it) and
 //   the server may also report the open sitting, so a reload carries on where the child stopped.
 //   A sitting that ran out is "not finished", never failed.
-// - Online only: offline, the screen says plainly that a check needs the internet and that saved
-//   answers are safe; nothing is queued or claimed as sent.
+// - Starts online only (the paper is assembled on the server). Once started, the still-unanswered
+//   questions are kept on this phone (lib/progression/offlineCheck.ts), so a dropped connection does
+//   not stop the child: each answer is "saved on this phone" in the durable replay queue and sent to
+//   the same `:answer` route when the connection returns (one answer per item, so a replay never
+//   counts twice); "finish" waits behind them. The phone never scores: the result is shown only once
+//   the server marked the check. A conflict (the check ran out meanwhile) is told, never hidden.
 // - Finish → score, passed / "not yet", the per-idea breakdown, ideas to practise, and the retake rule.
-// The rules are pure and unit-tested in lib/progression/{wire,view,sitting}.ts.
+// The rules are pure and unit-tested in lib/progression/{wire,view,sitting,offlineCheck}.ts.
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
@@ -21,9 +25,24 @@ import { ErrorBanner, Skeleton } from "@/components/student/ui";
 import { Button } from "@/design-system/Button";
 import { ButtonLink } from "@/design-system/ButtonLink";
 import { useLocale } from "@/lib/i18n/useLocale";
-import { watchConnectivity } from "@/lib/offline";
+import { currentlyOnline, watchConnectivity, type OfflineClient } from "@/lib/offline";
 import { checkAnswerBody, pathApi, unitCheckApi } from "@/lib/progression/api";
+import {
+  dropPaper,
+  keepPaper,
+  offlineSittingView,
+  paperExpired,
+  paperFromSitting,
+  pendingStage,
+  queuedCheckState,
+  readPaper,
+  sittingGroup,
+  withoutItem,
+  type PendingStage,
+  type QueuedCheckState,
+} from "@/lib/progression/offlineCheck";
 import { browserSessionStore, forgetSitting, readStoredSitting, rememberSitting, resumePlan } from "@/lib/progression/sitting";
+import type { AnswerResultWire, FinishWire, SittingWire } from "@/lib/progression/types";
 import {
   checkFailure,
   checkOfflineMessage,
@@ -38,15 +57,27 @@ import { afterAnswer, checkResult, findUnit, pathView, sittingView, type CheckRe
 import { useLearner } from "@/lib/session/useLearner";
 import { INSTRUCTION_LOCALE_PREFERENCE } from "@/lib/student/journey";
 import type { AnswerBody } from "@/lib/student/itemAnswer";
+import { getOfflineClient } from "@/lib/student/offlineClient";
+import { answerOrQueue, finishOrQueue } from "@/lib/student/offlineUnitCheck";
 
 type Phase =
   | { kind: "loading" }
   | { kind: "intro"; expired?: boolean }
-  | { kind: "sitting"; sitting: SittingView; resumed: boolean }
+  /** `local`: shown from the questions kept on this phone (answers wait in the replay queue). */
+  | { kind: "sitting"; sitting: SittingView; resumed: boolean; local: boolean }
+  /** Finished on this phone; the answers (and the finish) wait to be marked by the server. */
+  | { kind: "pending"; sittingId: string; stage: PendingStage }
   | { kind: "result"; result: CheckResult }
-  | { kind: "blocked"; failure: CheckFailure };
+  | { kind: "blocked"; failure: CheckFailure; noPaper?: boolean };
 
 const nowSeconds = () => Math.floor(Date.now() / 1000);
+const POLL_MS = 2_000;
+
+/** A scored sitting read back (the resume route returns the result once it is marked). */
+function scored(wire: SittingWire): FinishWire | null {
+  const w = wire as SittingWire & FinishWire;
+  return typeof w.score_percent === "number" ? w : null;
+}
 
 export default function UnitCheckPage() {
   const params = useParams<{ unitKey: string }>();
@@ -58,18 +89,52 @@ export default function UnitCheckPage() {
   const [phase, setPhase] = useState<Phase>({ kind: "loading" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [savedOnPhone, setSavedOnPhone] = useState(false);
   const headingRef = useRef<HTMLHeadingElement | null>(null);
+  const shownAt = useRef(Date.now());
+  // The offline client (IndexedDB: replay queue + read cache). Browser only; null without IndexedDB.
+  const client = useMemo<OfflineClient | null>(
+    () => (typeof window !== "undefined" && typeof indexedDB !== "undefined" ? getOfflineClient() : null),
+    [],
+  );
 
   useEffect(() => watchConnectivity(setOnline), []);
 
   const preference = useMemo(() => [locale, ...INSTRUCTION_LOCALE_PREFERENCE], [locale]);
   const ctx = useMemo(() => ({ t, locale, formatPercent }), [t, locale, formatPercent]);
 
+  const queued = useCallback(
+    async (sittingId: string): Promise<QueuedCheckState> =>
+      queuedCheckState(client ? await client.sync.replay.all() : [], sittingGroup(ref, unitKey, sittingId)),
+    [client, ref, unitKey],
+  );
+
+  /** Keep the remaining questions of a sitting the server returned (best effort). */
+  const keep = useCallback(
+    async (wire: SittingWire) => {
+      const paper = paperFromSitting(wire, unitKey);
+      if (client && ref && paper) await keepPaper(client.reads, ref, paper).catch(() => undefined);
+    },
+    [client, ref, unitKey],
+  );
+
+  /** With no connection: carry on from the kept questions, or wait for the queued finish. */
+  const fromPhone = useCallback(async (): Promise<Phase | null> => {
+    if (!client || !ref) return null;
+    const paper = await readPaper(client.reads, ref, unitKey).catch(() => null);
+    if (!paper || paperExpired(paper, nowSeconds())) return null;
+    const q = await queued(paper.sittingId);
+    if (q.finishQueued) return { kind: "pending", sittingId: paper.sittingId, stage: pendingStage(q, false) };
+    return { kind: "sitting", sitting: offlineSittingView(paper, q, preference), resumed: true, local: true };
+  }, [client, ref, unitKey, queued, preference]);
+
   const open = useCallback(async () => {
     if (!ref) return;
     setPhase({ kind: "loading" });
     setError(null);
     const store = browserSessionStore();
+    // Answers saved on this phone go first, so the server's view below already holds them.
+    if (client && currentlyOnline()) await client.sync.drainReplay(true).catch(() => undefined);
     try {
       const found = findUnit(pathView(await pathApi.path(ref), preference), unitKey);
       setUnit(found);
@@ -80,11 +145,34 @@ export default function UnitCheckPage() {
         return;
       }
       if (plan.kind === "resume") {
+        const q = await queued(plan.sittingId);
+        if (q.finishQueued) {
+          // Finished on this phone and still waiting to be sent: say so, then show the result.
+          setPhase({ kind: "pending", sittingId: plan.sittingId, stage: pendingStage(q, true) });
+          return;
+        }
+        if (q.waiting > 0) {
+          // Answers still waiting (the server did not take them yet): go on from the kept questions.
+          const local = await fromPhone();
+          if (local) {
+            setPhase(local);
+            return;
+          }
+        }
         try {
-          const sitting = sittingView(await unitCheckApi.sitting(ref, unitKey, plan.sittingId), unitKey, preference);
+          const wire = await unitCheckApi.sitting(ref, unitKey, plan.sittingId);
+          const done = scored(wire);
+          if (done) {
+            forgetSitting(store, ref, unitKey);
+            if (client) await dropPaper(client.reads, ref, unitKey).catch(() => undefined);
+            setPhase({ kind: "result", result: checkResult(done, preference) });
+            return;
+          }
+          const sitting = sittingView(wire, unitKey, preference);
           if (sitting.state === "open" && (sitting.expiresAt === null || sitting.expiresAt > nowSeconds())) {
             rememberSitting(store, ref, unitKey, { sittingId: sitting.sittingId, expiresAt: sitting.expiresAt });
-            setPhase({ kind: "sitting", sitting, resumed: true });
+            await keep(wire);
+            setPhase({ kind: "sitting", sitting, resumed: true, local: false });
             return;
           }
           forgetSitting(store, ref, unitKey);
@@ -100,9 +188,19 @@ export default function UnitCheckPage() {
       }
       setPhase(found && found.check.available ? { kind: "intro" } : { kind: "blocked", failure: "not_available" });
     } catch (e) {
-      setPhase({ kind: "blocked", failure: checkFailure(e) });
+      const failure = checkFailure(e);
+      if (failure === "offline") {
+        const local = await fromPhone();
+        if (local) {
+          setPhase(local);
+          return;
+        }
+        setPhase({ kind: "blocked", failure, noPaper: readStoredSitting(store, ref, unitKey) !== null });
+        return;
+      }
+      setPhase({ kind: "blocked", failure });
     }
-  }, [ref, unitKey, preference]);
+  }, [ref, unitKey, preference, client, queued, keep, fromPhone]);
 
   useEffect(() => {
     void open();
@@ -110,14 +208,81 @@ export default function UnitCheckPage() {
 
   const focusHeading = () => requestAnimationFrame(() => headingRef.current?.focus());
 
+  const item = phase.kind === "sitting" ? phase.sitting.item : null;
+  useEffect(() => {
+    shownAt.current = Date.now();
+  }, [item?.item_ref]);
+
+  /** The server has everything: read the result (finish is idempotent once marked). */
+  const collect = useCallback(
+    async (sittingId: string, conflict: boolean): Promise<boolean> => {
+      try {
+        const result = checkResult(await unitCheckApi.finish(ref, unitKey, sittingId), preference);
+        forgetSitting(browserSessionStore(), ref, unitKey);
+        if (client) await dropPaper(client.reads, ref, unitKey).catch(() => undefined);
+        setPhase({ kind: "result", result });
+        focusHeading();
+        return true;
+      } catch (e) {
+        const failure = checkFailure(e);
+        if (failure === "offline") return false; // try again on the next tick
+        if (failure === "expired") {
+          forgetSitting(browserSessionStore(), ref, unitKey);
+          if (client) await dropPaper(client.reads, ref, unitKey).catch(() => undefined);
+          setPhase({ kind: "intro", expired: true });
+        } else if (conflict) {
+          // Something the phone kept was refused (kept for help); the server still has the check.
+          setPhase((p) => (p.kind === "pending" && p.sittingId === sittingId ? { ...p, stage: "conflict" } : p));
+        } else setError(t("progression.check.finishError"));
+        return true;
+      }
+    },
+    [client, ref, unitKey, preference, t],
+  );
+
+  // While the answers wait on this phone: follow the queue; once it has drained, fetch the result.
+  const pendingId = phase.kind === "pending" ? phase.sittingId : null;
+  useEffect(() => {
+    if (!pendingId) return;
+    let alive = true;
+    let collecting = false;
+    let settledOnce = false;
+    const tick = async () => {
+      const q = await queued(pendingId);
+      if (!alive) return;
+      const stage = pendingStage(q, currentlyOnline());
+      if (stage === "settled" || stage === "conflict") {
+        if (!currentlyOnline() || collecting || settledOnce) return;
+        collecting = true;
+        settledOnce = await collect(pendingId, q.conflict !== null);
+        collecting = false;
+        return;
+      }
+      setPhase((p) => (p.kind === "pending" && p.sittingId === pendingId && p.stage !== stage ? { ...p, stage } : p));
+    };
+    void tick();
+    const timer = setInterval(() => void tick(), POLL_MS);
+    return () => {
+      alive = false;
+      clearInterval(timer);
+    };
+  }, [pendingId, queued, collect]);
+
+  // Back online: send what waits now (the app-wide scheduler also retries with backoff).
+  useEffect(() => {
+    if (online && client) void client.sync.drainReplay(true).catch(() => undefined);
+  }, [online, client]);
+
   async function start() {
     if (!online || busy) return;
     setBusy(true);
     setError(null);
     try {
-      const sitting = sittingView(await unitCheckApi.start(ref, unitKey), unitKey, preference);
+      const wire = await unitCheckApi.start(ref, unitKey);
+      const sitting = sittingView(wire, unitKey, preference);
       rememberSitting(browserSessionStore(), ref, unitKey, { sittingId: sitting.sittingId, expiresAt: sitting.expiresAt });
-      setPhase({ kind: "sitting", sitting, resumed: false });
+      await keep(wire);
+      setPhase({ kind: "sitting", sitting, resumed: false, local: false });
       focusHeading();
     } catch (e) {
       const failure = checkFailure(e);
@@ -129,19 +294,46 @@ export default function UnitCheckPage() {
   }
 
   async function answer(sitting: SittingView, body: AnswerBody) {
-    if (!online || busy || !sitting.item) return;
+    if (busy || !sitting.item) return;
     setBusy(true);
     setError(null);
+    setSavedOnPhone(false);
+    const itemRef = sitting.item.item_ref;
     try {
-      // §2: an item is answered once per sitting and a repeat is idempotent, so a retry after a
-      // dropped connection is safe.
-      const wire = await unitCheckApi.answer(ref, unitKey, sitting.sittingId, checkAnswerBody(sitting.item.item_ref, body));
-      setPhase({ kind: "sitting", sitting: afterAnswer(sitting, wire, preference), resumed: false });
+      if (!client) {
+        // No IndexedDB on this browser: online only, exactly as before.
+        const wire = await unitCheckApi.answer(ref, unitKey, sitting.sittingId, checkAnswerBody(itemRef, body));
+        setPhase({ kind: "sitting", sitting: afterAnswer(sitting, wire, preference), resumed: false, local: false });
+        focusHeading();
+        return;
+      }
+      // §2: an item is answered once per sitting and a repeat is idempotent, so a replay after a
+      // dropped connection is safe. No network: the answer waits in the replay queue.
+      const out = await answerOrQueue<AnswerResultWire>(client.sync.replay, {
+        studentRef: ref,
+        unitKey,
+        sittingId: sitting.sittingId,
+        itemRef,
+        answer: body,
+        responseTimeMs: Math.max(0, Date.now() - shownAt.current),
+      });
+      const paper = await readPaper(client.reads, ref, unitKey).catch(() => null);
+      const kept = paper && paper.sittingId === sitting.sittingId ? withoutItem(paper, itemRef) : null;
+      if (kept) await keepPaper(client.reads, ref, kept).catch(() => undefined);
+      if (out.sent) {
+        setPhase({ kind: "sitting", sitting: afterAnswer(sitting, out.result, preference), resumed: false, local: false });
+      } else {
+        setSavedOnPhone(true);
+        if (kept) setPhase({ kind: "sitting", sitting: offlineSittingView(kept, await queued(sitting.sittingId), preference), resumed: false, local: true });
+        else setPhase({ kind: "blocked", failure: "offline", noPaper: true });
+        if (currentlyOnline()) void client.sync.drainReplay(true).catch(() => undefined);
+      }
       focusHeading();
     } catch (e) {
       const failure = checkFailure(e);
       if (failure === "expired") {
         forgetSitting(browserSessionStore(), ref, unitKey);
+        if (client) await dropPaper(client.reads, ref, unitKey).catch(() => undefined);
         setPhase({ kind: "intro", expired: true });
       } else setError(t("progression.check.answerError"));
     } finally {
@@ -150,18 +342,32 @@ export default function UnitCheckPage() {
   }
 
   async function finish(sitting: SittingView) {
-    if (!online || busy) return;
+    if (busy) return;
     setBusy(true);
     setError(null);
     try {
-      const result = checkResult(await unitCheckApi.finish(ref, unitKey, sitting.sittingId), preference);
-      forgetSitting(browserSessionStore(), ref, unitKey);
-      setPhase({ kind: "result", result });
+      if (!client) {
+        const result = checkResult(await unitCheckApi.finish(ref, unitKey, sitting.sittingId), preference);
+        forgetSitting(browserSessionStore(), ref, unitKey);
+        setPhase({ kind: "result", result });
+        focusHeading();
+        return;
+      }
+      const out = await finishOrQueue<FinishWire>(client.sync.replay, { studentRef: ref, unitKey, sittingId: sitting.sittingId });
+      if (out.sent) {
+        forgetSitting(browserSessionStore(), ref, unitKey);
+        await dropPaper(client.reads, ref, unitKey).catch(() => undefined);
+        setPhase({ kind: "result", result: checkResult(out.result, preference) });
+      } else {
+        setPhase({ kind: "pending", sittingId: sitting.sittingId, stage: currentlyOnline() ? "sending" : "waiting" });
+        if (currentlyOnline()) void client.sync.drainReplay(true).catch(() => undefined);
+      }
       focusHeading();
     } catch (e) {
       const failure = checkFailure(e);
       if (failure === "expired") {
         forgetSitting(browserSessionStore(), ref, unitKey);
+        if (client) await dropPaper(client.reads, ref, unitKey).catch(() => undefined);
         setPhase({ kind: "intro", expired: true });
       } else setError(t("progression.check.finishError"));
     } finally {
@@ -170,8 +376,10 @@ export default function UnitCheckPage() {
   }
 
   const unitTitle = unit ? titleOr(unit.title, t("progression.path.untitledUnit")) : null;
-  const inSitting = phase.kind === "sitting";
-  const offline = checkOfflineMessage(inSitting, t);
+  const inSitting = phase.kind === "sitting" || phase.kind === "pending";
+  // Online: always. Offline: from the questions kept on this phone (needs IndexedDB for the queue).
+  const canGoOn = phase.kind === "sitting" && (phase.local ? !!client : online || !!client);
+  const offline = checkOfflineMessage(inSitting || (phase.kind === "blocked" && !!phase.noPaper), t, canGoOn || phase.kind === "pending");
 
   return (
     <AppShell title={t("progression.check.title")} band={band}>
@@ -183,7 +391,7 @@ export default function UnitCheckPage() {
           <ClaimLine text={t("progression.check.claim")} />
         </header>
 
-        {!online && phase.kind !== "result" ? (
+        {!online && phase.kind !== "result" && phase.kind !== "pending" ? (
           <div data-offline="" style={{ display: "grid", gap: "var(--space-1)" }}>
             <Notice>
               <strong>{offline.title}</strong> {offline.body}
@@ -244,8 +452,14 @@ export default function UnitCheckPage() {
         ) : null}
 
         {phase.kind === "sitting" ? (
-          <div aria-live="polite" style={{ display: "grid", gap: "var(--space-3)", minWidth: 0 }}>
-            {phase.resumed ? <Notice>{t("progression.check.resumeNote")}</Notice> : null}
+          <div aria-live="polite" data-check-local={phase.local ? "" : undefined} style={{ display: "grid", gap: "var(--space-3)", minWidth: 0 }}>
+            {phase.resumed && !phase.local ? <Notice>{t("progression.check.resumeNote")}</Notice> : null}
+            {savedOnPhone ? (
+              <p role="status" data-saved-on-phone="" style={{ margin: 0, color: "var(--color-brand)" }}>
+                <span aria-hidden="true">✓ </span>
+                {t("progression.check.savedOnPhone")}
+              </p>
+            ) : null}
             {phase.sitting.item ? (
               <CheckQuestion
                 key={phase.sitting.item.item_ref}
@@ -253,7 +467,7 @@ export default function UnitCheckPage() {
                 t={t}
                 formatNumber={(n) => formatNumber(n)}
                 progress={questionOf(phase.sitting.answered, phase.sitting.total, t)}
-                disabled={busy || !online}
+                disabled={busy || !canGoOn}
                 onAnswer={(body) => void answer(phase.sitting, body)}
               />
             ) : (
@@ -263,12 +477,26 @@ export default function UnitCheckPage() {
                   variant="brand"
                   label={t("progression.check.finish")}
                   loading={busy}
-                  disabled={!online}
+                  disabled={!canGoOn}
                   onClick={() => void finish(phase.sitting)}
                 />
               </section>
             )}
           </div>
+        ) : null}
+
+        {phase.kind === "pending" ? (
+          <section aria-live="polite" data-check-pending={phase.stage} style={{ display: "grid", gap: "var(--space-2)", justifyItems: "start" }}>
+            <Notice>
+              <strong>{t("progression.check.pendingTitle")}</strong>{" "}
+              {phase.stage === "conflict"
+                ? t("progression.check.pendingConflict")
+                : phase.stage === "sending" || phase.stage === "settled"
+                  ? t("progression.check.pendingSending")
+                  : t("progression.check.pendingWaiting")}
+            </Notice>
+            <Button variant="ghost" label={t("progression.check.checkAgain")} disabled={!online} onClick={() => void open()} />
+          </section>
         ) : null}
 
         {phase.kind === "result" ? <CheckResultPanel view={resultView(phase.result, ctx)} t={t} /> : null}

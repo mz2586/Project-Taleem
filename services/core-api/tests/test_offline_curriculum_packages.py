@@ -511,3 +511,56 @@ def test_access_rules(world: dict[str, Any]) -> None:
     h = _auth("student")
     assert client.get("/v1/offline/curriculum/PK-NCP/G9/math/ur", headers=h).status_code == 404
     assert client.get("/v1/offline/curriculum/PK-NCP/G4/math/UR", headers=h).status_code == 404
+
+
+def test_lesson_media_lists_what_the_package_ships_for_that_lesson_only() -> None:
+    l1 = _published("L1", visual_refs=("d1", "flagged"), audio_refs={"ur": "v-ur", "en": "v-en"})
+    l2 = _published("L2", visual_refs=("d2",))
+    source = FakeSource(
+        [l1, l2],
+        {
+            "d1": _asset("d1"),
+            "d2": _asset("d2"),
+            "flagged": _asset("flagged", status="flagged"),
+            "v-ur": _asset("vur", kind="audio"),
+            "v-en": _asset("ven", kind="audio"),
+        },
+    )
+    svc = _service(source, [_pin("L1"), {**_pin("L2"), "objective_code": "OBJ-2"}])
+    ur = svc.lesson_media(lesson_id="L1", locale="ur")
+    assert ur is not None and ur["lesson_id"] == "L1" and ur["locale"] == "ur"
+    media = ur["media"]
+    assert isinstance(media, list)
+    assert {m["asset_id"] for m in media} == {"d1", "vur"}  # no flagged, no English audio
+    package = svc.manifest("pk-ncp", "G4", "math", "ur")
+    assert package is not None
+    shipped = {e.asset_id: e.hashed() for e in package.media}
+    assert all(shipped[m["asset_id"]] == m for m in media)  # the very entries the package lists
+    by_objective = svc.lesson_media(objective_code="OBJ-2", locale="fr")
+    assert by_objective is not None and by_objective["lesson_id"] == "L2"
+    assert by_objective["locale"] == "ur"  # unknown locale: the lesson's first one
+    other = by_objective["media"]
+    assert isinstance(other, list) and [m["asset_id"] for m in other] == ["d2"]
+    assert svc.lesson_media(lesson_id="nope") is None
+    assert svc.lesson_media() is None
+
+
+def test_lesson_media_route(world: dict[str, Any]) -> None:
+    client: TestClient = world["client"]
+    h = _auth("student")
+    url = "/v1/offline/curriculum/lesson-media"
+    r = client.get(url, params={"lesson_id": LESSON_KEY, "locale": "ur"}, headers=h)
+    assert r.status_code == 200, r.text
+    body = r.json()
+    package = client.get(PATH, headers=h).json()
+    assert body["lesson_id"] == LESSON_KEY
+    assert sorted(body["media"], key=lambda m: m["asset_id"]) == sorted(
+        package["media"], key=lambda m: m["asset_id"]
+    )
+    assert client.get(url, headers=h).status_code == 422
+    assert client.get(url, params={"lesson_id": "nope"}, headers=h).status_code == 404
+    draft = client.get(url, params={"lesson_id": "L-math-g4-draft"}, headers=h)
+    assert draft.status_code == 404  # a draft never ships
+    assert client.get(url, params={"lesson_id": LESSON_KEY}).status_code == 401
+    guardian = _auth("guardian", "g-1")
+    assert client.get(url, params={"lesson_id": LESSON_KEY}, headers=guardian).status_code == 403

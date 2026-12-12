@@ -113,6 +113,8 @@ export interface SittingWire {
   item?: CheckItemWire | null;
   /** Optional: `open` / `finished` / `incomplete` (expired). */
   state?: string | null;
+  /** Every still-unanswered item, in order — kept on the phone so the check can go on offline. */
+  remaining_items?: CheckItemWire[] | null;
 }
 
 export interface AnswerResultWire {

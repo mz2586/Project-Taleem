@@ -149,12 +149,17 @@ export function questionOf(answered: number, total: number, t: Translator): stri
   return t("progression.check.questionOf", { current: n, total: Math.max(total, n) });
 }
 
-/** The honest offline line for the check screen (online only, §2). */
-export function checkOfflineMessage(inSitting: boolean, t: Translator): { title: string; body: string } {
-  return {
-    title: t("progression.check.offlineTitle"),
-    body: t(inSitting ? "progression.check.offlineBodySitting" : "progression.check.offlineBodyStart"),
-  };
+/**
+ * The honest offline line for the check screen: a check STARTS online only (§2); a started one goes
+ * on from the questions kept on this phone (`hasPaper`), its answers waiting to be sent.
+ */
+export function checkOfflineMessage(inSitting: boolean, t: Translator, hasPaper = true): { title: string; body: string } {
+  const body = !inSitting
+    ? "progression.check.offlineBodyStart"
+    : hasPaper
+      ? "progression.check.offlineBodySitting"
+      : "progression.check.offlineBodyNoPaper";
+  return { title: t("progression.check.offlineTitle"), body: t(body) };
 }
 
 export interface ResultView {

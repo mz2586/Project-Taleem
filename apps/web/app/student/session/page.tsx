@@ -16,6 +16,7 @@ import { AskTeacherPanel } from "@/components/student/AskTeacherPanel";
 import { ChosenLessonNotice } from "@/components/student/ChosenLessonNotice";
 
 import { ItemInteraction } from "@/components/student/ItemInteraction";
+import { LessonMedia } from "@/components/student/LessonMedia";
 import { ReadAloud } from "@/components/student/ReadAloud";
 import { Card, ErrorBanner, ProgressRing, Skeleton } from "@/components/student/ui";
 import { Button } from "@/design-system/Button";
@@ -507,6 +508,8 @@ function SessionPlayer({ chosenLesson }: { chosenLesson: string | null }) {
                 />
               </div>
             </Card>
+            {/* Diagrams / recorded explanation: a saved package's copy first, else the network. */}
+            <LessonMedia objectiveCode={objective} locale={lessonLocale} />
             <div style={{ display: "flex", gap: "var(--space-2)", justifyContent: "space-between" }}>
               <Button variant="ghost" label={t("common.back")} disabled={step === 0} onClick={() => dispatch({ type: "previousStep" })} />
               {isLastStep(state) ? (

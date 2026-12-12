@@ -378,6 +378,56 @@ class CurriculumPackageService:
             subject_title=self._source.subject_titles().get(subject, {}),
         )
 
+    def lesson_media(
+        self,
+        *,
+        lesson_id: str | None = None,
+        objective_code: str | None = None,
+        locale: str | None = None,
+    ) -> dict[str, object] | None:
+        """The media one published lesson ships — exactly the entries its curriculum package
+        lists for it (clean, right kind, the locale's audio only), so a lesson player online can
+        fetch what an installed package would hold. Found by lesson id, else by objective code;
+        ``locale`` picks the audio / alt text (the lesson's first locale when it has no such one).
+        None when no published, packaged lesson matches."""
+        snap = self._snapshot()
+        candidates = sorted(
+            (lesson for lesson in snap.lessons if lesson.lesson_id in snap.pins),
+            key=lambda lesson: lesson.lesson_id,
+        )
+        found = next(
+            (
+                lesson
+                for lesson in candidates
+                if (lesson_id is not None and lesson.lesson_id == lesson_id)
+                or (
+                    lesson_id is None
+                    and objective_code is not None
+                    and snap.pins[lesson.lesson_id].objective_code == objective_code
+                )
+            ),
+            None,
+        )
+        if found is None or not found.locales:
+            return None
+        chosen = locale if locale in found.locales else found.locales[0]
+        try:
+            key = self._key(found.pack, found.grade, found.subject, chosen)
+        except ValueError:
+            return None
+        built = self._build(snap, key)
+        media = [
+            entry.hashed()
+            for entry in (built.media if built is not None else ())
+            if found.lesson_id in entry.lesson_ids
+        ]
+        return {
+            "lesson_id": found.lesson_id,
+            "objective_code": snap.pins[found.lesson_id].objective_code,
+            "locale": chosen,
+            "media": media,
+        }
+
     def media(self, asset_id: str) -> tuple[str, bytes, str] | None:
         """(mime, bytes, sha256) of an asset a published, visible lesson ships; None otherwise.
 

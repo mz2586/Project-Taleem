@@ -342,8 +342,9 @@ describe("record view", () => {
 describe("offline and failures", () => {
   it("says honestly that a check needs the internet", () => {
     const t = createTranslator("en");
-    expect(checkOfflineMessage(true, t).body).toMatch(/only work with the internet.*saved answers are safe/);
-    expect(checkOfflineMessage(false, t).body).toMatch(/only work with the internet/);
+    expect(checkOfflineMessage(true, t).body).toMatch(/keep going.*saved on this phone/);
+    expect(checkOfflineMessage(true, t, false).body).toMatch(/not saved on this phone.*saved answers are safe/);
+    expect(checkOfflineMessage(false, t).body).toMatch(/Starting a unit check needs the internet/);
     expect(checkOfflineMessage(false, createTranslator("ur")).title).toBe(progressionUr.check.offlineTitle);
   });
 

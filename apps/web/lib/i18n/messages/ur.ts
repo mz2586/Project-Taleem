@@ -258,6 +258,11 @@ export const ur: Messages = {
       teacherAudio: "استاد",
       questionAudio: "سوال",
       hintAudio: "اشارہ",
+      media: {
+        label: "اس سبق کی تصویریں اور ریکارڈنگ",
+        audio: "وضاحت سنیں",
+        fromPhone: "اس فون پر محفوظ",
+      },
       offline: "آپ آف لائن ہیں۔ ابھی سبق کے لیے انٹرنیٹ ضروری ہے۔",
       error: "کچھ غلط ہو گیا۔ آئیے واپس چل کر دوبارہ کوشش کریں۔",
       escalatedTitle: "آئیے تھوڑا وقفہ لیں۔",

@@ -61,6 +61,22 @@ export const curriculumHttp: CurriculumApi & { index: () => Promise<{ packages: 
     withSession(async () => new Uint8Array(await (await get(mediaChunkPath(assetId, offset, length))).arrayBuffer())),
 };
 
+/** The media one lesson ships, by lesson id or (the online player) by objective code. */
+export function lessonMediaPath(query: { lessonId?: string | null; objectiveCode?: string | null; locale?: string | null }): string {
+  const params = new URLSearchParams();
+  if (query.lessonId) params.set("lesson_id", query.lessonId);
+  else if (query.objectiveCode) params.set("objective_code", query.objectiveCode);
+  if (query.locale) params.set("locale", query.locale);
+  return `/v1/offline/curriculum/lesson-media?${params.toString()}`;
+}
+
+export const lessonMediaHttp = {
+  list: (query: { lessonId?: string | null; objectiveCode?: string | null; locale?: string | null }) =>
+    withSession(async () => (await (await get(lessonMediaPath(query))).json()) as { lesson_id: string; media: CurriculumManifest["media"] }),
+  bytes: (assetId: string) =>
+    withSession(async () => new Uint8Array(await (await get(`/v1/offline/curriculum/media/${seg(assetId)}`)).arrayBuffer())),
+};
+
 // ---- failures ----------------------------------------------------------------------------------
 
 export type PackageFailure = "signature" | "integrity" | "storage" | "offline" | "gone" | "paused" | "error";

@@ -67,6 +67,24 @@ def build_curriculum_package_router(
         authorize(claims, "read", "learning.knowledge")
         return service.index()
 
+    @router.get("/lesson-media")
+    def lesson_media(
+        lesson_id: str | None = Query(default=None, min_length=1, max_length=200),
+        objective_code: str | None = Query(default=None, min_length=1, max_length=200),
+        locale: str | None = Query(default=None, pattern=r"^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$"),
+        claims: Claims = Depends(claims_dependency),
+    ) -> dict[str, Any]:
+        """The media one published lesson ships (as its package lists them), to play online."""
+        authorize(claims, "read", "learning.knowledge")
+        if lesson_id is None and objective_code is None:
+            raise Problem(422, "LESSON_REQUIRED", "Give lesson_id or objective_code")
+        found = service.lesson_media(
+            lesson_id=lesson_id, objective_code=objective_code, locale=locale
+        )
+        if found is None:
+            raise Problem(404, "LESSON_NOT_FOUND", "No published lesson with packaged media")
+        return found
+
     @router.get("/media/{asset_id}")
     def media(
         asset_id: str,

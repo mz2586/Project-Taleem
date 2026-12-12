@@ -271,6 +271,11 @@ export const en = {
       teacherAudio: "Teacher",
       questionAudio: "Question",
       hintAudio: "Hint",
+      media: {
+        label: "Pictures and recording for this lesson",
+        audio: "Listen to the explanation",
+        fromPhone: "Saved on this phone",
+      },
       offline: "You're offline. Lessons need an internet connection for now.",
       error: "Something went wrong. Let's go back and try again.",
       escalatedTitle: "Let's take a pause.",

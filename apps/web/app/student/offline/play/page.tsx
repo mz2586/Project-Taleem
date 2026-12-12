@@ -4,12 +4,15 @@
 // "saved on this phone" and graded by the server when it syncs — this screen never says right or
 // wrong. Each answer is a durable queued sync delta plus a checkpoint (lib/student/offlinePlayer.ts),
 // so closing the app resumes at the next question. The sync badge in the header shows the answers
-// moving from "saved on this phone" to "saved safely by Taleem" as they drain.
+// moving from "saved on this phone" to "saved safely by Taleem" as they drain. The lesson's diagrams
+// and recorded explanation come from the saved subject package (IndexedDB), the network filling in
+// only what is missing and only when online (components/student/LessonMedia.tsx).
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useReducer, useRef, useState } from "react";
 
 import { AppShell } from "@/components/student/AppShell";
 import { ItemInteraction } from "@/components/student/ItemInteraction";
+import { LessonMedia } from "@/components/student/LessonMedia";
 import { ReadAloud } from "@/components/student/ReadAloud";
 import { Card, EmptyState, ErrorBanner, Skeleton } from "@/components/student/ui";
 import { Button } from "@/design-system/Button";
@@ -212,6 +215,8 @@ function OfflinePlayer() {
                 <ReadAloud label={t("student.session.teacherAudio")} text={steps[step].text} lang={speechLang(steps[step].text, null, lessonLocale)} />
               </div>
             </Card>
+            {/* The lesson's diagrams / recorded explanation from the saved package (network if missing). */}
+            <LessonMedia lessonId={lessonId} locale={lessonLocale} />
             <div style={{ display: "flex", gap: "var(--space-2)", justifyContent: "space-between" }}>
               <Button variant="ghost" label={t("common.back")} disabled={step === 0} onClick={() => dispatch({ type: "previousStep" })} />
               {isLastStep(state.player) ? (

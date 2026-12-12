@@ -192,6 +192,18 @@ test.describe("learner", () => {
     let idle = 0;
     const position = page.getByText(pattern("progression.check.questionOf"));
     const where = async () => ((await position.first().isVisible()) ? await position.first().innerText() : "");
+
+    // The connection drops mid-check: the child carries on from the questions kept on the phone.
+    // The answer waits in the replay queue ("saved on this phone") and is sent — once — when the
+    // connection returns; the server alone marks it.
+    await expect(position.first()).toBeVisible();
+    await page.context().setOffline(true);
+    const offlineQuestion = await where();
+    expect(await answerItem(page, screen), "a question can be answered offline").toBe(true);
+    await expect(page.getByText(t("progression.check.savedOnPhone"))).toBeVisible();
+    await expect.poll(async () => (await finish.isVisible()) || (await where()) !== offlineQuestion).toBe(true);
+    await page.context().setOffline(false);
+
     for (let q = 0; q < 40 && !(await finish.isVisible()); q += 1) {
       const shown = await where();
       if (await answerItem(page, screen)) {

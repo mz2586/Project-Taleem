@@ -30,17 +30,19 @@ export function useSyncStatus(pollMs = 4000): SyncStatusValue {
     let alive = true;
 
     const refresh = async () => {
-      const [queue, acks, lastBlock, diag] = await Promise.all([
+      const [queue, acks, lastBlock, diag, replay] = await Promise.all([
         client.sync.queue.all(),
         client.sync.acks.all(),
         client.sync.acks.lastBlock(),
         client.sync.diagnostics.get(),
+        client.sync.replay.all(),
       ]);
       if (!alive) return;
       setSummary(
         summarizeSyncStatus({
           queue,
           acks,
+          replay,
           lastBlock,
           studentRef: learnerOf(sessionStore.peek()),
         }),

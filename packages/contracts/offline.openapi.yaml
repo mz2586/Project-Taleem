@@ -189,6 +189,57 @@ paths:
           content:
             application/problem+json:
               schema: { $ref: "#/components/schemas/Problem" }
+  /v1/offline/curriculum/lesson-media:
+    get:
+      tags: [offline]
+      operationId: getCurriculumLessonMedia
+      summary: The media one published lesson ships (to play it online without its package)
+      description: >-
+        Exactly the media entries the lesson's curriculum package lists for it (registered,
+        scan-clean, the right kind; the locale's recorded explanation audio only), so a lesson
+        player can show the same diagrams and audio online that an installed package holds
+        offline. The player prefers the copy saved on the device and fetches only what is missing
+        (bytes via `GET /v1/offline/curriculum/media/{assetId}`, verified against `sha256`). Found
+        by `lesson_id`, else by `objective_code`; `locale` falls back to the lesson's first locale.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: lesson_id, in: query, required: false, schema: { type: string } }
+        - { name: objective_code, in: query, required: false, schema: { type: string } }
+        - name: locale
+          in: query
+          required: false
+          schema: { type: string, pattern: "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$" }
+      responses:
+        "200":
+          description: The lesson's media
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CurriculumLessonMedia" }
+        "401":
+          description: Unauthorized
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "403":
+          description: Not permitted (role, or the live learner gate)
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "404":
+          description: No published, packaged lesson matches (LESSON_NOT_FOUND)
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "422":
+          description: Neither lesson_id nor objective_code given (LESSON_REQUIRED)
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
   /v1/offline/curriculum/media/{assetId}:
     get:
       tags: [offline]
@@ -432,6 +483,14 @@ components:
         bytes: { type: integer }
         objective_code: { type: string }
         lesson_version: { type: ["integer", "null"] }
+    CurriculumLessonMedia:
+      type: object
+      required: [lesson_id, objective_code, locale, media]
+      properties:
+        lesson_id: { type: string }
+        objective_code: { type: string }
+        locale: { type: string }
+        media: { type: array, items: { $ref: "#/components/schemas/CurriculumMediaEntry" } }
     CurriculumMediaEntry:
       type: object
       required: [asset_id, kind, role, mime, sha256, bytes, alt_text, lesson_ids]

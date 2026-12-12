@@ -24,6 +24,7 @@
 import type { KVStore } from "./kv";
 import { STORES } from "./kv";
 import { ownerOf } from "./syncQueue";
+import type { ReplayEntry } from "./replayQueue";
 import type { AckRecord, QueuedDelta, SyncBlock, SyncStatus } from "./types";
 
 export type ItemSyncState = "saved_on_device" | "synchronized" | "server_confirmed";
@@ -98,6 +99,11 @@ export interface SyncStatusSummary {
 export interface SummaryInput {
   queue: readonly QueuedDelta[];
   acks: readonly AckRecord[];
+  /**
+   * Unit-check answers / finishes waiting in the replay queue (OFFLINE_SYNC_SPEC §8.2). They count
+   * as saved on this phone until the server took them, so "All work sent" waits for them too.
+   */
+  replay?: readonly ReplayEntry[];
   lastBlock?: { reason: SyncBlock; code: string | null } | null;
   // Restrict the summary to one learner (shared device); device-level deltas are always included.
   studentRef?: string | null;
@@ -122,6 +128,14 @@ export function summarizeSyncStatus(input: SummaryInput): SyncStatusSummary {
     } else if (s.blocked === "rejected") rejected++;
     else waiting++;
   }
+  const replay = (input.replay ?? []).filter((e) => mine(e.studentRef));
+  for (const e of replay) {
+    if (e.state === "held") {
+      held++;
+      heldCode = heldCode ?? e.reason ?? null;
+    } else if (e.state === "dead") rejected++;
+    else waiting++;
+  }
   let synchronized = 0;
   let serverConfirmed = 0;
   for (const a of acks) {
@@ -144,7 +158,7 @@ export function summarizeSyncStatus(input: SummaryInput): SyncStatusSummary {
   }
 
   return {
-    savedOnDevice: queue.length,
+    savedOnDevice: queue.length + replay.length,
     waiting,
     held,
     rejected,

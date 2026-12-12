@@ -441,6 +441,36 @@ def test_a_sitting_resumes_answers_once_and_scores_on_the_server(p: P) -> None:
     assert wrong_unit.status_code == 404
 
 
+def test_the_remaining_paper_lets_a_check_go_on_offline_and_replays_are_idempotent(p: P) -> None:
+    _ready(p)
+    start = _start(p).json()
+    sid = start["sitting_id"]
+    remaining = start["remaining_items"]
+    paper = _rows(p, sid).items
+    assert [i["item_ref"] for i in remaining] == [i["item_ref"] for i in paper]
+    assert [i["position"] for i in remaining] == list(range(1, len(paper) + 1))
+    assert remaining[0] == start["item"]
+    assert all("hint_count" not in i for i in remaining)
+    _secret_free(remaining)
+    # Offline: every remaining item answered from the cached paper, then replayed — twice (a
+    # replay after a lost response). The second pass changes nothing.
+    for replay in (False, True):
+        for item in remaining:
+            res = _answer(p, sid, {"item_ref": item["item_ref"], "option": 0})
+            assert res.status_code == 200 and res.json()["duplicate"] is replay
+    resumed = p.client.get(f"{_checks(p)}/{sid}", headers=p.fam.learner).json()
+    assert resumed["remaining_items"] == [] and resumed["item"] is None
+    with p.app.state.learning_session_factory() as s:
+        rows = s.scalars(
+            select(AssessmentEvidenceRow).where(AssessmentEvidenceRow.session_id == sid)
+        ).all()
+    assert len(rows) == len(paper)  # one evidence row per item, never doubled
+    done = _finish(p, sid)
+    assert done.status_code == 200 and done.json()["score_percent"] == 100
+    again = _finish(p, sid)
+    assert again.status_code == 200 and again.json()["score_percent"] == 100
+
+
 def test_passing_completes_the_unit_and_the_record_shows_it(p: P) -> None:
     _ready(p)
     start = _start(p).json()

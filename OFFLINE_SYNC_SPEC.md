@@ -327,6 +327,14 @@ Implemented in `apps/web/lib/offline/{curriculumPackages,replayQueue,retry,liveF
 | Unit-check answer | `replay_queue` → `POST …/checks/{sitting}:answer` | `(sitting, item_ref)` (natural; entry id uuid7) | device: a second answer for the same item is not queued; server: `duplicate: true` | **first answer wins** (as the server keeps it); `SITTING_EXPIRED`/`ITEM_NOT_IN_SITTING`/404/409/410/422 dead-letter with the code |
 | Unit-check finish | `replay_queue` → `POST …/checks/{sitting}:finish` | the sitting | one finish per sitting | sent only after that sitting's queued answers settle (same drain) |
 
+A unit check is started online only; the sitting the server returns carries `remaining_items` (every
+still-unanswered item, learner view, no key), which the web client keeps in the offline read cache
+(`apps/web/lib/progression/offlineCheck.ts`, purged with the learner). Offline, the check screen goes
+on from that paper, each answer and the finish going into the replay queue above; the result is shown
+only after the server marked the check (`:finish` is idempotent once scored). Lesson players show a
+lesson's diagrams and recorded explanation from an installed package first and fetch only what is
+missing, online, via `GET /v1/offline/curriculum/lesson-media` (bytes hash-checked against `sha256`).
+
 Common, deterministic outcomes (both queues): 2xx / `duplicate` → removed (acknowledged); conflict /
 validation → dead-letter, kept with the server's reason, never silently dropped; offline / 5xx →
 retried, never dead-lettered; 401 → stop, queue untouched (one session refresh is tried by the sync
