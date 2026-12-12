@@ -55,7 +55,7 @@ from ..domain.grade_placement import (
     subjects_in,
 )
 from ..domain.placement_path import seed_path
-from ..domain.progression import GradePath, grade_key_for
+from ..domain.progression import GradePath, GradeScheme, grade_key_for
 from ..domain.scorer import ANSWER_FIELD, Answer, answer_fits, evaluate
 from ..domain.values import Outcome
 from .concurrency import ConcurrencyConflictError, retry_on_conflict
@@ -103,6 +103,7 @@ class GradePlacementService:
         clock: Callable[[], float],
         config: CatConfig | None = None,
         default_pack: str = DEFAULT_PACK,
+        grades: GradeScheme | None = None,
     ) -> None:
         self._uow = uow_factory
         self._curriculum = curriculum
@@ -110,6 +111,13 @@ class GradePlacementService:
         self._now = clock
         self._cfg = config or CatConfig()
         self._default_pack = default_pack
+        if grades is None:
+            from ...curriculum_studio.domain.packs import default_registry
+
+            grades = default_registry().get(default_pack)
+            if grades is None:
+                raise ValueError(f"unknown curriculum pack {default_pack}")
+        self._grades: GradeScheme = grades
         self._cache: dict[tuple[object, ...], tuple[float, _Pool]] = {}
         self._lock = threading.Lock()
 
@@ -178,7 +186,7 @@ class GradePlacementService:
         level = self._grade_of(student_ref)
         if level is None:
             return None
-        key = grade_key_for(level)
+        key = grade_key_for(level, self._grades)
         return key if key in order else None
 
     # -------------------------------------------------------------------------------- reads
@@ -217,12 +225,13 @@ class GradePlacementService:
         except ConcurrencyConflictError as exc:
             raise conflict("placement write conflict; please retry") from exc
 
-    @staticmethod
-    def _finish(record: PlacementRecord, placed: Placement, pool: _Pool, now: float) -> None:
+    def _finish(self, record: PlacementRecord, placed: Placement, pool: _Pool, now: float) -> None:
         record.status = RecordStatus.COMPLETED
         record.completed_at = now
         record.results = [result_dict(s) for s in placed.subjects]
-        record.path_seed = [s.to_dict() for s in seed_path(placed.subjects, pool.paths)]
+        record.path_seed = [
+            s.to_dict() for s in seed_path(placed.subjects, pool.paths, self._grades)
+        ]
 
     # ------------------------------------------------------------------------------- writes
 

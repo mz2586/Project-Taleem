@@ -24,7 +24,14 @@ from dataclasses import dataclass
 from typing import Any
 
 from .grade_placement import Gap, SubjectPlacement
-from .progression import GradePath, PathUnit, grade_label, grade_level_of, unit_key_of
+from .progression import (
+    GradePath,
+    GradeScheme,
+    PathUnit,
+    grade_label,
+    grade_level_of,
+    unit_key_of,
+)
 
 
 @dataclass(frozen=True)
@@ -118,7 +125,11 @@ def _gap_step(gap: Gap, paths: Mapping[str, GradePath], subject_key: str) -> See
     )
 
 
-def seed_subject(result: SubjectPlacement, paths: Mapping[str, GradePath]) -> SubjectSeed:
+def seed_subject(
+    result: SubjectPlacement,
+    paths: Mapping[str, GradePath],
+    scheme: GradeScheme | None = None,
+) -> SubjectSeed:
     grade_key = result.grade_key
     units = _subject_units(paths.get(grade_key) if grade_key else None, result.subject_key)
     found = _start_unit(units, result.unit_key)
@@ -131,12 +142,13 @@ def seed_subject(result: SubjectPlacement, paths: Mapping[str, GradePath]) -> Su
             continue
         seen.add(gap.objective_code)
         remediation.append(_gap_step(gap, paths, result.subject_key))
-    level = grade_level_of(grade_key) if grade_key else None
+    grades = scheme if scheme is not None else _default_scheme()
+    level = grade_level_of(grade_key, grades) if grade_key else None
     return SubjectSeed(
         subject_key=result.subject_key,
         grade_key=grade_key,
         grade=(level if level is not None else grade_key),
-        grade_title=grade_label(grade_key) if grade_key else {},
+        grade_title=grade_label(grade_key, grades) if grade_key else {},
         start=start,
         placed_out=placed_out,
         remediation=tuple(remediation),
@@ -144,7 +156,18 @@ def seed_subject(result: SubjectPlacement, paths: Mapping[str, GradePath]) -> Su
 
 
 def seed_path(
-    results: Sequence[SubjectPlacement], paths: Mapping[str, GradePath]
+    results: Sequence[SubjectPlacement],
+    paths: Mapping[str, GradePath],
+    scheme: GradeScheme | None = None,
 ) -> tuple[SubjectSeed, ...]:
     """The path seed of every placed subject (``paths``: grade key -> its published path)."""
-    return tuple(seed_subject(r, paths) for r in results if r.done and r.grade_key is not None)
+    return tuple(
+        seed_subject(r, paths, scheme) for r in results if r.done and r.grade_key is not None
+    )
+
+
+def _default_scheme() -> GradeScheme:
+    """The default curriculum pack's grades (callers should pass the placement's own pack)."""
+    from ...curriculum_studio.domain.packs import default_pack
+
+    return default_pack()

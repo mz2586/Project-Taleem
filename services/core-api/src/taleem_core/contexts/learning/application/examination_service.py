@@ -47,6 +47,7 @@ from ..domain.examination import (
 from ..domain.knowledge import AttemptResult
 from ..domain.progression import (
     GradePath,
+    GradeScheme,
     SittingAnswer,
     SittingStatus,
     grade_key_for,
@@ -112,6 +113,7 @@ class ExaminationService:
         grade_of: Callable[[str], int | None],
         clock: Callable[[], float],
         settings: ExamSettings | None = None,
+        grades: GradeScheme | None = None,
     ) -> None:
         self._uow = uow_factory
         self._curriculum = curriculum
@@ -119,12 +121,20 @@ class ExaminationService:
         self._grade_of = grade_of
         self._now = clock
         self.settings = settings or ExamSettings()
+        if grades is None:
+            from ...curriculum_studio.domain.packs import default_pack
+
+            grades = default_pack()
+        self._grades: GradeScheme = grades
 
     # ----------------------------------------------------------------------- derivation
 
     def _grade_key(self, student_ref: str) -> str:
-        level = self._grade_of(student_ref)
-        return grade_key_for(DEFAULT_GRADE_LEVEL if level is None else level)
+        found = self._grade_of(student_ref)
+        level = DEFAULT_GRADE_LEVEL if found is None else found
+        key = grade_key_for(level, self._grades)
+        # A level the curriculum does not have yields an empty path (as in progression).
+        return key if key is not None else f"level:{level}"
 
     def _path(self, student_ref: str) -> GradePath:
         return self._curriculum.grade_path(self._grade_key(student_ref))
@@ -220,14 +230,16 @@ class ExaminationService:
         return {
             "student_ref": student_ref,
             "grade_key": path.grade_key,
-            "grade_label": grade_label(path.grade_key),
+            "grade_label": grade_label(path.grade_key, self._grades),
             **self._labels(),
             "open_sitting_id": open_.sitting_id if open_ else None,
             "open_subject_key": open_.subject_key if open_ else None,
             "subjects": subjects,
             "promotion_standing": decision.to_dict(),
             "promotion": (
-                promotion.to_dict(grade_label(promotion.grade_key)) if promotion else None
+                promotion.to_dict(grade_label(promotion.grade_key, self._grades))
+                if promotion
+                else None
             ),
             "derived_at": now,
         }
@@ -663,7 +675,9 @@ class ExaminationService:
             "can_retake": retake.allowed,
             "retake_after": retake.allowed_after,
             "promotion": (
-                promotion.to_dict(grade_label(promotion.grade_key)) if promotion else None
+                promotion.to_dict(grade_label(promotion.grade_key, self._grades))
+                if promotion
+                else None
             ),
         }
 
@@ -676,7 +690,7 @@ class ExaminationService:
         return {
             **self._labels(),
             "examinations": [sitting_summary(s) for s in closed],
-            "promotions": [p.to_dict(grade_label(p.grade_key)) for p in promotions],
+            "promotions": [p.to_dict(grade_label(p.grade_key, self._grades)) for p in promotions],
         }
 
     def report_records(self, student_ref: str) -> list[dict[str, Any]]:

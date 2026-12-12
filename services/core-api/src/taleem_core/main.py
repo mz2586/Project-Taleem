@@ -83,6 +83,7 @@ from .contexts.learning.adapters.curriculum_read_model import CurriculumStudioRe
 from .contexts.learning.adapters.examination_api import (
     ExaminationApiDeps,
     build_examination_router,
+)
 from .contexts.learning.adapters.grade_placement_api import (
     GradePlacementApiDeps,
     build_grade_placement_router,
