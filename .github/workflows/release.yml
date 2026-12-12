@@ -1,0 +1,188 @@
+name: Release
+
+# Cut a release tag ONLY after every gate passes on the exact commit being tagged
+# (RELEASE_ENGINEERING.md):
+#
+#   backend   ruff, black, mypy (strict), pytest with the 85% coverage gate (incl. the API journey)
+#   migrate   Alembic up -> down -> up on PostgreSQL with a schema diff   (migrations.yml)
+#   web       typecheck, ESLint (jsx-a11y strict), vitest, production build
+#   e2e       Playwright cross-role journey, Chromium                     (e2e.yml)
+#   contracts Redocly lint of every OpenAPI contract
+#   docs      markdownlint (repo config)
+#   checks    scripts/release.sh: VERSION.md / CHANGELOG.md agree, tag not yet cut
+#
+# Manual only, from main. A dry run (the default) runs every gate and prints the tag it would
+# create. With `create_tag: true` the `tag` job waits for the `release` environment's required
+# reviewers (configure in Settings -> Environments) and then pushes the annotated tag from
+# VERSION.md — so a human still decides when a release is cut, as scripts/release.sh requires.
+
+on:
+  workflow_dispatch:
+    inputs:
+      create_tag:
+        description: "Create and push the annotated tag after all gates pass (false = dry run)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  guard:
+    name: Release from main only
+    runs-on: ubuntu-latest
+    steps:
+      - name: Refuse other refs
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "releases are cut from main (got $GITHUB_REF)"; exit 1
+          fi
+
+  release-checks:
+    name: Version consistency (scripts/release.sh)
+    needs: guard
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.check.outputs.tag }}
+      version: ${{ steps.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # tags, so "tag already exists" is checked against the real history
+      - name: Release checks
+        id: check
+        run: |
+          ./scripts/release.sh
+          version="$(grep -m1 'Current version' VERSION.md | sed -E 's/.*\*\*([0-9]+\.[0-9]+\.[0-9]+)\*\*.*/\1/')"
+          tag="$(grep -m1 'Milestone' VERSION.md | sed -E 's/.*\*\*([^*]+)\*\*.*/\1/')"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+  backend:
+    name: Backend gates (ruff · black · mypy · pytest ≥85%)
+    needs: guard
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/core-api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: services/core-api/pyproject.toml
+      - name: Install dev deps
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+      - name: Vercel requirements match the lock
+        working-directory: ${{ github.workspace }}
+        run: |
+          diff <(tail -n +6 requirements.txt) services/core-api/requirements.lock \
+            || { echo "requirements.txt has drifted from services/core-api/requirements.lock"; exit 1; }
+      - name: Ruff
+        run: ruff check src tests
+      - name: Black
+        run: black --check src tests
+      - name: Mypy (strict)
+        run: mypy
+      - name: Pytest + coverage gate (includes tests/test_e2e_journey.py)
+        run: pytest --cov=taleem_core --cov-report=term-missing --cov-fail-under=85
+
+  migrations:
+    name: Migrations
+    needs: guard
+    uses: ./.github/workflows/migrations.yml
+
+  web:
+    name: Web gates (tsc · eslint · vitest · build)
+    needs: guard
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - name: Typecheck
+        run: npm run typecheck
+      - name: ESLint (next/core-web-vitals + jsx-a11y strict)
+        run: npm run lint
+      - name: Unit tests (vitest)
+        run: npm test
+      - name: Production build
+        run: npm run build
+
+  e2e:
+    name: E2E
+    needs: guard
+    uses: ./.github/workflows/e2e.yml
+
+  contracts:
+    name: OpenAPI contract lint
+    needs: guard
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lint every contract (pinned)
+        run: npx --yes @redocly/cli@1.25.11 lint packages/contracts/*.yaml
+
+  docs:
+    name: Markdown lint
+    needs: guard
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: markdownlint (repo config, same pin as `make docs-verify`)
+        run: npx --yes markdownlint-cli2@0.13.0 "**/*.md" "#node_modules"
+
+  tag:
+    name: Tag the release
+    needs: [release-checks, backend, migrations, web, e2e, contracts, docs]
+    runs-on: ubuntu-latest
+    # Only a deliberate run tags; the environment's required reviewers approve the push.
+    if: ${{ inputs.create_tag }}
+    environment: release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Create and push the annotated tag
+        env:
+          TAG: ${{ needs.release-checks.outputs.tag }}
+          VERSION: ${{ needs.release-checks.outputs.version }}
+        run: |
+          if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
+            echo "tag $TAG already exists"; exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$TAG" -m "Project Taleem $VERSION" "$GITHUB_SHA"
+          git push origin "refs/tags/$TAG"
+          echo "Tagged $GITHUB_SHA as $TAG ($VERSION)" >> "$GITHUB_STEP_SUMMARY"
+
+  dry-run-summary:
+    name: Dry-run summary
+    needs: [release-checks, backend, migrations, web, e2e, contracts, docs]
+    if: ${{ !inputs.create_tag }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Report the tag that would be cut
+        env:
+          TAG: ${{ needs.release-checks.outputs.tag }}
+          VERSION: ${{ needs.release-checks.outputs.version }}
+        run: |
+          echo "All release gates passed. Re-run with create_tag=true to tag $GITHUB_SHA as $TAG ($VERSION)." \
+            | tee -a "$GITHUB_STEP_SUMMARY"

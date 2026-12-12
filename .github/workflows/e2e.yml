@@ -1,0 +1,96 @@
+name: Cross-role e2e
+
+# The school as ONE product, through the real UI (apps/web/e2e, Playwright, Chromium only):
+# guardian sign-in + consent, learner family-code + PIN sign-in, a lesson with the deterministic AI
+# Teacher, homework (contact-details redaction), a unit check, guardian progress, Studio
+# author -> review, and the safeguarding queue for the safeguarding role.
+#
+# Playwright starts both servers itself (apps/web/playwright.config.ts): the Core API on a fresh
+# SQLite database seeded with the synthetic demo cohort, and a production build of apps/web.
+# Synthetic data only. Separate from a11y.yml's PostgreSQL browser journey, which it does not replace.
+#
+# Also callable (workflow_call) so the release workflow runs exactly this job before tagging.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/web/**"
+      - "services/core-api/**"
+      - "curriculum/**"
+      - "curriculum-research/**"
+      - ".github/workflows/e2e.yml"
+  pull_request:
+    paths:
+      - "apps/web/**"
+      - "services/core-api/**"
+      - "curriculum/**"
+      - "curriculum-research/**"
+      - ".github/workflows/e2e.yml"
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  playwright:
+    name: Playwright cross-role journey (Chromium)
+    runs-on: ubuntu-24.04  # Playwright (pinned) has no Chromium build for ubuntu-latest (26.04) yet
+    timeout-minutes: 30
+    env:
+      CI: "1"
+      E2E_OUT: ${{ github.workspace }}/e2e-cross-role
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: services/core-api/pyproject.toml
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - name: Install core-api
+        working-directory: services/core-api
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+      - name: Install web packages
+        working-directory: apps/web
+        run: npm ci --no-audit --no-fund
+      - name: Playwright version (browser cache key)
+        id: pw
+        working-directory: apps/web
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Cache Playwright browsers
+        id: pw-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ runner.os }}-${{ steps.pw.outputs.version }}
+      - name: Install Chromium (cache miss)
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+        working-directory: apps/web
+        run: npx --no-install playwright install --with-deps chromium
+      - name: Install Chromium system dependencies (cache hit)
+        if: steps.pw-cache.outputs.cache-hit == 'true'
+        working-directory: apps/web
+        run: npx --no-install playwright install-deps chromium
+      - name: Run the cross-role suite
+        working-directory: apps/web
+        run: npm run e2e
+      - name: Upload report, traces and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-cross-role
+          path: e2e-cross-role/
+          if-no-files-found: warn
+          retention-days: 14

@@ -58,3 +58,8 @@ logs/
 # Docs tooling
 node_modules/
 .docs-cache/
+
+# Playwright e2e output (apps/web/e2e)
+.e2e-output/
+playwright-report/
+test-results/

@@ -1,0 +1,106 @@
+name: Migrations
+
+# Alembic round trip on PostgreSQL (the production engine): upgrade head -> downgrade base ->
+# upgrade head, then prove the downgrade left no tables behind and the second upgrade built the
+# SAME schema as the first (pg_dump --schema-only, diffed). A migration whose downgrade forgets a
+# table, index or constraint fails here even if the next upgrade happens to succeed. The
+# ORM <-> migration parity guard stays in the PostgreSQL-gated pytest suite (Code CI).
+#
+# Complements Code CI's postgres-tests job (which also runs the PostgreSQL-gated pytest suite);
+# this one is the focused, schema-diffing gate and is callable from the release workflow.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "services/core-api/alembic/**"
+      - "services/core-api/alembic.ini"
+      - "services/core-api/src/**/persistence/**"
+      - "services/core-api/src/**/adapters/**"
+      - ".github/workflows/migrations.yml"
+  pull_request:
+    paths:
+      - "services/core-api/alembic/**"
+      - "services/core-api/alembic.ini"
+      - "services/core-api/src/**/persistence/**"
+      - "services/core-api/src/**/adapters/**"
+      - ".github/workflows/migrations.yml"
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  roundtrip:
+    name: Alembic up -> down -> up (PostgreSQL 16, schema diff)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: taleem
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      CS_DATABASE_URL: postgresql+psycopg://postgres:ci@localhost:5432/taleem
+      TALEEM_DATABASE_URL: postgresql+psycopg://postgres:ci@localhost:5432/taleem
+      PGPASSWORD: ci
+    defaults:
+      run:
+        working-directory: services/core-api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: services/core-api/pyproject.toml
+      - name: Install core-api
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+      # pg_dump must be at least the server's major version (16).
+      - name: PostgreSQL client
+        run: |
+          if ! pg_dump --version 2>/dev/null | grep -Eq ' (1[6-9]|[2-9][0-9])\.'; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq postgresql-client
+          fi
+          pg_dump --version
+      - name: Upgrade head (1st)
+        run: |
+          alembic upgrade head
+          alembic current
+          pg_dump --schema-only --no-owner --no-privileges -h localhost -U postgres taleem \
+            | grep -Ev '^(--|\\(un)?restrict )' | sed '/^$/d' > "$RUNNER_TEMP/schema-1.sql"
+      - name: Downgrade base
+        run: |
+          alembic downgrade base
+          # Nothing but Alembic's own bookkeeping may survive a full downgrade.
+          left="$(psql -h localhost -U postgres -d taleem -Atc \
+            "select table_schema||'.'||table_name from information_schema.tables
+             where table_schema not in ('pg_catalog','information_schema')
+               and table_name <> 'alembic_version' order by 1")"
+          if [ -n "$left" ]; then
+            echo "tables left after 'alembic downgrade base':"; echo "$left"; exit 1
+          fi
+      - name: Upgrade head (2nd) and compare schemas
+        run: |
+          alembic upgrade head
+          pg_dump --schema-only --no-owner --no-privileges -h localhost -U postgres taleem \
+            | grep -Ev '^(--|\\(un)?restrict )' | sed '/^$/d' > "$RUNNER_TEMP/schema-2.sql"
+          if ! diff -u "$RUNNER_TEMP/schema-1.sql" "$RUNNER_TEMP/schema-2.sql"; then
+            echo "the schema after up -> down -> up differs from the first upgrade"; exit 1
+          fi
+          echo "schema identical after the round trip ($(wc -l < "$RUNNER_TEMP/schema-2.sql") lines)"
+      - name: Single head
+        run: |
+          heads="$(alembic heads | wc -l)"
+          [ "$heads" -eq 1 ] || { alembic heads; echo "expected exactly one Alembic head"; exit 1; }
