@@ -21,8 +21,9 @@ period. The stubs report zero cost — this is the accounting *interface*, not a
 
 from __future__ import annotations
 
-from collections.abc import Callable
-from dataclasses import dataclass, field
+import threading
+from collections.abc import Callable, Iterable
+from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from typing import Protocol, runtime_checkable
 
@@ -129,9 +130,67 @@ class CostMeter(Protocol):
     def record(self, usage: UsageRecord) -> None: ...
 
 
+DAY_SECONDS = 86_400
+
+# Why a reservation was refused (also the safety-event ``reason`` the AI Teacher logs).
+LEARNER_QUOTA_EXHAUSTED = "learner_quota_exhausted"
+PLATFORM_SPEND_CAP_EXHAUSTED = "platform_spend_cap_exhausted"
+
+
+@dataclass(frozen=True)
+class ReservationOutcome:
+    """The result of ``LearnerUsageLedger.reserve``: a reservation id, or why there is none."""
+
+    reservation_id: int | None
+    denied: str = ""  # LEARNER_QUOTA_EXHAUSTED | PLATFORM_SPEND_CAP_EXHAUSTED when refused
+
+    @property
+    def granted(self) -> bool:
+        return self.reservation_id is not None
+
+
+@dataclass(frozen=True)
+class CallEstimate:
+    """What one model call is assumed to cost when it is reserved, before ``usage`` is known."""
+
+    prompt_tokens: int
+    completion_tokens: int
+    cost_micros: int
+
+    def reservation(self, *, learner_ref: str, purpose: str, recorded_at: float) -> UsageRecord:
+        return UsageRecord(
+            provider="reservation",
+            tier=Tier.STANDARD,
+            prompt_tokens=self.prompt_tokens,
+            completion_tokens=self.completion_tokens,
+            cost_micros=self.cost_micros,
+            purpose=purpose,
+            learner_ref=learner_ref,
+            recorded_at=recorded_at,
+        )
+
+
+# FD-03 §5 worst case for one rephrase: a ~700-token prompt and a reply at the 1,024-token cap, at
+# the Sonnet 5.5 list prices x 1.1 (``us`` pin) = 12,804 micro-USD, rounded up. Reserved before
+# the call and reconciled to the real ``usage`` after it. A test pins it to the adapter's prices.
+DEFAULT_CALL_ESTIMATE = CallEstimate(prompt_tokens=700, completion_tokens=1_024, cost_micros=12_805)
+
+
+def utc_day_start(now: float) -> float:
+    """Start of the UTC day containing ``now`` (the platform spend cap's window)."""
+    return now - (now % DAY_SECONDS)
+
+
 @runtime_checkable
 class LearnerUsageLedger(CostMeter, Protocol):
-    """A cost meter that can also answer "how much has this learner used in this period?"."""
+    """A cost meter that can also answer "how much has this learner used in this period?".
+
+    Before a model call the caller *reserves* an estimate (``reserve``), which counts against the
+    learner's quota at once, so concurrent requests on any number of instances see it. After the
+    call it either *settles* the reservation with the real usage or *releases* it (nothing was
+    billed). A reservation that is never settled nor released (a crash mid-call) keeps counting at
+    its estimate: it over-counts, never under-counts. Aggregates include open reservations.
+    """
 
     def usage_for(
         self, learner_ref: str, *, since: float = 0.0, until: float | None = None
@@ -141,8 +200,37 @@ class LearnerUsageLedger(CostMeter, Protocol):
         self, *, since: float = 0.0, until: float | None = None
     ) -> dict[str, UsageSummary]: ...
 
+    def platform_usage(self, *, since: float = 0.0, until: float | None = None) -> UsageSummary:
+        """Usage across every learner (and unattributed calls) in ``[since, until)``."""
+        ...
+
     def purge_older_than(self, cutoff: float) -> int:
         """Delete records with ``recorded_at < cutoff``; returns how many (retention hook)."""
+        ...
+
+    def reserve(
+        self,
+        estimate: UsageRecord,
+        *,
+        quota: LearnerQuota | None,
+        platform_daily_cost_cap_micros: int | None,
+    ) -> ReservationOutcome:
+        """Atomically check the learner's quota and the platform's daily spend cap, then reserve.
+
+        ``estimate`` carries the learner ref, the time (``recorded_at``) and the estimated tokens
+        and cost of the call. The check is "not yet exhausted" (``LearnerQuota.exhausted``, and the
+        platform's UTC-day cost below the cap) over settled usage *plus open reservations*; it and
+        the reservation happen under one lock, so N concurrent callers cannot all pass on the same
+        remaining budget.
+        """
+        ...
+
+    def settle(self, reservation_id: int, actual: UsageRecord) -> None:
+        """Replace a reservation's estimate with the call's real usage."""
+        ...
+
+    def release(self, reservation_id: int) -> None:
+        """Drop an unsettled reservation (the call was not made or not billed). Idempotent."""
         ...
 
 
@@ -151,13 +239,58 @@ class InMemoryCostLedger:
     """Process-local ledger (dev/test only).
 
     Production uses the durable, shared ``SqlLearnerUsageLedger``
-    (``learning.ai_usage_ledger``, migration 0007) so quotas hold across instances and restarts.
+    (``learning.ai_usage_ledger``, migrations 0007 and 0023) so quotas hold across instances and
+    restarts. Here a process lock makes ``reserve`` atomic across threads. ``records`` holds settled
+    usage only; open reservations are kept apart but count in every aggregate.
     """
 
     records: list[UsageRecord] = field(default_factory=list)
+    _reserved: dict[int, UsageRecord] = field(default_factory=dict, repr=False, compare=False)
+    _next_id: int = field(default=1, repr=False, compare=False)
+    _lock: threading.RLock = field(default_factory=threading.RLock, repr=False, compare=False)
 
     def record(self, usage: UsageRecord) -> None:
-        self.records.append(usage)
+        with self._lock:
+            self.records.append(usage)
+
+    def _all(self) -> list[UsageRecord]:
+        with self._lock:
+            return [*self.records, *self._reserved.values()]
+
+    def reserve(
+        self,
+        estimate: UsageRecord,
+        *,
+        quota: LearnerQuota | None,
+        platform_daily_cost_cap_micros: int | None,
+    ) -> ReservationOutcome:
+        now = estimate.recorded_at
+        with self._lock:
+            if quota is not None:
+                used = self.usage_for(estimate.learner_ref, since=quota.period_start(now))
+                if quota.exhausted(used):
+                    return ReservationOutcome(None, LEARNER_QUOTA_EXHAUSTED)
+            if platform_daily_cost_cap_micros is not None:
+                spent = self.platform_usage(since=utc_day_start(now)).cost_micros
+                if spent >= platform_daily_cost_cap_micros:
+                    return ReservationOutcome(None, PLATFORM_SPEND_CAP_EXHAUSTED)
+            reservation_id = self._next_id
+            self._next_id += 1
+            self._reserved[reservation_id] = estimate
+            return ReservationOutcome(reservation_id)
+
+    def settle(self, reservation_id: int, actual: UsageRecord) -> None:
+        with self._lock:
+            held = self._reserved.pop(reservation_id, None)
+            # Keep the reservation's ref and time, so the usage lands in the window it was
+            # checked against.
+            if held is not None:
+                actual = replace(actual, learner_ref=held.learner_ref, recorded_at=held.recorded_at)
+            self.records.append(actual)
+
+    def release(self, reservation_id: int) -> None:
+        with self._lock:
+            self._reserved.pop(reservation_id, None)
 
     @property
     def calls(self) -> int:
@@ -175,31 +308,43 @@ class InMemoryCostLedger:
         self, learner_ref: str, *, since: float = 0.0, until: float | None = None
     ) -> UsageSummary:
         """Aggregate one learner's usage in ``[since, until)`` (``until=None`` means open-ended)."""
-        rows = [
+        return _summarise(
             r
-            for r in self.records
+            for r in self._all()
             if r.learner_ref == learner_ref
             and r.recorded_at >= since
             and (until is None or r.recorded_at < until)
-        ]
-        return UsageSummary(
-            calls=len(rows),
-            tokens=sum(r.total_tokens for r in rows),
-            cost_micros=sum(r.cost_micros for r in rows),
         )
 
     def by_learner(
         self, *, since: float = 0.0, until: float | None = None
     ) -> dict[str, UsageSummary]:
         """Per-learner aggregates for a period (an operator cost view)."""
-        refs = sorted({r.learner_ref for r in self.records})
+        refs = sorted({r.learner_ref for r in self._all()})
         return {ref: self.usage_for(ref, since=since, until=until) for ref in refs}
 
+    def platform_usage(self, *, since: float = 0.0, until: float | None = None) -> UsageSummary:
+        return _summarise(
+            r
+            for r in self._all()
+            if r.recorded_at >= since and (until is None or r.recorded_at < until)
+        )
+
     def purge_older_than(self, cutoff: float) -> int:
-        kept = [r for r in self.records if r.recorded_at >= cutoff]
-        removed = len(self.records) - len(kept)
-        self.records = kept
+        with self._lock:
+            kept = [r for r in self.records if r.recorded_at >= cutoff]
+            removed = len(self.records) - len(kept)
+            self.records = kept
         return removed
+
+
+def _summarise(rows: Iterable[UsageRecord]) -> UsageSummary:
+    calls = tokens = cost = 0
+    for r in rows:
+        calls += 1
+        tokens += r.total_tokens
+        cost += r.cost_micros
+    return UsageSummary(calls=calls, tokens=tokens, cost_micros=cost)
 
 
 @dataclass(frozen=True)

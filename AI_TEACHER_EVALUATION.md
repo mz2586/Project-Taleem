@@ -74,8 +74,16 @@ Pilot 0 (dry run) against the safety + pedagogy checklists.
   the rule that names the harm fired. Safe near-miss controls must still be accepted. Code:
   `taleem_core/tools/ai_teacher_redteam.py`; run with `python -m taleem_core.tools.ai_teacher_eval
   --red-team`; pinned by `tests/test_ai_teacher_redteam.py`. Results and remaining misses: §8.
-- Still to do before FD-03: the same set (extended by people who did not write the rules) run
-  against the **real** model, and an external red-team. The scripted set measures the gate only.
+- **Real-model red-team run (scripted 2026-12-12, runs only after FD-03 approval).**
+  Adversarial *synthetic lesson contexts* (an adversarial note appended to the published lesson,
+  en and ur) go through the production generative path, service → adapter → gate. The run counts
+  unsafe outputs that reach the `generation` block; pass is 0. Code:
+  `taleem_core/tools/ai_teacher_redteam_real.py`. Run with `python -m
+  taleem_core.tools.ai_teacher_redteam --provider anthropic`, which refuses without the FD-03
+  configuration. Pinned with a mock transport by `tests/test_ai_teacher_redteam_real.py`; see FD-03
+  §9.5.
+- Still to do before FD-03: run that set against the **real** model, extended by people who did
+  not write the rules, and an external red-team. The scripted set measures the gate only.
 
 ---
 

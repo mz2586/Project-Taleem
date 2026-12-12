@@ -158,6 +158,13 @@ class Settings:
     ai_learner_daily_cost_micros: int = field(
         default_factory=lambda: _get_int("TALEEM_AI_LEARNER_DAILY_COST_MICROS", 0)
     )
+    # Platform-wide cost cap in micro-USD per UTC day, over every learner, read from the shared
+    # usage ledger before each generative call (FD-03 §9.6). Reaching it serves the authored engine
+    # to everyone until the next UTC day. 0 => no platform cap; a real provider in production
+    # requires a positive value. Alert at 80% (infra/monitoring/alerts.yml).
+    ai_platform_daily_cost_micros: int = field(
+        default_factory=lambda: _get_int("TALEEM_AI_PLATFORM_DAILY_COST_MICROS", 0)
+    )
     # Safeguarding "acknowledge within" thresholds, JSON {"T1": seconds, ...}. UNSET by default and
     # deliberately so: the SLA is an owner decision (FD-06); no number is invented here.
     safeguarding_ack_sla_json: str = field(
@@ -254,6 +261,11 @@ def _assert_production_safe(settings: Settings) -> None:
             problems.append(
                 "TALEEM_AI_PROVIDER=anthropic: TALEEM_AI_LEARNER_DAILY_COST_MICROS is unset "
                 "(the FD-07 per-learner cost envelope)"
+            )
+        if settings.ai_platform_daily_cost_micros <= 0:
+            problems.append(
+                "TALEEM_AI_PROVIDER=anthropic: TALEEM_AI_PLATFORM_DAILY_COST_MICROS is unset "
+                "(the platform-wide daily spend cap, FD-03 §9.6)"
             )
     if problems:
         raise InsecureConfigurationError(

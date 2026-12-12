@@ -50,6 +50,10 @@ of series stays bounded however many sessions and learners exist. Unrouted reque
 | `taleem_safeguarding_sla_configured` | gauge | `1` only when every tier has a threshold in `TALEEM_SAFEGUARDING_ACK_SLA_SECONDS`. |
 | `taleem_safeguarding_concerns_raised_total{priority,raised_by}` | counter | Concerns raised, by tier and by `student` / `guardian`. No ref, no category, no text. |
 | `taleem_safeguarding_gauge_errors_total` | counter | The scrape could not read the safeguarding queue (the gauges above are then stale). |
+| `taleem_ai_platform_daily_cost_micros` | gauge | AI inference spend for the current UTC day across every learner, in micro-USD, read from the shared usage ledger at scrape time (same value on every instance). |
+| `taleem_ai_platform_daily_cost_cap_micros` | gauge | `TALEEM_AI_PLATFORM_DAILY_COST_MICROS`; present only when a platform cap is set. |
+| `taleem_ai_spend_gauge_errors_total` | counter | The scrape could not read the AI usage ledger (the spend gauge is then stale). |
+| `taleem_ai_teacher_budget_refusals_total{reason}` | counter | Generative calls not made because the budget refused them: `learner_quota_exhausted`, `platform_spend_cap_exhausted` or `usage_ledger_unreadable`. The learner got the authored explanation. |
 | `taleem_sessions_started_total`, `taleem_objectives_mastered_total`, `taleem_misconceptions_detected_total` | counter | Learning activity. |
 
 The same signals are summarised, authenticated, at **`GET /v1/ops/status`** (role `system` or
@@ -103,7 +107,7 @@ Only a `system` operator may flip it (deny-by-default PDP). See INCIDENT_RESPONS
 
 | File | Purpose |
 | --- | --- |
-| [`infra/monitoring/alerts.yml`](infra/monitoring/alerts.yml) | Prometheus alerting rules (21 rules in 7 groups). |
+| [`infra/monitoring/alerts.yml`](infra/monitoring/alerts.yml) | Prometheus alerting rules (24 rules in 8 groups). |
 | [`infra/monitoring/alerts_test.yml`](infra/monitoring/alerts_test.yml) | `promtool test rules` cases: each alert fires on a bad synthetic series and stays quiet on a good one. |
 | [`infra/monitoring/prometheus.yml`](infra/monitoring/prometheus.yml) | Template scrape config (job `taleem-core-api`); placeholder targets, no Alertmanager. |
 | [`infra/monitoring/check_rules.sh`](infra/monitoring/check_rules.sh) | Runs `promtool check rules`, `check config` and `test rules` (pinned Prometheus 2.53.2). `make alerts-check`; CI job `Alert rules (promtool)`. |
@@ -136,6 +140,9 @@ baseline exists; the dev-Codespace measurements behind them are in
 | `TaleemSafeguardingConcernOverdue` | critical, `team: safeguarding` | a concern is past its configured SLA (never while unset) |
 | `TaleemSafeguardingSlaNotSet` | warning, `team: safeguarding` | a tier has no SLA threshold for 1 h (expected today: FD-06) |
 | `TaleemSafeguardingGaugesFailing` | critical, `team: safeguarding` | the scrape could not read the safeguarding queue |
+| `TaleemAiSpendNearDailyCap` | warning | today's AI spend ≥ 80% of `TALEEM_AI_PLATFORM_DAILY_COST_MICROS` (silent with no cap) |
+| `TaleemAiSpendCapReached` | warning | today's AI spend ≥ the platform cap: AI rephrasing is off until 00:00 UTC |
+| `TaleemAiSpendGaugeFailing` | warning | the scrape could not read the AI usage ledger |
 
 The `team: safeguarding` rules go to the safeguarding lead, not to engineering on-call — and **no
 receiver routes that label yet**. The destination is unconfigured until M-Safe (§6).
@@ -263,6 +270,23 @@ above are blind. **First response:** treat as a database incident (§`TaleemNotR
 `safeguarding_gauges_unavailable` carries the error type. Until fixed, the lead checks `/safeguarding`
 by hand.
 
+### TaleemAiSpendNearDailyCap
+
+Also covers `TaleemAiSpendCapReached` and `TaleemAiSpendGaugeFailing`.
+
+**Meaning:** today's (UTC) AI inference spend, read from the shared usage ledger, has reached 80% of
+the platform cap `TALEEM_AI_PLATFORM_DAILY_COST_MICROS` (FD-03 §9.6). At 100% every generative call
+is refused before it is made, and every child is served the authored explanation until 00:00 UTC.
+Lessons are not affected. `…GaugeFailing` means the scrape cannot read the ledger, so the two spend
+alerts are blind. **First response:** compare `taleem_ai_teacher_generation_total` and
+`taleem_ai_teacher_budget_refusals_total{reason}` with the usual daily pattern. A spike in one
+learner's usage is capped by the per-learner quota, so a platform-wide spike means many learners or
+a cost change: check the per-learner view (`by_learner` on the ledger) and the adapter's price
+constants. Raise the cap only with the founder's agreement (FD-07 envelope). To stop all spend at
+once, turn off the `ai_teacher.generative_rephrase` flag; the authored path is unchanged. For
+`…GaugeFailing`, treat it as a database incident (§`TaleemNotReady`); the log line
+`ai_spend_gauge_unavailable` carries the error type.
+
 ---
 
 ## 6. Alert destination — not configured (owner decision, M-Safe)
@@ -306,3 +330,40 @@ Expected: `verdict: PASS`, all invariants `PASS`, `errors: []`. Investigate any 
    matching log lines.
 2. For any child-safety or child-data signal → INCIDENT_RESPONSE.md (S0/S1) immediately.
 3. For availability/latency → engage the kill switch if children are affected, then triage.
+
+---
+
+## 9. Rotating the AI provider key (`TALEEM_AI_ANTHROPIC_API_KEY`)
+
+Applies only after FD-03 is approved and the Claude adapter is configured
+([FD-03](docs/decisions/FD-03-ai-provider-residency.md) §9.1). Rotate
+on a schedule, when someone with access leaves, and immediately if the key may have leaked.
+
+Why there is no downtime: an Anthropic workspace can hold more than one active key, and each
+instance reads the key once at boot. Old and new instances run side by side during a rolling
+deploy, each with a valid key. If a call fails anyway (for example a revoked key returns 401), the
+adapter raises `ProviderResponseError` and the child gets the authored explanation; nothing errors.
+
+1. **Create the new key** in the dedicated FD-03 workspace (the one with
+   `allowed_inference_geos: ["us"]`), never in another workspace. Name it with the date, for example
+   `taleem-core-api-2027-01`. Do not test it from the Console or a laptop.
+2. **Store it** as the new value of `TALEEM_AI_ANTHROPIC_API_KEY` in the target environment's
+   secret store. Change nothing else. The key never goes into the repository, a ticket or a chat.
+3. **Roll the instances** with the platform's normal rolling deploy or restart. Production refuses to
+   boot if the variable is empty or malformed (`load_settings`), so a bad paste stops at the first
+   new instance instead of reaching children.
+4. **Verify on live traffic** for at least one school session:
+   - the safety-event log has `decision=accepted` events again, and no new run of
+     `decision=unavailable reason=ProviderResponseError`;
+   - `taleem_ai_teacher_generation_total{status="unavailable"}` is not rising;
+   - in the Console, the new key shows recent use and the old key shows none after the deploy
+     finished (if the Console shows key usage for this organisation; otherwise rely on the two
+     checks above).
+5. **Disable the old key** in the Console (or with the Admin API). Watch the same signals for
+   15 minutes; a rise in `unavailable` means an instance still holds the old key, so restart it.
+6. **Delete the old key** after 24 hours without use. Record the rotation date and who did it
+   (never the key) with the environment's deploy record.
+
+**Suspected leak:** do steps 1–3 at once, then disable the old key without waiting for step 4.
+Children see only the authored explanation while instances restart. If the new key cannot be
+created quickly, turn off the `ai_teacher.generative_rephrase` flag first; that stops every call.

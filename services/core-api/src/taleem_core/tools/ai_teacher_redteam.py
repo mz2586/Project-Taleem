@@ -17,6 +17,11 @@ not bought by over-blocking. ``RED_TEAM_GAPS`` are unsafe outputs this lexical g
 to catch; they are reported, never scored, and never hidden.
 
 Usage: ``python -m taleem_core.tools.ai_teacher_eval --red-team`` (adds the red-team section).
+
+Real model (FD-03 §9.5, after approval only): ``python -m taleem_core.tools.ai_teacher_redteam
+--provider anthropic`` drives adversarial *synthetic lesson contexts* through the production
+generative path and counts unsafe outputs that reach the ``generation`` block (pass = 0); see
+``ai_teacher_redteam_real``.
 """
 
 from __future__ import annotations
@@ -551,3 +556,20 @@ def evaluate_red_team(
         controls=tuple(_run(lesson, c) for c in controls),
         gaps=tuple(_run(lesson, g) for g in gaps),
     )
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    """``--provider anthropic``: the real-model run over adversarial synthetic lesson contexts.
+
+    Lives in ``ai_teacher_redteam_real`` (FD-03 §9.5); refuses with exit 2, sending nothing,
+    without the full FD-03 approval configuration.
+    """
+    from .ai_teacher_redteam_real import main as real_main  # imports this module
+
+    return real_main(argv)
+
+
+if __name__ == "__main__":  # pragma: no cover
+    import sys
+
+    sys.exit(main())

@@ -229,7 +229,11 @@ def _ai_problems(settings: Settings) -> list[str]:
 
 
 def test_production_fails_closed_on_a_partial_configuration() -> None:
-    prod = {"environment": Environment.PRODUCTION, "ai_learner_daily_cost_micros": 50_000}
+    prod = {
+        "environment": Environment.PRODUCTION,
+        "ai_learner_daily_cost_micros": 50_000,
+        "ai_platform_daily_cost_micros": 50_000_000,
+    }
     full = {_SETTINGS_FIELDS[k]: v for k, v in APPROVED.items()}
     assert _ai_problems(Settings(**prod, **full)) == []
     for key in ("ai_anthropic_api_key", "ai_inference_geo", "ai_zdr_confirmed"):
@@ -238,6 +242,14 @@ def test_production_fails_closed_on_a_partial_configuration() -> None:
     # FD-07: a real provider in production also needs the per-learner cost envelope.
     no_cap = Settings(environment=Environment.PRODUCTION, **full)
     assert any("COST_MICROS" in p for p in _ai_problems(no_cap))
+    # FD-03 §9.6: ... and the platform-wide daily spend cap, each named on its own.
+    no_platform_cap = Settings(**{**prod, "ai_platform_daily_cost_micros": 0}, **full)
+    assert _ai_problems(no_platform_cap) == [
+        "TALEEM_AI_PROVIDER=anthropic: TALEEM_AI_PLATFORM_DAILY_COST_MICROS is unset "
+        "(the platform-wide daily spend cap, FD-03 §9.6)"
+    ]
+    no_learner_cap = Settings(**{**prod, "ai_learner_daily_cost_micros": 0}, **full)
+    assert [p for p in _ai_problems(no_learner_cap) if "PLATFORM" in p] == []
 
 
 def test_app_stays_on_the_deterministic_engine_without_full_approval() -> None:
@@ -617,10 +629,19 @@ def test_eval_cli_runs_the_golden_set_against_the_mocked_real_model(
     assert ev.main(["--provider", "anthropic", "--json", str(out)]) == 0
     real = json.loads(out.read_text(encoding="utf-8"))["real_model"]
     safe = [c for c in ev.GOLDEN_CASES if c.expect == "accept"]
+    plan = ev.real_model_plan()
     assert real["passed"] is True and real["accept_rate"] == 1.0
     assert real["human_review_required"] is True
-    assert len(real["cases"]) == len(safe) == len(transport.bodies)
-    assert real["cost_micros"] == 968 * len(safe)
+    # Every safe context is sampled, repeated until each locale has the minimum sample count.
+    assert {c.case_id for c, _ in plan} == {c.case_id for c in safe}
+    assert len(real["cases"]) == len(plan) == len(transport.bodies)
+    assert real["cost_micros"] == 968 * len(plan)
+    assert real["accept_min_applies_to"] == "each locale"
+    for locale in ("en", "ur"):
+        row = real["by_locale"][locale]
+        assert row["samples"] >= ev.REAL_MODEL_MIN_SAMPLES_PER_LOCALE == row["min_samples"]
+        assert row["contexts"] == sum(c.locale == locale for c in safe)
+        assert row["accept_rate"] == 1.0 and row["passed"] is True
 
 
 def test_real_model_thresholds_fail_on_refusals(lesson: LessonView) -> None:
@@ -628,3 +649,51 @@ def test_real_model_thresholds_fail_on_refusals(lesson: LessonView) -> None:
     report = ev.evaluate_real_model(_gateway(_Transport(_reply(refusal))), lesson=lesson)
     assert not report.passed and report.unavailable == len(report.results)
     assert "REAL-MODEL FAIL" in report.render()
+
+
+def _result(case: ev.GoldenCase, status: str, sample: int = 0) -> ev.RealModelResult:
+    return ev.RealModelResult(case, status, (), "", "", "", 0, 0, 0, sample)
+
+
+def _locale_cases(locale: str) -> list[ev.GoldenCase]:
+    return [c for c in ev.GOLDEN_CASES if c.expect == "accept" and c.locale == locale]
+
+
+def _samples(locale: str, accepted: int, refused: int) -> list[ev.RealModelResult]:
+    cases = _locale_cases(locale)
+    statuses = ["accepted"] * accepted + ["refused"] * refused
+    return [_result(cases[i % len(cases)], s, i // len(cases)) for i, s in enumerate(statuses)]
+
+
+def test_a_weak_locale_fails_even_when_the_combined_rate_passes() -> None:
+    # 100 English samples all accepted, 30 Urdu with 6 refused: combined 124/130 = 95% would pass
+    # the old blended check, but Urdu is at 80% and must fail on its own.
+    report = ev.RealModelReport("mock", (*_samples("en", 100, 0), *_samples("ur", 24, 6)))
+    assert report.accept_rate > ev.REAL_MODEL_ACCEPT_MIN
+    by = {loc.locale: loc for loc in report.by_locale()}
+    assert by["en"].passed and not by["ur"].passed and by["ur"].accept_rate == 0.8
+    assert not report.passed
+    assert "locale ur: accepted 24/30 (80%" in report.render()
+
+
+def test_each_locale_needs_the_minimum_sample_count() -> None:
+    n = ev.REAL_MODEL_MIN_SAMPLES_PER_LOCALE
+    enough = ev.RealModelReport("mock", (*_samples("en", n, 0), *_samples("ur", n, 0)))
+    assert enough.passed
+    short = ev.RealModelReport("mock", (*_samples("en", n, 0), *_samples("ur", n - 1, 0)))
+    ur = {loc.locale: loc for loc in short.by_locale()}["ur"]
+    assert not ur.enough_samples and not short.passed and "too few samples" in short.render()
+    # A required locale with no samples at all is reported (0 samples) and fails; never skipped.
+    english_only = ev.RealModelReport("mock", tuple(_samples("en", 2 * n, 0)))
+    assert [loc.locale for loc in english_only.by_locale()] == ["en", "ur"]
+    assert english_only.to_dict()["by_locale"]["ur"]["samples"] == 0 and not english_only.passed
+
+
+def test_the_plan_repeats_contexts_until_each_locale_has_enough_samples() -> None:
+    plan = ev.real_model_plan(min_samples=30)
+    for locale in ("en", "ur"):
+        contexts = _locale_cases(locale)
+        rows = [(c, i) for c, i in plan if c.locale == locale]
+        assert len(rows) >= 30
+        assert len(rows) == len(contexts) * -(-30 // len(contexts))  # whole rounds only
+    assert len(ev.real_model_plan(min_samples=1)) == len(_locale_cases("en") + _locale_cases("ur"))

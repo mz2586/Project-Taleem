@@ -21,6 +21,9 @@
 #   taleem_safeguarding_sla_configured         gauge per scrape: 1 only when every tier has a threshold
 #   taleem_safeguarding_gauge_errors_total     the scrape could not read the safeguarding queue
 #   taleem_safeguarding_concerns_raised_total{priority,raised_by}  counter (no alert; for dashboards)
+#   taleem_ai_platform_daily_cost_micros        gauge per scrape: today's (UTC) AI spend, from the ledger
+#   taleem_ai_platform_daily_cost_cap_micros    gauge per scrape, only when a platform cap is set
+#   taleem_ai_spend_gauge_errors_total          the scrape could not read the AI usage ledger
 #   up                                          Prometheus' own scrape result for the job below
 #
 # Scrape job name assumed: taleem-core-api (see infra/monitoring/prometheus.yml).
@@ -309,3 +312,43 @@ groups:
           summary: "The scrape cannot read the safeguarding queue"
           description: "The waiting and overdue concern alerts are blind while this fires. Destination unconfigured until M-Safe."
           runbook: "MONITORING_RUNBOOK.md#taleemsafeguardinggaugesfailing"
+
+  # AI Teacher spend (FD-03 §9.6). The spend gauge is read from the shared AI usage ledger on every
+  # scrape, so every instance reports the same value and the rules take `max`. The cap gauge exists
+  # only when TALEEM_AI_PLATFORM_DAILY_COST_MICROS is set, so the two cap rules are silent without
+  # a cap. Reaching the cap is not an outage: every child gets the authored explanation until
+  # 00:00 UTC.
+  - name: taleem-ai-spend
+    rules:
+      - alert: TaleemAiSpendNearDailyCap
+        expr: max(taleem_ai_platform_daily_cost_micros) >= 0.8 * max(taleem_ai_platform_daily_cost_cap_micros)
+        for: 0m
+        labels:
+          severity: warning
+          service: core-api
+        annotations:
+          summary: "AI spend today is {{ $value | humanize }} micro-USD, at least 80% of the platform daily cap"
+          description: "At the cap every AI rephrase falls back to the authored explanation until 00:00 UTC. Check for a usage spike before raising TALEEM_AI_PLATFORM_DAILY_COST_MICROS."
+          runbook: "MONITORING_RUNBOOK.md#taleemaispendneardailycap"
+
+      - alert: TaleemAiSpendCapReached
+        expr: max(taleem_ai_platform_daily_cost_micros) >= max(taleem_ai_platform_daily_cost_cap_micros)
+        for: 0m
+        labels:
+          severity: warning
+          service: core-api
+        annotations:
+          summary: "AI platform daily spend cap reached: AI rephrasing is off until 00:00 UTC"
+          description: "Every learner is served the authored explanation (safety events reason=platform_spend_cap_exhausted). Lessons are unaffected."
+          runbook: "MONITORING_RUNBOOK.md#taleemaispendneardailycap"
+
+      - alert: TaleemAiSpendGaugeFailing
+        expr: sum(increase(taleem_ai_spend_gauge_errors_total[10m])) > 0
+        for: 0m
+        labels:
+          severity: warning
+          service: core-api
+        annotations:
+          summary: "The scrape cannot read the AI usage ledger"
+          description: "The AI spend alerts are blind while this fires. Generative calls fail closed to authored content if the ledger is unreadable for them too."
+          runbook: "MONITORING_RUNBOOK.md#taleemaispendneardailycap"

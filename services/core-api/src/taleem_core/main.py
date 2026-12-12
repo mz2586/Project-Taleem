@@ -192,6 +192,7 @@ from .ports.llm import (
     LearnerUsageLedger,
     LLMGateway,
     StubLLMGateway,
+    utc_day_start,
 )
 from .ports.llm_anthropic import ANTHROPIC_PROVIDER, AnthropicNotApprovedError, anthropic_gateway
 from .ports.llm_inert import InertProviderGateway
@@ -757,10 +758,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 max_tokens=settings.ai_learner_daily_tokens,
                 max_cost_micros=settings.ai_learner_daily_cost_micros or None,
             ),
+            platform_daily_cost_micros=settings.ai_platform_daily_cost_micros or None,
         )
         if ai_gateway is not None
         else None
     )
+    app.state.ai_generative = generative
     ai_teacher = AITeacherService(
         session_service,
         knowledge_service,
@@ -1225,6 +1228,21 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 registry().set_gauge(
                     "taleem_safeguarding_concerns_overdue", count, priority=priority
                 )
+        # Platform-wide AI spend for the current UTC day, read from the shared usage ledger (the
+        # same value on every instance; the alert takes `max`). The cap gauge exists only when a
+        # cap is configured, so the 80% alert is silent without one.
+        try:
+            spent = ai_cost_ledger.platform_usage(since=utc_day_start(time.time())).cost_micros
+        except Exception as exc:  # any store failure: the scrape must still render
+            registry().inc("taleem_ai_spend_gauge_errors_total")
+            log.info("ai_spend_gauge_unavailable", error=type(exc).__name__)
+        else:
+            registry().set_gauge("taleem_ai_platform_daily_cost_micros", float(spent))
+        if settings.ai_platform_daily_cost_micros > 0:
+            registry().set_gauge(
+                "taleem_ai_platform_daily_cost_cap_micros",
+                float(settings.ai_platform_daily_cost_micros),
+            )
         registry().set_gauge(
             "taleem_safeguarding_sla_configured",
             1.0 if safeguarding_service.sla.fully_configured else 0.0,

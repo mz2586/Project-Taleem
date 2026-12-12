@@ -289,3 +289,67 @@ tests:
       - eval_time: 3m
         alertname: TaleemSafeguardingSlaNotSet
         exp_alerts: []
+
+  - name: AI spend at 80% of the daily cap warns, below stays quiet, the cap itself is separate
+    interval: 1m
+    input_series:
+      # Cap 10,000,000 µ$ (= $10). Spend climbs 7.9M -> 8.0M -> 10.0M, identical on both instances.
+      - series: 'taleem_ai_platform_daily_cost_micros{instance="a"}'
+        values: "7900000 8000000 10000000"
+      - series: 'taleem_ai_platform_daily_cost_micros{instance="b"}'
+        values: "7900000 8000000 10000000"
+      - series: 'taleem_ai_platform_daily_cost_cap_micros{instance="a"}'
+        values: "10000000x2"
+      - series: 'taleem_ai_platform_daily_cost_cap_micros{instance="b"}'
+        values: "10000000x2"
+    alert_rule_test:
+      - eval_time: 0m
+        alertname: TaleemAiSpendNearDailyCap
+        exp_alerts: []
+      - eval_time: 1m
+        alertname: TaleemAiSpendNearDailyCap
+        exp_alerts:
+          - exp_labels: {severity: warning, service: core-api}
+            exp_annotations:
+              summary: "AI spend today is 8M micro-USD, at least 80% of the platform daily cap"
+              description: "At the cap every AI rephrase falls back to the authored explanation until 00:00 UTC. Check for a usage spike before raising TALEEM_AI_PLATFORM_DAILY_COST_MICROS."
+              runbook: "MONITORING_RUNBOOK.md#taleemaispendneardailycap"
+      - eval_time: 1m
+        alertname: TaleemAiSpendCapReached
+        exp_alerts: []
+      - eval_time: 2m
+        alertname: TaleemAiSpendCapReached
+        exp_alerts:
+          - exp_labels: {severity: warning, service: core-api}
+            exp_annotations:
+              summary: "AI platform daily spend cap reached: AI rephrasing is off until 00:00 UTC"
+              description: "Every learner is served the authored explanation (safety events reason=platform_spend_cap_exhausted). Lessons are unaffected."
+              runbook: "MONITORING_RUNBOOK.md#taleemaispendneardailycap"
+
+  - name: without a configured cap the AI spend alerts stay silent
+    interval: 1m
+    input_series:
+      - series: 'taleem_ai_platform_daily_cost_micros{instance="a"}'
+        values: "99000000x3"
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: TaleemAiSpendNearDailyCap
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: TaleemAiSpendCapReached
+        exp_alerts: []
+
+  - name: a failed AI spend gauge read warns
+    interval: 1m
+    input_series:
+      - series: 'taleem_ai_spend_gauge_errors_total{instance="a"}'
+        values: "0 0 1 1"
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: TaleemAiSpendGaugeFailing
+        exp_alerts:
+          - exp_labels: {severity: warning, service: core-api}
+            exp_annotations:
+              summary: "The scrape cannot read the AI usage ledger"
+              description: "The AI spend alerts are blind while this fires. Generative calls fail closed to authored content if the ledger is unreadable for them too."
+              runbook: "MONITORING_RUNBOOK.md#taleemaispendneardailycap"

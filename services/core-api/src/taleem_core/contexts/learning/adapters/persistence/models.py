@@ -2,8 +2,9 @@
 
 Tables: student_knowledge (aggregate root), objective_mastery (owned), assessment_evidence
 (immutable, append-only — the system of record), learning_outbox (transactional events),
-ai_usage_ledger (per-learner AI inference usage for quotas; counts only) and unit_check_sitting
-(end-of-unit examination sittings, migration 0019).
+ai_usage_ledger (per-learner AI inference usage for quotas; counts only), ai_usage_lock (striped
+row locks that make a quota reservation atomic; no learner data, migration 0023) and
+unit_check_sitting (end-of-unit examination sittings, migration 0019).
 Value objects with no query need (memory/confidence/pace/threshold/misconceptions) are stored as
 JSON on the objective row; queryable facets (mastery_value, state, next_review_at) are columns.
 """
@@ -149,6 +150,7 @@ class AIUsageRow(LearningBase):
     __table_args__ = (
         Index("ix_ai_usage_learner_time", "learner_ref", "recorded_at"),
         Index("ix_ai_usage_time", "recorded_at"),
+        CheckConstraint("state IN ('reserved', 'settled')", name="ck_ai_usage_state"),
         {"schema": LEARNING_SCHEMA},
     )
 
@@ -161,6 +163,35 @@ class AIUsageRow(LearningBase):
     completion_tokens: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     cost_micros: Mapped[int] = mapped_column(BigInteger, nullable=False, default=0)
     recorded_at: Mapped[float] = mapped_column(Float, nullable=False)
+    # Migration 0023: 'reserved' while a call is in flight (its estimate counts against the quota),
+    # 'settled' once the real usage replaced it. Every row written by ``record`` is 'settled'.
+    state: Mapped[str] = mapped_column(
+        String(8), nullable=False, default="settled", server_default="settled"
+    )
+
+
+# The number of lock rows (migration 0023 seeds them). A learner's reservations serialise on
+# ``bucket = hash(learner_ref) % AI_USAGE_LOCK_BUCKETS``; learners in other buckets never wait.
+AI_USAGE_LOCK_BUCKETS = 256
+
+
+class AIUsageLockRow(LearningBase):
+    """One striped lock row for quota reservations (migration 0023). Holds no learner data.
+
+    A reservation first UPDATEs its bucket's row: on PostgreSQL that takes the row lock until the
+    transaction ends; on SQLite the first write takes the database write lock. Either way the quota
+    check and the reservation insert that follow cannot interleave with another reservation in the
+    same bucket.
+    """
+
+    __tablename__ = "ai_usage_lock"
+    __table_args__ = (
+        CheckConstraint("bucket >= 0 AND bucket < 256", name="ck_ai_usage_lock_bucket"),
+        {"schema": LEARNING_SCHEMA},
+    )
+
+    bucket: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=False)
+    reservations: Mapped[int] = mapped_column(BigInteger, nullable=False, default=0)
 
 
 # The sitting statuses (``domain.progression.SittingStatus``; migration 0019's CHECK).

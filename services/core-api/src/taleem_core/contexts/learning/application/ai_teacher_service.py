@@ -13,7 +13,9 @@ explanation. It runs only when ALL of these hold, checked in this order on every
 2. the kill switch is not engaged;
 3. the learner is not being escalated to a human (a struggling child gets a person, not a model);
 4. the learner's guardian has live ``ai_teaching`` consent (read on every request, fail closed);
-5. the learner's per-period inference quota is not exhausted (exhaustion => templated engine).
+5. the learner's per-period inference quota and the platform's daily spend cap are not exhausted,
+   checked and *reserved* atomically in the shared ledger (``GenerativeTier.admit``; exhaustion or
+   an unreadable ledger => templated engine).
 
 The rephrase is built only from LessonView fields, checked by the safety gate, and on any failure
 (refusal, provider error) the authored response is served unchanged. Generated text is returned in a
@@ -25,6 +27,7 @@ setting is present; until then a named provider is inert (``ports/llm_inert.py``
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -34,6 +37,9 @@ from ....platform.feature_flags import FlagProvider
 from ....platform.logging import DEFAULT_ALLOW, StructuredLogger
 from ....platform.metrics import registry
 from ....ports.llm import (
+    DEFAULT_CALL_ESTIMATE,
+    LEARNER_QUOTA_EXHAUSTED,
+    CallEstimate,
     CostMeter,
     InMemoryCostLedger,
     LearnerQuota,
@@ -227,6 +233,38 @@ def run_rephrase(
     )
 
 
+USAGE_LEDGER_UNREADABLE = "usage_ledger_unreadable"
+
+
+class CallReservation:
+    """One admitted generative call's budget (``GenerativeTier.admit``); a ``CostMeter``.
+
+    Pass it as the call's ``cost_meter``: the call's first ``record`` settles the reservation with
+    the real usage. ``close()`` afterwards releases a reservation that was never settled (the call
+    was not made, failed unbilled, or raised). An unreleasable reservation keeps counting at its
+    estimate, which over-counts but never opens the gate.
+    """
+
+    def __init__(self, ledger: LearnerUsageLedger, reservation_id: int | None) -> None:
+        self._ledger = ledger
+        self.reservation_id = reservation_id
+        self._open = reservation_id is not None
+
+    def record(self, usage: UsageRecord) -> None:
+        if self._open and self.reservation_id is not None:
+            self._open = False
+            self._ledger.settle(self.reservation_id, usage)
+        else:
+            self._ledger.record(usage)
+
+    def close(self) -> None:
+        if self._open and self.reservation_id is not None:
+            self._open = False
+            # A failed release over-counts until the window rolls over: the safe side.
+            with contextlib.suppress(Exception):
+                self._ledger.release(self.reservation_id)
+
+
 @dataclass(frozen=True)
 class GenerativeTier:
     """Everything the optional rephrase tier needs. Absent => the templated tier only."""
@@ -239,12 +277,45 @@ class GenerativeTier:
     safety_events: Callable[[SafetyEvent], None] | None = None
     # Per-learner inference budget (keeps the free tier sustainable). None => unlimited (tests).
     quota: LearnerQuota | None = None
+    # Platform-wide spend cap, micro-USD per UTC day, over every learner (FD-03 §9.6). None => none.
+    platform_daily_cost_micros: int | None = None
+    # What a call is assumed to cost while it is reserved (reconciled to the real usage after).
+    call_estimate: CallEstimate = DEFAULT_CALL_ESTIMATE
 
     def quota_exhausted(self, student_ref: str, now: float) -> bool:
+        """Read-only check (no reservation). Generative calls must go through ``admit``."""
         if self.quota is None:
             return False
         used = self.cost_meter.usage_for(student_ref, since=self.quota.period_start(now))
         return self.quota.exhausted(used)
+
+    def admit(
+        self, student_ref: str, now: float, *, purpose: str = REPHRASE_PURPOSE
+    ) -> CallReservation | str:
+        """The budget hook every generative call goes through, immediately before the call.
+
+        Atomically checks the learner's quota and the platform's daily spend cap in the shared
+        ledger and reserves the estimated cost of one call. Returns the ``CallReservation`` to pass
+        as the call's ``cost_meter`` (then ``close()`` it), or the skip reason when the caller must
+        serve authored content instead: ``learner_quota_exhausted``,
+        ``platform_spend_cap_exhausted`` or ``usage_ledger_unreadable`` (fail closed).
+        """
+        if self.quota is None and self.platform_daily_cost_micros is None:
+            return CallReservation(self.cost_meter, None)  # nothing to enforce: record only
+        estimate = self.call_estimate.reservation(
+            learner_ref=student_ref, purpose=purpose, recorded_at=now
+        )
+        try:
+            outcome = self.cost_meter.reserve(
+                estimate,
+                quota=self.quota,
+                platform_daily_cost_cap_micros=self.platform_daily_cost_micros,
+            )
+        except Exception:  # an unreadable ledger must never open the gate
+            return USAGE_LEDGER_UNREADABLE
+        if outcome.reservation_id is None:
+            return outcome.denied or LEARNER_QUOTA_EXHAUSTED
+        return CallReservation(self.cost_meter, outcome.reservation_id)
 
     def enabled_for(self, student_ref: str) -> bool:
         return self.flags.is_enabled(gate.GENERATIVE_FLAG, context=f"student:{student_ref}")
@@ -499,24 +570,29 @@ class AITeacherService:
             skip("no_ai_teaching_consent")
             return None
         now = self._now()
-        if _fail_closed(lambda: tier.quota_exhausted(student_ref, now), default=True):
+        admitted = tier.admit(student_ref, now)
+        if isinstance(admitted, str):
             # Not an error and not a weaker path: the learner simply gets the authored engine.
-            skip("learner_quota_exhausted")
+            registry().inc("taleem_ai_teacher_budget_refusals_total", reason=admitted)
+            skip(admitted)
             return None
 
         # The server holds no trusted hint state for :explain (hint levels are client-reported), so
         # the ladder is never treated as exhausted here: no item's answer may surface.
-        outcome = run_rephrase(
-            lesson,
-            utterances,
-            tier.gateway,
-            locale=locale,
-            grade_band=grade_band,
-            cost_meter=tier.cost_meter,
-            answer_context=gate.AnswerContext(),
-            learner_ref=student_ref,
-            now=now,
-        )
+        try:
+            outcome = run_rephrase(
+                lesson,
+                utterances,
+                tier.gateway,
+                locale=locale,
+                grade_band=grade_band,
+                cost_meter=admitted,
+                answer_context=gate.AnswerContext(),
+                learner_ref=student_ref,
+                now=now,
+            )
+        finally:
+            admitted.close()
         verdict, usage = outcome.verdict, outcome.usage
         self._emit(
             tier,
