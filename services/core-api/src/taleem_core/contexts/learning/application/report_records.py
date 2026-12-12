@@ -2,7 +2,8 @@
 
 One read, exposed to the reporting context through its ``LearningRecords`` port (wired in the
 composition root; reporting never imports this module): a learner's immutable assessment evidence
-and the ``ObjectiveMastered`` events of their knowledge aggregate, as plain JSON-shaped dicts.
+the ``ObjectiveMastered`` events of their knowledge aggregate and their submitted end-of-grade
+examination sittings (EXAMINATION_CONTRACT §3), as plain JSON-shaped dicts.
 Nothing is derived here; the reporting domain decides what counts.
 """
 
@@ -13,6 +14,7 @@ from typing import Any
 
 from ..adapters.persistence.student_read_model import SqlAlchemyStudentReadModel
 from ..adapters.persistence.uow import LearningUnitOfWork
+from .examination_service import sitting_summary
 
 
 class LearnerRecordsService:
@@ -24,6 +26,7 @@ class LearnerRecordsService:
             reads = SqlAlchemyStudentReadModel(uow.session)
             evidence = reads.evidence(student_ref)
             events = reads.knowledge_events(student_ref)
+            exams = [s for s in uow.exams.for_student(student_ref) if s.scored]
         return {
             "evidence": [
                 {
@@ -43,4 +46,5 @@ class LearnerRecordsService:
                 for ev in events
                 if ev.event_type == "ObjectiveMastered"
             ],
+            "examinations": [sitting_summary(s) for s in exams],
         }

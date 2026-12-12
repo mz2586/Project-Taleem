@@ -33,9 +33,14 @@ from records that already exist, and nothing on it can be typed in:
   - the title and subject grouping still come from the lesson published at issue time (display
     only); an objective with no published lesson is grouped under `other`.
 
-  This is body rule `derivation: "taleem.reporting.derive/2"`. Cards issued under
-  `taleem.reporting.derive/1` (which pinned the version published at issue time) are never
-  re-derived: they are returned exactly as stored and still verify against their stored hash;
+  This is body rule `derivation: "taleem.reporting.derive/3"`. Cards issued under
+  `taleem.reporting.derive/1` (which pinned the version published at issue time) or
+  `taleem.reporting.derive/2` (no examination section) are never re-derived: they are returned
+  exactly as stored and still verify against their stored hash;
+- `examinations` (since `derive/3`): every end-of-grade examination sitting submitted in the
+  period (`EXAMINATION_CONTRACT.md` §3) — subject, score, pass mark, passed — each with
+  `accredited: false` and the label "Taleem end-of-grade examination — internal, not an
+  accredited qualification". An unfinished sitting is not a result and is never listed;
 - an optional teacher comment (≤ 1000 chars, the only free text, attributed to the teacher);
 - `issued_by` (teacher ref), `issued_at`, `class_id`, `organization_id`, and a `content_hash`
   (sha256 of the canonical JSON body).
@@ -82,3 +87,4 @@ Retention stays disabled until M-Gov.
 | --- | --- | --- |
 | 2026-10-24 | Contract adopted: immutable issued snapshot, version pins, supersede-not-edit, teacher issue, guardian/learner read + acknowledge, privacy. | Engineering |
 | 2026-10-24 | §1: the version pin is derived from the evidence (each evidence row records its lesson id + version, migration `0015`), `lesson_versions` / `version_source` / `unversioned_evidence` added, `derive/2`; `derive/1` cards stay verifiable. | Engineering |
+| 2026-12-12 | §1: `examinations` section (submitted end-of-grade examinations, always `accredited: false`), `derive/3`; `derive/1` and `derive/2` cards stay verifiable. | Engineering |

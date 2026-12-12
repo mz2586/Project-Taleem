@@ -79,6 +79,10 @@ from .contexts.identity.domain.credentials import SecretHasher
 from .contexts.learning.adapters.ai_teacher_api import build_ai_teacher_router
 from .contexts.learning.adapters.api import LearningApiDeps, build_learning_router
 from .contexts.learning.adapters.curriculum_read_model import CurriculumStudioReadModel
+from .contexts.learning.adapters.examination_api import (
+    ExaminationApiDeps,
+    build_examination_router,
+)
 from .contexts.learning.adapters.memory import InMemorySessionRepository
 from .contexts.learning.adapters.offline_api import build_offline_router
 from .contexts.learning.adapters.package_signer import Ed25519PackageSigner
@@ -102,6 +106,7 @@ from .contexts.learning.application.ai_teacher_service import (
     logging_safety_sink,
 )
 from .contexts.learning.application.analytics import LearningAnalytics
+from .contexts.learning.application.examination_service import ExaminationService
 from .contexts.learning.application.knowledge_service import KnowledgeService
 from .contexts.learning.application.offline_service import OfflinePackageService
 from .contexts.learning.application.placement_service import PlacementService
@@ -981,6 +986,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         learning_uow, read_model, knowledge_service, _grade_of, time.time
     )
     app.state.progression_service = progression_service
+    # End-of-grade examinations (EXAMINATION_CONTRACT): the internal, non-accredited promotion
+    # gate. Sittings and promotion events live in the learning schema (0025); scoring reads the
+    # lesson versions the paper pinned.
+    examination_service = ExaminationService(
+        learning_uow, read_model, knowledge_service, _grade_of, time.time
+    )
+    app.state.examination_service = examination_service
 
     def _teacher_sees(teacher_ref: str, student_ref: str) -> bool:
         # In one of the teacher's own classes AND visible now (the same live rules as reporting).
@@ -1007,7 +1019,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 guardian_of=_guardian_of,
                 teacher_sees=_teacher_sees,
                 report_cards=_record_cards,
+                exam_results=examination_service.results,
             ),
+            claims_dependency,
+        ),
+        dependencies=learner_permitted,
+    )
+
+    app.include_router(
+        build_examination_router(
+            ExaminationApiDeps(service=examination_service, guardian_of=_guardian_of),
             claims_dependency,
         ),
         dependencies=learner_permitted,

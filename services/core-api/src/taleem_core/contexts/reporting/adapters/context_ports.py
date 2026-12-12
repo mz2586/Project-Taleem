@@ -11,7 +11,13 @@ from collections.abc import Callable
 from typing import Any
 
 from ..application.ports import ClassRoster, LearnerVisibility
-from ..domain.report_card import EvidenceRecord, HomeworkOutcome, LessonPin, MasteryEvent
+from ..domain.report_card import (
+    EvidenceRecord,
+    ExamRecord,
+    HomeworkOutcome,
+    LessonPin,
+    MasteryEvent,
+)
 
 
 def _roster(row: dict[str, Any]) -> ClassRoster:
@@ -141,6 +147,28 @@ class CallableLearningRecords:
             for m in self._records(student_ref).get("mastered") or []
             if m.get("objective_code")
         ]
+
+    def examinations(self, student_ref: str) -> list[ExamRecord]:
+        """``records(ref)["examinations"]``: submitted sittings (an unscored one is skipped)."""
+        out: list[ExamRecord] = []
+        for x in self._records(student_ref).get("examinations") or []:
+            if x.get("finished_at") is None or x.get("score_percent") is None:
+                continue
+            out.append(
+                ExamRecord(
+                    sitting_id=str(x["sitting_id"]),
+                    grade_key=str(x.get("grade_key") or ""),
+                    subject_key=str(x.get("subject_key") or ""),
+                    subject_title={
+                        str(k): str(v) for k, v in dict(x.get("subject_title") or {}).items()
+                    },
+                    finished_at=float(x["finished_at"]),
+                    score_percent=float(x["score_percent"]),
+                    pass_mark=int(x.get("pass_mark") or 0),
+                    passed=bool(x.get("passed")),
+                )
+            )
+        return out
 
 
 class CallablePublishedLessons:

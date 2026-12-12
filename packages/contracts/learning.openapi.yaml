@@ -255,6 +255,119 @@ paths:
         "403": { description: Not permitted, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
         "404": { description: Not found, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
         default: { description: Error, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+  /v1/learning/students/{studentRef}/exams:
+    get:
+      tags: [learning]
+      operationId: getExaminations
+      summary: The learner's end-of-grade examinations — blueprint, readiness, results, promotion standing
+      description: >-
+        EXAMINATION_CONTRACT §1. One examination per subject of the learner's grade, built from the
+        published lessons' auto-scored items. Internal to Taleem and never an accredited
+        qualification (`accredited: false`, `notice`). Online only.
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: studentRef, in: path, required: true, schema: { type: string } }]
+      responses:
+        "200": { description: Examinations, content: { application/json: { schema: { $ref: "#/components/schemas/ExamOverview" } } } }
+        "403": { description: Not the learner, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        default: { description: Error, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+  /v1/learning/students/{studentRef}/exams/{subjectKey}/sittings:
+    post:
+      tags: [learning]
+      operationId: startExamination
+      summary: Start a subject's examination (201), or resume its open sitting (200)
+      description: >-
+        The paper is drawn on the server from the blueprint, pinned to the lesson versions it was
+        drawn from, items never on an earlier paper preferred, and shuffled per sitting. One
+        examination at a time. 409 EXAM_NOT_READY until every lesson of the subject is practised;
+        409 ANOTHER_EXAM_OPEN; 409 EXAM_ALREADY_PASSED; 409 EXAM_UNAVAILABLE (no auto-scored item);
+        429 RETAKE_NOT_YET (with `retake_after`) during the cool-down after a result below the
+        pass mark.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: studentRef, in: path, required: true, schema: { type: string } }
+        - { name: subjectKey, in: path, required: true, schema: { type: string } }
+      responses:
+        "201": { description: Sitting started, content: { application/json: { schema: { $ref: "#/components/schemas/ExamSitting" } } } }
+        "200": { description: Open sitting resumed, content: { application/json: { schema: { $ref: "#/components/schemas/ExamSitting" } } } }
+        "403": { description: Not the learner, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "404": { description: No such subject on the path, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "409": { description: Not ready / another open / passed / unavailable, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "429": { description: Retake not yet allowed, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        default: { description: Error, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+  /v1/learning/students/{studentRef}/exams/{subjectKey}/sittings/{sittingId}:
+    get:
+      tags: [learning]
+      operationId: getExamSitting
+      summary: Resume a sitting (its next unanswered item); a submitted one returns its result
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: studentRef, in: path, required: true, schema: { type: string } }
+        - { name: subjectKey, in: path, required: true, schema: { type: string } }
+        - { name: sittingId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: The open sitting, or the result of a submitted one
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - { $ref: "#/components/schemas/ExamSitting" }
+                  - { $ref: "#/components/schemas/ExamResult" }
+        "404": { description: Not found, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "410": { description: Window closed (incomplete), content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        default: { description: Error, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+  /v1/learning/students/{studentRef}/exams/{subjectKey}/sittings/{sittingId}:answer:
+    post:
+      tags: [learning]
+      operationId: answerExamItem
+      summary: Answer one item (scored on the server at the pinned version; once; idempotent)
+      description: >-
+        The response never reveals whether the answer was right. A repeated answer to the same
+        item changes nothing (`duplicate: true`). 422 when the answer does not fit the item kind.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: studentRef, in: path, required: true, schema: { type: string } }
+        - { name: subjectKey, in: path, required: true, schema: { type: string } }
+        - { name: sittingId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/UnitCheckAnswerIn" } } }
+      responses:
+        "200": { description: Answer accepted, content: { application/json: { schema: { $ref: "#/components/schemas/UnitCheckAnswerView" } } } }
+        "404": { description: Not found, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "410": { description: Window closed (incomplete), content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "422": { description: Answer does not fit the item, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        default: { description: Error, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+  /v1/learning/students/{studentRef}/exams/{subjectKey}/sittings/{sittingId}:submit:
+    post:
+      tags: [learning]
+      operationId: submitExamination
+      summary: Score the sitting (every item answered); reveals the review; may record the promotion
+      description: >-
+        Idempotent once submitted. A pass that completes every examinable subject of the grade
+        (and meets the overall pass mark) writes one promotion event to the academic record.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: studentRef, in: path, required: true, schema: { type: string } }
+        - { name: subjectKey, in: path, required: true, schema: { type: string } }
+        - { name: sittingId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Result, content: { application/json: { schema: { $ref: "#/components/schemas/ExamResult" } } } }
+        "404": { description: Not found, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "409": { description: Items unanswered, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "410": { description: Window closed (incomplete), content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        default: { description: Error, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+  /v1/guardian/children/{studentRef}/exams:
+    get:
+      tags: [learning]
+      operationId: getChildExaminations
+      summary: The examination results and promotion events of the guardian's own child
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: studentRef, in: path, required: true, schema: { type: string } }]
+      responses:
+        "200": { description: Results, content: { application/json: { schema: { $ref: "#/components/schemas/ExamResults" } } } }
+        "404": { description: Not their child, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        default: { description: Error, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
 components:
   securitySchemes:
     bearerAuth:
@@ -730,7 +843,211 @@ components:
               issued_at: { type: number }
               href: { type: string }
         notice: { type: string }
+        examinations: { type: array, items: { $ref: "#/components/schemas/ExamRecordEntry" } }
+        promotions: { type: array, items: { $ref: "#/components/schemas/ExamPromotion" } }
+        examination_notice: { type: ["string", "null"] }
         derived_at: { type: number }
+    ExamTiming:
+      type: object
+      description: Recorded, not policed. Idle gaps between answers count at most 10 minutes.
+      properties:
+        time_limit_s: { type: integer }
+        time_used_s: { type: number }
+        elapsed_s: { type: number }
+        over_time: { type: boolean }
+    ExamLabels:
+      type: object
+      properties:
+        label: { type: string, description: "Always \"Taleem end-of-grade examination\"" }
+        label_localized: { $ref: "#/components/schemas/Bilingual" }
+        notice: { type: string }
+        accredited: { type: boolean, enum: [false] }
+        online_only: { type: boolean, enum: [true] }
+        online_only_notice: { type: string }
+    ExamBlueprint:
+      type: object
+      description: The public blueprint — coverage, counts and rules; never item refs or keys.
+      properties:
+        kind: { type: string, enum: [end_of_grade] }
+        grade_key: { type: string }
+        subject_key: { type: string }
+        subject_title: { $ref: "#/components/schemas/Bilingual" }
+        item_count: { type: integer }
+        time_limit_s: { type: integer }
+        pass_mark: { type: integer }
+        overall_pass_mark: { type: integer }
+        window_s: { type: number }
+        retake_wait_s: { type: number }
+        difficulty_mix:
+          type: object
+          properties:
+            target: { type: object, additionalProperties: { type: integer } }
+            planned: { type: object, additionalProperties: { type: integer } }
+        objectives:
+          type: array
+          items:
+            type: object
+            properties:
+              objective_code: { type: string }
+              lesson_id: { type: string }
+              lesson_version: { type: ["integer", "null"] }
+              title: { $ref: "#/components/schemas/Bilingual" }
+              difficulty: { type: string, enum: [intro, developing, secure] }
+              items: { type: integer }
+              pool_size: { type: integer }
+        uncovered_objectives: { type: array, items: { type: string } }
+    ExamPromotion:
+      type: object
+      description: A promotion event — internal to Taleem, never accredited.
+      properties:
+        promotion_id: { type: string }
+        grade_key: { type: string }
+        promoted_at: { type: number }
+        overall_percent: { type: number }
+        subjects: { type: array, items: { type: object } }
+        unexamined_subjects: { type: array, items: { type: string } }
+        accredited: { type: boolean, enum: [false] }
+        label: { $ref: "#/components/schemas/Bilingual" }
+    ExamOverview:
+      allOf:
+        - { $ref: "#/components/schemas/ExamLabels" }
+        - type: object
+          properties:
+            student_ref: { type: string }
+            grade_key: { type: string }
+            grade_label: { $ref: "#/components/schemas/Bilingual" }
+            open_sitting_id: { type: ["string", "null"] }
+            open_subject_key: { type: ["string", "null"] }
+            subjects:
+              type: array
+              items:
+                type: object
+                properties:
+                  subject_key: { type: string }
+                  title: { $ref: "#/components/schemas/Bilingual" }
+                  status: { type: string, enum: [not_examinable, not_ready, available, in_progress, passed, retake_later, busy] }
+                  ready: { type: boolean }
+                  can_start: { type: boolean }
+                  open_sitting_id: { type: ["string", "null"] }
+                  last_sitting_id: { type: ["string", "null"] }
+                  best_score: { type: ["number", "null"] }
+                  passed: { type: boolean }
+                  retake_after: { type: ["number", "null"] }
+                  blueprint: { $ref: "#/components/schemas/ExamBlueprint" }
+            promotion_standing:
+              type: object
+              properties:
+                promoted: { type: boolean }
+                reason: { type: string, enum: [promoted, subjects_pending, below_overall, no_examinable_subject] }
+                subjects: { type: array, items: { type: object } }
+                unexamined_subjects: { type: array, items: { type: string } }
+                overall_percent: { type: ["number", "null"] }
+                overall_pass_mark: { type: integer }
+            promotion:
+              oneOf:
+                - { $ref: "#/components/schemas/ExamPromotion" }
+                - { type: "null" }
+            derived_at: { type: number }
+    ExamSitting:
+      allOf:
+        - { $ref: "#/components/schemas/ExamLabels" }
+        - type: object
+          properties:
+            sitting_id: { type: string }
+            subject_key: { type: string }
+            subject_title: { $ref: "#/components/schemas/Bilingual" }
+            grade_key: { type: string }
+            status: { type: string, enum: [in_progress, passed, failed, incomplete] }
+            started_at: { type: number }
+            expires_at: { type: number }
+            total: { type: integer }
+            answered: { type: integer }
+            pass_mark: { type: integer }
+            timing: { $ref: "#/components/schemas/ExamTiming" }
+            resumed: { type: boolean }
+            item:
+              oneOf:
+                - { $ref: "#/components/schemas/UnitCheckItem" }
+                - { type: "null" }
+    ExamResult:
+      allOf:
+        - { $ref: "#/components/schemas/ExamLabels" }
+        - type: object
+          properties:
+            sitting_id: { type: string }
+            subject_key: { type: string }
+            subject_title: { $ref: "#/components/schemas/Bilingual" }
+            grade_key: { type: string }
+            status: { type: string, enum: [passed, failed] }
+            started_at: { type: number }
+            finished_at: { type: ["number", "null"] }
+            score_percent: { type: ["number", "null"] }
+            passed: { type: boolean }
+            pass_mark: { type: integer }
+            correct: { type: integer }
+            total: { type: integer }
+            per_objective: { type: array, items: { $ref: "#/components/schemas/ObjectiveScore" } }
+            timing: { $ref: "#/components/schemas/ExamTiming" }
+            review:
+              type: array
+              description: Revealed only after submission.
+              items:
+                type: object
+                properties:
+                  position: { type: integer }
+                  item_ref: { type: string }
+                  objective_code: { type: string }
+                  kind: { type: ["string", "null"] }
+                  prompt: { $ref: "#/components/schemas/Bilingual" }
+                  options: { type: array, items: { type: string } }
+                  left_count: { type: integer }
+                  your_answer: { type: ["object", "null"] }
+                  correct: { type: ["boolean", "null"] }
+                  withdrawn: { type: boolean }
+                  correct_answer: { type: ["object", "null"] }
+            remediation:
+              type: array
+              items:
+                type: object
+                properties:
+                  objective_code: { type: string }
+                  title: { $ref: "#/components/schemas/Bilingual" }
+                  lesson_id: { type: ["string", "null"] }
+            can_retake: { type: boolean }
+            retake_after: { type: ["number", "null"] }
+            item: { type: "null" }
+            promotion:
+              oneOf:
+                - { $ref: "#/components/schemas/ExamPromotion" }
+                - { type: "null" }
+    ExamRecordEntry:
+      type: object
+      properties:
+        sitting_id: { type: string }
+        kind: { type: string, enum: [end_of_grade] }
+        grade_key: { type: string }
+        subject_key: { type: string }
+        subject_title: { $ref: "#/components/schemas/Bilingual" }
+        label: { type: string }
+        accredited: { type: boolean, enum: [false] }
+        started_at: { type: number }
+        finished_at: { type: ["number", "null"] }
+        state: { type: string, enum: [submitted, incomplete] }
+        score_percent: { type: ["number", "null"] }
+        passed: { type: ["boolean", "null"] }
+        pass_mark: { type: integer }
+        correct: { type: ["integer", "null"] }
+        total: { type: ["integer", "null"] }
+        timing: { $ref: "#/components/schemas/ExamTiming" }
+        per_objective: { type: array, items: { $ref: "#/components/schemas/ObjectiveScore" } }
+    ExamResults:
+      allOf:
+        - { $ref: "#/components/schemas/ExamLabels" }
+        - type: object
+          properties:
+            student_ref: { type: string }
+            examinations: { type: array, items: { $ref: "#/components/schemas/ExamRecordEntry" } }
+            promotions: { type: array, items: { $ref: "#/components/schemas/ExamPromotion" } }
     Problem:
       type: object
       description: RFC 9457 Problem Details
@@ -741,5 +1058,8 @@ components:
         detail: { type: string }
         instance: { type: string }
         code: { type: string }
-        retake_after: { type: ["number", "null"], description: "RETAKE_NOT_YET: when a retake opens without remediation" }
+        retake_after: { type: ["number", "null"], description: "RETAKE_NOT_YET: when a retake opens (unit check: without remediation; examination: after the cool-down)" }
+        open_sitting_id: { type: string, description: "ANOTHER_EXAM_OPEN: the open examination sitting" }
+        open_subject_key: { type: string, description: "ANOTHER_EXAM_OPEN: its subject" }
+        unanswered: { type: integer, description: "EXAM_UNANSWERED / SITTING_UNANSWERED: items still to answer" }
         remediation_due: { type: array, items: { type: string }, description: "RETAKE_NOT_YET: objectives still to remediate" }

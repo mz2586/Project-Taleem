@@ -107,6 +107,9 @@ def _learning_rules() -> set[tuple[str, str, str]]:
         # is a relationship question settled per request: a learner only their own; a guardian
         # only their own child; a teacher only a visible learner in one of their own classes.
         ("student", "operate", "learning.unit_check"),
+        # End-of-grade examinations (EXAMINATION_CONTRACT): a learner sits only their own; a
+        # guardian reads their own child's results through ``learning.record``.
+        ("student", "operate", "learning.examination"),
         ("student", "read", "learning.record"),
         ("guardian", "read", "learning.record"),
         ("teacher", "read", "learning.record"),

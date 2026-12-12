@@ -227,6 +227,20 @@ export function ReportCardView({
         </>
       )}
 
+      {view.examinations.length > 0 ? (
+        <section data-print="keep" data-examinations="" aria-labelledby={`${idBase}-exams`} style={{ display: "grid", gap: "var(--space-1)" }}>
+          <Heading level={sub} id={`${idBase}-exams`}>
+            {t("common.reportCard.examsTitle")}
+          </Heading>
+          <ul style={{ margin: 0, paddingInlineStart: "var(--space-4)" }}>
+            {view.examinations.map((line, i) => (
+              <li key={i}>{line}</li>
+            ))}
+          </ul>
+          {view.examinationClaim ? <p style={small}>{view.examinationClaim}</p> : null}
+        </section>
+      ) : null}
+
       {view.comment ? (
         <section data-print="keep" aria-labelledby={`${idBase}-comment`} style={{ display: "grid", gap: "var(--space-1)" }}>
           <Heading level={sub} id={`${idBase}-comment`}>

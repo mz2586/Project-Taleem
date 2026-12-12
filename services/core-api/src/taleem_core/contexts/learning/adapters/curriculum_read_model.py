@@ -13,6 +13,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
 from ....platform.cohort import REAL, current_reader_cohort, visible_to
+from ...curriculum_studio.adapters.persistence import serde
 from ...curriculum_studio.adapters.persistence import unit_of_work as cs_unit_of_work
 from ...curriculum_studio.adapters.persistence.models import LessonRow, SubjectRow
 from ...curriculum_studio.domain.assessment import HUMAN_GRADED, AssessmentItem, ItemType
@@ -301,6 +302,36 @@ class CurriculumStudioReadModel:
         code = lesson.learning_outcomes[0] if lesson.learning_outcomes else ""
         return self._project(lesson, code)
 
+    def lesson_view_at(self, lesson_id: str, version: int | None) -> LessonView | None:
+        """The lesson as it was published at ``version`` (an immutable version snapshot), for a
+        reader who may still see the lesson; ``None`` when the lesson is no longer published to
+        this reader or that version is unknown. ``version`` None or current: the current view.
+
+        An examination paper pins the version each item was drawn from, so a sitting is scored
+        and reviewed against exactly what the learner was shown, whatever is published later."""
+        with cs_unit_of_work(self._sf) as uow:
+            lesson = uow.lessons.get(lesson_id)
+        if lesson is None or not _visible_published([lesson]):
+            return None
+        code = lesson.learning_outcomes[0] if lesson.learning_outcomes else ""
+        if version is None or version == lesson.version:
+            return self._project(lesson, code)
+        snapshot = lesson.version_history.get(version)
+        if snapshot is None or not snapshot.snapshot:
+            return None
+        body = {
+            k: v
+            for k, v in snapshot.snapshot.items()
+            if k not in ("workflow", "quality_gate_results", "version_history", "version")
+        }
+        try:
+            pinned = serde.build(Lesson, body)
+        except (KeyError, TypeError, ValueError):
+            return None
+        pinned.version = version
+        pinned_code = pinned.learning_outcomes[0] if pinned.learning_outcomes else code
+        return self._project(pinned, pinned_code)
+
     def grade_path(self, grade_key: str, pack_id: str = DEFAULT_PACK_ID) -> GradePath:
         """The published path of one grade (PROGRESSION_AND_EXAMINATION_CONTRACT §1).
 
@@ -510,6 +541,7 @@ class CurriculumStudioReadModel:
             worked_example_steps_localized=tuple({k: v for k, v in b.items() if v} for b in kept),
             written_items=written,
             version=lesson.version if lesson.version > 0 else None,
+            difficulty=lesson.difficulty.value,
             prerequisites=tuple(lesson.prerequisites),
             vocabulary=tuple(
                 (_bilingual(v.term), _bilingual(v.definition))

@@ -58,6 +58,9 @@ class ProgressionApiDeps:
     teacher_sees: Callable[[str, str], bool]
     # ``report_cards(role, actor_ref, student_ref)`` -> the cards that reader may open.
     report_cards: Callable[[str, str, str], list[dict[str, Any]]]
+    # ``exam_results(student_ref)`` -> the examination section of the record (EXAMINATION
+    # _CONTRACT §3): ``{"examinations": [...], "promotions": [...], ...labels}``. None: omitted.
+    exam_results: Callable[[str], dict[str, Any]] | None = None
 
 
 def _problem(exc: ProgressionError) -> Problem:
@@ -94,6 +97,17 @@ def build_progression_router(
     service = deps.service
     base = "/v1/learning/students/{student_ref}"
     checks = base + "/units/{unit_key}/checks"
+
+    def _with_exams(record: dict[str, Any], student_ref: str) -> dict[str, Any]:
+        if deps.exam_results is None:
+            return record
+        exams = deps.exam_results(student_ref)
+        return {
+            **record,
+            "examinations": exams.get("examinations", []),
+            "promotions": exams.get("promotions", []),
+            "examination_notice": exams.get("notice"),
+        }
 
     def _guarded(fn: Callable[[], Any]) -> Any:
         try:
@@ -199,8 +213,9 @@ def build_progression_router(
         else:
             require_owner_or(claims, student_ref, privileged_roles=())
         cards = deps.report_cards(claims.role, claims.sub, student_ref)
-        return service.record(
-            student_ref, report_cards=_card_links(claims.role, student_ref, cards)
+        return _with_exams(
+            service.record(student_ref, report_cards=_card_links(claims.role, student_ref, cards)),
+            student_ref,
         )
 
     @router.get("/v1/guardian/children/{student_ref}/record")
@@ -212,8 +227,9 @@ def build_progression_router(
         if claims.role != "guardian" or deps.guardian_of(student_ref) != claims.sub:
             raise not_found("learner not found")
         cards = deps.report_cards(claims.role, claims.sub, student_ref)
-        return service.record(
-            student_ref, report_cards=_card_links(claims.role, student_ref, cards)
+        return _with_exams(
+            service.record(student_ref, report_cards=_card_links(claims.role, student_ref, cards)),
+            student_ref,
         )
 
     return router

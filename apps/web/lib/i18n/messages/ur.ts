@@ -1,5 +1,6 @@
 // Urdu interface catalog — the launch locale. Typed as `Messages`, so a key missing here (or a key
 // that does not exist in `en`) is a compile error, not a blank button on a child's phone.
+import { examinationUr } from "./examination";
 import { progressionUr } from "./progression";
 import type { Messages } from "./types";
 
@@ -125,6 +126,10 @@ export const ur: Messages = {
       at_risk: "دہرانا ضروری ہے",
     },
     reportCard: {
+      examsTitle: "سالانہ امتحانات",
+      examLine: "{subject}: {score} · کامیابی کے نمبر {mark} · {outcome}",
+      examPassed: "کامیاب",
+      examNotYet: "ابھی نہیں",
       title: "رپورٹ کارڈ",
       previewBadge: "پیش منظر — ابھی جاری نہیں ہوا",
       period: "{start} سے {end} تک",
@@ -1861,4 +1866,5 @@ export const ur: Messages = {
     },
   },
   progression: progressionUr,
+  examination: examinationUr,
 };

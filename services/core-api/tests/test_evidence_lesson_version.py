@@ -243,7 +243,7 @@ def test_a_card_pins_the_versions_the_work_was_done_on_across_a_republish(r: R) 
     end = _closed_now()
     card = _generate(r, r.loner, end).json()
     (obj,) = card["subjects"][0]["objectives"]
-    assert card["derivation"] == "taleem.reporting.derive/2"
+    assert card["derivation"] == "taleem.reporting.derive/3"
     assert (obj["lesson_id"], obj["lesson_version"], obj["lesson_versions"]) == (LESSON_KEY, 1, [1])
     assert obj["version_source"] == "evidence" and obj["unversioned_evidence"] == 0
 

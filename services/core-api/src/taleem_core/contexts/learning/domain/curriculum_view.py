@@ -175,6 +175,10 @@ class LessonView:
     # The lesson's authored vocabulary: (term, definition), each locale -> text. Learner-visible
     # teaching content that "ask the teacher" may quote. Not part of the offline content.
     vocabulary: tuple[tuple[dict[str, str], dict[str, str]], ...] = ()
+    # The lesson's authored difficulty band (``intro`` / ``developing`` / ``secure``; "" when the
+    # source does not know it). Read by the end-of-grade examination blueprint's difficulty mix.
+    # Not part of the offline content.
+    difficulty: str = ""
 
     @property
     def practice_questions(self) -> tuple[ItemView, ...]:

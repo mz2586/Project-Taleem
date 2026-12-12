@@ -10,6 +10,7 @@
 // - the curriculum version pin is kept, small, under each objective.
 
 import type { LocalizedText } from "../i18n/content";
+import { formatPercent } from "../i18n/format";
 import type { Locale } from "../i18n/config";
 import type { MessageKey } from "../i18n/messages";
 import type { Translator } from "../i18n/translate";
@@ -84,6 +85,9 @@ export interface CardView {
   corrects: boolean;
   hasEvidence: boolean;
   subjects: SubjectView[];
+  /** Examination lines and their label; empty when none were submitted in the period. */
+  examinations: string[];
+  examinationClaim: string | null;
   comment: string | null;
   commentBy: string | null;
   curriculum: string | null;
@@ -192,6 +196,15 @@ export function cardView(card: ReportCard, c: ViewContext, opts: { supersededIds
     hasEvidence: card.hasEvidence,
     // No evidence: no figures at all, so nothing can be read as a score of zero.
     subjects: card.hasEvidence ? card.subjects.map((s) => subjectView(s, c)) : [],
+    examinations: card.examinations.map((x) =>
+      c.t("common.reportCard.examLine", {
+        subject: x.subject?.text ?? (x.subjectKey || "—"),
+        score: formatPercent(x.scorePercent / 100, c.locale),
+        mark: formatPercent(x.passMark / 100, c.locale),
+        outcome: c.t(x.passed ? "common.reportCard.examPassed" : "common.reportCard.examNotYet"),
+      }),
+    ),
+    examinationClaim: card.examinations.length > 0 ? c.t("examination.claim") : null,
     comment: card.comment,
     commentBy:
       card.comment && !card.isSystem && card.issuedByName ? c.t("common.reportCard.commentBy", { name: card.issuedByName }) : null,

@@ -831,7 +831,7 @@ def report_card_problem(
             return "not a card"
         if not body.get("hash_verified"):
             return "content hash not verified"
-        if body.get("derivation") != "taleem.reporting.derive/2":
+        if body.get("derivation") != "taleem.reporting.derive/3":
             return f"derivation {body.get('derivation')!r}"
         if answered == 0:
             if body.get("has_evidence") is not False or body.get("totals") is not None:

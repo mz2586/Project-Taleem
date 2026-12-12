@@ -84,6 +84,18 @@ export interface ReportCard {
   /** `false` only when the server re-checked the hash and it did not match. */
   hashVerified: boolean | null;
   subjects: SubjectResult[];
+  /** End-of-grade examinations in the period (oldest first). Never accredited. */
+  examinations: ReportCardExam[];
+}
+
+export interface ReportCardExam {
+  sittingId: string;
+  subject: LocalizedText | null;
+  subjectKey: string;
+  at: number | null;
+  scorePercent: number;
+  passMark: number;
+  passed: boolean;
 }
 
 /** The server's skip reasons; anything else reads as "other" (never guessed from its wording). */
@@ -198,6 +210,17 @@ export function reportCard(wire: ReportCardWire, preference: readonly string[]):
     totals: hasEvidence ? totals(wire.totals) : null,
     hashVerified: typeof wire.hash_verified === "boolean" ? wire.hash_verified : null,
     subjects,
+    examinations: (wire.examinations ?? [])
+      .filter((x) => typeof x.score_percent === "number")
+      .map((x) => ({
+        sittingId: text(x.sitting_id),
+        subject: localized(x.subject_title, preference),
+        subjectKey: text(x.subject_key),
+        at: typeof x.finished_at === "number" ? x.finished_at : null,
+        scorePercent: Math.max(0, Math.min(100, Math.round(x.score_percent ?? 0))),
+        passMark: typeof x.pass_mark === "number" ? x.pass_mark : 60,
+        passed: x.passed === true,
+      })),
   };
 }
 

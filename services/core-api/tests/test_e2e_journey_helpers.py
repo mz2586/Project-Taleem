@@ -278,7 +278,7 @@ def _card(**objective: object) -> dict[str, object]:
     }
     return {
         "hash_verified": True,
-        "derivation": "taleem.reporting.derive/2",
+        "derivation": "taleem.reporting.derive/3",
         "has_evidence": True,
         "totals": {"attempts": 3, "correct": 2},
         "subjects": [{"objectives": [obj]}],

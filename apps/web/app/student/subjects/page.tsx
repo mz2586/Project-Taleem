@@ -75,6 +75,7 @@ export default function SubjectsPage() {
 
       <section style={{ display: "grid", gap: "var(--space-2)", justifyItems: "center", textAlign: "center" }}>
         <ButtonLink href="/student/record" variant="ghost" label={t("progression.path.myRecord")} icon={<span aria-hidden="true">📒</span>} />
+        <ButtonLink href="/student/exams" variant="ghost" label={t("examination.entry")} icon={<span aria-hidden="true">📝</span>} />
         <p style={{ margin: 0 }}>{t("student.offline.entryBody")}</p>
         <ButtonLink href="/student/offline" variant="ghost" label={t("student.offline.entry")} icon={<span aria-hidden="true">📥</span>} />
       </section>

@@ -164,7 +164,7 @@ def _vev(
 def test_version_pins_subjects_and_unpublished_objectives() -> None:
     records = LearnerRecords("stu", evidence=(_vev("OBJ-A", 150, 3), _vev("OBJ-Z", 150, 1, "L-z")))
     body = _body(records)
-    assert body["derivation"] == DERIVATION == "taleem.reporting.derive/2"
+    assert body["derivation"] == DERIVATION == "taleem.reporting.derive/3"
     by_key = {s["subject_key"]: s for s in body["subjects"]}
     assert by_key["math"]["subject_name"] == {"en": "Maths"}
     a = by_key["math"]["objectives"][0]

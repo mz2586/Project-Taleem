@@ -45,6 +45,7 @@ from ..domain.report_card import (
     SYSTEM_ISSUER,
     SYSTEM_ISSUER_NAME,
     ClassContext,
+    ExamRecord,
     InvalidReportError,
     LearnerRecords,
     Period,
@@ -61,6 +62,7 @@ from ..domain.report_card import (
 )
 from .ports import (
     ClassRoster,
+    ExaminationRecords,
     LearnerDirectory,
     LearningRecords,
     PublishedLessons,
@@ -123,6 +125,12 @@ class ReportingService:
         self._records = records
         self._lessons = lessons
         self._now = clock
+
+    def _exams(self, student_ref: str) -> tuple[ExamRecord, ...]:
+        """Submitted examination sittings, when the records port offers them (else none)."""
+        if isinstance(self._records, ExaminationRecords):
+            return tuple(self._records.examinations(student_ref))
+        return ()
 
     # ------------------------------------------------------------------- teacher: issuing
 
@@ -221,6 +229,7 @@ class ReportingService:
             evidence=tuple(self._records.evidence(student_ref)),
             mastery_events=tuple(self._records.mastery_events(student_ref)),
             homework=tuple(self._school.marked_homework(student_ref)),
+            examinations=self._exams(student_ref),
         )
         body = derive_body(
             records=records,
@@ -376,6 +385,7 @@ class ReportingService:
                 evidence=tuple(self._records.evidence(ref)),
                 mastery_events=tuple(self._records.mastery_events(ref)),
                 homework=tuple(self._school.marked_homework(ref)),
+                examinations=self._exams(ref),
             )
             try:
                 bodies.append(

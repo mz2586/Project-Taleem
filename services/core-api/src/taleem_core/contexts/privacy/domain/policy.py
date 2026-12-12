@@ -67,6 +67,7 @@ ERASURE_EVENT_FIELDS: tuple[str, ...] = (
 RETENTION_CLASSES: dict[str, str] = {
     "learning_records": (
         "C2 learning records: knowledge, mastery, assessment evidence, unit-check sittings, "
+        "examination sittings and promotion events, "
         "homework submissions, report cards"
     ),
     "learning_events": "learning domain-event outbox",

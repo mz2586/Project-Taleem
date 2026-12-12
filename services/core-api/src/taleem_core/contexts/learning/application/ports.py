@@ -73,6 +73,15 @@ class ProgressionCurriculum(Protocol):
     def lesson_view(self, lesson_id: str) -> LessonView | None: ...
 
 
+@runtime_checkable
+class PinnedLessons(Protocol):
+    """A published lesson as it was at one version (EXAMINATION_CONTRACT §2: a sitting's paper is
+    frozen at the versions it was drawn from). ``None`` when the lesson is no longer published to
+    the current reader or the version is unknown — the item is then withdrawn, never re-keyed."""
+
+    def lesson_view_at(self, lesson_id: str, version: int | None) -> LessonView | None: ...
+
+
 # --- read-model row DTOs for the student query surface (derived; no new child-data tables) ---
 
 

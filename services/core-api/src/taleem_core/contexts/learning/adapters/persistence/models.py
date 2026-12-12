@@ -3,8 +3,9 @@
 Tables: student_knowledge (aggregate root), objective_mastery (owned), assessment_evidence
 (immutable, append-only — the system of record), learning_outbox (transactional events),
 ai_usage_ledger (per-learner AI inference usage for quotas; counts only), ai_usage_lock (striped
-row locks that make a quota reservation atomic; no learner data, migration 0023) and
-unit_check_sitting (end-of-unit examination sittings, migration 0019).
+row locks that make a quota reservation atomic; no learner data, migration 0023),
+unit_check_sitting (end-of-unit examination sittings, migration 0019), exam_sitting and
+grade_promotion (end-of-grade examinations and promotion events, migration 0025).
 Value objects with no query need (memory/confidence/pace/threshold/misconceptions) are stored as
 JSON on the objective row; queryable facets (mastery_value, state, next_review_at) are columns.
 """
@@ -16,6 +17,7 @@ from typing import Any
 
 from sqlalchemy import (
     BigInteger,
+    Boolean,
     CheckConstraint,
     DateTime,
     Float,
@@ -245,3 +247,86 @@ class UnitCheckSittingRow(LearningBase):
     lock_version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
 
     __mapper_args__ = {"version_id_col": lock_version}
+
+
+EXAM_KINDS: tuple[str, ...] = ("end_of_grade",)
+_KIND_IN = ", ".join(f"'{v}'" for v in EXAM_KINDS)
+
+
+class ExamSittingRow(LearningBase):
+    """One end-of-grade examination sitting (EXAMINATION_CONTRACT §2; migration 0025).
+
+    A C2 learning record keyed by the pseudonymous ``student_ref``. ``items`` is the frozen paper
+    (item refs pinned to lesson versions — never an answer key); ``blueprint`` is the public
+    blueprint it was drawn from; ``answers`` maps an item ref to the learner's answer and its
+    server-side outcome; ``result`` is the score once submitted. At most one ``in_progress``
+    sitting per learner (any subject: one examination at a time). Optimistic-locked.
+    """
+
+    __tablename__ = "exam_sitting"
+    __table_args__ = (
+        CheckConstraint(f"status IN ({_STATUS_IN})", name="ck_exam_status"),
+        CheckConstraint(f"kind IN ({_KIND_IN})", name="ck_exam_kind"),
+        CheckConstraint("pass_percent BETWEEN 1 AND 100", name="ck_exam_pass_percent"),
+        CheckConstraint("time_limit_s > 0", name="ck_exam_time_limit"),
+        CheckConstraint("expires_at > started_at", name="ck_exam_window"),
+        CheckConstraint("substr(sitting_id, 1, 4) = 'exs_'", name="ck_exam_ref"),
+        Index("ix_exam_student", "student_ref", "started_at"),
+        Index("ix_exam_subject", "student_ref", "grade_key", "subject_key"),
+        Index(
+            "uq_exam_in_progress",
+            "student_ref",
+            unique=True,
+            postgresql_where=text("status = 'in_progress'"),
+            sqlite_where=text("status = 'in_progress'"),
+        ),
+        {"schema": LEARNING_SCHEMA},
+    )
+
+    sitting_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    student_ref: Mapped[str] = mapped_column(String(64), nullable=False)
+    pack_id: Mapped[str] = mapped_column(String(32), nullable=False)
+    grade_key: Mapped[str] = mapped_column(String(16), nullable=False)
+    subject_key: Mapped[str] = mapped_column(String(64), nullable=False)
+    subject_title: Mapped[dict[str, Any]] = mapped_column(_JSON, nullable=False, default=dict)
+    kind: Mapped[str] = mapped_column(String(16), nullable=False)
+    status: Mapped[str] = mapped_column(String(16), nullable=False)
+    items: Mapped[list[Any]] = mapped_column(_JSON, nullable=False, default=list)
+    blueprint: Mapped[dict[str, Any]] = mapped_column(_JSON, nullable=False, default=dict)
+    answers: Mapped[dict[str, Any]] = mapped_column(_JSON, nullable=False, default=dict)
+    pass_percent: Mapped[int] = mapped_column(Integer, nullable=False)
+    time_limit_s: Mapped[int] = mapped_column(Integer, nullable=False)
+    started_at: Mapped[float] = mapped_column(Float, nullable=False)
+    expires_at: Mapped[float] = mapped_column(Float, nullable=False)
+    finished_at: Mapped[float | None] = mapped_column(Float, nullable=True)
+    result: Mapped[dict[str, Any] | None] = mapped_column(_JSON, nullable=True)
+    lock_version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+
+    __mapper_args__ = {"version_id_col": lock_version}
+
+
+class GradePromotionRow(LearningBase):
+    """A promotion event of the academic record (EXAMINATION_CONTRACT §3; migration 0025).
+
+    Written once, when every examinable subject of the grade is passed and the overall rule is
+    met; at most one per learner and grade. Internal to Taleem: ``accredited`` is always false
+    (CHECK). ``subjects`` names the passed sittings it rests on.
+    """
+
+    __tablename__ = "grade_promotion"
+    __table_args__ = (
+        CheckConstraint("accredited = false", name="ck_promotion_not_accredited"),
+        CheckConstraint("substr(promotion_id, 1, 4) = 'gpr_'", name="ck_promotion_ref"),
+        UniqueConstraint("student_ref", "grade_key", name="uq_promotion_student_grade"),
+        {"schema": LEARNING_SCHEMA},
+    )
+
+    promotion_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    student_ref: Mapped[str] = mapped_column(String(64), nullable=False)
+    pack_id: Mapped[str] = mapped_column(String(32), nullable=False)
+    grade_key: Mapped[str] = mapped_column(String(16), nullable=False)
+    promoted_at: Mapped[float] = mapped_column(Float, nullable=False)
+    overall_percent: Mapped[float] = mapped_column(Float, nullable=False)
+    subjects: Mapped[list[Any]] = mapped_column(_JSON, nullable=False, default=list)
+    unexamined: Mapped[list[Any]] = mapped_column(_JSON, nullable=False, default=list)
+    accredited: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)

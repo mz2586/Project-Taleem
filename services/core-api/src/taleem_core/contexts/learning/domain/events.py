@@ -110,3 +110,21 @@ def placement_completed(
         now,
         {"student_ref": student_ref, "stop_reason": stop_reason, "items_used": items_used},
     )
+
+
+def grade_promoted(
+    student_ref: str, grade_key: str, promotion_id: str, overall_percent: float, now: float
+) -> LearningEvent:
+    """A learner passed every examinable subject of a grade (internal; never accredited)."""
+    return LearningEvent(
+        "GradePromoted",
+        "student_knowledge",
+        student_ref,
+        now,
+        {
+            "grade_key": grade_key,
+            "promotion_id": promotion_id,
+            "overall_percent": overall_percent,
+            "accredited": False,
+        },
+    )

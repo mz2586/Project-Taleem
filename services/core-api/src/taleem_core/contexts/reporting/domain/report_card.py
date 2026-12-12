@@ -47,6 +47,11 @@ Derivation rules (the stored body names them by ``derivation``):
   Cards derived by ``taleem.reporting.derive/1`` pinned the version published at issue time
   instead; they are stored unchanged and still verify against their stored hash.
 
+* **Examinations** (since ``derive/3``). Every end-of-grade examination sitting submitted in the
+  period (``finished_at`` in it), in submission order: subject, score, pass mark, passed, always
+  ``accredited: false`` with the internal label (EXAMINATION_CONTRACT §3). An unfinished sitting
+  is not a result and is never listed. ``derive/2`` cards have no such section and still verify.
+
 The body is serialised as canonical JSON (sorted keys, no insignificant whitespace, UTF-8) and its
 ``content_hash`` is the SHA-256 of exactly those bytes. A stored card can always be re-verified.
 """
@@ -65,9 +70,12 @@ from typing import Any
 from ....platform.ids import uuid7
 
 REPORT_FORMAT = "taleem.report-card/1"
-DERIVATION = "taleem.reporting.derive/2"
+DERIVATION = "taleem.reporting.derive/3"
 # Earlier derivations whose stored cards still verify (their bodies are never re-derived).
-PREVIOUS_DERIVATIONS: tuple[str, ...] = ("taleem.reporting.derive/1",)
+PREVIOUS_DERIVATIONS: tuple[str, ...] = (
+    "taleem.reporting.derive/1",
+    "taleem.reporting.derive/2",
+)
 VERSION_FROM_EVIDENCE, VERSION_MIXED, VERSION_UNRECORDED = "evidence", "mixed", "unrecorded"
 VERSION_SOURCES: tuple[str, ...] = (VERSION_FROM_EVIDENCE, VERSION_MIXED, VERSION_UNRECORDED)
 PERIOD_RULE = "start_inclusive_end_exclusive"
@@ -184,6 +192,26 @@ class LessonPin:
     subject_name: Mapping[str, str] = dataclasses.field(default_factory=dict)
 
 
+EXAM_LABEL = {
+    "en": "Taleem end-of-grade examination — internal, not an accredited qualification",
+    "ur": "تعلیم کا سالانہ امتحان — اندرونی، یہ تسلیم شدہ سند نہیں ہے",
+}
+
+
+@dataclass(frozen=True)
+class ExamRecord:
+    """A submitted end-of-grade examination sitting (learning context). Internal to Taleem."""
+
+    sitting_id: str
+    grade_key: str
+    subject_key: str
+    subject_title: Mapping[str, str]
+    finished_at: float
+    score_percent: float
+    pass_mark: int
+    passed: bool
+
+
 @dataclass(frozen=True)
 class LearnerRecords:
     """Everything a card is derived from, for one learner. Homework spans all their classes (so a
@@ -193,6 +221,7 @@ class LearnerRecords:
     evidence: tuple[EvidenceRecord, ...] = ()
     mastery_events: tuple[MasteryEvent, ...] = ()
     homework: tuple[HomeworkOutcome, ...] = ()
+    examinations: tuple[ExamRecord, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -397,6 +426,22 @@ def derive_body(
                 "objectives": by_subject[key],
             }
             for key in sorted(by_subject)
+        ],
+        "examinations": [
+            {
+                "sitting_id": x.sitting_id,
+                "grade_key": x.grade_key,
+                "subject_key": x.subject_key,
+                "subject_title": dict(x.subject_title),
+                "finished_at": round(float(x.finished_at), 3),
+                "score_percent": x.score_percent,
+                "pass_mark": x.pass_mark,
+                "passed": x.passed,
+                "accredited": False,
+                "label": dict(EXAM_LABEL),
+            }
+            for x in sorted(records.examinations, key=lambda x: (x.finished_at, x.sitting_id))
+            if period.contains(x.finished_at)
         ],
     }
 

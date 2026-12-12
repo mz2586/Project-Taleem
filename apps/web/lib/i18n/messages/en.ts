@@ -5,11 +5,13 @@
 // portal), `auth` (sign-in and registration for learners and guardians), `teacher` (the teacher
 // support portal, plus the guardian's "join a class" copy), `studio`, `safeguarding` (the child's
 // "Tell a grown-up" flow, the guardian's concern form, and the safeguarding console), and
-// `progression` (the path, unit checks and the academic record — ./progression.ts).
+// `progression` (the path, unit checks and the academic record — ./progression.ts) and
+// `examination` (end-of-grade examinations — ./examination.ts).
 //
 // Placeholders are `{name}`. Numeric values passed to `t()` are formatted for the locale, so never
 // pre-format a number into a string before interpolating it.
 
+import { examinationEn } from "./examination";
 import { progressionEn } from "./progression";
 
 export const en = {
@@ -135,6 +137,10 @@ export const en = {
       at_risk: "Needs review",
     },
     reportCard: {
+      examsTitle: "End-of-grade examinations",
+      examLine: "{subject}: {score} · pass mark {mark} · {outcome}",
+      examPassed: "passed",
+      examNotYet: "not yet",
       title: "Report card",
       previewBadge: "Preview — not issued yet",
       period: "From {start} to {end}",
@@ -1888,4 +1894,5 @@ export const en = {
     },
   },
   progression: progressionEn,
+  examination: examinationEn,
 };

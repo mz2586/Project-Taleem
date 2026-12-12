@@ -6,10 +6,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from types import TracebackType
-from typing import Any, Protocol
+from typing import Any, Protocol, runtime_checkable
 
 from ..domain.report_card import (
     EvidenceRecord,
+    ExamRecord,
     HomeworkOutcome,
     LessonPin,
     MasteryEvent,
@@ -125,6 +126,14 @@ class LearningRecords(Protocol):
 
     def evidence(self, student_ref: str) -> list[EvidenceRecord]: ...
     def mastery_events(self, student_ref: str) -> list[MasteryEvent]: ...
+
+
+@runtime_checkable
+class ExaminationRecords(Protocol):
+    """Optional companion to ``LearningRecords``: the learner's submitted end-of-grade
+    examination sittings. A ``LearningRecords`` without it gives cards no examination rows."""
+
+    def examinations(self, student_ref: str) -> list[ExamRecord]: ...
 
 
 class PublishedLessons(Protocol):

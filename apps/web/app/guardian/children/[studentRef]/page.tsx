@@ -142,6 +142,12 @@ function GuardianChildPage() {
               variant="primary"
               label={t("progression.record.open")}
             />
+            <p style={{ margin: 0 }}>{t("examination.guardian.intro")}</p>
+            <ButtonLink
+              href={`/guardian/children/${encodeURIComponent(ref)}/exams`}
+              variant="ghost"
+              label={t("examination.guardian.entry")}
+            />
           </div>
         </Card>
       ) : null}

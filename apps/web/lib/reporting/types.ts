@@ -48,6 +48,16 @@ export interface TotalsWire {
 export type CardStatusWire = "issued" | "superseded" | "preview";
 
 /** One stored card body plus read-time metadata, as every read (and a preview) returns it. */
+export interface ReportCardExamWire {
+  sitting_id?: string | null;
+  subject_key?: string | null;
+  subject_title?: Record<string, string> | null;
+  finished_at?: number | null;
+  score_percent?: number | null;
+  pass_mark?: number | null;
+  passed?: boolean | null;
+}
+
 export interface ReportCardWire {
   format?: string | null;
   derivation?: string | null;
@@ -80,6 +90,8 @@ export interface ReportCardWire {
   notice?: string | null;
   totals?: TotalsWire | null;
   subjects?: SubjectWire[] | null;
+  /** End-of-grade examinations submitted in the period — internal, never accredited (derive/3). */
+  examinations?: ReportCardExamWire[] | null;
   superseded_by?: string | null;
   status?: string | null;
   acknowledged_at?: number | null;
