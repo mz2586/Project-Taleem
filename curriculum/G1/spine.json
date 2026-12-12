@@ -11,6 +11,30 @@
  "stage": "primary",
  "subjects": [
   {
+   "key": "urdu",
+   "title": "Urdu",
+   "status": "source_required",
+   "source_ids": [],
+   "source_required": {
+    "reason": "The official Urdu progression grid is a scanned Urdu (Nastaliq) document. Its OCR text layer is garbled and the available OCR engine does not read Urdu, so the SLO statements could not be extracted without inventing text.",
+    "needed": "An Urdu reader transcribes the Urdu SLOs (codes U-GG-X-NN) for this grade from the official grid, then a second person checks the transcription against the page.",
+    "located_documents": [
+     "ncp-urdu-pg",
+     "ncc-urdu-af"
+    ],
+    "grade": "G1"
+   },
+   "units": [],
+   "review_requirements": [
+    "verify each extracted statement against the cited source page",
+    "subject_expert",
+    "instructional_designer",
+    "a11y_specialist",
+    "language_editor",
+    "safety_officer"
+   ]
+  },
+  {
    "key": "english",
    "title": "English",
    "status": "sourced",
@@ -1332,30 +1356,6 @@
    ]
   },
   {
-   "key": "urdu",
-   "title": "Urdu",
-   "status": "source_required",
-   "source_ids": [],
-   "source_required": {
-    "reason": "The official Urdu progression grid is a scanned Urdu (Nastaliq) document. Its OCR text layer is garbled and the available OCR engine does not read Urdu, so the SLO statements could not be extracted without inventing text.",
-    "needed": "An Urdu reader transcribes the Urdu SLOs (codes U-GG-X-NN) for this grade from the official grid, then a second person checks the transcription against the page.",
-    "located_documents": [
-     "ncp-urdu-pg",
-     "ncc-urdu-af"
-    ],
-    "grade": "G1"
-   },
-   "units": [],
-   "review_requirements": [
-    "verify each extracted statement against the cited source page",
-    "subject_expert",
-    "instructional_designer",
-    "a11y_specialist",
-    "language_editor",
-    "safety_officer"
-   ]
-  },
-  {
    "key": "math",
    "title": "Mathematics",
    "status": "sourced",
@@ -1906,8 +1906,8 @@
    ]
   },
   {
-   "key": "islamiat",
-   "title": "Islamiat (incl. Nazra Quran / Translation of the Holy Quran)",
+   "key": "islamiat_ethics",
+   "title": "Islamiat / Religious Education for minorities (replaces Ethics)",
    "status": "source_required",
    "source_ids": [],
    "source_required": {
@@ -1916,7 +1916,34 @@
     "located_documents": [
      "ncp-islamiat-cg",
      "ncc-islamiat-af",
+     "ncp-re",
      "sos-2025"
+    ],
+    "also_required": "Religious Education (seven religions) for minority students: the official RE standards (ncp-re) are machine-readable but were not extracted in this pass.",
+    "grade": "G1"
+   },
+   "units": [],
+   "review_requirements": [
+    "verify each extracted statement against the cited source page",
+    "subject_expert",
+    "instructional_designer",
+    "a11y_specialist",
+    "language_editor",
+    "safety_officer",
+    "scholar"
+   ]
+  },
+  {
+   "key": "nazra_quran_ethics",
+   "title": "Nazra Quran / Ethics for minorities",
+   "status": "source_required",
+   "source_ids": [],
+   "source_required": {
+    "reason": "Nazra Quran (Grades 1-5) is a separate compulsory subject in the Scheme of Studies; its grade-wise portions are given in Urdu in the Scheme of Studies and the Islamiat guidelines, neither of which could be machine-read.",
+    "needed": "A qualified reviewer records the grade's Nazra portion and the Ethics alternative for minority students from the official documents.",
+    "located_documents": [
+     "sos-2025",
+     "ncp-islamiat-cg"
     ],
     "grade": "G1"
    },
@@ -1932,30 +1959,7 @@
    ]
   },
   {
-   "key": "religious_education",
-   "title": "Religious Education (for minority students; replaces Ethics)",
-   "status": "source_required",
-   "source_ids": [],
-   "source_required": {
-    "reason": "The official Religious Education standards (seven religions, Grades 1-12) are located and machine-readable, but were not extracted in this pass. NCP 2022-23 states that Religious Education replaces the subject 'Ethics' of the 2006 curriculum.",
-    "needed": "Extract the progression grid of each religion for this grade from the RE document, then have a member of each faith community and a subject expert verify it.",
-    "located_documents": [
-     "ncp-re"
-    ],
-    "grade": "G1"
-   },
-   "units": [],
-   "review_requirements": [
-    "verify each extracted statement against the cited source page",
-    "subject_expert",
-    "instructional_designer",
-    "a11y_specialist",
-    "language_editor",
-    "safety_officer"
-   ]
-  },
-  {
-   "key": "general_knowledge",
+   "key": "gk",
    "title": "General Knowledge",
    "status": "sourced",
    "source_ids": [
@@ -5269,7 +5273,7 @@
   {
    "id": "GK-01-A-01",
    "code": "GK-01-A-01",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-A",
    "statement": "Describe themselves briefly. For example, their name, age, likes, games, favorite food, what they want to be when they grow up, etc.",
    "statement_form": "quotation",
@@ -5289,7 +5293,7 @@
   {
    "id": "GK-01-A-02",
    "code": "GK-01-A-02",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-A",
    "statement": "Identify good qualities in themselves and others (telling the truth; respecting elders and listening to their advice; getting up early in the morning etc.).",
    "statement_form": "quotation",
@@ -5309,7 +5313,7 @@
   {
    "id": "GK-01-A-03",
    "code": "GK-01-A-03",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-A",
    "statement": "Recognise and explain that individuals have different needs and qualities, and different likes and dislikes.",
    "statement_form": "quotation",
@@ -5329,7 +5333,7 @@
   {
    "id": "GK-01-A-04",
    "code": "GK-01-A-04",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-A",
    "statement": "Analyze and describe the ways in which they are same as and different from others with respect to likes and dislikes.",
    "statement_form": "quotation",
@@ -5349,7 +5353,7 @@
   {
    "id": "GK-01-A-05",
    "code": "GK-01-A-05",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-A",
    "statement": "Identify some family members (parents, brothers and sisters, grand- parents, aunts, uncles and cousins (paternal and maternal).",
    "statement_form": "quotation",
@@ -5369,7 +5373,7 @@
   {
    "id": "GK-01-A-06",
    "code": "GK-01-A-06",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-A",
    "statement": "Tell the name and location of their school",
    "statement_form": "quotation",
@@ -5389,7 +5393,7 @@
   {
    "id": "GK-01-A-07",
    "code": "GK-01-A-07",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-A",
    "statement": "Name and identify the people they interact with in school (teachers, students, principal, service providing staff etc.).",
    "statement_form": "quotation",
@@ -5409,7 +5413,7 @@
   {
    "id": "GK-01-A-08",
    "code": "GK-01-A-08",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-A",
    "statement": "Describe the activities they engage in at school",
    "statement_form": "quotation",
@@ -5429,7 +5433,7 @@
   {
    "id": "GK-01-A-ADD.1",
    "code": "GK-01-A-ADD",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-A",
    "statement": "Recognise that they should respect all family members and friends.",
    "statement_form": "quotation",
@@ -5449,7 +5453,7 @@
   {
    "id": "GK-01-A-ADD.2",
    "code": "GK-01-A-ADD",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-A",
    "statement": "Narrate the special qualities of some of their friends",
    "statement_form": "quotation",
@@ -5469,7 +5473,7 @@
   {
    "id": "GK-01-A-ADD.3",
    "code": "GK-01-A-ADD",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-A",
    "statement": "Share and understand the rules they follow in class and school",
    "statement_form": "quotation",
@@ -5489,7 +5493,7 @@
   {
    "id": "GK-01-B-01",
    "code": "GK-01-B-01",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-B",
    "statement": "Greet others by saying Assalam o Alaikum, Hello, Good Morning etc.",
    "statement_form": "quotation",
@@ -5509,7 +5513,7 @@
   {
    "id": "GK-01-B-02",
    "code": "GK-01-B-02",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-B",
    "statement": "Demonstrate aspects of good character (punctuality, speaking politely, kindness, caring, honesty and truthfulness)",
    "statement_form": "quotation",
@@ -5529,7 +5533,7 @@
   {
    "id": "GK-01-B-03",
    "code": "GK-01-B-03",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-B",
    "statement": "Demonstrate etiquettes of eating (don't waste food, eat with clean hands, don't drop food around).",
    "statement_form": "quotation",
@@ -5549,7 +5553,7 @@
   {
    "id": "GK-01-B-04",
    "code": "GK-01-B-04",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-B",
    "statement": "Recognise and identify the etiquettes of using the washroom. (",
    "statement_form": "quotation",
@@ -5569,7 +5573,7 @@
   {
    "id": "GK-01-B-ADD.1",
    "code": "GK-01-B-ADD",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-B",
    "statement": "Recognise that they should respect everyone.",
    "statement_form": "quotation",
@@ -5589,7 +5593,7 @@
   {
    "id": "GK-01-C-01",
    "code": "GK-01-C-01",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-C",
    "statement": "Name the games they like to play.",
    "statement_form": "quotation",
@@ -5609,7 +5613,7 @@
   {
    "id": "GK-01-C-02",
    "code": "GK-01-C-02",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-C",
    "statement": "Demonstrate the importance of collaboration by participating in group activities and games.",
    "statement_form": "quotation",
@@ -5629,7 +5633,7 @@
   {
    "id": "GK-01-C-03",
    "code": "GK-01-C-03",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-C",
    "statement": "Recognise the importance of following rules.",
    "statement_form": "quotation",
@@ -5649,7 +5653,7 @@
   {
    "id": "GK-01-C-04",
    "code": "GK-01-C-04",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-C",
    "statement": "Observe and identify the rules when playing a game.",
    "statement_form": "quotation",
@@ -5669,7 +5673,7 @@
   {
    "id": "GK-01-C-05",
    "code": "GK-01-C-05",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-C",
    "statement": "Describe the importance of playing games and exercise for better health for girls, boys, and differently abled groups.",
    "statement_form": "quotation",
@@ -5689,7 +5693,7 @@
   {
    "id": "GK-01-D-01",
    "code": "GK-01-D-01",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-D",
    "statement": "Tell the full name of our country and date of formation",
    "statement_form": "quotation",
@@ -5709,7 +5713,7 @@
   {
    "id": "GK-01-D-02",
    "code": "GK-01-D-02",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-D",
    "statement": "Recognise that all the countries have a flag",
    "statement_form": "quotation",
@@ -5729,7 +5733,7 @@
   {
    "id": "GK-01-D-03",
    "code": "GK-01-D-03",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-D",
    "statement": "Draw the flag of Pakistan.",
    "statement_form": "quotation",
@@ -5749,7 +5753,7 @@
   {
    "id": "GK-01-E-01",
    "code": "GK-01-E-01",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-E",
    "statement": "Identify the means of transportation which people use.",
    "statement_form": "quotation",
@@ -5769,7 +5773,7 @@
   {
    "id": "GK-01-E-02",
    "code": "GK-01-E-02",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-E",
    "statement": "Differentiate between slow & fast means of transportation.",
    "statement_form": "quotation",
@@ -5789,7 +5793,7 @@
   {
    "id": "GK-01-E-ADD.1",
    "code": "GK-01-E-ADD",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-E",
    "statement": "Identify the places where buses and trains stop, airplanes land and ships berth.",
    "statement_form": "quotation",
@@ -5809,7 +5813,7 @@
   {
    "id": "GK-01-E-ADD.2",
    "code": "GK-01-E-ADD",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-E",
    "statement": "Describe the activities that take place at a bus stop, railway station, airport, and harbor.",
    "statement_form": "quotation",
@@ -5830,7 +5834,7 @@
   {
    "id": "GK-01-F-01",
    "code": "GK-01-F-01",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-F",
    "statement": "Name and identify e.g. through labelling) major parts of the human body (eyes, nose, ears, mouth, arms, feet, hands and legs).",
    "statement_form": "quotation",
@@ -5850,7 +5854,7 @@
   {
    "id": "GK-01-F-02",
    "code": "GK-01-F-02",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-F",
    "statement": "Identify the functions of various body parts.",
    "statement_form": "quotation",
@@ -5870,7 +5874,7 @@
   {
    "id": "GK-01-F-03",
    "code": "GK-01-F-03",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-F",
    "statement": "Name the five senses.",
    "statement_form": "quotation",
@@ -5892,7 +5896,7 @@
   {
    "id": "GK-01-F-04",
    "code": "GK-01-F-04",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-F",
    "statement": "Relate their body parts with the five senses (which body part helps them to taste, touch, smell, hear and see).",
    "statement_form": "quotation",
@@ -5912,7 +5916,7 @@
   {
    "id": "GK-01-F-05",
    "code": "GK-01-F-05",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-F",
    "statement": "Match the sensory descriptions of each of the five senses (taste:",
    "statement_form": "quotation",
@@ -5932,7 +5936,7 @@
   {
    "id": "GK-01-F-06",
    "code": "GK-01-F-06",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-F",
    "statement": "Recognise the importance of keeping themselves, their clothes and surroundings clean for their health.",
    "statement_form": "quotation",
@@ -5952,7 +5956,7 @@
   {
    "id": "GK-01-F-07",
    "code": "GK-01-F-07",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-F",
    "statement": "Apply different ways to keep themselves clean (washing hands before and after meals and after using the toilet, clipping/trimming nails, brushing teeth daily, taking bath regularly etc.)",
    "statement_form": "quotation",
@@ -5972,7 +5976,7 @@
   {
    "id": "GK-01-F-08",
    "code": "GK-01-F-08",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-F",
    "statement": "Differentiate between healthy and unhealthy food with examples, and state the hazards of eating unhealthy food.",
    "statement_form": "quotation",
@@ -5992,7 +5996,7 @@
   {
    "id": "GK-01-F-09",
    "code": "GK-01-F-09",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-F",
    "statement": "Recognise living and non- living things around them in nature.",
    "statement_form": "quotation",
@@ -6012,7 +6016,7 @@
   {
    "id": "GK-01-F-10",
    "code": "GK-01-F-10",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-F",
    "statement": "Understand that living things need air, water, and food.",
    "statement_form": "quotation",
@@ -6032,7 +6036,7 @@
   {
    "id": "GK-01-F-11",
    "code": "GK-01-F-11",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-F",
    "statement": "Identify plants in their environment.",
    "statement_form": "quotation",
@@ -6052,7 +6056,7 @@
   {
    "id": "GK-01-F-12",
    "code": "GK-01-F-12",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-F",
    "statement": "Recognise the importance of plants/ trees as a source of food, shade, oxygen, and shelter.",
    "statement_form": "quotation",
@@ -6072,7 +6076,7 @@
   {
    "id": "GK-01-F-13",
    "code": "GK-01-F-13",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-F",
    "statement": "Identify the things around them that are made up of plants/ trees.",
    "statement_form": "quotation",
@@ -6092,7 +6096,7 @@
   {
    "id": "GK-01-F-14",
    "code": "GK-01-F-14",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-F",
    "statement": "Demonstrate measures for better care of plants",
    "statement_form": "quotation",
@@ -6112,7 +6116,7 @@
   {
    "id": "GK-01-F-15",
    "code": "GK-01-F-15",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-F",
    "statement": "Identify some common domestic and wild animals.",
    "statement_form": "quotation",
@@ -6132,7 +6136,7 @@
   {
    "id": "GK-01-F-16",
    "code": "GK-01-F-16",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-F",
    "statement": "Identify the food which different animals eat. I",
    "statement_form": "quotation",
@@ -6152,7 +6156,7 @@
   {
    "id": "GK-01-F-17",
    "code": "GK-01-F-17",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-F",
    "statement": "Recognise the importance of animals as a source of food, joy, and transport.",
    "statement_form": "quotation",
@@ -6172,7 +6176,7 @@
   {
    "id": "GK-01-F-18",
    "code": "GK-01-F-18",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-F",
    "statement": "Identify places where animals are found (desert, jungle, water, mountains etc.)",
    "statement_form": "quotation",
@@ -6192,7 +6196,7 @@
   {
    "id": "GK-01-F-19",
    "code": "GK-01-F-19",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-F",
    "statement": "Recognise measures for better care of domestic and wild animals and plants. (",
    "statement_form": "quotation",
@@ -6212,7 +6216,7 @@
   {
    "id": "GK-01-F-ADD.1",
    "code": "GK-01-F-ADD",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-F",
    "statement": "Recognise that some people don't have all the body parts and senses and they are also valuable members of the society.",
    "statement_form": "quotation",
@@ -6232,7 +6236,7 @@
   {
    "id": "GK-01-F-ADD.2",
    "code": "GK-01-F-ADD",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-F",
    "statement": "Recognise the fact that germs can cause diseases and list the ways to avoid germs.",
    "statement_form": "quotation",
@@ -6252,7 +6256,7 @@
   {
    "id": "GK-01-F-ADD.3",
    "code": "GK-01-F-ADD",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-F",
    "statement": "Identify the unhealthy habits that cause illnesses (like cough and diarrhea etc.)",
    "statement_form": "quotation",
@@ -6272,7 +6276,7 @@
   {
    "id": "GK-01-F-ADD.4",
    "code": "GK-01-F-ADD",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-F",
    "statement": "Discuss the importance of keeping their school clean.",
    "statement_form": "quotation",
@@ -6292,7 +6296,7 @@
   {
    "id": "GK-01-F-ADD.5",
    "code": "GK-01-F-ADD",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-F",
    "statement": "Differentiate between the plants around them based on their characteristics",
    "statement_form": "quotation",
@@ -6312,7 +6316,7 @@
   {
    "id": "GK-01-F-ADD.6",
    "code": "GK-01-F-ADD",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-F",
    "statement": "Extend their knowledge to analyze different scenarios like 'if you were given a wild animal to keep as a pet, what steps would you take for your own safety and the care of the animal?' /",
    "statement_form": "quotation",
@@ -6332,7 +6336,7 @@
   {
    "id": "GK-01-F-ADD.7",
    "code": "GK-01-F-ADD",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-F",
    "statement": "Identify the differences between common, domestic and wild animals in terms of physical features",
    "statement_form": "quotation",
@@ -6352,7 +6356,7 @@
   {
    "id": "GK-01-F-ADD.8",
    "code": "GK-01-F-ADD",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-F",
    "statement": "Differentiate between animals that can and cannot be kept at home, with reasons.",
    "statement_form": "quotation",
@@ -6373,7 +6377,7 @@
   {
    "id": "GK-01-G-01",
    "code": "GK-01-G-01",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-G",
    "statement": "Identify what makes objects move.",
    "statement_form": "quotation",
@@ -6393,7 +6397,7 @@
   {
    "id": "GK-01-G-02",
    "code": "GK-01-G-02",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-G",
    "statement": "Show that an object moves when we push it or pull it I",
    "statement_form": "quotation",
@@ -6413,7 +6417,7 @@
   {
    "id": "GK-01-G-03",
    "code": "GK-01-G-03",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-G",
    "statement": "Understand and explore how push action moves things away from us while a pull action brings things closer to us.",
    "statement_form": "quotation",
@@ -6433,7 +6437,7 @@
   {
    "id": "GK-01-G-04",
    "code": "GK-01-G-04",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-G",
    "statement": "Recognise from pictures of the past that force applied by humans and animals moved vehicles (Tonga, bullock cart, cycle, pushcart) while today vehicles are moved by machines (bus, motorcycle and car",
    "statement_form": "quotation",
@@ -6454,7 +6458,7 @@
   {
    "id": "GK-01-H-01",
    "code": "GK-01-H-01",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-H",
    "statement": "Recognise that the Earth is covered with land and water.",
    "statement_form": "quotation",
@@ -6474,7 +6478,7 @@
   {
    "id": "GK-01-H-02",
    "code": "GK-01-H-02",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-H",
    "statement": "Recognise the concept of planets",
    "statement_form": "quotation",
@@ -6494,7 +6498,7 @@
   {
    "id": "GK-01-H-03",
    "code": "GK-01-H-03",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-H",
    "statement": "Identify Earth as a planet.",
    "statement_form": "quotation",
@@ -6514,7 +6518,7 @@
   {
    "id": "GK-01-H-04",
    "code": "GK-01-H-04",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-H",
    "statement": "Recognise the shape of the Earth",
    "statement_form": "quotation",
@@ -6534,7 +6538,7 @@
   {
    "id": "GK-01-H-05",
    "code": "GK-01-H-05",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-H",
    "statement": "Identify celestial objects in the sky during day and night.",
    "statement_form": "quotation",
@@ -6554,7 +6558,7 @@
   {
    "id": "GK-01-H-06",
    "code": "GK-01-H-06",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-H",
    "statement": "Recognise that the sun shines very brightly during the day and gives us heat and light.",
    "statement_form": "quotation",
@@ -6574,7 +6578,7 @@
   {
    "id": "GK-01-H-07",
    "code": "GK-01-H-07",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G1-GK-H",
    "statement": "Recognise that the moon and stars shine at night. Grade 1",
    "statement_form": "quotation",

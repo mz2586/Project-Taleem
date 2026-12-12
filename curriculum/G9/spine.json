@@ -11,6 +11,30 @@
  "stage": "secondary",
  "subjects": [
   {
+   "key": "urdu",
+   "title": "Urdu",
+   "status": "source_required",
+   "source_ids": [],
+   "source_required": {
+    "reason": "The official Urdu progression grid is a scanned Urdu (Nastaliq) document. Its OCR text layer is garbled and the available OCR engine does not read Urdu, so the SLO statements could not be extracted without inventing text.",
+    "needed": "An Urdu reader transcribes the Urdu SLOs (codes U-GG-X-NN) for this grade from the official grid, then a second person checks the transcription against the page.",
+    "located_documents": [
+     "ncp-urdu-pg",
+     "ncc-urdu-af"
+    ],
+    "grade": "G9"
+   },
+   "units": [],
+   "review_requirements": [
+    "verify each extracted statement against the cited source page",
+    "subject_expert",
+    "instructional_designer",
+    "a11y_specialist",
+    "language_editor",
+    "safety_officer"
+   ]
+  },
+  {
    "key": "english",
    "title": "English",
    "status": "sourced",
@@ -1218,16 +1242,44 @@
    ]
   },
   {
-   "key": "urdu",
-   "title": "Urdu",
+   "key": "islamiat_ethics",
+   "title": "Islamiat / Religious Education for minorities (replaces Ethics)",
    "status": "source_required",
    "source_ids": [],
    "source_required": {
-    "reason": "The official Urdu progression grid is a scanned Urdu (Nastaliq) document. Its OCR text layer is garbled and the available OCR engine does not read Urdu, so the SLO statements could not be extracted without inventing text.",
-    "needed": "An Urdu reader transcribes the Urdu SLOs (codes U-GG-X-NN) for this grade from the official grid, then a second person checks the transcription against the page.",
+    "reason": "The official Islamiat curriculum guidelines are a scanned Urdu document with no text layer, and the Islamiat assessment-framework PDFs produce Urdu text in broken glyph order. No SLO could be extracted without inventing text.",
+    "needed": "A qualified Islamiat reviewer (scholar) transcribes the SLOs for this grade, including the Nazra Quran (Grades 1-5) / Translation of the Holy Quran (Grades 6-12) surah lists named in the Scheme of Studies, and a second person checks them.",
     "located_documents": [
-     "ncp-urdu-pg",
-     "ncc-urdu-af"
+     "ncp-islamiat-cg",
+     "ncc-islamiat-af",
+     "ncp-re",
+     "sos-2025"
+    ],
+    "also_required": "Religious Education (seven religions) for minority students: the official RE standards (ncp-re) are machine-readable but were not extracted in this pass.",
+    "grade": "G9"
+   },
+   "units": [],
+   "review_requirements": [
+    "verify each extracted statement against the cited source page",
+    "subject_expert",
+    "instructional_designer",
+    "a11y_specialist",
+    "language_editor",
+    "safety_officer",
+    "scholar"
+   ]
+  },
+  {
+   "key": "quran_translation_ethics",
+   "title": "Translation of the Holy Quran / Ethics for minorities",
+   "status": "source_required",
+   "source_ids": [],
+   "source_required": {
+    "reason": "Translation of the Holy Quran (Grades 6-12) is a separate compulsory subject; the surah lists per grade are in the Scheme of Studies (Urdu/Arabic text) and the Islamiat guidelines (scanned Urdu).",
+    "needed": "A scholar records the grade's surah list and learning outcomes from the official documents and a second person checks them.",
+    "located_documents": [
+     "sos-2025",
+     "ncp-islamiat-cg"
     ],
     "grade": "G9"
    },
@@ -1238,7 +1290,8 @@
     "instructional_designer",
     "a11y_specialist",
     "language_editor",
-    "safety_officer"
+    "safety_officer",
+    "scholar"
    ]
   },
   {
@@ -2031,713 +2084,19 @@
    ]
   },
   {
-   "key": "islamiat",
-   "title": "Islamiat (incl. Nazra Quran / Translation of the Holy Quran)",
+   "key": "science",
+   "title": "General Science",
    "status": "source_required",
    "source_ids": [],
    "source_required": {
-    "reason": "The official Islamiat curriculum guidelines are a scanned Urdu document with no text layer, and the Islamiat assessment-framework PDFs produce Urdu text in broken glyph order. No SLO could be extracted without inventing text.",
-    "needed": "A qualified Islamiat reviewer (scholar) transcribes the SLOs for this grade, including the Nazra Quran (Grades 1-5) / Translation of the Holy Quran (Grades 6-12) surah lists named in the Scheme of Studies, and a second person checks them.",
+    "reason": "General Science for Grades 9-12 (Humanities group) has an NCP-2026 rationalized curriculum on ncc.gov.pk; it was located but not downloaded or extracted in this pass.",
+    "needed": "Extract the Grade 9-12 General Science SLOs from the official document.",
     "located_documents": [
-     "ncp-islamiat-cg",
-     "ncc-islamiat-af",
-     "sos-2025"
+     "ncp-2026-general-science-9-12"
     ],
     "grade": "G9"
    },
    "units": [],
-   "review_requirements": [
-    "verify each extracted statement against the cited source page",
-    "subject_expert",
-    "instructional_designer",
-    "a11y_specialist",
-    "language_editor",
-    "safety_officer",
-    "scholar"
-   ]
-  },
-  {
-   "key": "religious_education",
-   "title": "Religious Education (for minority students; replaces Ethics)",
-   "status": "source_required",
-   "source_ids": [],
-   "source_required": {
-    "reason": "The official Religious Education standards (seven religions, Grades 1-12) are located and machine-readable, but were not extracted in this pass. NCP 2022-23 states that Religious Education replaces the subject 'Ethics' of the 2006 curriculum.",
-    "needed": "Extract the progression grid of each religion for this grade from the RE document, then have a member of each faith community and a subject expert verify it.",
-    "located_documents": [
-     "ncp-re"
-    ],
-    "grade": "G9"
-   },
-   "units": [],
-   "review_requirements": [
-    "verify each extracted statement against the cited source page",
-    "subject_expert",
-    "instructional_designer",
-    "a11y_specialist",
-    "language_editor",
-    "safety_officer"
-   ]
-  },
-  {
-   "key": "pakistan_studies",
-   "title": "Pakistan Studies",
-   "status": "sourced",
-   "source_ids": [
-    "ncp-pakstudies-pg"
-   ],
-   "source_required": null,
-   "units": [
-    {
-     "key": "G9-PST-A1",
-     "source_ref": "Domain A, Standard 1",
-     "title": "History of Pakistan: Ideological Basis, Struggle, Creation and the Political Developments in Pakistan",
-     "objectives": [
-      "PS-09-A1-01",
-      "PS-09-A1-02",
-      "PS-09-A1-03",
-      "PS-09-A1-04",
-      "PS-09-A1-05",
-      "PS-09-A1-06",
-      "PS-09-A1-07",
-      "PS-09-A1-08"
-     ],
-     "lessons": [
-      {
-       "id": "G9-PST-A1-L01",
-       "title": "Relate the basis of Pakistan's ideology to the basic …",
-       "objectives": [
-        "PS-09-A1-01"
-       ],
-       "optional": false,
-       "status": "not_started"
-      },
-      {
-       "id": "G9-PST-A1-L02",
-       "title": "Evaluate Pakistan's ideology with reference to the statements of …",
-       "objectives": [
-        "PS-09-A1-02"
-       ],
-       "optional": false,
-       "status": "not_started"
-      },
-      {
-       "id": "G9-PST-A1-L03",
-       "title": "Define British colonialism and its impact on various aspects …",
-       "objectives": [
-        "PS-09-A1-03"
-       ],
-       "optional": false,
-       "status": "not_started"
-      },
-      {
-       "id": "G9-PST-A1-L04",
-       "title": "Recognize the significant role of Sir Syed",
-       "objectives": [
-        "PS-09-A1-04"
-       ],
-       "optional": false,
-       "status": "not_started"
-      },
-      {
-       "id": "G9-PST-A1-L05",
-       "title": "Analyze the important political developments simla deputation till Khilafat …",
-       "objectives": [
-        "PS-09-A1-05"
-       ],
-       "optional": false,
-       "status": "not_started"
-      },
-      {
-       "id": "G9-PST-A1-L06",
-       "title": "Analyze the important political developments between 1920 - 1939",
-       "objectives": [
-        "PS-09-A1-06"
-       ],
-       "optional": false,
-       "status": "not_started"
-      },
-      {
-       "id": "G9-PST-A1-L07",
-       "title": "Evaluate the political developments that undertook during 1940 till …",
-       "objectives": [
-        "PS-09-A1-07"
-       ],
-       "optional": false,
-       "status": "not_started"
-      },
-      {
-       "id": "G9-PST-A1-L08",
-       "title": "Discuss the role of political including women and minorities …",
-       "objectives": [
-        "PS-09-A1-08"
-       ],
-       "optional": false,
-       "status": "not_started"
-      }
-     ],
-     "assessment_requirements": [
-      {
-       "kind": "formative-mastery",
-       "basis": "taleem-policy",
-       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
-      },
-      {
-       "kind": "unit-check",
-       "basis": "taleem-policy",
-       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
-      },
-      {
-       "kind": "board-alignment",
-       "basis": "source",
-       "source_id": "fbise-slo-exam",
-       "rule": "FBISE examines SSC/HSSC against NCP 2022-23 SLOs; summative items must be checked against the subject's NCC/FBISE SLO-based assessment framework."
-      }
-     ],
-     "mastery_outcomes": {
-      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
-      "required_objectives": [
-       "PS-09-A1-01",
-       "PS-09-A1-02",
-       "PS-09-A1-03",
-       "PS-09-A1-04",
-       "PS-09-A1-05",
-       "PS-09-A1-06",
-       "PS-09-A1-07",
-       "PS-09-A1-08"
-      ],
-      "optional_objectives": []
-     }
-    },
-    {
-     "key": "G9-PST-B1",
-     "source_ref": "Domain B, Standard 1",
-     "title": "Geography of Pakistan: Land of Pakistan",
-     "objectives": [
-      "PS-09-B1-01",
-      "PS-09-B1-02",
-      "PS-09-B1-03"
-     ],
-     "lessons": [
-      {
-       "id": "G9-PST-B1-L01",
-       "title": "Explain Pakistan's precise cardinal location on a world map",
-       "objectives": [
-        "PS-09-B1-01"
-       ],
-       "optional": false,
-       "status": "not_started"
-      },
-      {
-       "id": "G9-PST-B1-L02",
-       "title": "Evaluate the significance of location in terms of its …",
-       "objectives": [
-        "PS-09-B1-02"
-       ],
-       "optional": false,
-       "status": "not_started"
-      },
-      {
-       "id": "G9-PST-B1-L03",
-       "title": "Describe the significance of Pakistan's major based on their …",
-       "objectives": [
-        "PS-09-B1-03"
-       ],
-       "optional": false,
-       "status": "not_started"
-      }
-     ],
-     "assessment_requirements": [
-      {
-       "kind": "formative-mastery",
-       "basis": "taleem-policy",
-       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
-      },
-      {
-       "kind": "unit-check",
-       "basis": "taleem-policy",
-       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
-      },
-      {
-       "kind": "board-alignment",
-       "basis": "source",
-       "source_id": "fbise-slo-exam",
-       "rule": "FBISE examines SSC/HSSC against NCP 2022-23 SLOs; summative items must be checked against the subject's NCC/FBISE SLO-based assessment framework."
-      }
-     ],
-     "mastery_outcomes": {
-      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
-      "required_objectives": [
-       "PS-09-B1-01",
-       "PS-09-B1-02",
-       "PS-09-B1-03"
-      ],
-      "optional_objectives": []
-     }
-    },
-    {
-     "key": "G9-PST-B2",
-     "source_ref": "Domain B, Standard 2",
-     "title": "Geography of Pakistan: The Natural Topography and Vegetation of Pakistan",
-     "objectives": [
-      "PS-09-B2-01",
-      "PS-09-B2-02",
-      "PS-09-B2-03",
-      "PS-09-B2-04"
-     ],
-     "lessons": [
-      {
-       "id": "G9-PST-B2-L01",
-       "title": "Label the significant mountain ranges, plateaus, rivers, and plains …",
-       "objectives": [
-        "PS-09-B2-01"
-       ],
-       "optional": false,
-       "status": "not_started"
-      },
-      {
-       "id": "G9-PST-B2-L02",
-       "title": "Analyze the natural topography of Pakistan, including the spatial …",
-       "objectives": [
-        "PS-09-B2-02"
-       ],
-       "optional": false,
-       "status": "not_started"
-      },
-      {
-       "id": "G9-PST-B2-L03",
-       "title": "Investigate the weather patterns, economy, natural vegetation, drainage systems …",
-       "objectives": [
-        "PS-09-B2-03"
-       ],
-       "optional": false,
-       "status": "not_started"
-      },
-      {
-       "id": "G9-PST-B2-L04",
-       "title": "Construct well-supported arguments with relevant evidence to assess the …",
-       "objectives": [
-        "PS-09-B2-04"
-       ],
-       "optional": false,
-       "status": "not_started"
-      }
-     ],
-     "assessment_requirements": [
-      {
-       "kind": "formative-mastery",
-       "basis": "taleem-policy",
-       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
-      },
-      {
-       "kind": "unit-check",
-       "basis": "taleem-policy",
-       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
-      },
-      {
-       "kind": "board-alignment",
-       "basis": "source",
-       "source_id": "fbise-slo-exam",
-       "rule": "FBISE examines SSC/HSSC against NCP 2022-23 SLOs; summative items must be checked against the subject's NCC/FBISE SLO-based assessment framework."
-      }
-     ],
-     "mastery_outcomes": {
-      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
-      "required_objectives": [
-       "PS-09-B2-01",
-       "PS-09-B2-02",
-       "PS-09-B2-03",
-       "PS-09-B2-04"
-      ],
-      "optional_objectives": []
-     }
-    },
-    {
-     "key": "G9-PST-B3",
-     "source_ref": "Domain B, Standard 3",
-     "title": "Geography of Pakistan: Climate of Pakistan and Environmental Hazards",
-     "objectives": [
-      "PS-09-B3-01",
-      "PS-09-B3-02",
-      "PS-09-B3-03",
-      "PS-09-B3-04"
-     ],
-     "lessons": [
-      {
-       "id": "G9-PST-B3-L01",
-       "title": "Compare the climatic zones of Pakistan in terms of …",
-       "objectives": [
-        "PS-09-B3-01"
-       ],
-       "optional": false,
-       "status": "not_started"
-      },
-      {
-       "id": "G9-PST-B3-L02",
-       "title": "Interpret the data collected on Pakistan's climatic zones to …",
-       "objectives": [
-        "PS-09-B3-02"
-       ],
-       "optional": false,
-       "status": "not_started"
-      },
-      {
-       "id": "G9-PST-B3-L03",
-       "title": "Analyze the characteristics of arid, semi- arid, humid, coastal …",
-       "objectives": [
-        "PS-09-B3-03"
-       ],
-       "optional": false,
-       "status": "not_started"
-      },
-      {
-       "id": "G9-PST-B3-L04",
-       "title": "Assess the ramifications of seasonal shifts in temperature, pressure …",
-       "objectives": [
-        "PS-09-B3-04"
-       ],
-       "optional": false,
-       "status": "not_started"
-      }
-     ],
-     "assessment_requirements": [
-      {
-       "kind": "formative-mastery",
-       "basis": "taleem-policy",
-       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
-      },
-      {
-       "kind": "unit-check",
-       "basis": "taleem-policy",
-       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
-      },
-      {
-       "kind": "board-alignment",
-       "basis": "source",
-       "source_id": "fbise-slo-exam",
-       "rule": "FBISE examines SSC/HSSC against NCP 2022-23 SLOs; summative items must be checked against the subject's NCC/FBISE SLO-based assessment framework."
-      }
-     ],
-     "mastery_outcomes": {
-      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
-      "required_objectives": [
-       "PS-09-B3-01",
-       "PS-09-B3-02",
-       "PS-09-B3-03",
-       "PS-09-B3-04"
-      ],
-      "optional_objectives": []
-     }
-    },
-    {
-     "key": "G9-PST-C1",
-     "source_ref": "Domain C, Standard 1",
-     "title": "Resources and Economic Development of Pakistan: Water, Mineral and Power Resources",
-     "objectives": [
-      "PS-09-C1-01",
-      "PS-09-C1-02",
-      "PS-09-C1-03"
-     ],
-     "lessons": [
-      {
-       "id": "G9-PST-C1-L01",
-       "title": "Describe the surface and groundwater resources in Pakistan, including …",
-       "objectives": [
-        "PS-09-C1-01"
-       ],
-       "optional": false,
-       "status": "not_started"
-      },
-      {
-       "id": "G9-PST-C1-L02",
-       "title": "Evaluate the advantages and disadvantages of the extensive irrigation …",
-       "objectives": [
-        "PS-09-C1-02"
-       ],
-       "optional": false,
-       "status": "not_started"
-      },
-      {
-       "id": "G9-PST-C1-L03",
-       "title": "Analyze the vital role of , dams, barrages, canals …",
-       "objectives": [
-        "PS-09-C1-03"
-       ],
-       "optional": false,
-       "status": "not_started"
-      }
-     ],
-     "assessment_requirements": [
-      {
-       "kind": "formative-mastery",
-       "basis": "taleem-policy",
-       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
-      },
-      {
-       "kind": "unit-check",
-       "basis": "taleem-policy",
-       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
-      },
-      {
-       "kind": "board-alignment",
-       "basis": "source",
-       "source_id": "fbise-slo-exam",
-       "rule": "FBISE examines SSC/HSSC against NCP 2022-23 SLOs; summative items must be checked against the subject's NCC/FBISE SLO-based assessment framework."
-      }
-     ],
-     "mastery_outcomes": {
-      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
-      "required_objectives": [
-       "PS-09-C1-01",
-       "PS-09-C1-02",
-       "PS-09-C1-03"
-      ],
-      "optional_objectives": []
-     }
-    },
-    {
-     "key": "G9-PST-C2",
-     "source_ref": "Domain C, Standard 2",
-     "title": "Resources and Economic Development of Pakistan: Population Structure, Growth, Employment and Industry",
-     "objectives": [
-      "PS-09-C2-01",
-      "PS-09-C2-02",
-      "PS-09-C2-03"
-     ],
-     "lessons": [
-      {
-       "id": "G9-PST-C2-L01",
-       "title": "Analyze the demographic changes occurring in Pakistan, specifically in …",
-       "objectives": [
-        "PS-09-C2-01"
-       ],
-       "optional": false,
-       "status": "not_started"
-      },
-      {
-       "id": "G9-PST-C2-L02",
-       "title": "Analyze the causative factors of rural-urban and seasonal migrations …",
-       "objectives": [
-        "PS-09-C2-02"
-       ],
-       "optional": false,
-       "status": "not_started"
-      },
-      {
-       "id": "G9-PST-C2-L03",
-       "title": "Evaluate the problems of youth and dependent population in …",
-       "objectives": [
-        "PS-09-C2-03"
-       ],
-       "optional": false,
-       "status": "not_started"
-      }
-     ],
-     "assessment_requirements": [
-      {
-       "kind": "formative-mastery",
-       "basis": "taleem-policy",
-       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
-      },
-      {
-       "kind": "unit-check",
-       "basis": "taleem-policy",
-       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
-      },
-      {
-       "kind": "board-alignment",
-       "basis": "source",
-       "source_id": "fbise-slo-exam",
-       "rule": "FBISE examines SSC/HSSC against NCP 2022-23 SLOs; summative items must be checked against the subject's NCC/FBISE SLO-based assessment framework."
-      }
-     ],
-     "mastery_outcomes": {
-      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
-      "required_objectives": [
-       "PS-09-C2-01",
-       "PS-09-C2-02",
-       "PS-09-C2-03"
-      ],
-      "optional_objectives": []
-     }
-    },
-    {
-     "key": "G9-PST-C3",
-     "source_ref": "Domain C, Standard 3",
-     "title": "Resources and Economic Development of Pakistan: Agriculture, Livestock and Fisheries",
-     "objectives": [
-      "PS-09-C3-01",
-      "PS-09-C3-02",
-      "PS-09-C3-03",
-      "PS-09-C3-04"
-     ],
-     "lessons": [
-      {
-       "id": "G9-PST-C3-L01",
-       "title": "Demonstrate understanding of the different categories of agriculture recognizing …",
-       "objectives": [
-        "PS-09-C3-01"
-       ],
-       "optional": false,
-       "status": "not_started"
-      },
-      {
-       "id": "G9-PST-C3-L02",
-       "title": "Demonstrate understanding of the major and minor food and …",
-       "objectives": [
-        "PS-09-C3-02"
-       ],
-       "optional": false,
-       "status": "not_started"
-      },
-      {
-       "id": "G9-PST-C3-L03",
-       "title": "Evaluate agriculture's contributions to employment, processing industries, and exports …",
-       "objectives": [
-        "PS-09-C3-03"
-       ],
-       "optional": false,
-       "status": "not_started"
-      },
-      {
-       "id": "G9-PST-C3-L04",
-       "title": "Identify challenges the agriculture sector • is facing, including …",
-       "objectives": [
-        "PS-09-C3-04"
-       ],
-       "optional": false,
-       "status": "not_started"
-      }
-     ],
-     "assessment_requirements": [
-      {
-       "kind": "formative-mastery",
-       "basis": "taleem-policy",
-       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
-      },
-      {
-       "kind": "unit-check",
-       "basis": "taleem-policy",
-       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
-      },
-      {
-       "kind": "board-alignment",
-       "basis": "source",
-       "source_id": "fbise-slo-exam",
-       "rule": "FBISE examines SSC/HSSC against NCP 2022-23 SLOs; summative items must be checked against the subject's NCC/FBISE SLO-based assessment framework."
-      }
-     ],
-     "mastery_outcomes": {
-      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
-      "required_objectives": [
-       "PS-09-C3-01",
-       "PS-09-C3-02",
-       "PS-09-C3-03",
-       "PS-09-C3-04"
-      ],
-      "optional_objectives": []
-     }
-    },
-    {
-     "key": "G9-PST-C4",
-     "source_ref": "Domain C, Standard 4",
-     "title": "Resources and Economic Development of Pakistan: Transport, Trade and Telecommunication",
-     "objectives": [
-      "PS-09-C4-01",
-      "PS-09-C4-02",
-      "PS-09-C4-03",
-      "PS-09-C4-04",
-      "PS-09-C4-05",
-      "PS-09-C4-06"
-     ],
-     "lessons": [
-      {
-       "id": "G9-PST-C4-L01",
-       "title": "Categorize the modes of transportation in Pakistan based on …",
-       "objectives": [
-        "PS-09-C4-01"
-       ],
-       "optional": false,
-       "status": "not_started"
-      },
-      {
-       "id": "G9-PST-C4-L02",
-       "title": "Analyze the concept of dry ports in urban areas …",
-       "objectives": [
-        "PS-09-C4-02"
-       ],
-       "optional": false,
-       "status": "not_started"
-      },
-      {
-       "id": "G9-PST-C4-L03",
-       "title": "Compare and contrast the advantages and disadvantages of different …",
-       "objectives": [
-        "PS-09-C4-03"
-       ],
-       "optional": false,
-       "status": "not_started"
-      },
-      {
-       "id": "G9-PST-C4-L04",
-       "title": "Analyze the role of trade in Pakistan's economy, including …",
-       "objectives": [
-        "PS-09-C4-04"
-       ],
-       "optional": false,
-       "status": "not_started"
-      },
-      {
-       "id": "G9-PST-C4-L05",
-       "title": "Assess the influence of Pakistan's trade routes, such as …",
-       "objectives": [
-        "PS-09-C4-05"
-       ],
-       "optional": false,
-       "status": "not_started"
-      },
-      {
-       "id": "G9-PST-C4-L06",
-       "title": "Analyze the internal challenges that developing countries like Pakistan …",
-       "objectives": [
-        "PS-09-C4-06"
-       ],
-       "optional": false,
-       "status": "not_started"
-      }
-     ],
-     "assessment_requirements": [
-      {
-       "kind": "formative-mastery",
-       "basis": "taleem-policy",
-       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
-      },
-      {
-       "kind": "unit-check",
-       "basis": "taleem-policy",
-       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
-      },
-      {
-       "kind": "board-alignment",
-       "basis": "source",
-       "source_id": "fbise-slo-exam",
-       "rule": "FBISE examines SSC/HSSC against NCP 2022-23 SLOs; summative items must be checked against the subject's NCC/FBISE SLO-based assessment framework."
-      }
-     ],
-     "mastery_outcomes": {
-      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
-      "required_objectives": [
-       "PS-09-C4-01",
-       "PS-09-C4-02",
-       "PS-09-C4-03",
-       "PS-09-C4-04",
-       "PS-09-C4-05",
-       "PS-09-C4-06"
-      ],
-      "optional_objectives": []
-     }
-    }
-   ],
    "review_requirements": [
     "verify each extracted statement against the cited source page",
     "subject_expert",
@@ -8188,7 +7547,7 @@
    ]
   },
   {
-   "key": "computer_science",
+   "key": "computer",
    "title": "Computer Science",
    "status": "sourced",
    "source_ids": [
@@ -8625,6 +7984,674 @@
        "CS-09-F-01",
        "CS-09-F-02",
        "CS-09-F-03"
+      ],
+      "optional_objectives": []
+     }
+    }
+   ],
+   "review_requirements": [
+    "verify each extracted statement against the cited source page",
+    "subject_expert",
+    "instructional_designer",
+    "a11y_specialist",
+    "language_editor",
+    "safety_officer"
+   ]
+  },
+  {
+   "key": "pak_studies",
+   "title": "Pakistan Studies",
+   "status": "sourced",
+   "source_ids": [
+    "ncp-pakstudies-pg"
+   ],
+   "source_required": null,
+   "units": [
+    {
+     "key": "G9-PST-A1",
+     "source_ref": "Domain A, Standard 1",
+     "title": "History of Pakistan: Ideological Basis, Struggle, Creation and the Political Developments in Pakistan",
+     "objectives": [
+      "PS-09-A1-01",
+      "PS-09-A1-02",
+      "PS-09-A1-03",
+      "PS-09-A1-04",
+      "PS-09-A1-05",
+      "PS-09-A1-06",
+      "PS-09-A1-07",
+      "PS-09-A1-08"
+     ],
+     "lessons": [
+      {
+       "id": "G9-PST-A1-L01",
+       "title": "Relate the basis of Pakistan's ideology to the basic …",
+       "objectives": [
+        "PS-09-A1-01"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G9-PST-A1-L02",
+       "title": "Evaluate Pakistan's ideology with reference to the statements of …",
+       "objectives": [
+        "PS-09-A1-02"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G9-PST-A1-L03",
+       "title": "Define British colonialism and its impact on various aspects …",
+       "objectives": [
+        "PS-09-A1-03"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G9-PST-A1-L04",
+       "title": "Recognize the significant role of Sir Syed",
+       "objectives": [
+        "PS-09-A1-04"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G9-PST-A1-L05",
+       "title": "Analyze the important political developments simla deputation till Khilafat …",
+       "objectives": [
+        "PS-09-A1-05"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G9-PST-A1-L06",
+       "title": "Analyze the important political developments between 1920 - 1939",
+       "objectives": [
+        "PS-09-A1-06"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G9-PST-A1-L07",
+       "title": "Evaluate the political developments that undertook during 1940 till …",
+       "objectives": [
+        "PS-09-A1-07"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G9-PST-A1-L08",
+       "title": "Discuss the role of political including women and minorities …",
+       "objectives": [
+        "PS-09-A1-08"
+       ],
+       "optional": false,
+       "status": "not_started"
+      }
+     ],
+     "assessment_requirements": [
+      {
+       "kind": "formative-mastery",
+       "basis": "taleem-policy",
+       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
+      },
+      {
+       "kind": "unit-check",
+       "basis": "taleem-policy",
+       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
+      },
+      {
+       "kind": "board-alignment",
+       "basis": "source",
+       "source_id": "fbise-slo-exam",
+       "rule": "FBISE examines SSC/HSSC against NCP 2022-23 SLOs; summative items must be checked against the subject's NCC/FBISE SLO-based assessment framework."
+      }
+     ],
+     "mastery_outcomes": {
+      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
+      "required_objectives": [
+       "PS-09-A1-01",
+       "PS-09-A1-02",
+       "PS-09-A1-03",
+       "PS-09-A1-04",
+       "PS-09-A1-05",
+       "PS-09-A1-06",
+       "PS-09-A1-07",
+       "PS-09-A1-08"
+      ],
+      "optional_objectives": []
+     }
+    },
+    {
+     "key": "G9-PST-B1",
+     "source_ref": "Domain B, Standard 1",
+     "title": "Geography of Pakistan: Land of Pakistan",
+     "objectives": [
+      "PS-09-B1-01",
+      "PS-09-B1-02",
+      "PS-09-B1-03"
+     ],
+     "lessons": [
+      {
+       "id": "G9-PST-B1-L01",
+       "title": "Explain Pakistan's precise cardinal location on a world map",
+       "objectives": [
+        "PS-09-B1-01"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G9-PST-B1-L02",
+       "title": "Evaluate the significance of location in terms of its …",
+       "objectives": [
+        "PS-09-B1-02"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G9-PST-B1-L03",
+       "title": "Describe the significance of Pakistan's major based on their …",
+       "objectives": [
+        "PS-09-B1-03"
+       ],
+       "optional": false,
+       "status": "not_started"
+      }
+     ],
+     "assessment_requirements": [
+      {
+       "kind": "formative-mastery",
+       "basis": "taleem-policy",
+       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
+      },
+      {
+       "kind": "unit-check",
+       "basis": "taleem-policy",
+       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
+      },
+      {
+       "kind": "board-alignment",
+       "basis": "source",
+       "source_id": "fbise-slo-exam",
+       "rule": "FBISE examines SSC/HSSC against NCP 2022-23 SLOs; summative items must be checked against the subject's NCC/FBISE SLO-based assessment framework."
+      }
+     ],
+     "mastery_outcomes": {
+      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
+      "required_objectives": [
+       "PS-09-B1-01",
+       "PS-09-B1-02",
+       "PS-09-B1-03"
+      ],
+      "optional_objectives": []
+     }
+    },
+    {
+     "key": "G9-PST-B2",
+     "source_ref": "Domain B, Standard 2",
+     "title": "Geography of Pakistan: The Natural Topography and Vegetation of Pakistan",
+     "objectives": [
+      "PS-09-B2-01",
+      "PS-09-B2-02",
+      "PS-09-B2-03",
+      "PS-09-B2-04"
+     ],
+     "lessons": [
+      {
+       "id": "G9-PST-B2-L01",
+       "title": "Label the significant mountain ranges, plateaus, rivers, and plains …",
+       "objectives": [
+        "PS-09-B2-01"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G9-PST-B2-L02",
+       "title": "Analyze the natural topography of Pakistan, including the spatial …",
+       "objectives": [
+        "PS-09-B2-02"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G9-PST-B2-L03",
+       "title": "Investigate the weather patterns, economy, natural vegetation, drainage systems …",
+       "objectives": [
+        "PS-09-B2-03"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G9-PST-B2-L04",
+       "title": "Construct well-supported arguments with relevant evidence to assess the …",
+       "objectives": [
+        "PS-09-B2-04"
+       ],
+       "optional": false,
+       "status": "not_started"
+      }
+     ],
+     "assessment_requirements": [
+      {
+       "kind": "formative-mastery",
+       "basis": "taleem-policy",
+       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
+      },
+      {
+       "kind": "unit-check",
+       "basis": "taleem-policy",
+       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
+      },
+      {
+       "kind": "board-alignment",
+       "basis": "source",
+       "source_id": "fbise-slo-exam",
+       "rule": "FBISE examines SSC/HSSC against NCP 2022-23 SLOs; summative items must be checked against the subject's NCC/FBISE SLO-based assessment framework."
+      }
+     ],
+     "mastery_outcomes": {
+      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
+      "required_objectives": [
+       "PS-09-B2-01",
+       "PS-09-B2-02",
+       "PS-09-B2-03",
+       "PS-09-B2-04"
+      ],
+      "optional_objectives": []
+     }
+    },
+    {
+     "key": "G9-PST-B3",
+     "source_ref": "Domain B, Standard 3",
+     "title": "Geography of Pakistan: Climate of Pakistan and Environmental Hazards",
+     "objectives": [
+      "PS-09-B3-01",
+      "PS-09-B3-02",
+      "PS-09-B3-03",
+      "PS-09-B3-04"
+     ],
+     "lessons": [
+      {
+       "id": "G9-PST-B3-L01",
+       "title": "Compare the climatic zones of Pakistan in terms of …",
+       "objectives": [
+        "PS-09-B3-01"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G9-PST-B3-L02",
+       "title": "Interpret the data collected on Pakistan's climatic zones to …",
+       "objectives": [
+        "PS-09-B3-02"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G9-PST-B3-L03",
+       "title": "Analyze the characteristics of arid, semi- arid, humid, coastal …",
+       "objectives": [
+        "PS-09-B3-03"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G9-PST-B3-L04",
+       "title": "Assess the ramifications of seasonal shifts in temperature, pressure …",
+       "objectives": [
+        "PS-09-B3-04"
+       ],
+       "optional": false,
+       "status": "not_started"
+      }
+     ],
+     "assessment_requirements": [
+      {
+       "kind": "formative-mastery",
+       "basis": "taleem-policy",
+       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
+      },
+      {
+       "kind": "unit-check",
+       "basis": "taleem-policy",
+       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
+      },
+      {
+       "kind": "board-alignment",
+       "basis": "source",
+       "source_id": "fbise-slo-exam",
+       "rule": "FBISE examines SSC/HSSC against NCP 2022-23 SLOs; summative items must be checked against the subject's NCC/FBISE SLO-based assessment framework."
+      }
+     ],
+     "mastery_outcomes": {
+      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
+      "required_objectives": [
+       "PS-09-B3-01",
+       "PS-09-B3-02",
+       "PS-09-B3-03",
+       "PS-09-B3-04"
+      ],
+      "optional_objectives": []
+     }
+    },
+    {
+     "key": "G9-PST-C1",
+     "source_ref": "Domain C, Standard 1",
+     "title": "Resources and Economic Development of Pakistan: Water, Mineral and Power Resources",
+     "objectives": [
+      "PS-09-C1-01",
+      "PS-09-C1-02",
+      "PS-09-C1-03"
+     ],
+     "lessons": [
+      {
+       "id": "G9-PST-C1-L01",
+       "title": "Describe the surface and groundwater resources in Pakistan, including …",
+       "objectives": [
+        "PS-09-C1-01"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G9-PST-C1-L02",
+       "title": "Evaluate the advantages and disadvantages of the extensive irrigation …",
+       "objectives": [
+        "PS-09-C1-02"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G9-PST-C1-L03",
+       "title": "Analyze the vital role of , dams, barrages, canals …",
+       "objectives": [
+        "PS-09-C1-03"
+       ],
+       "optional": false,
+       "status": "not_started"
+      }
+     ],
+     "assessment_requirements": [
+      {
+       "kind": "formative-mastery",
+       "basis": "taleem-policy",
+       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
+      },
+      {
+       "kind": "unit-check",
+       "basis": "taleem-policy",
+       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
+      },
+      {
+       "kind": "board-alignment",
+       "basis": "source",
+       "source_id": "fbise-slo-exam",
+       "rule": "FBISE examines SSC/HSSC against NCP 2022-23 SLOs; summative items must be checked against the subject's NCC/FBISE SLO-based assessment framework."
+      }
+     ],
+     "mastery_outcomes": {
+      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
+      "required_objectives": [
+       "PS-09-C1-01",
+       "PS-09-C1-02",
+       "PS-09-C1-03"
+      ],
+      "optional_objectives": []
+     }
+    },
+    {
+     "key": "G9-PST-C2",
+     "source_ref": "Domain C, Standard 2",
+     "title": "Resources and Economic Development of Pakistan: Population Structure, Growth, Employment and Industry",
+     "objectives": [
+      "PS-09-C2-01",
+      "PS-09-C2-02",
+      "PS-09-C2-03"
+     ],
+     "lessons": [
+      {
+       "id": "G9-PST-C2-L01",
+       "title": "Analyze the demographic changes occurring in Pakistan, specifically in …",
+       "objectives": [
+        "PS-09-C2-01"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G9-PST-C2-L02",
+       "title": "Analyze the causative factors of rural-urban and seasonal migrations …",
+       "objectives": [
+        "PS-09-C2-02"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G9-PST-C2-L03",
+       "title": "Evaluate the problems of youth and dependent population in …",
+       "objectives": [
+        "PS-09-C2-03"
+       ],
+       "optional": false,
+       "status": "not_started"
+      }
+     ],
+     "assessment_requirements": [
+      {
+       "kind": "formative-mastery",
+       "basis": "taleem-policy",
+       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
+      },
+      {
+       "kind": "unit-check",
+       "basis": "taleem-policy",
+       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
+      },
+      {
+       "kind": "board-alignment",
+       "basis": "source",
+       "source_id": "fbise-slo-exam",
+       "rule": "FBISE examines SSC/HSSC against NCP 2022-23 SLOs; summative items must be checked against the subject's NCC/FBISE SLO-based assessment framework."
+      }
+     ],
+     "mastery_outcomes": {
+      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
+      "required_objectives": [
+       "PS-09-C2-01",
+       "PS-09-C2-02",
+       "PS-09-C2-03"
+      ],
+      "optional_objectives": []
+     }
+    },
+    {
+     "key": "G9-PST-C3",
+     "source_ref": "Domain C, Standard 3",
+     "title": "Resources and Economic Development of Pakistan: Agriculture, Livestock and Fisheries",
+     "objectives": [
+      "PS-09-C3-01",
+      "PS-09-C3-02",
+      "PS-09-C3-03",
+      "PS-09-C3-04"
+     ],
+     "lessons": [
+      {
+       "id": "G9-PST-C3-L01",
+       "title": "Demonstrate understanding of the different categories of agriculture recognizing …",
+       "objectives": [
+        "PS-09-C3-01"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G9-PST-C3-L02",
+       "title": "Demonstrate understanding of the major and minor food and …",
+       "objectives": [
+        "PS-09-C3-02"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G9-PST-C3-L03",
+       "title": "Evaluate agriculture's contributions to employment, processing industries, and exports …",
+       "objectives": [
+        "PS-09-C3-03"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G9-PST-C3-L04",
+       "title": "Identify challenges the agriculture sector • is facing, including …",
+       "objectives": [
+        "PS-09-C3-04"
+       ],
+       "optional": false,
+       "status": "not_started"
+      }
+     ],
+     "assessment_requirements": [
+      {
+       "kind": "formative-mastery",
+       "basis": "taleem-policy",
+       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
+      },
+      {
+       "kind": "unit-check",
+       "basis": "taleem-policy",
+       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
+      },
+      {
+       "kind": "board-alignment",
+       "basis": "source",
+       "source_id": "fbise-slo-exam",
+       "rule": "FBISE examines SSC/HSSC against NCP 2022-23 SLOs; summative items must be checked against the subject's NCC/FBISE SLO-based assessment framework."
+      }
+     ],
+     "mastery_outcomes": {
+      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
+      "required_objectives": [
+       "PS-09-C3-01",
+       "PS-09-C3-02",
+       "PS-09-C3-03",
+       "PS-09-C3-04"
+      ],
+      "optional_objectives": []
+     }
+    },
+    {
+     "key": "G9-PST-C4",
+     "source_ref": "Domain C, Standard 4",
+     "title": "Resources and Economic Development of Pakistan: Transport, Trade and Telecommunication",
+     "objectives": [
+      "PS-09-C4-01",
+      "PS-09-C4-02",
+      "PS-09-C4-03",
+      "PS-09-C4-04",
+      "PS-09-C4-05",
+      "PS-09-C4-06"
+     ],
+     "lessons": [
+      {
+       "id": "G9-PST-C4-L01",
+       "title": "Categorize the modes of transportation in Pakistan based on …",
+       "objectives": [
+        "PS-09-C4-01"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G9-PST-C4-L02",
+       "title": "Analyze the concept of dry ports in urban areas …",
+       "objectives": [
+        "PS-09-C4-02"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G9-PST-C4-L03",
+       "title": "Compare and contrast the advantages and disadvantages of different …",
+       "objectives": [
+        "PS-09-C4-03"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G9-PST-C4-L04",
+       "title": "Analyze the role of trade in Pakistan's economy, including …",
+       "objectives": [
+        "PS-09-C4-04"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G9-PST-C4-L05",
+       "title": "Assess the influence of Pakistan's trade routes, such as …",
+       "objectives": [
+        "PS-09-C4-05"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G9-PST-C4-L06",
+       "title": "Analyze the internal challenges that developing countries like Pakistan …",
+       "objectives": [
+        "PS-09-C4-06"
+       ],
+       "optional": false,
+       "status": "not_started"
+      }
+     ],
+     "assessment_requirements": [
+      {
+       "kind": "formative-mastery",
+       "basis": "taleem-policy",
+       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
+      },
+      {
+       "kind": "unit-check",
+       "basis": "taleem-policy",
+       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
+      },
+      {
+       "kind": "board-alignment",
+       "basis": "source",
+       "source_id": "fbise-slo-exam",
+       "rule": "FBISE examines SSC/HSSC against NCP 2022-23 SLOs; summative items must be checked against the subject's NCC/FBISE SLO-based assessment framework."
+      }
+     ],
+     "mastery_outcomes": {
+      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
+      "required_objectives": [
+       "PS-09-C4-01",
+       "PS-09-C4-02",
+       "PS-09-C4-03",
+       "PS-09-C4-04",
+       "PS-09-C4-05",
+       "PS-09-C4-06"
       ],
       "optional_objectives": []
      }
@@ -11153,709 +11180,6 @@
    "source_page": 146,
    "source_pages": [
     146
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [],
-   "prerequisite_basis": null
-  },
-  {
-   "id": "PS-09-A1-01",
-   "code": "PS-09-A1-01",
-   "subject_key": "pakistan_studies",
-   "unit": "G9-PST-A1",
-   "statement": "Relate the basis of Pakistan's ideology to the basic values of Islam and the economic and social deprivations of Muslims in India, using historical evidence and scholarly a analysis.",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-pakstudies-pg",
-   "source_page": 5,
-   "source_pages": [
-    5
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [],
-   "prerequisite_basis": null
-  },
-  {
-   "id": "PS-09-A1-02",
-   "code": "PS-09-A1-02",
-   "subject_key": "pakistan_studies",
-   "unit": "G9-PST-A1",
-   "statement": "Evaluate Pakistan's ideology with reference to the statements of Quaid Azam and Allama Iqbal , including their vision for a Muslim state and the role of Islam in Pakistan's identity and governance. • I",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-pakstudies-pg",
-   "source_page": 5,
-   "source_pages": [
-    5
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [],
-   "prerequisite_basis": null
-  },
-  {
-   "id": "PS-09-A1-03",
-   "code": "PS-09-A1-03",
-   "subject_key": "pakistan_studies",
-   "unit": "G9-PST-A1",
-   "statement": "Define British colonialism and its impact on various aspects of life in the Indo-Pakistan subcontinent.",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-pakstudies-pg",
-   "source_page": 5,
-   "source_pages": [
-    5
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [],
-   "prerequisite_basis": null
-  },
-  {
-   "id": "PS-09-A1-04",
-   "code": "PS-09-A1-04",
-   "subject_key": "pakistan_studies",
-   "unit": "G9-PST-A1",
-   "statement": "Recognize the significant role of Sir Syed . Ahmed Khan as a reformer whose efforts, connections with the Western world and establishment of the Aligarh Movement played a crucial role in the success of the Pakistan Movement.",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-pakstudies-pg",
-   "source_page": 5,
-   "source_pages": [
-    5
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [],
-   "prerequisite_basis": null
-  },
-  {
-   "id": "PS-09-A1-05",
-   "code": "PS-09-A1-05",
-   "subject_key": "pakistan_studies",
-   "unit": "G9-PST-A1",
-   "statement": "Analyze the important political developments simla deputation till Khilafat between 1906 - 1920 (from Movement.)",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-pakstudies-pg",
-   "source_page": 5,
-   "source_pages": [
-    5
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [],
-   "prerequisite_basis": null
-  },
-  {
-   "id": "PS-09-A1-06",
-   "code": "PS-09-A1-06",
-   "subject_key": "pakistan_studies",
-   "unit": "G9-PST-A1",
-   "statement": "Analyze the important political developments between 1920 - 1939 (from Khilafat Movement till Day of Deliverance.",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-pakstudies-pg",
-   "source_page": 5,
-   "source_pages": [
-    5
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [],
-   "prerequisite_basis": null
-  },
-  {
-   "id": "PS-09-A1-07",
-   "code": "PS-09-A1-07",
-   "subject_key": "pakistan_studies",
-   "unit": "G9-PST-A1",
-   "statement": "Evaluate the political developments that undertook during 1940 till 1947.",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-pakstudies-pg",
-   "source_page": 5,
-   "source_pages": [
-    5
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [],
-   "prerequisite_basis": null
-  },
-  {
-   "id": "PS-09-A1-08",
-   "code": "PS-09-A1-08",
-   "subject_key": "pakistan_studies",
-   "unit": "G9-PST-A1",
-   "statement": "Discuss the role of political including women and minorities, in the making of Pakistan. (Quaid- i-Azam, Allama Iqbal, Fatima Jinnah and SP Singha)",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-pakstudies-pg",
-   "source_page": 6,
-   "source_pages": [
-    6
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [],
-   "prerequisite_basis": null
-  },
-  {
-   "id": "PS-09-B1-01",
-   "code": "PS-09-B1-01",
-   "subject_key": "pakistan_studies",
-   "unit": "G9-PST-B1",
-   "statement": "Explain Pakistan's precise cardinal location on a world map.",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-pakstudies-pg",
-   "source_page": 6,
-   "source_pages": [
-    6
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [],
-   "prerequisite_basis": null
-  },
-  {
-   "id": "PS-09-B1-02",
-   "code": "PS-09-B1-02",
-   "subject_key": "pakistan_studies",
-   "unit": "G9-PST-B1",
-   "statement": "Evaluate the significance of location in terms of its proximity to neighboring countries, seas, and oceans.",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-pakstudies-pg",
-   "source_page": 6,
-   "source_pages": [
-    6
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [],
-   "prerequisite_basis": null
-  },
-  {
-   "id": "PS-09-B1-03",
-   "code": "PS-09-B1-03",
-   "subject_key": "pakistan_studies",
-   "unit": "G9-PST-B1",
-   "statement": "Describe the significance of Pakistan's major based on their geographical location, including their cities relationship to surrounding physical features such as rivers, mountains, and coastal areas.",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-pakstudies-pg",
-   "source_page": 6,
-   "source_pages": [
-    6
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [],
-   "prerequisite_basis": null
-  },
-  {
-   "id": "PS-09-B2-01",
-   "code": "PS-09-B2-01",
-   "subject_key": "pakistan_studies",
-   "unit": "G9-PST-B2",
-   "statement": "Label the significant mountain ranges, plateaus, rivers, and plains of Pakistan on a physical map, and explain their importance to the country's physical and human geography.",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-pakstudies-pg",
-   "source_page": 7,
-   "source_pages": [
-    7
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [],
-   "prerequisite_basis": null
-  },
-  {
-   "id": "PS-09-B2-02",
-   "code": "PS-09-B2-02",
-   "subject_key": "pakistan_studies",
-   "unit": "G9-PST-B2",
-   "statement": "Analyze the natural topography of Pakistan, including the spatial distribution of physical features such as mountains, plateaus, rivers, and plains, using appropriate geographical vocabulary and terminology.",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-pakstudies-pg",
-   "source_page": 7,
-   "source_pages": [
-    7
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [],
-   "prerequisite_basis": null
-  },
-  {
-   "id": "PS-09-B2-03",
-   "code": "PS-09-B2-03",
-   "subject_key": "pakistan_studies",
-   "unit": "G9-PST-B2",
-   "statement": "Investigate the weather patterns, economy, natural vegetation, drainage systems, lifestyles, and cultures of representations and geospatial technologies similarities and differences.",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-pakstudies-pg",
-   "source_page": 7,
-   "source_pages": [
-    7
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [],
-   "prerequisite_basis": null
-  },
-  {
-   "id": "PS-09-B2-04",
-   "code": "PS-09-B2-04",
-   "subject_key": "pakistan_studies",
-   "unit": "G9-PST-B2",
-   "statement": "Construct well-supported arguments with relevant evidence to assess the potential of Pakistan's natural topography for future growth and sustainability, considering opportunities for leisure, commercial, and economic development.",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-pakstudies-pg",
-   "source_page": 7,
-   "source_pages": [
-    7
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [],
-   "prerequisite_basis": null
-  },
-  {
-   "id": "PS-09-B3-01",
-   "code": "PS-09-B3-01",
-   "subject_key": "pakistan_studies",
-   "unit": "G9-PST-B3",
-   "statement": "Compare the climatic zones of Pakistan in terms of the distribution of temperature, precipitation, including monsoons, cyclones (Western Depressions), and convectional rain, using a variety of resources such as newspapers, weather",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-pakstudies-pg",
-   "source_page": 7,
-   "source_pages": [
-    7
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [],
-   "prerequisite_basis": null
-  },
-  {
-   "id": "PS-09-B3-02",
-   "code": "PS-09-B3-02",
-   "subject_key": "pakistan_studies",
-   "unit": "G9-PST-B3",
-   "statement": "Interpret the data collected on Pakistan's climatic zones to evaluate their impact on the country's physical and human geography, including agriculture, infrastructure, and transportation systems.",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-pakstudies-pg",
-   "source_page": 8,
-   "source_pages": [
-    8
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [],
-   "prerequisite_basis": null
-  },
-  {
-   "id": "PS-09-B3-03",
-   "code": "PS-09-B3-03",
-   "subject_key": "pakistan_studies",
-   "unit": "G9-PST-B3",
-   "statement": "Analyze the characteristics of arid, semi- arid, humid, coastal, and highland climates in Pakistan, including seasonal changes, and evaluate their impact on the physical and human geography of the country.",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-pakstudies-pg",
-   "source_page": 8,
-   "source_pages": [
-    8
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [],
-   "prerequisite_basis": null
-  },
-  {
-   "id": "PS-09-B3-04",
-   "code": "PS-09-B3-04",
-   "subject_key": "pakistan_studies",
-   "unit": "G9-PST-B3",
-   "statement": "Assess the ramifications of seasonal shifts in temperature, pressure, and wind patterns on Pakistan's economy taking into consideration the effects of cold, ice, and snow on mountainous areas, as well as the effects of storms, floods, and droughts on agriculture …",
-   "statement_form": "quotation",
-   "statement_truncated": true,
-   "advanced": false,
-   "source_id": "ncp-pakstudies-pg",
-   "source_page": 8,
-   "source_pages": [
-    8
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [],
-   "prerequisite_basis": null
-  },
-  {
-   "id": "PS-09-C1-01",
-   "code": "PS-09-C1-01",
-   "subject_key": "pakistan_studies",
-   "unit": "G9-PST-C1",
-   "statement": "Describe the surface and groundwater resources in Pakistan, including seasonal fluctuations in flow and quality of water.",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-pakstudies-pg",
-   "source_page": 8,
-   "source_pages": [
-    8,
-    9
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [],
-   "prerequisite_basis": null
-  },
-  {
-   "id": "PS-09-C1-02",
-   "code": "PS-09-C1-02",
-   "subject_key": "pakistan_studies",
-   "unit": "G9-PST-C1",
-   "statement": "Evaluate the advantages and disadvantages of the extensive irrigation system in Pakistan and suggest sustainable solutions to water resource management in order to deal with threatening issues of water pollution, water shortage and wastage. • I",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-pakstudies-pg",
-   "source_page": 9,
-   "source_pages": [
-    9
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [],
-   "prerequisite_basis": null
-  },
-  {
-   "id": "PS-09-C1-03",
-   "code": "PS-09-C1-03",
-   "subject_key": "pakistan_studies",
-   "unit": "G9-PST-C1",
-   "statement": "Analyze the vital role of , dams, barrages, canals, and water reservoirs offer towards sustainable solutions, flood control, and (including hydroelectric power generation, irrigation,) and their potential impacts on the agriculture environment, industry and human activities.",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-pakstudies-pg",
-   "source_page": 9,
-   "source_pages": [
-    9
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [],
-   "prerequisite_basis": null
-  },
-  {
-   "id": "PS-09-C2-01",
-   "code": "PS-09-C2-01",
-   "subject_key": "pakistan_studies",
-   "unit": "G9-PST-C2",
-   "statement": "Analyze the demographic changes occurring in Pakistan, specifically in terms of population growth, density and structure, (using the demographic transition model and population pyramids) to interpret statistical trends, and consider the various social, religious, educational, economic, and political factors that …",
-   "statement_form": "quotation",
-   "statement_truncated": true,
-   "advanced": false,
-   "source_id": "ncp-pakstudies-pg",
-   "source_page": 9,
-   "source_pages": [
-    9
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [],
-   "prerequisite_basis": null
-  },
-  {
-   "id": "PS-09-C2-02",
-   "code": "PS-09-C2-02",
-   "subject_key": "pakistan_studies",
-   "unit": "G9-PST-C2",
-   "statement": "Analyze the causative factors of rural-urban and seasonal migrations, their influence on population distribution while considering their consequential geographic and socio-economic impediments",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-pakstudies-pg",
-   "source_page": 9,
-   "source_pages": [
-    9
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [],
-   "prerequisite_basis": null
-  },
-  {
-   "id": "PS-09-C2-03",
-   "code": "PS-09-C2-03",
-   "subject_key": "pakistan_studies",
-   "unit": "G9-PST-C2",
-   "statement": "Evaluate the problems of youth and dependent population in Pakistan and the role of the government/ NGOs in addressing the issue while identifying measures for sustainable human resource development.",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-pakstudies-pg",
-   "source_page": 9,
-   "source_pages": [
-    9,
-    10
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [],
-   "prerequisite_basis": null
-  },
-  {
-   "id": "PS-09-C3-01",
-   "code": "PS-09-C3-01",
-   "subject_key": "pakistan_studies",
-   "unit": "G9-PST-C3",
-   "statement": "Demonstrate understanding of the different categories of agriculture recognizing agriculture as a complex system that involves various inputs, processes, and outputs.",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-pakstudies-pg",
-   "source_page": 10,
-   "source_pages": [
-    10
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [],
-   "prerequisite_basis": null
-  },
-  {
-   "id": "PS-09-C3-02",
-   "code": "PS-09-C3-02",
-   "subject_key": "pakistan_studies",
-   "unit": "G9-PST-C3",
-   "statement": "Demonstrate understanding of the major and minor food and cash crops cultivated in Pakistan, as well as their respective growing areas, and classify them based on their importance and economic significance to the country's agricultural sector.",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-pakstudies-pg",
-   "source_page": 10,
-   "source_pages": [
-    10
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [],
-   "prerequisite_basis": null
-  },
-  {
-   "id": "PS-09-C3-03",
-   "code": "PS-09-C3-03",
-   "subject_key": "pakistan_studies",
-   "unit": "G9-PST-C3",
-   "statement": "Evaluate agriculture's contributions to employment, processing industries, and exports in boosting the country's economy. Offer sustainable approaches to agricultural development, including organic farming.",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-pakstudies-pg",
-   "source_page": 10,
-   "source_pages": [
-    10
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [],
-   "prerequisite_basis": null
-  },
-  {
-   "id": "PS-09-C3-04",
-   "code": "PS-09-C3-04",
-   "subject_key": "pakistan_studies",
-   "unit": "G9-PST-C3",
-   "statement": "Identify challenges the agriculture sector • is facing, including the threat of arable land being converted to housing societies and propose sustainable strategies to address these challenges as well as enhance agricultural output to benefit both the economy and the …",
-   "statement_form": "quotation",
-   "statement_truncated": true,
-   "advanced": false,
-   "source_id": "ncp-pakstudies-pg",
-   "source_page": 10,
-   "source_pages": [
-    10
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [],
-   "prerequisite_basis": null
-  },
-  {
-   "id": "PS-09-C4-01",
-   "code": "PS-09-C4-01",
-   "subject_key": "pakistan_studies",
-   "unit": "G9-PST-C4",
-   "statement": "Categorize the modes of transportation in Pakistan based on their purpose, and assess the regional differences in the concentration and arrangement of road, rail, and air transportation networks throughout Pakistan, taking into account factors such as topography, population, and economic …",
-   "statement_form": "quotation",
-   "statement_truncated": true,
-   "advanced": false,
-   "source_id": "ncp-pakstudies-pg",
-   "source_page": 11,
-   "source_pages": [
-    11
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [],
-   "prerequisite_basis": null
-  },
-  {
-   "id": "PS-09-C4-02",
-   "code": "PS-09-C4-02",
-   "subject_key": "pakistan_studies",
-   "unit": "G9-PST-C4",
-   "statement": "Analyze the concept of dry ports in urban areas of Pakistan, highlighting their advantages in streamlining the transportation of goods for export while reducing dependence on conventional seaports.",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-pakstudies-pg",
-   "source_page": 11,
-   "source_pages": [
-    11
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [],
-   "prerequisite_basis": null
-  },
-  {
-   "id": "PS-09-C4-03",
-   "code": "PS-09-C4-03",
-   "subject_key": "pakistan_studies",
-   "unit": "G9-PST-C4",
-   "statement": "Compare and contrast the advantages and disadvantages of different transport modes for the movement of both goods and people within Pakistan, considering factors such as speed, cost, reliability, and environmental impact.",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-pakstudies-pg",
-   "source_page": 11,
-   "source_pages": [
-    11
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [],
-   "prerequisite_basis": null
-  },
-  {
-   "id": "PS-09-C4-04",
-   "code": "PS-09-C4-04",
-   "subject_key": "pakistan_studies",
-   "unit": "G9-PST-C4",
-   "statement": "Analyze the role of trade in Pakistan's economy, including benefits such as increased competitiveness and access to global markets.",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-pakstudies-pg",
-   "source_page": 11,
-   "source_pages": [
-    11
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [],
-   "prerequisite_basis": null
-  },
-  {
-   "id": "PS-09-C4-05",
-   "code": "PS-09-C4-05",
-   "subject_key": "pakistan_studies",
-   "unit": "G9-PST-C4",
-   "statement": "Assess the influence of Pakistan's trade routes, such as the Gwadar Port, CPEC, and Karachi Port, on global trade with China, Central Asia, and the Middle East to comprehend the factors that impact international trade, including trade agreements, tariffs, transportation …",
-   "statement_form": "quotation",
-   "statement_truncated": true,
-   "advanced": false,
-   "source_id": "ncp-pakstudies-pg",
-   "source_page": 11,
-   "source_pages": [
-    11,
-    12
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [],
-   "prerequisite_basis": null
-  },
-  {
-   "id": "PS-09-C4-06",
-   "code": "PS-09-C4-06",
-   "subject_key": "pakistan_studies",
-   "unit": "G9-PST-C4",
-   "statement": "Analyze the internal challenges that developing countries like Pakistan may face in maintaining or increasing their share of trade with other nations and suggest some sustainable solutions.",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-pakstudies-pg",
-   "source_page": 12,
-   "source_pages": [
-    12
    ],
    "text_source": "apple-vision-ocr",
    "text_verified": false,
@@ -20424,7 +19748,7 @@
   {
    "id": "CS-09-A-01",
    "code": "CS-09-A-01",
-   "subject_key": "computer_science",
+   "subject_key": "computer",
    "unit": "G9-CS-A",
    "statement": "Students will define and describe types of systems (artificial, natural), computer hardware components such as computer architecture (CPU, microprocessors, etc.),",
    "statement_form": "quotation",
@@ -20444,7 +19768,7 @@
   {
    "id": "CS-09-A-02",
    "code": "CS-09-A-02",
-   "subject_key": "computer_science",
+   "subject_key": "computer",
    "unit": "G9-CS-A",
    "statement": "Students will be able to identify and explain system software, application software, low- level and high-level programming languages, and their uses.",
    "statement_form": "quotation",
@@ -20464,7 +19788,7 @@
   {
    "id": "CS-09-A-03",
    "code": "CS-09-A-03",
-   "subject_key": "computer_science",
+   "subject_key": "computer",
    "unit": "G9-CS-A",
    "statement": "Students will be able to identify and analyze data communication, computer networks, networking devices, basic networking systems and understand how data is transmitted and key concepts such as protocols, speeds, etc.",
    "statement_form": "quotation",
@@ -20484,7 +19808,7 @@
   {
    "id": "CS-09-B-01",
    "code": "CS-09-B-01",
-   "subject_key": "computer_science",
+   "subject_key": "computer",
    "unit": "G9-CS-B",
    "statement": "Understand and apply techniques to decompose problems",
    "statement_form": "quotation",
@@ -20504,7 +19828,7 @@
   {
    "id": "CS-09-B-02",
    "code": "CS-09-B-02",
-   "subject_key": "computer_science",
+   "subject_key": "computer",
    "unit": "G9-CS-B",
    "statement": "Solve simple and complex problems computationally",
    "statement_form": "quotation",
@@ -20524,7 +19848,7 @@
   {
    "id": "CS-09-C-01",
    "code": "CS-09-C-01",
-   "subject_key": "computer_science",
+   "subject_key": "computer",
    "unit": "G9-CS-C",
    "statement": "Students will understand web development and differentiate between a website and a web application",
    "statement_form": "quotation",
@@ -20544,7 +19868,7 @@
   {
    "id": "CS-09-C-02",
    "code": "CS-09-C-02",
-   "subject_key": "computer_science",
+   "subject_key": "computer",
    "unit": "G9-CS-C",
    "statement": "Students should be able to create a static website using HTML/CSS in an appropriate environment",
    "statement_form": "quotation",
@@ -20564,7 +19888,7 @@
   {
    "id": "CS-09-C-03",
    "code": "CS-09-C-03",
-   "subject_key": "computer_science",
+   "subject_key": "computer",
    "unit": "G9-CS-C",
    "statement": "Students should be able to create dynamic websites using JavaScript as the frontend scripting",
    "statement_form": "quotation",
@@ -20584,7 +19908,7 @@
   {
    "id": "CS-09-C-04",
    "code": "CS-09-C-04",
-   "subject_key": "computer_science",
+   "subject_key": "computer",
    "unit": "G9-CS-C",
    "statement": "Students should be able to implement common algorithms that use sequence, selection, and repetition in JavaScript",
    "statement_form": "quotation",
@@ -20604,7 +19928,7 @@
   {
    "id": "CS-09-C-05",
    "code": "CS-09-C-05",
-   "subject_key": "computer_science",
+   "subject_key": "computer",
    "unit": "G9-CS-C",
    "statement": "Students will determine ways of debugging their code in JavaScript",
    "statement_form": "quotation",
@@ -20624,7 +19948,7 @@
   {
    "id": "CS-09-D-01",
    "code": "CS-09-D-01",
-   "subject_key": "computer_science",
+   "subject_key": "computer",
    "unit": "G9-CS-D",
    "statement": "Students explain the scope of the field as an interdisciplinary (computer sciences, statistics, and business understanding).",
    "statement_form": "quotation",
@@ -20644,7 +19968,7 @@
   {
    "id": "CS-09-D-02",
    "code": "CS-09-D-02",
-   "subject_key": "computer_science",
+   "subject_key": "computer",
    "unit": "G9-CS-D",
    "statement": "/ Students define and explain data collection, and data storage.",
    "statement_form": "quotation",
@@ -20664,7 +19988,7 @@
   {
    "id": "CS-09-D-03",
    "code": "CS-09-D-03",
-   "subject_key": "computer_science",
+   "subject_key": "computer",
    "unit": "G9-CS-D",
    "statement": "Students able to define and explain big and applications of big data world business",
    "statement_form": "quotation",
@@ -20684,7 +20008,7 @@
   {
    "id": "CS-09-E-01",
    "code": "CS-09-E-01",
-   "subject_key": "computer_science",
+   "subject_key": "computer",
    "unit": "G9-CS-E",
    "statement": "Students will be able to describe uses and applications of computing like AI, Machine Learning, and Cloud Computing",
    "statement_form": "quotation",
@@ -20704,7 +20028,7 @@
   {
    "id": "CS-09-E-02",
    "code": "CS-09-E-02",
-   "subject_key": "computer_science",
+   "subject_key": "computer",
    "unit": "G9-CS-E",
    "statement": "Students will be able to discuss the social implication of the",
    "statement_form": "quotation",
@@ -20724,7 +20048,7 @@
   {
    "id": "CS-09-F-01",
    "code": "CS-09-F-01",
-   "subject_key": "computer_science",
+   "subject_key": "computer",
    "unit": "G9-CS-F",
    "statement": "Understand and apply safe and responsible use of computers (responsible use of hardware, appropriate use of software, and safe use of digital platforms like data searches, social networking, etc.)",
    "statement_form": "quotation",
@@ -20744,7 +20068,7 @@
   {
    "id": "CS-09-F-02",
    "code": "CS-09-F-02",
-   "subject_key": "computer_science",
+   "subject_key": "computer",
    "unit": "G9-CS-F",
    "statement": "Analyze the beneficial and harmful effects of computing innovations such",
    "statement_form": "quotation",
@@ -20764,7 +20088,7 @@
   {
    "id": "CS-09-F-03",
    "code": "CS-09-F-03",
-   "subject_key": "computer_science",
+   "subject_key": "computer",
    "unit": "G9-CS-F",
    "statement": "Evaluate the ways computing impacts personal, ethical, social, economic, and cultural practices problems and create and present",
    "statement_form": "quotation",
@@ -20781,6 +20105,709 @@
    "extraction_flags": [],
    "prerequisites": [],
    "prerequisite_basis": null
+  },
+  {
+   "id": "PS-09-A1-01",
+   "code": "PS-09-A1-01",
+   "subject_key": "pak_studies",
+   "unit": "G9-PST-A1",
+   "statement": "Relate the basis of Pakistan's ideology to the basic values of Islam and the economic and social deprivations of Muslims in India, using historical evidence and scholarly a analysis.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-pakstudies-pg",
+   "source_page": 5,
+   "source_pages": [
+    5
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "PS-09-A1-02",
+   "code": "PS-09-A1-02",
+   "subject_key": "pak_studies",
+   "unit": "G9-PST-A1",
+   "statement": "Evaluate Pakistan's ideology with reference to the statements of Quaid Azam and Allama Iqbal , including their vision for a Muslim state and the role of Islam in Pakistan's identity and governance. • I",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-pakstudies-pg",
+   "source_page": 5,
+   "source_pages": [
+    5
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "PS-09-A1-03",
+   "code": "PS-09-A1-03",
+   "subject_key": "pak_studies",
+   "unit": "G9-PST-A1",
+   "statement": "Define British colonialism and its impact on various aspects of life in the Indo-Pakistan subcontinent.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-pakstudies-pg",
+   "source_page": 5,
+   "source_pages": [
+    5
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "PS-09-A1-04",
+   "code": "PS-09-A1-04",
+   "subject_key": "pak_studies",
+   "unit": "G9-PST-A1",
+   "statement": "Recognize the significant role of Sir Syed . Ahmed Khan as a reformer whose efforts, connections with the Western world and establishment of the Aligarh Movement played a crucial role in the success of the Pakistan Movement.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-pakstudies-pg",
+   "source_page": 5,
+   "source_pages": [
+    5
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "PS-09-A1-05",
+   "code": "PS-09-A1-05",
+   "subject_key": "pak_studies",
+   "unit": "G9-PST-A1",
+   "statement": "Analyze the important political developments simla deputation till Khilafat between 1906 - 1920 (from Movement.)",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-pakstudies-pg",
+   "source_page": 5,
+   "source_pages": [
+    5
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "PS-09-A1-06",
+   "code": "PS-09-A1-06",
+   "subject_key": "pak_studies",
+   "unit": "G9-PST-A1",
+   "statement": "Analyze the important political developments between 1920 - 1939 (from Khilafat Movement till Day of Deliverance.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-pakstudies-pg",
+   "source_page": 5,
+   "source_pages": [
+    5
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "PS-09-A1-07",
+   "code": "PS-09-A1-07",
+   "subject_key": "pak_studies",
+   "unit": "G9-PST-A1",
+   "statement": "Evaluate the political developments that undertook during 1940 till 1947.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-pakstudies-pg",
+   "source_page": 5,
+   "source_pages": [
+    5
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "PS-09-A1-08",
+   "code": "PS-09-A1-08",
+   "subject_key": "pak_studies",
+   "unit": "G9-PST-A1",
+   "statement": "Discuss the role of political including women and minorities, in the making of Pakistan. (Quaid- i-Azam, Allama Iqbal, Fatima Jinnah and SP Singha)",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-pakstudies-pg",
+   "source_page": 6,
+   "source_pages": [
+    6
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "PS-09-B1-01",
+   "code": "PS-09-B1-01",
+   "subject_key": "pak_studies",
+   "unit": "G9-PST-B1",
+   "statement": "Explain Pakistan's precise cardinal location on a world map.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-pakstudies-pg",
+   "source_page": 6,
+   "source_pages": [
+    6
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "PS-09-B1-02",
+   "code": "PS-09-B1-02",
+   "subject_key": "pak_studies",
+   "unit": "G9-PST-B1",
+   "statement": "Evaluate the significance of location in terms of its proximity to neighboring countries, seas, and oceans.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-pakstudies-pg",
+   "source_page": 6,
+   "source_pages": [
+    6
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "PS-09-B1-03",
+   "code": "PS-09-B1-03",
+   "subject_key": "pak_studies",
+   "unit": "G9-PST-B1",
+   "statement": "Describe the significance of Pakistan's major based on their geographical location, including their cities relationship to surrounding physical features such as rivers, mountains, and coastal areas.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-pakstudies-pg",
+   "source_page": 6,
+   "source_pages": [
+    6
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "PS-09-B2-01",
+   "code": "PS-09-B2-01",
+   "subject_key": "pak_studies",
+   "unit": "G9-PST-B2",
+   "statement": "Label the significant mountain ranges, plateaus, rivers, and plains of Pakistan on a physical map, and explain their importance to the country's physical and human geography.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-pakstudies-pg",
+   "source_page": 7,
+   "source_pages": [
+    7
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "PS-09-B2-02",
+   "code": "PS-09-B2-02",
+   "subject_key": "pak_studies",
+   "unit": "G9-PST-B2",
+   "statement": "Analyze the natural topography of Pakistan, including the spatial distribution of physical features such as mountains, plateaus, rivers, and plains, using appropriate geographical vocabulary and terminology.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-pakstudies-pg",
+   "source_page": 7,
+   "source_pages": [
+    7
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "PS-09-B2-03",
+   "code": "PS-09-B2-03",
+   "subject_key": "pak_studies",
+   "unit": "G9-PST-B2",
+   "statement": "Investigate the weather patterns, economy, natural vegetation, drainage systems, lifestyles, and cultures of representations and geospatial technologies similarities and differences.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-pakstudies-pg",
+   "source_page": 7,
+   "source_pages": [
+    7
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "PS-09-B2-04",
+   "code": "PS-09-B2-04",
+   "subject_key": "pak_studies",
+   "unit": "G9-PST-B2",
+   "statement": "Construct well-supported arguments with relevant evidence to assess the potential of Pakistan's natural topography for future growth and sustainability, considering opportunities for leisure, commercial, and economic development.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-pakstudies-pg",
+   "source_page": 7,
+   "source_pages": [
+    7
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "PS-09-B3-01",
+   "code": "PS-09-B3-01",
+   "subject_key": "pak_studies",
+   "unit": "G9-PST-B3",
+   "statement": "Compare the climatic zones of Pakistan in terms of the distribution of temperature, precipitation, including monsoons, cyclones (Western Depressions), and convectional rain, using a variety of resources such as newspapers, weather",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-pakstudies-pg",
+   "source_page": 7,
+   "source_pages": [
+    7
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "PS-09-B3-02",
+   "code": "PS-09-B3-02",
+   "subject_key": "pak_studies",
+   "unit": "G9-PST-B3",
+   "statement": "Interpret the data collected on Pakistan's climatic zones to evaluate their impact on the country's physical and human geography, including agriculture, infrastructure, and transportation systems.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-pakstudies-pg",
+   "source_page": 8,
+   "source_pages": [
+    8
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "PS-09-B3-03",
+   "code": "PS-09-B3-03",
+   "subject_key": "pak_studies",
+   "unit": "G9-PST-B3",
+   "statement": "Analyze the characteristics of arid, semi- arid, humid, coastal, and highland climates in Pakistan, including seasonal changes, and evaluate their impact on the physical and human geography of the country.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-pakstudies-pg",
+   "source_page": 8,
+   "source_pages": [
+    8
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "PS-09-B3-04",
+   "code": "PS-09-B3-04",
+   "subject_key": "pak_studies",
+   "unit": "G9-PST-B3",
+   "statement": "Assess the ramifications of seasonal shifts in temperature, pressure, and wind patterns on Pakistan's economy taking into consideration the effects of cold, ice, and snow on mountainous areas, as well as the effects of storms, floods, and droughts on agriculture …",
+   "statement_form": "quotation",
+   "statement_truncated": true,
+   "advanced": false,
+   "source_id": "ncp-pakstudies-pg",
+   "source_page": 8,
+   "source_pages": [
+    8
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "PS-09-C1-01",
+   "code": "PS-09-C1-01",
+   "subject_key": "pak_studies",
+   "unit": "G9-PST-C1",
+   "statement": "Describe the surface and groundwater resources in Pakistan, including seasonal fluctuations in flow and quality of water.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-pakstudies-pg",
+   "source_page": 8,
+   "source_pages": [
+    8,
+    9
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "PS-09-C1-02",
+   "code": "PS-09-C1-02",
+   "subject_key": "pak_studies",
+   "unit": "G9-PST-C1",
+   "statement": "Evaluate the advantages and disadvantages of the extensive irrigation system in Pakistan and suggest sustainable solutions to water resource management in order to deal with threatening issues of water pollution, water shortage and wastage. • I",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-pakstudies-pg",
+   "source_page": 9,
+   "source_pages": [
+    9
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "PS-09-C1-03",
+   "code": "PS-09-C1-03",
+   "subject_key": "pak_studies",
+   "unit": "G9-PST-C1",
+   "statement": "Analyze the vital role of , dams, barrages, canals, and water reservoirs offer towards sustainable solutions, flood control, and (including hydroelectric power generation, irrigation,) and their potential impacts on the agriculture environment, industry and human activities.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-pakstudies-pg",
+   "source_page": 9,
+   "source_pages": [
+    9
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "PS-09-C2-01",
+   "code": "PS-09-C2-01",
+   "subject_key": "pak_studies",
+   "unit": "G9-PST-C2",
+   "statement": "Analyze the demographic changes occurring in Pakistan, specifically in terms of population growth, density and structure, (using the demographic transition model and population pyramids) to interpret statistical trends, and consider the various social, religious, educational, economic, and political factors that …",
+   "statement_form": "quotation",
+   "statement_truncated": true,
+   "advanced": false,
+   "source_id": "ncp-pakstudies-pg",
+   "source_page": 9,
+   "source_pages": [
+    9
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "PS-09-C2-02",
+   "code": "PS-09-C2-02",
+   "subject_key": "pak_studies",
+   "unit": "G9-PST-C2",
+   "statement": "Analyze the causative factors of rural-urban and seasonal migrations, their influence on population distribution while considering their consequential geographic and socio-economic impediments",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-pakstudies-pg",
+   "source_page": 9,
+   "source_pages": [
+    9
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "PS-09-C2-03",
+   "code": "PS-09-C2-03",
+   "subject_key": "pak_studies",
+   "unit": "G9-PST-C2",
+   "statement": "Evaluate the problems of youth and dependent population in Pakistan and the role of the government/ NGOs in addressing the issue while identifying measures for sustainable human resource development.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-pakstudies-pg",
+   "source_page": 9,
+   "source_pages": [
+    9,
+    10
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "PS-09-C3-01",
+   "code": "PS-09-C3-01",
+   "subject_key": "pak_studies",
+   "unit": "G9-PST-C3",
+   "statement": "Demonstrate understanding of the different categories of agriculture recognizing agriculture as a complex system that involves various inputs, processes, and outputs.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-pakstudies-pg",
+   "source_page": 10,
+   "source_pages": [
+    10
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "PS-09-C3-02",
+   "code": "PS-09-C3-02",
+   "subject_key": "pak_studies",
+   "unit": "G9-PST-C3",
+   "statement": "Demonstrate understanding of the major and minor food and cash crops cultivated in Pakistan, as well as their respective growing areas, and classify them based on their importance and economic significance to the country's agricultural sector.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-pakstudies-pg",
+   "source_page": 10,
+   "source_pages": [
+    10
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "PS-09-C3-03",
+   "code": "PS-09-C3-03",
+   "subject_key": "pak_studies",
+   "unit": "G9-PST-C3",
+   "statement": "Evaluate agriculture's contributions to employment, processing industries, and exports in boosting the country's economy. Offer sustainable approaches to agricultural development, including organic farming.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-pakstudies-pg",
+   "source_page": 10,
+   "source_pages": [
+    10
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "PS-09-C3-04",
+   "code": "PS-09-C3-04",
+   "subject_key": "pak_studies",
+   "unit": "G9-PST-C3",
+   "statement": "Identify challenges the agriculture sector • is facing, including the threat of arable land being converted to housing societies and propose sustainable strategies to address these challenges as well as enhance agricultural output to benefit both the economy and the …",
+   "statement_form": "quotation",
+   "statement_truncated": true,
+   "advanced": false,
+   "source_id": "ncp-pakstudies-pg",
+   "source_page": 10,
+   "source_pages": [
+    10
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "PS-09-C4-01",
+   "code": "PS-09-C4-01",
+   "subject_key": "pak_studies",
+   "unit": "G9-PST-C4",
+   "statement": "Categorize the modes of transportation in Pakistan based on their purpose, and assess the regional differences in the concentration and arrangement of road, rail, and air transportation networks throughout Pakistan, taking into account factors such as topography, population, and economic …",
+   "statement_form": "quotation",
+   "statement_truncated": true,
+   "advanced": false,
+   "source_id": "ncp-pakstudies-pg",
+   "source_page": 11,
+   "source_pages": [
+    11
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "PS-09-C4-02",
+   "code": "PS-09-C4-02",
+   "subject_key": "pak_studies",
+   "unit": "G9-PST-C4",
+   "statement": "Analyze the concept of dry ports in urban areas of Pakistan, highlighting their advantages in streamlining the transportation of goods for export while reducing dependence on conventional seaports.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-pakstudies-pg",
+   "source_page": 11,
+   "source_pages": [
+    11
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "PS-09-C4-03",
+   "code": "PS-09-C4-03",
+   "subject_key": "pak_studies",
+   "unit": "G9-PST-C4",
+   "statement": "Compare and contrast the advantages and disadvantages of different transport modes for the movement of both goods and people within Pakistan, considering factors such as speed, cost, reliability, and environmental impact.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-pakstudies-pg",
+   "source_page": 11,
+   "source_pages": [
+    11
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "PS-09-C4-04",
+   "code": "PS-09-C4-04",
+   "subject_key": "pak_studies",
+   "unit": "G9-PST-C4",
+   "statement": "Analyze the role of trade in Pakistan's economy, including benefits such as increased competitiveness and access to global markets.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-pakstudies-pg",
+   "source_page": 11,
+   "source_pages": [
+    11
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "PS-09-C4-05",
+   "code": "PS-09-C4-05",
+   "subject_key": "pak_studies",
+   "unit": "G9-PST-C4",
+   "statement": "Assess the influence of Pakistan's trade routes, such as the Gwadar Port, CPEC, and Karachi Port, on global trade with China, Central Asia, and the Middle East to comprehend the factors that impact international trade, including trade agreements, tariffs, transportation …",
+   "statement_form": "quotation",
+   "statement_truncated": true,
+   "advanced": false,
+   "source_id": "ncp-pakstudies-pg",
+   "source_page": 11,
+   "source_pages": [
+    11,
+    12
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "PS-09-C4-06",
+   "code": "PS-09-C4-06",
+   "subject_key": "pak_studies",
+   "unit": "G9-PST-C4",
+   "statement": "Analyze the internal challenges that developing countries like Pakistan may face in maintaining or increasing their share of trade with other nations and suggest some sustainable solutions.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-pakstudies-pg",
+   "source_page": 12,
+   "source_pages": [
+    12
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
   }
  ],
  "scheme_of_studies": {
@@ -20789,9 +20816,9 @@
   "note": "SoS 2025 (p.27, Sciences group): Islamiat is examined in Grade IX and Pakistan Studies in Grade X; Physics, Chemistry and Biology or Computer Science are electives."
  },
  "counts": {
-  "subjects": 10,
+  "subjects": 11,
   "subjects_sourced": 7,
-  "subjects_source_required": 3,
+  "subjects_source_required": 4,
   "units": 51,
   "objectives": 599,
   "lessons": 599

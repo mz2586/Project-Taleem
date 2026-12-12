@@ -11,6 +11,30 @@
  "stage": "primary",
  "subjects": [
   {
+   "key": "urdu",
+   "title": "Urdu",
+   "status": "source_required",
+   "source_ids": [],
+   "source_required": {
+    "reason": "The official Urdu progression grid is a scanned Urdu (Nastaliq) document. Its OCR text layer is garbled and the available OCR engine does not read Urdu, so the SLO statements could not be extracted without inventing text.",
+    "needed": "An Urdu reader transcribes the Urdu SLOs (codes U-GG-X-NN) for this grade from the official grid, then a second person checks the transcription against the page.",
+    "located_documents": [
+     "ncp-urdu-pg",
+     "ncc-urdu-af"
+    ],
+    "grade": "G2"
+   },
+   "units": [],
+   "review_requirements": [
+    "verify each extracted statement against the cited source page",
+    "subject_expert",
+    "instructional_designer",
+    "a11y_specialist",
+    "language_editor",
+    "safety_officer"
+   ]
+  },
+  {
    "key": "english",
    "title": "English",
    "status": "sourced",
@@ -1397,30 +1421,6 @@
    ]
   },
   {
-   "key": "urdu",
-   "title": "Urdu",
-   "status": "source_required",
-   "source_ids": [],
-   "source_required": {
-    "reason": "The official Urdu progression grid is a scanned Urdu (Nastaliq) document. Its OCR text layer is garbled and the available OCR engine does not read Urdu, so the SLO statements could not be extracted without inventing text.",
-    "needed": "An Urdu reader transcribes the Urdu SLOs (codes U-GG-X-NN) for this grade from the official grid, then a second person checks the transcription against the page.",
-    "located_documents": [
-     "ncp-urdu-pg",
-     "ncc-urdu-af"
-    ],
-    "grade": "G2"
-   },
-   "units": [],
-   "review_requirements": [
-    "verify each extracted statement against the cited source page",
-    "subject_expert",
-    "instructional_designer",
-    "a11y_specialist",
-    "language_editor",
-    "safety_officer"
-   ]
-  },
-  {
    "key": "math",
    "title": "Mathematics",
    "status": "sourced",
@@ -2268,8 +2268,8 @@
    ]
   },
   {
-   "key": "islamiat",
-   "title": "Islamiat (incl. Nazra Quran / Translation of the Holy Quran)",
+   "key": "islamiat_ethics",
+   "title": "Islamiat / Religious Education for minorities (replaces Ethics)",
    "status": "source_required",
    "source_ids": [],
    "source_required": {
@@ -2278,7 +2278,34 @@
     "located_documents": [
      "ncp-islamiat-cg",
      "ncc-islamiat-af",
+     "ncp-re",
      "sos-2025"
+    ],
+    "also_required": "Religious Education (seven religions) for minority students: the official RE standards (ncp-re) are machine-readable but were not extracted in this pass.",
+    "grade": "G2"
+   },
+   "units": [],
+   "review_requirements": [
+    "verify each extracted statement against the cited source page",
+    "subject_expert",
+    "instructional_designer",
+    "a11y_specialist",
+    "language_editor",
+    "safety_officer",
+    "scholar"
+   ]
+  },
+  {
+   "key": "nazra_quran_ethics",
+   "title": "Nazra Quran / Ethics for minorities",
+   "status": "source_required",
+   "source_ids": [],
+   "source_required": {
+    "reason": "Nazra Quran (Grades 1-5) is a separate compulsory subject in the Scheme of Studies; its grade-wise portions are given in Urdu in the Scheme of Studies and the Islamiat guidelines, neither of which could be machine-read.",
+    "needed": "A qualified reviewer records the grade's Nazra portion and the Ethics alternative for minority students from the official documents.",
+    "located_documents": [
+     "sos-2025",
+     "ncp-islamiat-cg"
     ],
     "grade": "G2"
    },
@@ -2294,30 +2321,7 @@
    ]
   },
   {
-   "key": "religious_education",
-   "title": "Religious Education (for minority students; replaces Ethics)",
-   "status": "source_required",
-   "source_ids": [],
-   "source_required": {
-    "reason": "The official Religious Education standards (seven religions, Grades 1-12) are located and machine-readable, but were not extracted in this pass. NCP 2022-23 states that Religious Education replaces the subject 'Ethics' of the 2006 curriculum.",
-    "needed": "Extract the progression grid of each religion for this grade from the RE document, then have a member of each faith community and a subject expert verify it.",
-    "located_documents": [
-     "ncp-re"
-    ],
-    "grade": "G2"
-   },
-   "units": [],
-   "review_requirements": [
-    "verify each extracted statement against the cited source page",
-    "subject_expert",
-    "instructional_designer",
-    "a11y_specialist",
-    "language_editor",
-    "safety_officer"
-   ]
-  },
-  {
-   "key": "general_knowledge",
+   "key": "gk",
    "title": "General Knowledge",
    "status": "sourced",
    "source_ids": [
@@ -6742,7 +6746,7 @@
   {
    "id": "GK-02-A-01",
    "code": "GK-02-A-01",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-A",
    "statement": "Recognise that the people of Pakistan live in different types of areas (villages, cities, towns, and kachi abadis).",
    "statement_form": "quotation",
@@ -6767,7 +6771,7 @@
   {
    "id": "GK-02-A-02",
    "code": "GK-02-A-02",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-A",
    "statement": "Differentiate between lifestyles of people living in different areas (villages, cities, towns, and kachi abadis).",
    "statement_form": "quotation",
@@ -6792,7 +6796,7 @@
   {
    "id": "GK-02-A-03",
    "code": "GK-02-A-03",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-A",
    "statement": "Identify some common professions and occupations in Pakistan (farmer, butcher, cobbler, teacher etc.)",
    "statement_form": "quotation",
@@ -6817,7 +6821,7 @@
   {
    "id": "GK-02-A-04",
    "code": "GK-02-A-04",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-A",
    "statement": "Recognise that people from different areas, religions, and cultures can be friends",
    "statement_form": "quotation",
@@ -6842,7 +6846,7 @@
   {
    "id": "GK-02-A-ADD.1",
    "code": "GK-02-A-ADD",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-A",
    "statement": "Identify key characteristics of different types of areas (buildings, facilities, environment and the work people do)",
    "statement_form": "quotation",
@@ -6867,7 +6871,7 @@
   {
    "id": "GK-02-A-ADD.2",
    "code": "GK-02-A-ADD",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-A",
    "statement": "Research (through oral investigation) about different professions that exist in Pakistan.",
    "statement_form": "quotation",
@@ -6892,7 +6896,7 @@
   {
    "id": "GK-02-B-01",
    "code": "GK-02-B-01",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-B",
    "statement": "Recognise the importance of sharing things.",
    "statement_form": "quotation",
@@ -6918,7 +6922,7 @@
   {
    "id": "GK-02-B-02",
    "code": "GK-02-B-02",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-B",
    "statement": "List the things they can share with others (toys, books, stationery items, lunch with friends etc.)",
    "statement_form": "quotation",
@@ -6944,7 +6948,7 @@
   {
    "id": "GK-02-B-03",
    "code": "GK-02-B-03",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-B",
    "statement": "Identify from given pictures and stories the ways in which people help each other (at home, in classroom, in village/city, at the time of any need or disaster)",
    "statement_form": "quotation",
@@ -6970,7 +6974,7 @@
   {
    "id": "GK-02-B-04",
    "code": "GK-02-B-04",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-B",
    "statement": "Relate with examples from their daily life the ways in which people are interdependent.",
    "statement_form": "quotation",
@@ -6996,7 +7000,7 @@
   {
    "id": "GK-02-B-05",
    "code": "GK-02-B-05",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-B",
    "statement": "Identify that all human beings are similar, but differ by religion, family, culture, abilities, ethnicity, professions, and should all be respected.",
    "statement_form": "quotation",
@@ -7022,7 +7026,7 @@
   {
    "id": "GK-02-B-06",
    "code": "GK-02-B-06",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-B",
    "statement": "Identify occasions when it is important to wait for one's turn. For example,",
    "statement_form": "quotation",
@@ -7048,7 +7052,7 @@
   {
    "id": "GK-02-B-07",
    "code": "GK-02-B-07",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-B",
    "statement": "Demonstrate ways in which they can show respect for all. I",
    "statement_form": "quotation",
@@ -7068,7 +7072,7 @@
   {
    "id": "GK-02-B-08",
    "code": "GK-02-B-08",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-B",
    "statement": "Recognise what they say and do, can hurt others, and what others do and say, can hurt them (telling lies, making fun of others, pushing others, bullying using derogatory words etc.)",
    "statement_form": "quotation",
@@ -7088,7 +7092,7 @@
   {
    "id": "GK-02-B-09",
    "code": "GK-02-B-09",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-B",
    "statement": "Recognise that mistakes are a natural outcome of learning and nothing to be ashamed about or to make fun of.",
    "statement_form": "quotation",
@@ -7108,7 +7112,7 @@
   {
    "id": "GK-02-B-10",
    "code": "GK-02-B-10",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-B",
    "statement": "Differentiate between fair and unfair behavior in daily lives.",
    "statement_form": "quotation",
@@ -7128,7 +7132,7 @@
   {
    "id": "GK-02-B-ADD.1",
    "code": "GK-02-B-ADD",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-B",
    "statement": "Identify ways in which we can redress the hurt caused to others (ask for forgiveness, say sorry, do something special for them etc.)",
    "statement_form": "quotation",
@@ -7148,7 +7152,7 @@
   {
    "id": "GK-02-B-ADD.2",
    "code": "GK-02-B-ADD",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-B",
    "statement": "Recognise that when people apologize for their mistake they should forgive them.",
    "statement_form": "quotation",
@@ -7168,7 +7172,7 @@
   {
    "id": "GK-02-B-ADD.3",
    "code": "GK-02-B-ADD",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-B",
    "statement": "Accept responsibility for treating others unfairly and manage their behavior accordingly.",
    "statement_form": "quotation",
@@ -7188,7 +7192,7 @@
   {
    "id": "GK-02-B-ADD.4",
    "code": "GK-02-B-ADD",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-B",
    "statement": "Mend their behaviour when it is proven unfair through realization.",
    "statement_form": "quotation",
@@ -7208,7 +7212,7 @@
   {
    "id": "GK-02-B-ADD.5",
    "code": "GK-02-B-ADD",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-B",
    "statement": "Identify ways of making unfair situations fair.",
    "statement_form": "quotation",
@@ -7229,7 +7233,7 @@
   {
    "id": "GK-02-C-01",
    "code": "GK-02-C-01",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-C",
    "statement": "Identify some traffic rules.",
    "statement_form": "quotation",
@@ -7257,7 +7261,7 @@
   {
    "id": "GK-02-C-02",
    "code": "GK-02-C-02",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-C",
    "statement": "Identify the safety rules they should follow while walking on the road, crossing a road, traveling by a bus etc.",
    "statement_form": "quotation",
@@ -7283,7 +7287,7 @@
   {
    "id": "GK-02-C-03",
    "code": "GK-02-C-03",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-C",
    "statement": "Recognise the role of government and identify some goods and services that the government provides for the people (health, education, clean water, infrastructure, utilities, safety and security, parks and playgrounds etc.).",
    "statement_form": "quotation",
@@ -7309,7 +7313,7 @@
   {
    "id": "GK-02-C-04",
    "code": "GK-02-C-04",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-C",
    "statement": "Recognise the multiple religions in Pakistan.",
    "statement_form": "quotation",
@@ -7335,7 +7339,7 @@
   {
    "id": "GK-02-C-05",
    "code": "GK-02-C-05",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-C",
    "statement": "Recognise that everyone has a right to practice their own religion freely.",
    "statement_form": "quotation",
@@ -7361,7 +7365,7 @@
   {
    "id": "GK-02-C-06",
    "code": "GK-02-C-06",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-C",
    "statement": "Inquire about places of worship of major religions in Pakistan (masjid, church, Gurdwara, temple).",
    "statement_form": "quotation",
@@ -7387,7 +7391,7 @@
   {
    "id": "GK-02-C-07",
    "code": "GK-02-C-07",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-C",
    "statement": "Practice respect for all places of worship and all religions.",
    "statement_form": "quotation",
@@ -7407,7 +7411,7 @@
   {
    "id": "GK-02-C-ADD.1",
    "code": "GK-02-C-ADD",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-C",
    "statement": "List any three rights of the citizens (right to food, free education, protection, equality and health care).",
    "statement_form": "quotation",
@@ -7427,7 +7431,7 @@
   {
    "id": "GK-02-C-ADD.2",
    "code": "GK-02-C-ADD",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-C",
    "statement": "Identify masjid in their neighborhood as a place of worship for Muslims.",
    "statement_form": "quotation",
@@ -7447,7 +7451,7 @@
   {
    "id": "GK-02-C-ADD.3",
    "code": "GK-02-C-ADD",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-C",
    "statement": "Reflect on their natural world. responsibilities towards the",
    "statement_form": "quotation",
@@ -7467,7 +7471,7 @@
   {
    "id": "GK-02-C-ADD.4",
    "code": "GK-02-C-ADD",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-C",
    "statement": "Discuss careful use of food, water and other resources, regularity and hard work towards education, taking care of surroundings and hygiene, treating everyone equally, and following rules and regulations",
    "statement_form": "quotation",
@@ -7488,7 +7492,7 @@
   {
    "id": "GK-02-D-01",
    "code": "GK-02-D-01",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-D",
    "statement": "Recognise the map of Pakistan.",
    "statement_form": "quotation",
@@ -7512,7 +7516,7 @@
   {
    "id": "GK-02-D-02",
    "code": "GK-02-D-02",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-D",
    "statement": "Name the provinces and areas (AJK, GB and ICT) of Pakistan.",
    "statement_form": "quotation",
@@ -7536,7 +7540,7 @@
   {
    "id": "GK-02-D-03",
    "code": "GK-02-D-03",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-D",
    "statement": "Identify the national capital of Pakistan",
    "statement_form": "quotation",
@@ -7560,7 +7564,7 @@
   {
    "id": "GK-02-D-04",
    "code": "GK-02-D-04",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-D",
    "statement": "Recognise some of the national symbols of Pakistan such as the national animal, fruit, flower, bird, and sport",
    "statement_form": "quotation",
@@ -7584,7 +7588,7 @@
   {
    "id": "GK-02-D-05",
    "code": "GK-02-D-05",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-D",
    "statement": "Recognise the significance of the national flag.",
    "statement_form": "quotation",
@@ -7608,7 +7612,7 @@
   {
    "id": "GK-02-D-06",
    "code": "GK-02-D-06",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-D",
    "statement": "Identify what the colors and symbols on the flag represent.",
    "statement_form": "quotation",
@@ -7632,7 +7636,7 @@
   {
    "id": "GK-02-D-07",
    "code": "GK-02-D-07",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-D",
    "statement": "Depict the cultural diversity of all provinces and areas of Pakistan.",
    "statement_form": "quotation",
@@ -7656,7 +7660,7 @@
   {
    "id": "GK-02-D-08",
    "code": "GK-02-D-08",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-D",
    "statement": "Identify festivals celebrated by Muslims in Pakistan and describe how they are celebrated.",
    "statement_form": "quotation",
@@ -7676,7 +7680,7 @@
   {
    "id": "GK-02-D-09",
    "code": "GK-02-D-09",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-D",
    "statement": "Identify festivals of other major religions and cultures in Pakistan and describe how they are celebrated.",
    "statement_form": "quotation",
@@ -7696,7 +7700,7 @@
   {
    "id": "GK-02-D-ADD.1",
    "code": "GK-02-D-ADD",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-D",
    "statement": "Recognise and draw the flag of AJK.",
    "statement_form": "quotation",
@@ -7716,7 +7720,7 @@
   {
    "id": "GK-02-E-01",
    "code": "GK-02-E-01",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-E",
    "statement": "Identify some professions from pictures (teaching, business, farming, medicine etc.).",
    "statement_form": "quotation",
@@ -7738,7 +7742,7 @@
   {
    "id": "GK-02-E-02",
    "code": "GK-02-E-02",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-E",
    "statement": "Recognise the role of some common professions in their daily lives.",
    "statement_form": "quotation",
@@ -7762,7 +7766,7 @@
   {
    "id": "GK-02-E-03",
    "code": "GK-02-E-03",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-E",
    "statement": "State which profession they like the most and why.",
    "statement_form": "quotation",
@@ -7786,7 +7790,7 @@
   {
    "id": "GK-02-E-04",
    "code": "GK-02-E-04",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-E",
    "statement": "Recognise professional achievements of celebrated Pakistanis including women/ minority groups/ differently abled groups.",
    "statement_form": "quotation",
@@ -7810,7 +7814,7 @@
   {
    "id": "GK-02-E-05",
    "code": "GK-02-E-05",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-E",
    "statement": "List the major agricultural crops and livestock in Pakistan.",
    "statement_form": "quotation",
@@ -7830,7 +7834,7 @@
   {
    "id": "GK-02-E-06",
    "code": "GK-02-E-06",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-E",
    "statement": "Recognise that people process the crops they grow for making products (cotton to thread to cloth to garments).",
    "statement_form": "quotation",
@@ -7850,7 +7854,7 @@
   {
    "id": "GK-02-E-07",
    "code": "GK-02-E-07",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-E",
    "statement": "Discuss the importance of livestock.",
    "statement_form": "quotation",
@@ -7871,7 +7875,7 @@
   {
    "id": "GK-02-F-01",
    "code": "GK-02-F-01",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-F",
    "statement": "Identify major parts of a plant (root, stem, leaf and flower).",
    "statement_form": "quotation",
@@ -7896,7 +7900,7 @@
   {
    "id": "GK-02-F-02",
    "code": "GK-02-F-02",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-F",
    "statement": "List the functions of root, stem, leaf and flower.",
    "statement_form": "quotation",
@@ -7921,7 +7925,7 @@
   {
    "id": "GK-02-F-03",
    "code": "GK-02-F-03",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-F",
    "statement": "Identify different shapes of leaves found around them.",
    "statement_form": "quotation",
@@ -7946,7 +7950,7 @@
   {
    "id": "GK-02-F-04",
    "code": "GK-02-F-04",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-F",
    "statement": "Identify the roots, stems, flowers, leaves which are eaten by people.",
    "statement_form": "quotation",
@@ -7971,7 +7975,7 @@
   {
    "id": "GK-02-F-05",
    "code": "GK-02-F-05",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-F",
    "statement": "Identify the fruits which have seeds in them.",
    "statement_form": "quotation",
@@ -7996,7 +8000,7 @@
   {
    "id": "GK-02-F-06",
    "code": "GK-02-F-06",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-F",
    "statement": "Recognise that some plants grow from seeds while others grow from stems or roots",
    "statement_form": "quotation",
@@ -8021,7 +8025,7 @@
   {
    "id": "GK-02-F-07",
    "code": "GK-02-F-07",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-F",
    "statement": "Identify that soil, light, air and water are needed to grow a plant",
    "statement_form": "quotation",
@@ -8046,7 +8050,7 @@
   {
    "id": "GK-02-F-08",
    "code": "GK-02-F-08",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-F",
    "statement": "Recognise that plants make their own food in the presence of sunlight.",
    "statement_form": "quotation",
@@ -8069,7 +8073,7 @@
   {
    "id": "GK-02-F-09",
    "code": "GK-02-F-09",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-F",
    "statement": "List the animals they see in their surroundings (land and water).",
    "statement_form": "quotation",
@@ -8097,7 +8101,7 @@
   {
    "id": "GK-02-F-10",
    "code": "GK-02-F-10",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-F",
    "statement": "Recognise the animals that live on land (including birds) are different in features from those that live in water.",
    "statement_form": "quotation",
@@ -8125,7 +8129,7 @@
   {
    "id": "GK-02-F-11",
    "code": "GK-02-F-11",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-F",
    "statement": "Recognise different animals and their young ones. For example, horse and foal, cat and kitten, dog and puppy, hen and chick, frogs and tadpoles, butterflies and caterpillars etc.",
    "statement_form": "quotation",
@@ -8153,7 +8157,7 @@
   {
    "id": "GK-02-F-12",
    "code": "GK-02-F-12",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-F",
    "statement": "Describe and compare how the offspring of different animals grow into adults, including humans, birds, frogs and butterflies.",
    "statement_form": "quotation",
@@ -8181,7 +8185,7 @@
   {
    "id": "GK-02-F-13",
    "code": "GK-02-F-13",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-F",
    "statement": "Name different places where animals live (nest, den, barrow etc.)",
    "statement_form": "quotation",
@@ -8209,7 +8213,7 @@
   {
    "id": "GK-02-F-ADD.1",
    "code": "GK-02-F-ADD",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-F",
    "statement": "Highlight the importance of plants for a clean environment.",
    "statement_form": "quotation",
@@ -8232,7 +8236,7 @@
   {
    "id": "GK-02-G-01",
    "code": "GK-02-G-01",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-G",
    "statement": "Recognise some common materials such as wood, plastic, metal, glass, rock, paper and fabric.",
    "statement_form": "quotation",
@@ -8252,7 +8256,7 @@
   {
    "id": "GK-02-G-02",
    "code": "GK-02-G-02",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-G",
    "statement": "Identify the materials used in some of the objects around them.",
    "statement_form": "quotation",
@@ -8272,7 +8276,7 @@
   {
    "id": "GK-02-G-03",
    "code": "GK-02-G-03",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-G",
    "statement": "Explore properties of materials with respect to color, hardness, texture, sink/ floats.",
    "statement_form": "quotation",
@@ -8292,7 +8296,7 @@
   {
    "id": "GK-02-G-04",
    "code": "GK-02-G-04",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-G",
    "statement": "Differentiate between the natural and man-made materials.",
    "statement_form": "quotation",
@@ -8312,7 +8316,7 @@
   {
    "id": "GK-02-G-05",
    "code": "GK-02-G-05",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-G",
    "statement": "Identify sources of heat and light in their homes, schools and surroundings.",
    "statement_form": "quotation",
@@ -8332,7 +8336,7 @@
   {
    "id": "GK-02-G-06",
    "code": "GK-02-G-06",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-G",
    "statement": "Group sources of light and heat into natural and human made.",
    "statement_form": "quotation",
@@ -8352,7 +8356,7 @@
   {
    "id": "GK-02-G-07",
    "code": "GK-02-G-07",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-G",
    "statement": "Describe methods of producing heat (burning and rubbing etc.)",
    "statement_form": "quotation",
@@ -8372,7 +8376,7 @@
   {
    "id": "GK-02-G-08",
    "code": "GK-02-G-08",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-G",
    "statement": "List the uses of heat and light.",
    "statement_form": "quotation",
@@ -8392,7 +8396,7 @@
   {
    "id": "GK-02-G-09",
    "code": "GK-02-G-09",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-G",
    "statement": "Recognise that the intensity of heat and light is felt more as they come nearer to the source.",
    "statement_form": "quotation",
@@ -8412,7 +8416,7 @@
   {
    "id": "GK-02-G-10",
    "code": "GK-02-G-10",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-G",
    "statement": "Recognise that push & pull moves things fast or slow, (push and pull as a force)",
    "statement_form": "quotation",
@@ -8437,7 +8441,7 @@
   {
    "id": "GK-02-G-11",
    "code": "GK-02-G-11",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-G",
    "statement": "Recognise that greater the force, the greater the change in the motion of an object.",
    "statement_form": "quotation",
@@ -8462,7 +8466,7 @@
   {
    "id": "GK-02-G-12",
    "code": "GK-02-G-12",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-G",
    "statement": "Observe and describe how motion of an object can be changed by applying force (speed up, slow down, stop, change direction etc.)",
    "statement_form": "quotation",
@@ -8488,7 +8492,7 @@
   {
    "id": "GK-02-G-ADD.1",
    "code": "GK-02-G-ADD",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-G",
    "statement": "Explore properties of materials with respect to elastic/non-elastic, magnetic/non-magnetic.",
    "statement_form": "quotation",
@@ -8508,7 +8512,7 @@
   {
    "id": "GK-02-H-01",
    "code": "GK-02-H-01",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-H",
    "statement": "Recognise that the planet Earth is a source of all materials we use, and many useful materials and resources come from it.",
    "statement_form": "quotation",
@@ -8536,7 +8540,7 @@
   {
    "id": "GK-02-H-02",
    "code": "GK-02-H-02",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-H",
    "statement": "Recognise that natural resources are essential for survival of human beings (land, forests/plants, water, air, Sun etc.)",
    "statement_form": "quotation",
@@ -8564,7 +8568,7 @@
   {
    "id": "GK-02-H-03",
    "code": "GK-02-H-03",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-H",
    "statement": "Recognise that people manufacture different things from natural resources to serve human needs.",
    "statement_form": "quotation",
@@ -8592,7 +8596,7 @@
   {
    "id": "GK-02-H-04",
    "code": "GK-02-H-04",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-H",
    "statement": "Identify the natural sources of water around themselves.",
    "statement_form": "quotation",
@@ -8620,7 +8624,7 @@
   {
    "id": "GK-02-H-05",
    "code": "GK-02-H-05",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-H",
    "statement": "Recognise the importance of water resources.",
    "statement_form": "quotation",
@@ -8648,7 +8652,7 @@
   {
    "id": "GK-02-H-06",
    "code": "GK-02-H-06",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-H",
    "statement": "Recognise that some areas of Pakistan experience shortage of water.",
    "statement_form": "quotation",
@@ -8677,7 +8681,7 @@
   {
    "id": "GK-02-H-07",
    "code": "GK-02-H-07",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-H",
    "statement": "Identify the ways in which human beings waste water.",
    "statement_form": "quotation",
@@ -8697,7 +8701,7 @@
   {
    "id": "GK-02-H-08",
    "code": "GK-02-H-08",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-H",
    "statement": "Suggest ways to save water",
    "statement_form": "quotation",
@@ -8717,7 +8721,7 @@
   {
    "id": "GK-02-H-09",
    "code": "GK-02-H-09",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G2-GK-H",
    "statement": "Identify the ways in which the land is destroyed due to human activity (deforestation).",
    "statement_form": "quotation",

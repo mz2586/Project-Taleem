@@ -181,6 +181,12 @@ SOURCES: dict[str, dict[str, Any]] = {
         "landing_page": f"{NCC}/Detail/ZmZjY2NmN2UtYTg5Ny00NGUzLTg5ZmQtMGY4MGI2YmFkY2Nm",
         "format": "PDF in Urdu; extracted text has broken glyph order",
     },
+    "ncp-2026-general-science-9-12": {
+        "title": "NCP-2026 General Science Grade 9-12 (Rationalized Curricula 2026)",
+        "url": f"{FILES}/General%20Science.pdf",
+        "landing_page": f"{NCC}/Detail/YmFhODM2NTQtMmI1Mi00MGE5LWE3YTUtNTM4Y2U3ZGY4OGJi",
+        "format": "PDF (located, not downloaded in this pass)",
+    },
     "sos-2025": {
         "title": "Scheme of Studies (notified 2025), Ministry of Federal Education and "
         "Professional Training",
@@ -364,9 +370,9 @@ CS_9_12 = {
 DOCS: dict[str, dict[str, Any]] = {
     "math": {"raw": "math_pg", "prefix": "M", "source": "ncp-math-pg", "grades": range(1, 13)},
     "english": {"raw": "eng_pg", "prefix": "E", "source": "ncp-english-pg", "grades": range(1, 13)},
-    "general_knowledge": {"raw": "gk_pg", "prefix": "GK", "source": "ncp-gk-pg", "grades": range(1, 4)},
+    "gk": {"raw": "gk_pg", "prefix": "GK", "source": "ncp-gk-pg", "grades": range(1, 4)},
     "social_studies": {"raw": "sst_pg", "prefix": "SS", "source": "ncp-sst-pg", "grades": range(4, 6)},
-    "general_science": {
+    "science": {
         "raw": "sci_pg",
         "prefix": "S",
         "source": "ncp-science-pg",
@@ -379,7 +385,7 @@ DOCS: dict[str, dict[str, Any]] = {
         "source": "ncp-geography-pg",
         "grades": range(6, 9),
     },
-    "pakistan_studies": {
+    "pak_studies": {
         "raw": "pakst_pg",
         "prefix": "PS",
         "source": "ncp-pakstudies-pg",
@@ -393,7 +399,7 @@ DOCS: dict[str, dict[str, Any]] = {
         "grades": range(9, 13),
     },
     "physics": {"raw": "phy_pg", "prefix": "P", "source": "ncp-physics-pg", "grades": range(9, 13)},
-    "computer_science": {
+    "computer": {
         "raw": "cs_pg",
         "prefix": "CS",
         "source": "ncp-cs-pg",
@@ -405,74 +411,60 @@ SUBJECT_TITLES = {
     "math": "Mathematics",
     "english": "English",
     "urdu": "Urdu",
-    "islamiat": "Islamiat (incl. Nazra Quran / Translation of the Holy Quran)",
-    "religious_education": "Religious Education (for minority students; replaces Ethics)",
-    "general_knowledge": "General Knowledge",
+    "islamiat_ethics": "Islamiat / Religious Education for minorities (replaces Ethics)",
+    "nazra_quran_ethics": "Nazra Quran / Ethics for minorities",
+    "quran_translation_ethics": "Translation of the Holy Quran / Ethics for minorities",
+    "gk": "General Knowledge",
     "social_studies": "Social Studies",
-    "general_science": "General Science",
+    "science": "General Science",
     "history": "History",
     "geography": "Geography",
-    "pakistan_studies": "Pakistan Studies",
+    "pak_studies": "Pakistan Studies",
     "biology": "Biology",
     "chemistry": "Chemistry",
     "physics": "Physics",
-    "computer_science": "Computer Science",
+    "computer": "Computer Science",
 }
 SUBJECT_ABBR = {
     "math": "MATH",
     "english": "ENG",
-    "general_knowledge": "GK",
+    "gk": "GK",
     "social_studies": "SST",
-    "general_science": "SCI",
+    "science": "SCI",
     "history": "HIS",
     "geography": "GEO",
-    "pakistan_studies": "PST",
+    "pak_studies": "PST",
     "biology": "BIO",
     "chemistry": "CHE",
     "physics": "PHY",
-    "computer_science": "CS",
+    "computer": "CS",
 }
 
 # Subjects per grade, as listed in the Scheme of Studies (notified 2025), pp. 18-20, 27, 37 of
 # the PDF. Science-group electives are listed for Grades 9-12.
-ROSTER: dict[int, list[str]] = {}
-for _g in (1, 2, 3):
-    ROSTER[_g] = ["english", "urdu", "math", "islamiat", "religious_education", "general_knowledge"]
-for _g in (4, 5):
-    ROSTER[_g] = [
-        "english",
-        "urdu",
-        "math",
-        "islamiat",
-        "religious_education",
-        "general_science",
-        "social_studies",
-    ]
-for _g in (6, 7, 8):
-    ROSTER[_g] = [
-        "english",
-        "urdu",
-        "math",
-        "islamiat",
-        "religious_education",
-        "general_science",
-        "history",
-        "geography",
-        "computer_science",
-    ]
-for _g in (9, 10, 11, 12):
-    ROSTER[_g] = [
-        "english",
-        "urdu",
-        "math",
-        "islamiat",
-        "religious_education",
-        "pakistan_studies",
-        "physics",
-        "chemistry",
-        "biology",
-        "computer_science",
-    ]
+COVERED = {
+    "english", "urdu", "math", "islamiat_ethics", "nazra_quran_ethics",
+    "quran_translation_ethics", "gk", "science", "social_studies", "history", "geography",
+    "computer", "physics", "chemistry", "biology", "pak_studies",
+}
+# The progression grid has Pakistan Studies SLOs for every grade 9-12 although the pack examines
+# it in 10 and 12; those grades keep the sourced SLOs and the inventory flags the mismatch.
+EXTRA = {9: ["pak_studies"], 11: ["pak_studies"]}
+
+
+def load_pack(path: Path) -> dict[str, Any]:
+    pack = json.loads(path.read_text())
+    return {g["key"]: g for g in pack["grades"]}
+
+
+def roster_for(pack: dict[str, Any], grade: int) -> list[str]:
+    g = pack[f"G{grade}"]
+    keys = [x["key"] for x in g["subjects"] if x["key"] in COVERED]
+    if grade > 5:  # Social Studies in lieu of History & Geography is a Sindh-only variant
+        keys = [k for k in keys if k != "social_studies"]
+    return keys + [k for k in EXTRA.get(grade, []) if k not in keys]
+
+
 SOS_PAGES = {1: 18, 2: 18, 3: 18, 4: 19, 5: 19, 6: 20, 7: 20, 8: 20, 9: 27, 10: 27, 11: 37, 12: 37}
 SOS_NOTES = {
     9: "SoS 2025 (p.27, Sciences group): Islamiat is examined in Grade IX and Pakistan Studies in "
@@ -494,22 +486,37 @@ SOURCE_REQUIRED: dict[str, dict[str, Any]] = {
         "the official grid, then a second person checks the transcription against the page.",
         "located_documents": ["ncp-urdu-pg", "ncc-urdu-af"],
     },
-    "islamiat": {
+    "islamiat_ethics": {
         "reason": "The official Islamiat curriculum guidelines are a scanned Urdu document with no "
         "text layer, and the Islamiat assessment-framework PDFs produce Urdu text in broken glyph "
         "order. No SLO could be extracted without inventing text.",
         "needed": "A qualified Islamiat reviewer (scholar) transcribes the SLOs for this grade, "
         "including the Nazra Quran (Grades 1-5) / Translation of the Holy Quran (Grades 6-12) "
         "surah lists named in the Scheme of Studies, and a second person checks them.",
-        "located_documents": ["ncp-islamiat-cg", "ncc-islamiat-af", "sos-2025"],
+        "located_documents": ["ncp-islamiat-cg", "ncc-islamiat-af", "ncp-re", "sos-2025"],
+        "also_required": "Religious Education (seven religions) for minority students: the official RE standards (ncp-re) are machine-readable but were not extracted in this pass.",
     },
-    "religious_education": {
-        "reason": "The official Religious Education standards (seven religions, Grades 1-12) are "
-        "located and machine-readable, but were not extracted in this pass. NCP 2022-23 states "
-        "that Religious Education replaces the subject 'Ethics' of the 2006 curriculum.",
-        "needed": "Extract the progression grid of each religion for this grade from the RE "
-        "document, then have a member of each faith community and a subject expert verify it.",
-        "located_documents": ["ncp-re"],
+    "nazra_quran_ethics": {
+        "reason": "Nazra Quran (Grades 1-5) is a separate compulsory subject in the Scheme of "
+        "Studies; its grade-wise portions are given in Urdu in the Scheme of Studies and the "
+        "Islamiat guidelines, neither of which could be machine-read.",
+        "needed": "A qualified reviewer records the grade's Nazra portion and the Ethics "
+        "alternative for minority students from the official documents.",
+        "located_documents": ["sos-2025", "ncp-islamiat-cg"],
+    },
+    "quran_translation_ethics": {
+        "reason": "Translation of the Holy Quran (Grades 6-12) is a separate compulsory subject; "
+        "the surah lists per grade are in the Scheme of Studies (Urdu/Arabic text) and the "
+        "Islamiat guidelines (scanned Urdu).",
+        "needed": "A scholar records the grade's surah list and learning outcomes from the "
+        "official documents and a second person checks them.",
+        "located_documents": ["sos-2025", "ncp-islamiat-cg"],
+    },
+    "science": {
+        "reason": "General Science for Grades 9-12 (Humanities group) has an NCP-2026 rationalized "
+        "curriculum on ncc.gov.pk; it was located but not downloaded or extracted in this pass.",
+        "needed": "Extract the Grade 9-12 General Science SLOs from the official document.",
+        "located_documents": ["ncp-2026-general-science-9-12"],
     },
 }
 
@@ -545,6 +552,18 @@ ECE_SUBJECT_KEYS = {
     "E": "health_hygiene_safety",
     "F": "creative_arts",
     "G": "physical_development",
+}
+
+# NCP ECE learning area -> PK-NCP pack ECE/KG subject keys. The pack (Scheme of Studies) lists
+# Literacy (Urdu, English) and Numeracy as core; the other areas are co-curricular there.
+ECE_PACK_SUBJECTS: dict[str, list[str]] = {
+    "personal_social_emotional": [],
+    "language_literacy": ["urdu", "english"],
+    "mathematical_concepts": ["math"],
+    "world_around_us": [],
+    "health_hygiene_safety": [],
+    "creative_arts": [],
+    "physical_development": [],
 }
 
 # ----------------------------------------------------------------------------- text helpers
@@ -626,7 +645,7 @@ def norm_code(raw: str, prefix: str, strand_codes: bool) -> str | None:
 def load_coded(raw: Path, key: str) -> tuple[list[dict[str, Any]], list[str]]:
     """Merge Vision-OCR extraction with the PDF text-layer extraction (fallback)."""
     doc = DOCS[key]
-    strand_codes = key in ("english", "pakistan_studies")
+    strand_codes = key in ("english", "pak_studies")
     anomalies: list[str] = []
     primary = json.loads((raw / "ext2" / f"{doc['raw']}.json").read_text())
     fallback_path = raw / "ext" / f"{doc['raw']}.json"
@@ -705,7 +724,7 @@ def unit_of(key: str, code: str, grade: int) -> tuple[str, str, str]:
             f"Competency {letter}, {part}",
             f"{ENG_COMPETENCY[letter]}: {strands.get(part, part)}",
         )
-    if key == "pakistan_studies":
+    if key == "pak_studies":
         return (
             part,
             f"Domain {letter}, Standard {part[1:]}",
@@ -713,15 +732,15 @@ def unit_of(key: str, code: str, grade: int) -> tuple[str, str, str]:
         )
     table: dict[str, str] = {
         "math": MATH_9_12 if grade >= 9 else MATH_1_8,
-        "general_knowledge": GK,
+        "gk": GK,
         "social_studies": SST,
-        "general_science": SCIENCE,
+        "science": SCIENCE,
         "history": HISTORY,
         "geography": GEOGRAPHY,
         "biology": BIOLOGY,
         "chemistry": CHEMISTRY,
         "physics": PHYSICS,
-        "computer_science": CS_9_12 if grade >= 9 else CS_6_8,
+        "computer": CS_9_12 if grade >= 9 else CS_6_8,
     }[key]
     return letter, f"Domain {letter}", table.get(letter, f"Domain {letter} (title not captured)")
 
@@ -752,7 +771,7 @@ def taleem_assessment(grade: int, key: str) -> list[dict[str, Any]]:
                 "checked against the subject's NCC/FBISE SLO-based assessment framework.",
             }
         )
-    if key in ("physics", "chemistry", "biology", "computer_science") and grade >= 6:
+    if key in ("physics", "chemistry", "biology", "computer") and grade >= 6:
         reqs.append(
             {
                 "kind": "practical",
@@ -798,7 +817,7 @@ def build_coded_subject(
             flags.append("duplicate_code_in_source_or_ocr")
         text = r["text"]
         text_source = r["via"]
-        if key == "computer_science" and grade >= 9 and len(text.split()) < 5 and code in cs_af:
+        if key == "computer" and grade >= 9 and len(text.split()) < 5 and code in cs_af:
             text, text_source = cs_af[code], "ncc-cs-assessment-framework"
         advanced = code.endswith("ADD") or text.endswith("*")
         flags += quality_flags(text, r["pages"])
@@ -866,7 +885,7 @@ def build_coded_subject(
         "title": SUBJECT_TITLES[key],
         "status": "sourced",
         "source_ids": [doc["source"]]
-        + (["ncc-cs-af"] if key == "computer_science" and grade >= 9 else []),
+        + (["ncc-cs-af"] if key == "computer" and grade >= 9 else []),
         "source_required": None,
         "units": unit_list,
         "review_requirements": list(REVIEW_BASE),
@@ -878,7 +897,7 @@ def build_source_required(key: str, grade: int) -> dict[str, Any]:
     sr = dict(SOURCE_REQUIRED[key])
     sr["grade"] = f"G{grade}"
     reviews = list(REVIEW_BASE)
-    if key == "islamiat":
+    if key in ("islamiat_ethics", "nazra_quran_ethics", "quran_translation_ethics"):
         reviews.append("scholar")
     return {
         "key": key,
@@ -959,6 +978,7 @@ def build_early_years(raw: Path) -> dict[str, dict[str, Any]]:
                     "status": "sourced",
                     "source_ids": ["ncp-ece-sg", "ncp-ece-pg"],
                     "source_required": None,
+                    "pack_subjects": ECE_PACK_SUBJECTS[skey],
                     "units": {},
                     "review_requirements": list(REVIEW_BASE)
                     + ["early_years_specialist", "guardian_usability"],
@@ -1069,7 +1089,7 @@ def build_early_years(raw: Path) -> dict[str, dict[str, Any]]:
         spines[gkey] = {
             "grade": gkey,
             "grade_label": label,
-            "stage": "early-years",
+            "stage": "ece",
             "subjects": subj_list,
             "objectives": objectives,
             "scheme_of_studies": {
@@ -1082,6 +1102,12 @@ def build_early_years(raw: Path) -> dict[str, dict[str, Any]]:
                 "Taleem decision, not an NCP label.",
             },
         }
+    ece_ids = {o["id"] for o in spines["ECE"]["objectives"]}
+    for o in spines["KG"]["objectives"]:
+        if o["prerequisites"] and not set(o["prerequisites"]) <= ece_ids:
+            # the 3-4 cell could not be read cleanly (font-encoding damage), so it was dropped
+            o["prerequisites"], o["prerequisite_basis"] = [], None
+            o["extraction_flags"].append("age_3_4_counterpart_not_extracted")
     return spines
 
 
@@ -1116,7 +1142,9 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--raw", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--pack", type=Path, required=True)
     args = ap.parse_args()
+    pack = load_pack(args.pack)
     anomalies: list[str] = []
     coded: dict[str, list[dict[str, Any]]] = {}
     for key in DOCS:
@@ -1129,8 +1157,8 @@ def main() -> None:
     for grade in range(1, 13):
         subjects = []
         objectives: list[dict[str, Any]] = []
-        for key in ROSTER[grade]:
-            if key in SOURCE_REQUIRED:
+        for key in roster_for(pack, grade):
+            if key in SOURCE_REQUIRED and not (key == "science" and grade < 9):
                 subjects.append(build_source_required(key, grade))
                 continue
             subj, objs = build_coded_subject(grade, key, coded[key], cs_af)
@@ -1140,7 +1168,7 @@ def main() -> None:
             objectives += objs
         gkey = f"G{grade}"
         all_objs[gkey] = objectives
-        stage = "primary" if grade <= 5 else "middle" if grade <= 8 else "secondary"
+        stage = pack[f"G{grade}"]["stage"]
         spines[gkey] = {
             "grade": gkey,
             "grade_label": f"Grade {grade}",

@@ -11,6 +11,30 @@
  "stage": "secondary",
  "subjects": [
   {
+   "key": "urdu",
+   "title": "Urdu",
+   "status": "source_required",
+   "source_ids": [],
+   "source_required": {
+    "reason": "The official Urdu progression grid is a scanned Urdu (Nastaliq) document. Its OCR text layer is garbled and the available OCR engine does not read Urdu, so the SLO statements could not be extracted without inventing text.",
+    "needed": "An Urdu reader transcribes the Urdu SLOs (codes U-GG-X-NN) for this grade from the official grid, then a second person checks the transcription against the page.",
+    "located_documents": [
+     "ncp-urdu-pg",
+     "ncc-urdu-af"
+    ],
+    "grade": "G10"
+   },
+   "units": [],
+   "review_requirements": [
+    "verify each extracted statement against the cited source page",
+    "subject_expert",
+    "instructional_designer",
+    "a11y_specialist",
+    "language_editor",
+    "safety_officer"
+   ]
+  },
+  {
    "key": "english",
    "title": "English",
    "status": "sourced",
@@ -1229,20 +1253,546 @@
    ]
   },
   {
-   "key": "urdu",
-   "title": "Urdu",
+   "key": "quran_translation_ethics",
+   "title": "Translation of the Holy Quran / Ethics for minorities",
    "status": "source_required",
    "source_ids": [],
    "source_required": {
-    "reason": "The official Urdu progression grid is a scanned Urdu (Nastaliq) document. Its OCR text layer is garbled and the available OCR engine does not read Urdu, so the SLO statements could not be extracted without inventing text.",
-    "needed": "An Urdu reader transcribes the Urdu SLOs (codes U-GG-X-NN) for this grade from the official grid, then a second person checks the transcription against the page.",
+    "reason": "Translation of the Holy Quran (Grades 6-12) is a separate compulsory subject; the surah lists per grade are in the Scheme of Studies (Urdu/Arabic text) and the Islamiat guidelines (scanned Urdu).",
+    "needed": "A scholar records the grade's surah list and learning outcomes from the official documents and a second person checks them.",
     "located_documents": [
-     "ncp-urdu-pg",
-     "ncc-urdu-af"
+     "sos-2025",
+     "ncp-islamiat-cg"
     ],
     "grade": "G10"
    },
    "units": [],
+   "review_requirements": [
+    "verify each extracted statement against the cited source page",
+    "subject_expert",
+    "instructional_designer",
+    "a11y_specialist",
+    "language_editor",
+    "safety_officer",
+    "scholar"
+   ]
+  },
+  {
+   "key": "pak_studies",
+   "title": "Pakistan Studies",
+   "status": "sourced",
+   "source_ids": [
+    "ncp-pakstudies-pg"
+   ],
+   "source_required": null,
+   "units": [
+    {
+     "key": "G10-PST-D1",
+     "source_ref": "Domain D, Standard 1",
+     "title": "Cultural Diversity in Pakistan: Society, Culture and National Integration",
+     "objectives": [
+      "PS-10-D1-01",
+      "PS-10-D1-02",
+      "PS-10-D1-03",
+      "PS-10-D1-04",
+      "PS-10-D1-05",
+      "PS-10-D1-06",
+      "PS-10-D1-07"
+     ],
+     "lessons": [
+      {
+       "id": "G10-PST-D1-L01",
+       "title": "Investigate how various cultural elements / components influence the …",
+       "objectives": [
+        "PS-10-D1-01"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G10-PST-D1-L02",
+       "title": "Examine the influence of various languages and dialects spoken …",
+       "objectives": [
+        "PS-10-D1-02"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G10-PST-D1-L03",
+       "title": "Analyze the origin and development of folklore and drama …",
+       "objectives": [
+        "PS-10-D1-03"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G10-PST-D1-L04",
+       "title": "Examine the concept of unity with reference to regional …",
+       "objectives": [
+        "PS-10-D1-04"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G10-PST-D1-L05",
+       "title": "Analyze the development of Pakistani society in relation to …",
+       "objectives": [
+        "PS-10-D1-05"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G10-PST-D1-L06",
+       "title": "Provide an analysis of the characteristics and key concept …",
+       "objectives": [
+        "PS-10-D1-06"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G10-PST-D1-L07",
+       "title": "Analyze the influence of noteworthy mystical orders in Pakistan …",
+       "objectives": [
+        "PS-10-D1-07"
+       ],
+       "optional": false,
+       "status": "not_started"
+      }
+     ],
+     "assessment_requirements": [
+      {
+       "kind": "formative-mastery",
+       "basis": "taleem-policy",
+       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
+      },
+      {
+       "kind": "unit-check",
+       "basis": "taleem-policy",
+       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
+      },
+      {
+       "kind": "board-alignment",
+       "basis": "source",
+       "source_id": "fbise-slo-exam",
+       "rule": "FBISE examines SSC/HSSC against NCP 2022-23 SLOs; summative items must be checked against the subject's NCC/FBISE SLO-based assessment framework."
+      }
+     ],
+     "mastery_outcomes": {
+      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
+      "required_objectives": [
+       "PS-10-D1-01",
+       "PS-10-D1-02",
+       "PS-10-D1-03",
+       "PS-10-D1-04",
+       "PS-10-D1-05",
+       "PS-10-D1-06",
+       "PS-10-D1-07"
+      ],
+      "optional_objectives": []
+     }
+    },
+    {
+     "key": "G10-PST-D2",
+     "source_ref": "Domain D, Standard 2",
+     "title": "Cultural Diversity in Pakistan: Recreation - Sports and Tourism",
+     "objectives": [
+      "PS-10-D2-01",
+      "PS-10-D2-02"
+     ],
+     "lessons": [
+      {
+       "id": "G10-PST-D2-L01",
+       "title": "Recognize the significance of leisure activities within a community …",
+       "objectives": [
+        "PS-10-D2-01"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G10-PST-D2-L02",
+       "title": "Recognize the significance of sports as a vital recreational …",
+       "objectives": [
+        "PS-10-D2-02"
+       ],
+       "optional": false,
+       "status": "not_started"
+      }
+     ],
+     "assessment_requirements": [
+      {
+       "kind": "formative-mastery",
+       "basis": "taleem-policy",
+       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
+      },
+      {
+       "kind": "unit-check",
+       "basis": "taleem-policy",
+       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
+      },
+      {
+       "kind": "board-alignment",
+       "basis": "source",
+       "source_id": "fbise-slo-exam",
+       "rule": "FBISE examines SSC/HSSC against NCP 2022-23 SLOs; summative items must be checked against the subject's NCC/FBISE SLO-based assessment framework."
+      }
+     ],
+     "mastery_outcomes": {
+      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
+      "required_objectives": [
+       "PS-10-D2-01",
+       "PS-10-D2-02"
+      ],
+      "optional_objectives": []
+     }
+    },
+    {
+     "key": "G10-PST-E1",
+     "source_ref": "Domain E, Standard 1",
+     "title": "Constitution of Pakistan: Constitution of Pakistan",
+     "objectives": [
+      "PS-10-E1-01",
+      "PS-10-E1-02",
+      "PS-10-E1-03",
+      "PS-10-E1-04",
+      "PS-10-E1-05"
+     ],
+     "lessons": [
+      {
+       "id": "G10-PST-E1-L01",
+       "title": "Examine the historical context of the constitution to trace …",
+       "objectives": [
+        "PS-10-E1-01"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G10-PST-E1-L02",
+       "title": "Identify Salient features of Objectives Resolution in order to …",
+       "objectives": [
+        "PS-10-E1-02"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G10-PST-E1-L03",
+       "title": "Outline the salient features of the Constitution of 1956 …",
+       "objectives": [
+        "PS-10-E1-03"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G10-PST-E1-L04",
+       "title": "Compare and contrast the constitutions",
+       "objectives": [
+        "PS-10-E1-04"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G10-PST-E1-L05",
+       "title": "Evaluate the reasons for the failure of the constitution …",
+       "objectives": [
+        "PS-10-E1-05"
+       ],
+       "optional": false,
+       "status": "not_started"
+      }
+     ],
+     "assessment_requirements": [
+      {
+       "kind": "formative-mastery",
+       "basis": "taleem-policy",
+       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
+      },
+      {
+       "kind": "unit-check",
+       "basis": "taleem-policy",
+       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
+      },
+      {
+       "kind": "board-alignment",
+       "basis": "source",
+       "source_id": "fbise-slo-exam",
+       "rule": "FBISE examines SSC/HSSC against NCP 2022-23 SLOs; summative items must be checked against the subject's NCC/FBISE SLO-based assessment framework."
+      }
+     ],
+     "mastery_outcomes": {
+      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
+      "required_objectives": [
+       "PS-10-E1-01",
+       "PS-10-E1-02",
+       "PS-10-E1-03",
+       "PS-10-E1-04",
+       "PS-10-E1-05"
+      ],
+      "optional_objectives": []
+     }
+    },
+    {
+     "key": "G10-PST-E2",
+     "source_ref": "Domain E, Standard 2",
+     "title": "Constitution of Pakistan: Citizenship",
+     "objectives": [
+      "PS-10-E2-01",
+      "PS-10-E2-02",
+      "PS-10-E2-03",
+      "PS-10-E2-04",
+      "PS-10-E2-05",
+      "PS-10-E2-06",
+      "PS-10-E2-01.dup2",
+      "PS-10-E2-02.dup2"
+     ],
+     "lessons": [
+      {
+       "id": "G10-PST-E2-L01",
+       "title": "Discuss the significance of the rule of law as …",
+       "objectives": [
+        "PS-10-E2-01"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G10-PST-E2-L02",
+       "title": "Explore the concepts and importance of participation of citizens …",
+       "objectives": [
+        "PS-10-E2-02"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G10-PST-E2-L03",
+       "title": "Determine the modes of acquiring and losing citizenship",
+       "objectives": [
+        "PS-10-E2-03"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G10-PST-E2-L04",
+       "title": "Understand the importance of free press, justice and equality …",
+       "objectives": [
+        "PS-10-E2-04"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G10-PST-E2-L05",
+       "title": "Highlight the importance of being a knowledgeable digital citizen …",
+       "objectives": [
+        "PS-10-E2-05"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G10-PST-E2-L06",
+       "title": "Explore the concepts and importance of participation of citizens …",
+       "objectives": [
+        "PS-10-E2-06"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G10-PST-E2-L07",
+       "title": "Analyze the UN declaration of Human Rights of 1948 …",
+       "objectives": [
+        "PS-10-E2-01.dup2"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G10-PST-E2-L08",
+       "title": "Recognize the significance of self- sufficiency in food both …",
+       "objectives": [
+        "PS-10-E2-02.dup2"
+       ],
+       "optional": false,
+       "status": "not_started"
+      }
+     ],
+     "assessment_requirements": [
+      {
+       "kind": "formative-mastery",
+       "basis": "taleem-policy",
+       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
+      },
+      {
+       "kind": "unit-check",
+       "basis": "taleem-policy",
+       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
+      },
+      {
+       "kind": "board-alignment",
+       "basis": "source",
+       "source_id": "fbise-slo-exam",
+       "rule": "FBISE examines SSC/HSSC against NCP 2022-23 SLOs; summative items must be checked against the subject's NCC/FBISE SLO-based assessment framework."
+      }
+     ],
+     "mastery_outcomes": {
+      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
+      "required_objectives": [
+       "PS-10-E2-01",
+       "PS-10-E2-02",
+       "PS-10-E2-03",
+       "PS-10-E2-04",
+       "PS-10-E2-05",
+       "PS-10-E2-06",
+       "PS-10-E2-01.dup2",
+       "PS-10-E2-02.dup2"
+      ],
+      "optional_objectives": []
+     }
+    },
+    {
+     "key": "G10-PST-F1",
+     "source_ref": "Domain F, Standard 1",
+     "title": "Pakistan and International Affairs: Foreign Policy of Pakistan",
+     "objectives": [
+      "PS-10-F1-01",
+      "PS-10-F1-02",
+      "PS-10-F1-03"
+     ],
+     "lessons": [
+      {
+       "id": "G10-PST-F1-L01",
+       "title": "Appreciate the importance of foreign policy for any country …",
+       "objectives": [
+        "PS-10-F1-01"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G10-PST-F1-L02",
+       "title": "Analyze the geo-political importance of Pakistan with reference to …",
+       "objectives": [
+        "PS-10-F1-02"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G10-PST-F1-L03",
+       "title": "Critically assess the diplomatic ties of Pakistan with neighbouring …",
+       "objectives": [
+        "PS-10-F1-03"
+       ],
+       "optional": false,
+       "status": "not_started"
+      }
+     ],
+     "assessment_requirements": [
+      {
+       "kind": "formative-mastery",
+       "basis": "taleem-policy",
+       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
+      },
+      {
+       "kind": "unit-check",
+       "basis": "taleem-policy",
+       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
+      },
+      {
+       "kind": "board-alignment",
+       "basis": "source",
+       "source_id": "fbise-slo-exam",
+       "rule": "FBISE examines SSC/HSSC against NCP 2022-23 SLOs; summative items must be checked against the subject's NCC/FBISE SLO-based assessment framework."
+      }
+     ],
+     "mastery_outcomes": {
+      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
+      "required_objectives": [
+       "PS-10-F1-01",
+       "PS-10-F1-02",
+       "PS-10-F1-03"
+      ],
+      "optional_objectives": []
+     }
+    },
+    {
+     "key": "G10-PST-F2",
+     "source_ref": "Domain F, Standard 2",
+     "title": "Pakistan and International Affairs: Pakistan and International Organizations",
+     "objectives": [
+      "PS-10-F2-01",
+      "PS-10-F2-02",
+      "PS-10-F2-03"
+     ],
+     "lessons": [
+      {
+       "id": "G10-PST-F2-L01",
+       "title": "Examine the significance of the United Nations, its primary …",
+       "objectives": [
+        "PS-10-F2-01"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G10-PST-F2-L02",
+       "title": "Evaluate Pakistan's foreign relations with other countries focusing on …",
+       "objectives": [
+        "PS-10-F2-02"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G10-PST-F2-L03",
+       "title": "Analyze the difficulties faced by the UN in resolving …",
+       "objectives": [
+        "PS-10-F2-03"
+       ],
+       "optional": false,
+       "status": "not_started"
+      }
+     ],
+     "assessment_requirements": [
+      {
+       "kind": "formative-mastery",
+       "basis": "taleem-policy",
+       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
+      },
+      {
+       "kind": "unit-check",
+       "basis": "taleem-policy",
+       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
+      },
+      {
+       "kind": "board-alignment",
+       "basis": "source",
+       "source_id": "fbise-slo-exam",
+       "rule": "FBISE examines SSC/HSSC against NCP 2022-23 SLOs; summative items must be checked against the subject's NCC/FBISE SLO-based assessment framework."
+      }
+     ],
+     "mastery_outcomes": {
+      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
+      "required_objectives": [
+       "PS-10-F2-01",
+       "PS-10-F2-02",
+       "PS-10-F2-03"
+      ],
+      "optional_objectives": []
+     }
+    }
+   ],
    "review_requirements": [
     "verify each extracted statement against the cited source page",
     "subject_expert",
@@ -2581,570 +3131,19 @@
    ]
   },
   {
-   "key": "islamiat",
-   "title": "Islamiat (incl. Nazra Quran / Translation of the Holy Quran)",
+   "key": "science",
+   "title": "General Science",
    "status": "source_required",
    "source_ids": [],
    "source_required": {
-    "reason": "The official Islamiat curriculum guidelines are a scanned Urdu document with no text layer, and the Islamiat assessment-framework PDFs produce Urdu text in broken glyph order. No SLO could be extracted without inventing text.",
-    "needed": "A qualified Islamiat reviewer (scholar) transcribes the SLOs for this grade, including the Nazra Quran (Grades 1-5) / Translation of the Holy Quran (Grades 6-12) surah lists named in the Scheme of Studies, and a second person checks them.",
+    "reason": "General Science for Grades 9-12 (Humanities group) has an NCP-2026 rationalized curriculum on ncc.gov.pk; it was located but not downloaded or extracted in this pass.",
+    "needed": "Extract the Grade 9-12 General Science SLOs from the official document.",
     "located_documents": [
-     "ncp-islamiat-cg",
-     "ncc-islamiat-af",
-     "sos-2025"
+     "ncp-2026-general-science-9-12"
     ],
     "grade": "G10"
    },
    "units": [],
-   "review_requirements": [
-    "verify each extracted statement against the cited source page",
-    "subject_expert",
-    "instructional_designer",
-    "a11y_specialist",
-    "language_editor",
-    "safety_officer",
-    "scholar"
-   ]
-  },
-  {
-   "key": "religious_education",
-   "title": "Religious Education (for minority students; replaces Ethics)",
-   "status": "source_required",
-   "source_ids": [],
-   "source_required": {
-    "reason": "The official Religious Education standards (seven religions, Grades 1-12) are located and machine-readable, but were not extracted in this pass. NCP 2022-23 states that Religious Education replaces the subject 'Ethics' of the 2006 curriculum.",
-    "needed": "Extract the progression grid of each religion for this grade from the RE document, then have a member of each faith community and a subject expert verify it.",
-    "located_documents": [
-     "ncp-re"
-    ],
-    "grade": "G10"
-   },
-   "units": [],
-   "review_requirements": [
-    "verify each extracted statement against the cited source page",
-    "subject_expert",
-    "instructional_designer",
-    "a11y_specialist",
-    "language_editor",
-    "safety_officer"
-   ]
-  },
-  {
-   "key": "pakistan_studies",
-   "title": "Pakistan Studies",
-   "status": "sourced",
-   "source_ids": [
-    "ncp-pakstudies-pg"
-   ],
-   "source_required": null,
-   "units": [
-    {
-     "key": "G10-PST-D1",
-     "source_ref": "Domain D, Standard 1",
-     "title": "Cultural Diversity in Pakistan: Society, Culture and National Integration",
-     "objectives": [
-      "PS-10-D1-01",
-      "PS-10-D1-02",
-      "PS-10-D1-03",
-      "PS-10-D1-04",
-      "PS-10-D1-05",
-      "PS-10-D1-06",
-      "PS-10-D1-07"
-     ],
-     "lessons": [
-      {
-       "id": "G10-PST-D1-L01",
-       "title": "Investigate how various cultural elements / components influence the …",
-       "objectives": [
-        "PS-10-D1-01"
-       ],
-       "optional": false,
-       "status": "not_started"
-      },
-      {
-       "id": "G10-PST-D1-L02",
-       "title": "Examine the influence of various languages and dialects spoken …",
-       "objectives": [
-        "PS-10-D1-02"
-       ],
-       "optional": false,
-       "status": "not_started"
-      },
-      {
-       "id": "G10-PST-D1-L03",
-       "title": "Analyze the origin and development of folklore and drama …",
-       "objectives": [
-        "PS-10-D1-03"
-       ],
-       "optional": false,
-       "status": "not_started"
-      },
-      {
-       "id": "G10-PST-D1-L04",
-       "title": "Examine the concept of unity with reference to regional …",
-       "objectives": [
-        "PS-10-D1-04"
-       ],
-       "optional": false,
-       "status": "not_started"
-      },
-      {
-       "id": "G10-PST-D1-L05",
-       "title": "Analyze the development of Pakistani society in relation to …",
-       "objectives": [
-        "PS-10-D1-05"
-       ],
-       "optional": false,
-       "status": "not_started"
-      },
-      {
-       "id": "G10-PST-D1-L06",
-       "title": "Provide an analysis of the characteristics and key concept …",
-       "objectives": [
-        "PS-10-D1-06"
-       ],
-       "optional": false,
-       "status": "not_started"
-      },
-      {
-       "id": "G10-PST-D1-L07",
-       "title": "Analyze the influence of noteworthy mystical orders in Pakistan …",
-       "objectives": [
-        "PS-10-D1-07"
-       ],
-       "optional": false,
-       "status": "not_started"
-      }
-     ],
-     "assessment_requirements": [
-      {
-       "kind": "formative-mastery",
-       "basis": "taleem-policy",
-       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
-      },
-      {
-       "kind": "unit-check",
-       "basis": "taleem-policy",
-       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
-      },
-      {
-       "kind": "board-alignment",
-       "basis": "source",
-       "source_id": "fbise-slo-exam",
-       "rule": "FBISE examines SSC/HSSC against NCP 2022-23 SLOs; summative items must be checked against the subject's NCC/FBISE SLO-based assessment framework."
-      }
-     ],
-     "mastery_outcomes": {
-      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
-      "required_objectives": [
-       "PS-10-D1-01",
-       "PS-10-D1-02",
-       "PS-10-D1-03",
-       "PS-10-D1-04",
-       "PS-10-D1-05",
-       "PS-10-D1-06",
-       "PS-10-D1-07"
-      ],
-      "optional_objectives": []
-     }
-    },
-    {
-     "key": "G10-PST-D2",
-     "source_ref": "Domain D, Standard 2",
-     "title": "Cultural Diversity in Pakistan: Recreation - Sports and Tourism",
-     "objectives": [
-      "PS-10-D2-01",
-      "PS-10-D2-02"
-     ],
-     "lessons": [
-      {
-       "id": "G10-PST-D2-L01",
-       "title": "Recognize the significance of leisure activities within a community …",
-       "objectives": [
-        "PS-10-D2-01"
-       ],
-       "optional": false,
-       "status": "not_started"
-      },
-      {
-       "id": "G10-PST-D2-L02",
-       "title": "Recognize the significance of sports as a vital recreational …",
-       "objectives": [
-        "PS-10-D2-02"
-       ],
-       "optional": false,
-       "status": "not_started"
-      }
-     ],
-     "assessment_requirements": [
-      {
-       "kind": "formative-mastery",
-       "basis": "taleem-policy",
-       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
-      },
-      {
-       "kind": "unit-check",
-       "basis": "taleem-policy",
-       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
-      },
-      {
-       "kind": "board-alignment",
-       "basis": "source",
-       "source_id": "fbise-slo-exam",
-       "rule": "FBISE examines SSC/HSSC against NCP 2022-23 SLOs; summative items must be checked against the subject's NCC/FBISE SLO-based assessment framework."
-      }
-     ],
-     "mastery_outcomes": {
-      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
-      "required_objectives": [
-       "PS-10-D2-01",
-       "PS-10-D2-02"
-      ],
-      "optional_objectives": []
-     }
-    },
-    {
-     "key": "G10-PST-E1",
-     "source_ref": "Domain E, Standard 1",
-     "title": "Constitution of Pakistan: Constitution of Pakistan",
-     "objectives": [
-      "PS-10-E1-01",
-      "PS-10-E1-02",
-      "PS-10-E1-03",
-      "PS-10-E1-04",
-      "PS-10-E1-05"
-     ],
-     "lessons": [
-      {
-       "id": "G10-PST-E1-L01",
-       "title": "Examine the historical context of the constitution to trace …",
-       "objectives": [
-        "PS-10-E1-01"
-       ],
-       "optional": false,
-       "status": "not_started"
-      },
-      {
-       "id": "G10-PST-E1-L02",
-       "title": "Identify Salient features of Objectives Resolution in order to …",
-       "objectives": [
-        "PS-10-E1-02"
-       ],
-       "optional": false,
-       "status": "not_started"
-      },
-      {
-       "id": "G10-PST-E1-L03",
-       "title": "Outline the salient features of the Constitution of 1956 …",
-       "objectives": [
-        "PS-10-E1-03"
-       ],
-       "optional": false,
-       "status": "not_started"
-      },
-      {
-       "id": "G10-PST-E1-L04",
-       "title": "Compare and contrast the constitutions",
-       "objectives": [
-        "PS-10-E1-04"
-       ],
-       "optional": false,
-       "status": "not_started"
-      },
-      {
-       "id": "G10-PST-E1-L05",
-       "title": "Evaluate the reasons for the failure of the constitution …",
-       "objectives": [
-        "PS-10-E1-05"
-       ],
-       "optional": false,
-       "status": "not_started"
-      }
-     ],
-     "assessment_requirements": [
-      {
-       "kind": "formative-mastery",
-       "basis": "taleem-policy",
-       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
-      },
-      {
-       "kind": "unit-check",
-       "basis": "taleem-policy",
-       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
-      },
-      {
-       "kind": "board-alignment",
-       "basis": "source",
-       "source_id": "fbise-slo-exam",
-       "rule": "FBISE examines SSC/HSSC against NCP 2022-23 SLOs; summative items must be checked against the subject's NCC/FBISE SLO-based assessment framework."
-      }
-     ],
-     "mastery_outcomes": {
-      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
-      "required_objectives": [
-       "PS-10-E1-01",
-       "PS-10-E1-02",
-       "PS-10-E1-03",
-       "PS-10-E1-04",
-       "PS-10-E1-05"
-      ],
-      "optional_objectives": []
-     }
-    },
-    {
-     "key": "G10-PST-E2",
-     "source_ref": "Domain E, Standard 2",
-     "title": "Constitution of Pakistan: Citizenship",
-     "objectives": [
-      "PS-10-E2-01",
-      "PS-10-E2-02",
-      "PS-10-E2-03",
-      "PS-10-E2-04",
-      "PS-10-E2-05",
-      "PS-10-E2-06",
-      "PS-10-E2-01.dup2",
-      "PS-10-E2-02.dup2"
-     ],
-     "lessons": [
-      {
-       "id": "G10-PST-E2-L01",
-       "title": "Discuss the significance of the rule of law as …",
-       "objectives": [
-        "PS-10-E2-01"
-       ],
-       "optional": false,
-       "status": "not_started"
-      },
-      {
-       "id": "G10-PST-E2-L02",
-       "title": "Explore the concepts and importance of participation of citizens …",
-       "objectives": [
-        "PS-10-E2-02"
-       ],
-       "optional": false,
-       "status": "not_started"
-      },
-      {
-       "id": "G10-PST-E2-L03",
-       "title": "Determine the modes of acquiring and losing citizenship",
-       "objectives": [
-        "PS-10-E2-03"
-       ],
-       "optional": false,
-       "status": "not_started"
-      },
-      {
-       "id": "G10-PST-E2-L04",
-       "title": "Understand the importance of free press, justice and equality …",
-       "objectives": [
-        "PS-10-E2-04"
-       ],
-       "optional": false,
-       "status": "not_started"
-      },
-      {
-       "id": "G10-PST-E2-L05",
-       "title": "Highlight the importance of being a knowledgeable digital citizen …",
-       "objectives": [
-        "PS-10-E2-05"
-       ],
-       "optional": false,
-       "status": "not_started"
-      },
-      {
-       "id": "G10-PST-E2-L06",
-       "title": "Explore the concepts and importance of participation of citizens …",
-       "objectives": [
-        "PS-10-E2-06"
-       ],
-       "optional": false,
-       "status": "not_started"
-      },
-      {
-       "id": "G10-PST-E2-L07",
-       "title": "Analyze the UN declaration of Human Rights of 1948 …",
-       "objectives": [
-        "PS-10-E2-01.dup2"
-       ],
-       "optional": false,
-       "status": "not_started"
-      },
-      {
-       "id": "G10-PST-E2-L08",
-       "title": "Recognize the significance of self- sufficiency in food both …",
-       "objectives": [
-        "PS-10-E2-02.dup2"
-       ],
-       "optional": false,
-       "status": "not_started"
-      }
-     ],
-     "assessment_requirements": [
-      {
-       "kind": "formative-mastery",
-       "basis": "taleem-policy",
-       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
-      },
-      {
-       "kind": "unit-check",
-       "basis": "taleem-policy",
-       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
-      },
-      {
-       "kind": "board-alignment",
-       "basis": "source",
-       "source_id": "fbise-slo-exam",
-       "rule": "FBISE examines SSC/HSSC against NCP 2022-23 SLOs; summative items must be checked against the subject's NCC/FBISE SLO-based assessment framework."
-      }
-     ],
-     "mastery_outcomes": {
-      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
-      "required_objectives": [
-       "PS-10-E2-01",
-       "PS-10-E2-02",
-       "PS-10-E2-03",
-       "PS-10-E2-04",
-       "PS-10-E2-05",
-       "PS-10-E2-06",
-       "PS-10-E2-01.dup2",
-       "PS-10-E2-02.dup2"
-      ],
-      "optional_objectives": []
-     }
-    },
-    {
-     "key": "G10-PST-F1",
-     "source_ref": "Domain F, Standard 1",
-     "title": "Pakistan and International Affairs: Foreign Policy of Pakistan",
-     "objectives": [
-      "PS-10-F1-01",
-      "PS-10-F1-02",
-      "PS-10-F1-03"
-     ],
-     "lessons": [
-      {
-       "id": "G10-PST-F1-L01",
-       "title": "Appreciate the importance of foreign policy for any country …",
-       "objectives": [
-        "PS-10-F1-01"
-       ],
-       "optional": false,
-       "status": "not_started"
-      },
-      {
-       "id": "G10-PST-F1-L02",
-       "title": "Analyze the geo-political importance of Pakistan with reference to …",
-       "objectives": [
-        "PS-10-F1-02"
-       ],
-       "optional": false,
-       "status": "not_started"
-      },
-      {
-       "id": "G10-PST-F1-L03",
-       "title": "Critically assess the diplomatic ties of Pakistan with neighbouring …",
-       "objectives": [
-        "PS-10-F1-03"
-       ],
-       "optional": false,
-       "status": "not_started"
-      }
-     ],
-     "assessment_requirements": [
-      {
-       "kind": "formative-mastery",
-       "basis": "taleem-policy",
-       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
-      },
-      {
-       "kind": "unit-check",
-       "basis": "taleem-policy",
-       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
-      },
-      {
-       "kind": "board-alignment",
-       "basis": "source",
-       "source_id": "fbise-slo-exam",
-       "rule": "FBISE examines SSC/HSSC against NCP 2022-23 SLOs; summative items must be checked against the subject's NCC/FBISE SLO-based assessment framework."
-      }
-     ],
-     "mastery_outcomes": {
-      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
-      "required_objectives": [
-       "PS-10-F1-01",
-       "PS-10-F1-02",
-       "PS-10-F1-03"
-      ],
-      "optional_objectives": []
-     }
-    },
-    {
-     "key": "G10-PST-F2",
-     "source_ref": "Domain F, Standard 2",
-     "title": "Pakistan and International Affairs: Pakistan and International Organizations",
-     "objectives": [
-      "PS-10-F2-01",
-      "PS-10-F2-02",
-      "PS-10-F2-03"
-     ],
-     "lessons": [
-      {
-       "id": "G10-PST-F2-L01",
-       "title": "Examine the significance of the United Nations, its primary …",
-       "objectives": [
-        "PS-10-F2-01"
-       ],
-       "optional": false,
-       "status": "not_started"
-      },
-      {
-       "id": "G10-PST-F2-L02",
-       "title": "Evaluate Pakistan's foreign relations with other countries focusing on …",
-       "objectives": [
-        "PS-10-F2-02"
-       ],
-       "optional": false,
-       "status": "not_started"
-      },
-      {
-       "id": "G10-PST-F2-L03",
-       "title": "Analyze the difficulties faced by the UN in resolving …",
-       "objectives": [
-        "PS-10-F2-03"
-       ],
-       "optional": false,
-       "status": "not_started"
-      }
-     ],
-     "assessment_requirements": [
-      {
-       "kind": "formative-mastery",
-       "basis": "taleem-policy",
-       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
-      },
-      {
-       "kind": "unit-check",
-       "basis": "taleem-policy",
-       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
-      },
-      {
-       "kind": "board-alignment",
-       "basis": "source",
-       "source_id": "fbise-slo-exam",
-       "rule": "FBISE examines SSC/HSSC against NCP 2022-23 SLOs; summative items must be checked against the subject's NCC/FBISE SLO-based assessment framework."
-      }
-     ],
-     "mastery_outcomes": {
-      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
-      "required_objectives": [
-       "PS-10-F2-01",
-       "PS-10-F2-02",
-       "PS-10-F2-03"
-      ],
-      "optional_objectives": []
-     }
-    }
-   ],
    "review_requirements": [
     "verify each extracted statement against the cited source page",
     "subject_expert",
@@ -8054,7 +8053,7 @@
    ]
   },
   {
-   "key": "computer_science",
+   "key": "computer",
    "title": "Computer Science",
    "status": "sourced",
    "source_ids": [
@@ -9906,6 +9905,575 @@
     "E-09-D3-12"
    ],
    "prerequisite_basis": "progression-grid-row: same row of the official grid, nearest earlier grade (layout-derived, unverified)"
+  },
+  {
+   "id": "PS-10-D1-01",
+   "code": "PS-10-D1-01",
+   "subject_key": "pak_studies",
+   "unit": "G10-PST-D1",
+   "statement": "Investigate how various cultural elements / components influence the promotion or variation of cultural diversity within a society.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-pakstudies-pg",
+   "source_page": 12,
+   "source_pages": [
+    12
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "PS-10-D1-02",
+   "code": "PS-10-D1-02",
+   "subject_key": "pak_studies",
+   "unit": "G10-PST-D1",
+   "statement": "Examine the influence of various languages and dialects spoken within a country on national unity and integration.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-pakstudies-pg",
+   "source_page": 12,
+   "source_pages": [
+    12
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "PS-10-D1-03",
+   "code": "PS-10-D1-03",
+   "subject_key": "pak_studies",
+   "unit": "G10-PST-D1",
+   "statement": "Analyze the origin and development of folklore and drama in literary history of Pakistan.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-pakstudies-pg",
+   "source_page": 12,
+   "source_pages": [
+    12
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "PS-10-D1-04",
+   "code": "PS-10-D1-04",
+   "subject_key": "pak_studies",
+   "unit": "G10-PST-D1",
+   "statement": "Examine the concept of unity with reference to regional cultures leading to national integration and analyze the effects of globalization on Pakistani society and culture.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-pakstudies-pg",
+   "source_page": 12,
+   "source_pages": [
+    12
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "PS-10-D1-05",
+   "code": "PS-10-D1-05",
+   "subject_key": "pak_studies",
+   "unit": "G10-PST-D1",
+   "statement": "Analyze the development of Pakistani society in relation to the diverse facets and consequences of social dynamics, including women's status, feudalism, and tribalism.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-pakstudies-pg",
+   "source_page": 12,
+   "source_pages": [
+    12
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "PS-10-D1-06",
+   "code": "PS-10-D1-06",
+   "subject_key": "pak_studies",
+   "unit": "G10-PST-D1",
+   "statement": "Provide an analysis of the characteristics and key concept of social stratification, and the way it leads to social inequality that affects both individuals and society as a whole",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-pakstudies-pg",
+   "source_page": 12,
+   "source_pages": [
+    12,
+    13
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "PS-10-D1-07",
+   "code": "PS-10-D1-07",
+   "subject_key": "pak_studies",
+   "unit": "G10-PST-D1",
+   "statement": "Analyze the influence of noteworthy mystical orders in Pakistan across diverse regions to highlight the shared principles in their teachings and the way they have become a cohesive spiritual entity in Pakistani society and culture.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-pakstudies-pg",
+   "source_page": 13,
+   "source_pages": [
+    13
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "PS-10-D2-01",
+   "code": "PS-10-D2-01",
+   "subject_key": "pak_studies",
+   "unit": "G10-PST-D2",
+   "statement": "Recognize the significance of leisure activities within a community and explore some notable leisure activities that are popular in Pakistani society.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-pakstudies-pg",
+   "source_page": 13,
+   "source_pages": [
+    13
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "PS-10-D2-02",
+   "code": "PS-10-D2-02",
+   "subject_key": "pak_studies",
+   "unit": "G10-PST-D2",
+   "statement": "Recognize the significance of sports as a vital recreational pursuit, and examine the prevalence of popular traditional, non traditional, national and international sports in Pakistan.. Grade 10: Constitutional Development",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-pakstudies-pg",
+   "source_page": 13,
+   "source_pages": [
+    13,
+    14
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "PS-10-E1-01",
+   "code": "PS-10-E1-01",
+   "subject_key": "pak_studies",
+   "unit": "G10-PST-E1",
+   "statement": "Examine the historical context of the constitution to trace the origins of constitutional evolution in Pakistan.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-pakstudies-pg",
+   "source_page": 14,
+   "source_pages": [
+    14
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "PS-10-E1-02",
+   "code": "PS-10-E1-02",
+   "subject_key": "pak_studies",
+   "unit": "G10-PST-E1",
+   "statement": "Identify Salient features of Objectives Resolution in order to signify its impact on constitutional development in Pakistan",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-pakstudies-pg",
+   "source_page": 14,
+   "source_pages": [
+    14
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "PS-10-E1-03",
+   "code": "PS-10-E1-03",
+   "subject_key": "pak_studies",
+   "unit": "G10-PST-E1",
+   "statement": "Outline the salient features of the Constitution of 1956, 1962, and 1973.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-pakstudies-pg",
+   "source_page": 14,
+   "source_pages": [
+    14
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "PS-10-E1-04",
+   "code": "PS-10-E1-04",
+   "subject_key": "pak_studies",
+   "unit": "G10-PST-E1",
+   "statement": "Compare and contrast the constitutions . of 1956 and 1962, particularly with reference to the Islamic features included in both constitutions.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-pakstudies-pg",
+   "source_page": 14,
+   "source_pages": [
+    14
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "PS-10-E1-05",
+   "code": "PS-10-E1-05",
+   "subject_key": "pak_studies",
+   "unit": "G10-PST-E1",
+   "statement": "Evaluate the reasons for the failure of the constitution of 1956 and 1962. Grade 10: Citizenship and sustainable society",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-pakstudies-pg",
+   "source_page": 14,
+   "source_pages": [
+    14,
+    15
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "PS-10-E2-01",
+   "code": "PS-10-E2-01",
+   "subject_key": "pak_studies",
+   "unit": "G10-PST-E2",
+   "statement": "Discuss the significance of the rule of law as a fundamental principle of a democratic state and propose methods to enhance the law and order situation in Pakistan.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-pakstudies-pg",
+   "source_page": 15,
+   "source_pages": [
+    15
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "PS-10-E2-02",
+   "code": "PS-10-E2-02",
+   "subject_key": "pak_studies",
+   "unit": "G10-PST-E2",
+   "statement": "Explore the concepts and importance of participation of citizens in community services or volunteer works.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-pakstudies-pg",
+   "source_page": 15,
+   "source_pages": [
+    15
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "PS-10-E2-03",
+   "code": "PS-10-E2-03",
+   "subject_key": "pak_studies",
+   "unit": "G10-PST-E2",
+   "statement": "Determine the modes of acquiring and losing citizenship. (Immigration, emigration, marriages)",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-pakstudies-pg",
+   "source_page": 15,
+   "source_pages": [
+    15
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "PS-10-E2-04",
+   "code": "PS-10-E2-04",
+   "subject_key": "pak_studies",
+   "unit": "G10-PST-E2",
+   "statement": "Understand the importance of free press, justice and equality for a prosperous country.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-pakstudies-pg",
+   "source_page": 15,
+   "source_pages": [
+    15
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "PS-10-E2-05",
+   "code": "PS-10-E2-05",
+   "subject_key": "pak_studies",
+   "unit": "G10-PST-E2",
+   "statement": "Highlight the importance of being a knowledgeable digital citizen in today's world of social media and technology, emphasizing that media messages are influenced by various contexts, including economic, social, political, historical, and aesthetic factors.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-pakstudies-pg",
+   "source_page": 15,
+   "source_pages": [
+    15
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "PS-10-E2-06",
+   "code": "PS-10-E2-06",
+   "subject_key": "pak_studies",
+   "unit": "G10-PST-E2",
+   "statement": "Explore the concepts and importance of participation of citizens in community services or volunteer works. Grade 10: Foreign Policy of Pakistan",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-pakstudies-pg",
+   "source_page": 15,
+   "source_pages": [
+    15,
+    16
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "PS-10-E2-01.dup2",
+   "code": "PS-10-E2-01",
+   "subject_key": "pak_studies",
+   "unit": "G10-PST-E2",
+   "statement": "Analyze the UN declaration of Human Rights of 1948 and the corresponding clauses in the 1973 Constitution of Pakistan from the perspectives of Islamic Principles. Specifically, examine the clauses related discrimination, and animal to child rights, gender protection, with a …",
+   "statement_form": "quotation",
+   "statement_truncated": true,
+   "advanced": false,
+   "source_id": "ncp-pakstudies-pg",
+   "source_page": 15,
+   "source_pages": [
+    15
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [
+    "duplicate_code_in_source_or_ocr"
+   ],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "PS-10-E2-02.dup2",
+   "code": "PS-10-E2-02",
+   "subject_key": "pak_studies",
+   "unit": "G10-PST-E2",
+   "statement": "Recognize the significance of self- sufficiency in food both as a fundamental human right and as a crucial factor in a country's development.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-pakstudies-pg",
+   "source_page": 15,
+   "source_pages": [
+    15
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [
+    "duplicate_code_in_source_or_ocr"
+   ],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "PS-10-F1-01",
+   "code": "PS-10-F1-01",
+   "subject_key": "pak_studies",
+   "unit": "G10-PST-F1",
+   "statement": "Appreciate the importance of foreign policy for any country and evaluate the foreign policy of Pakistan with reference to its need and adherence to the guiding principles and objectives.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-pakstudies-pg",
+   "source_page": 16,
+   "source_pages": [
+    16
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "PS-10-F1-02",
+   "code": "PS-10-F1-02",
+   "subject_key": "pak_studies",
+   "unit": "G10-PST-F1",
+   "statement": "Analyze the geo-political importance of Pakistan with reference to its neighboring states.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-pakstudies-pg",
+   "source_page": 16,
+   "source_pages": [
+    16
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "PS-10-F1-03",
+   "code": "PS-10-F1-03",
+   "subject_key": "pak_studies",
+   "unit": "G10-PST-F1",
+   "statement": "Critically assess the diplomatic ties of Pakistan with neighbouring countries in the region, its impacts and prospects for future relations. harmony amongst nations.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-pakstudies-pg",
+   "source_page": 16,
+   "source_pages": [
+    16,
+    17
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "PS-10-F2-01",
+   "code": "PS-10-F2-01",
+   "subject_key": "pak_studies",
+   "unit": "G10-PST-F2",
+   "statement": "Examine the significance of the United Nations, its primary organs and their goals, its involvement in global peacekeeping efforts, and the contributions of Pakistan to the UN in different global peacekeeping activities particularly on occasions of natural calamities and disasters.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-pakstudies-pg",
+   "source_page": 17,
+   "source_pages": [
+    17
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "PS-10-F2-02",
+   "code": "PS-10-F2-02",
+   "subject_key": "pak_studies",
+   "unit": "G10-PST-F2",
+   "statement": "Evaluate Pakistan's foreign relations with other countries focusing on SAARC countries and OIC countries, and relate its efforts in highlighting issues of Muslim World on all platforms including OIC.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-pakstudies-pg",
+   "source_page": 17,
+   "source_pages": [
+    17
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "PS-10-F2-03",
+   "code": "PS-10-F2-03",
+   "subject_key": "pak_studies",
+   "unit": "G10-PST-F2",
+   "statement": "Analyze the difficulties faced by the UN in resolving the crisis in Kashmir, Afghanistan, and Palestine.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-pakstudies-pg",
+   "source_page": 17,
+   "source_pages": [
+    17
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
   },
   {
    "id": "M-10-A-01",
@@ -12289,575 +12857,6 @@
     "M-09-C-08"
    ],
    "prerequisite_basis": "progression-grid-row: same row of the official grid, nearest earlier grade (layout-derived, unverified)"
-  },
-  {
-   "id": "PS-10-D1-01",
-   "code": "PS-10-D1-01",
-   "subject_key": "pakistan_studies",
-   "unit": "G10-PST-D1",
-   "statement": "Investigate how various cultural elements / components influence the promotion or variation of cultural diversity within a society.",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-pakstudies-pg",
-   "source_page": 12,
-   "source_pages": [
-    12
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [],
-   "prerequisite_basis": null
-  },
-  {
-   "id": "PS-10-D1-02",
-   "code": "PS-10-D1-02",
-   "subject_key": "pakistan_studies",
-   "unit": "G10-PST-D1",
-   "statement": "Examine the influence of various languages and dialects spoken within a country on national unity and integration.",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-pakstudies-pg",
-   "source_page": 12,
-   "source_pages": [
-    12
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [],
-   "prerequisite_basis": null
-  },
-  {
-   "id": "PS-10-D1-03",
-   "code": "PS-10-D1-03",
-   "subject_key": "pakistan_studies",
-   "unit": "G10-PST-D1",
-   "statement": "Analyze the origin and development of folklore and drama in literary history of Pakistan.",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-pakstudies-pg",
-   "source_page": 12,
-   "source_pages": [
-    12
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [],
-   "prerequisite_basis": null
-  },
-  {
-   "id": "PS-10-D1-04",
-   "code": "PS-10-D1-04",
-   "subject_key": "pakistan_studies",
-   "unit": "G10-PST-D1",
-   "statement": "Examine the concept of unity with reference to regional cultures leading to national integration and analyze the effects of globalization on Pakistani society and culture.",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-pakstudies-pg",
-   "source_page": 12,
-   "source_pages": [
-    12
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [],
-   "prerequisite_basis": null
-  },
-  {
-   "id": "PS-10-D1-05",
-   "code": "PS-10-D1-05",
-   "subject_key": "pakistan_studies",
-   "unit": "G10-PST-D1",
-   "statement": "Analyze the development of Pakistani society in relation to the diverse facets and consequences of social dynamics, including women's status, feudalism, and tribalism.",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-pakstudies-pg",
-   "source_page": 12,
-   "source_pages": [
-    12
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [],
-   "prerequisite_basis": null
-  },
-  {
-   "id": "PS-10-D1-06",
-   "code": "PS-10-D1-06",
-   "subject_key": "pakistan_studies",
-   "unit": "G10-PST-D1",
-   "statement": "Provide an analysis of the characteristics and key concept of social stratification, and the way it leads to social inequality that affects both individuals and society as a whole",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-pakstudies-pg",
-   "source_page": 12,
-   "source_pages": [
-    12,
-    13
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [],
-   "prerequisite_basis": null
-  },
-  {
-   "id": "PS-10-D1-07",
-   "code": "PS-10-D1-07",
-   "subject_key": "pakistan_studies",
-   "unit": "G10-PST-D1",
-   "statement": "Analyze the influence of noteworthy mystical orders in Pakistan across diverse regions to highlight the shared principles in their teachings and the way they have become a cohesive spiritual entity in Pakistani society and culture.",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-pakstudies-pg",
-   "source_page": 13,
-   "source_pages": [
-    13
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [],
-   "prerequisite_basis": null
-  },
-  {
-   "id": "PS-10-D2-01",
-   "code": "PS-10-D2-01",
-   "subject_key": "pakistan_studies",
-   "unit": "G10-PST-D2",
-   "statement": "Recognize the significance of leisure activities within a community and explore some notable leisure activities that are popular in Pakistani society.",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-pakstudies-pg",
-   "source_page": 13,
-   "source_pages": [
-    13
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [],
-   "prerequisite_basis": null
-  },
-  {
-   "id": "PS-10-D2-02",
-   "code": "PS-10-D2-02",
-   "subject_key": "pakistan_studies",
-   "unit": "G10-PST-D2",
-   "statement": "Recognize the significance of sports as a vital recreational pursuit, and examine the prevalence of popular traditional, non traditional, national and international sports in Pakistan.. Grade 10: Constitutional Development",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-pakstudies-pg",
-   "source_page": 13,
-   "source_pages": [
-    13,
-    14
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [],
-   "prerequisite_basis": null
-  },
-  {
-   "id": "PS-10-E1-01",
-   "code": "PS-10-E1-01",
-   "subject_key": "pakistan_studies",
-   "unit": "G10-PST-E1",
-   "statement": "Examine the historical context of the constitution to trace the origins of constitutional evolution in Pakistan.",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-pakstudies-pg",
-   "source_page": 14,
-   "source_pages": [
-    14
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [],
-   "prerequisite_basis": null
-  },
-  {
-   "id": "PS-10-E1-02",
-   "code": "PS-10-E1-02",
-   "subject_key": "pakistan_studies",
-   "unit": "G10-PST-E1",
-   "statement": "Identify Salient features of Objectives Resolution in order to signify its impact on constitutional development in Pakistan",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-pakstudies-pg",
-   "source_page": 14,
-   "source_pages": [
-    14
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [],
-   "prerequisite_basis": null
-  },
-  {
-   "id": "PS-10-E1-03",
-   "code": "PS-10-E1-03",
-   "subject_key": "pakistan_studies",
-   "unit": "G10-PST-E1",
-   "statement": "Outline the salient features of the Constitution of 1956, 1962, and 1973.",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-pakstudies-pg",
-   "source_page": 14,
-   "source_pages": [
-    14
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [],
-   "prerequisite_basis": null
-  },
-  {
-   "id": "PS-10-E1-04",
-   "code": "PS-10-E1-04",
-   "subject_key": "pakistan_studies",
-   "unit": "G10-PST-E1",
-   "statement": "Compare and contrast the constitutions . of 1956 and 1962, particularly with reference to the Islamic features included in both constitutions.",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-pakstudies-pg",
-   "source_page": 14,
-   "source_pages": [
-    14
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [],
-   "prerequisite_basis": null
-  },
-  {
-   "id": "PS-10-E1-05",
-   "code": "PS-10-E1-05",
-   "subject_key": "pakistan_studies",
-   "unit": "G10-PST-E1",
-   "statement": "Evaluate the reasons for the failure of the constitution of 1956 and 1962. Grade 10: Citizenship and sustainable society",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-pakstudies-pg",
-   "source_page": 14,
-   "source_pages": [
-    14,
-    15
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [],
-   "prerequisite_basis": null
-  },
-  {
-   "id": "PS-10-E2-01",
-   "code": "PS-10-E2-01",
-   "subject_key": "pakistan_studies",
-   "unit": "G10-PST-E2",
-   "statement": "Discuss the significance of the rule of law as a fundamental principle of a democratic state and propose methods to enhance the law and order situation in Pakistan.",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-pakstudies-pg",
-   "source_page": 15,
-   "source_pages": [
-    15
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [],
-   "prerequisite_basis": null
-  },
-  {
-   "id": "PS-10-E2-02",
-   "code": "PS-10-E2-02",
-   "subject_key": "pakistan_studies",
-   "unit": "G10-PST-E2",
-   "statement": "Explore the concepts and importance of participation of citizens in community services or volunteer works.",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-pakstudies-pg",
-   "source_page": 15,
-   "source_pages": [
-    15
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [],
-   "prerequisite_basis": null
-  },
-  {
-   "id": "PS-10-E2-03",
-   "code": "PS-10-E2-03",
-   "subject_key": "pakistan_studies",
-   "unit": "G10-PST-E2",
-   "statement": "Determine the modes of acquiring and losing citizenship. (Immigration, emigration, marriages)",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-pakstudies-pg",
-   "source_page": 15,
-   "source_pages": [
-    15
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [],
-   "prerequisite_basis": null
-  },
-  {
-   "id": "PS-10-E2-04",
-   "code": "PS-10-E2-04",
-   "subject_key": "pakistan_studies",
-   "unit": "G10-PST-E2",
-   "statement": "Understand the importance of free press, justice and equality for a prosperous country.",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-pakstudies-pg",
-   "source_page": 15,
-   "source_pages": [
-    15
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [],
-   "prerequisite_basis": null
-  },
-  {
-   "id": "PS-10-E2-05",
-   "code": "PS-10-E2-05",
-   "subject_key": "pakistan_studies",
-   "unit": "G10-PST-E2",
-   "statement": "Highlight the importance of being a knowledgeable digital citizen in today's world of social media and technology, emphasizing that media messages are influenced by various contexts, including economic, social, political, historical, and aesthetic factors.",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-pakstudies-pg",
-   "source_page": 15,
-   "source_pages": [
-    15
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [],
-   "prerequisite_basis": null
-  },
-  {
-   "id": "PS-10-E2-06",
-   "code": "PS-10-E2-06",
-   "subject_key": "pakistan_studies",
-   "unit": "G10-PST-E2",
-   "statement": "Explore the concepts and importance of participation of citizens in community services or volunteer works. Grade 10: Foreign Policy of Pakistan",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-pakstudies-pg",
-   "source_page": 15,
-   "source_pages": [
-    15,
-    16
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [],
-   "prerequisite_basis": null
-  },
-  {
-   "id": "PS-10-E2-01.dup2",
-   "code": "PS-10-E2-01",
-   "subject_key": "pakistan_studies",
-   "unit": "G10-PST-E2",
-   "statement": "Analyze the UN declaration of Human Rights of 1948 and the corresponding clauses in the 1973 Constitution of Pakistan from the perspectives of Islamic Principles. Specifically, examine the clauses related discrimination, and animal to child rights, gender protection, with a …",
-   "statement_form": "quotation",
-   "statement_truncated": true,
-   "advanced": false,
-   "source_id": "ncp-pakstudies-pg",
-   "source_page": 15,
-   "source_pages": [
-    15
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [
-    "duplicate_code_in_source_or_ocr"
-   ],
-   "prerequisites": [],
-   "prerequisite_basis": null
-  },
-  {
-   "id": "PS-10-E2-02.dup2",
-   "code": "PS-10-E2-02",
-   "subject_key": "pakistan_studies",
-   "unit": "G10-PST-E2",
-   "statement": "Recognize the significance of self- sufficiency in food both as a fundamental human right and as a crucial factor in a country's development.",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-pakstudies-pg",
-   "source_page": 15,
-   "source_pages": [
-    15
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [
-    "duplicate_code_in_source_or_ocr"
-   ],
-   "prerequisites": [],
-   "prerequisite_basis": null
-  },
-  {
-   "id": "PS-10-F1-01",
-   "code": "PS-10-F1-01",
-   "subject_key": "pakistan_studies",
-   "unit": "G10-PST-F1",
-   "statement": "Appreciate the importance of foreign policy for any country and evaluate the foreign policy of Pakistan with reference to its need and adherence to the guiding principles and objectives.",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-pakstudies-pg",
-   "source_page": 16,
-   "source_pages": [
-    16
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [],
-   "prerequisite_basis": null
-  },
-  {
-   "id": "PS-10-F1-02",
-   "code": "PS-10-F1-02",
-   "subject_key": "pakistan_studies",
-   "unit": "G10-PST-F1",
-   "statement": "Analyze the geo-political importance of Pakistan with reference to its neighboring states.",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-pakstudies-pg",
-   "source_page": 16,
-   "source_pages": [
-    16
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [],
-   "prerequisite_basis": null
-  },
-  {
-   "id": "PS-10-F1-03",
-   "code": "PS-10-F1-03",
-   "subject_key": "pakistan_studies",
-   "unit": "G10-PST-F1",
-   "statement": "Critically assess the diplomatic ties of Pakistan with neighbouring countries in the region, its impacts and prospects for future relations. harmony amongst nations.",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-pakstudies-pg",
-   "source_page": 16,
-   "source_pages": [
-    16,
-    17
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [],
-   "prerequisite_basis": null
-  },
-  {
-   "id": "PS-10-F2-01",
-   "code": "PS-10-F2-01",
-   "subject_key": "pakistan_studies",
-   "unit": "G10-PST-F2",
-   "statement": "Examine the significance of the United Nations, its primary organs and their goals, its involvement in global peacekeeping efforts, and the contributions of Pakistan to the UN in different global peacekeeping activities particularly on occasions of natural calamities and disasters.",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-pakstudies-pg",
-   "source_page": 17,
-   "source_pages": [
-    17
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [],
-   "prerequisite_basis": null
-  },
-  {
-   "id": "PS-10-F2-02",
-   "code": "PS-10-F2-02",
-   "subject_key": "pakistan_studies",
-   "unit": "G10-PST-F2",
-   "statement": "Evaluate Pakistan's foreign relations with other countries focusing on SAARC countries and OIC countries, and relate its efforts in highlighting issues of Muslim World on all platforms including OIC.",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-pakstudies-pg",
-   "source_page": 17,
-   "source_pages": [
-    17
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [],
-   "prerequisite_basis": null
-  },
-  {
-   "id": "PS-10-F2-03",
-   "code": "PS-10-F2-03",
-   "subject_key": "pakistan_studies",
-   "unit": "G10-PST-F2",
-   "statement": "Analyze the difficulties faced by the UN in resolving the crisis in Kashmir, Afghanistan, and Palestine.",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-pakstudies-pg",
-   "source_page": 17,
-   "source_pages": [
-    17
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [],
-   "prerequisite_basis": null
   },
   {
    "id": "P-10-C-01",
@@ -21336,7 +21335,7 @@
   {
    "id": "CS-10-A-01",
    "code": "CS-10-A-01",
-   "subject_key": "computer_science",
+   "subject_key": "computer",
    "unit": "G10-CS-A",
    "statement": "Students will be able to understand and describe number systems and encoding schemes for data representation in computer systems",
    "statement_form": "quotation",
@@ -21358,7 +21357,7 @@
   {
    "id": "CS-10-A-02",
    "code": "CS-10-A-02",
-   "subject_key": "computer_science",
+   "subject_key": "computer",
    "unit": "G10-CS-A",
    "statement": "Students will be able to explain how system software controls the flow of information between hardware components used for input, output, storage, and processing",
    "statement_form": "quotation",
@@ -21380,7 +21379,7 @@
   {
    "id": "CS-10-A-03",
    "code": "CS-10-A-03",
-   "subject_key": "computer_science",
+   "subject_key": "computer",
    "unit": "G10-CS-A",
    "statement": "Students will identify and learn common software tools such as translators, integrated development environments, online and offline computing platforms, code repositories, etc.",
    "statement_form": "quotation",
@@ -21403,7 +21402,7 @@
   {
    "id": "CS-10-B-01",
    "code": "CS-10-B-01",
-   "subject_key": "computer_science",
+   "subject_key": "computer",
    "unit": "G10-CS-B",
    "statement": "Students will identify common algorithms used to develop software, store, search, or sort information",
    "statement_form": "quotation",
@@ -21425,7 +21424,7 @@
   {
    "id": "CS-10-B-02",
    "code": "CS-10-B-02",
-   "subject_key": "computer_science",
+   "subject_key": "computer",
    "unit": "G10-CS-B",
    "statement": "Develop and apply abstractions to create generalized, modular solutions",
    "statement_form": "quotation",
@@ -21447,7 +21446,7 @@
   {
    "id": "CS-10-C-01",
    "code": "CS-10-C-01",
-   "subject_key": "computer_science",
+   "subject_key": "computer",
    "unit": "G10-CS-C",
    "statement": "Students should be able to differentiate between front-end development, and back-end development of a website",
    "statement_form": "quotation",
@@ -21469,7 +21468,7 @@
   {
    "id": "CS-10-C-02",
    "code": "CS-10-C-02",
-   "subject_key": "computer_science",
+   "subject_key": "computer",
    "unit": "G10-CS-C",
    "statement": "Students should be able to use more advanced HTML/CSS features in an appropriate environment",
    "statement_form": "quotation",
@@ -21492,7 +21491,7 @@
   {
    "id": "CS-10-C-03",
    "code": "CS-10-C-03",
-   "subject_key": "computer_science",
+   "subject_key": "computer",
    "unit": "G10-CS-C",
    "statement": "Students should be able to use more advanced programming constructs (lists, etc.) to create dynamic websites using JavaScript as backend scripting",
    "statement_form": "quotation",
@@ -21515,7 +21514,7 @@
   {
    "id": "CS-10-C-04",
    "code": "CS-10-C-04",
-   "subject_key": "computer_science",
+   "subject_key": "computer",
    "unit": "G10-CS-C",
    "statement": "Students should be able to implement complex algorithms that use more complex data structures (lists, etc.) in JavaScript",
    "statement_form": "quotation",
@@ -21537,7 +21536,7 @@
   {
    "id": "CS-10-D-01",
    "code": "CS-10-D-01",
-   "subject_key": "computer_science",
+   "subject_key": "computer",
    "unit": "G10-CS-D",
    "statement": "will understand the scope of Artificial and Machine including types and unsupervised models, and applications world problems.",
    "statement_form": "quotation",
@@ -21559,7 +21558,7 @@
   {
    "id": "CS-10-D-02",
    "code": "CS-10-D-02",
-   "subject_key": "computer_science",
+   "subject_key": "computer",
    "unit": "G10-CS-D",
    "statement": "will understand the types, uses, of data understand Student",
    "statement_form": "quotation",
@@ -21582,7 +21581,7 @@
   {
    "id": "CS-10-D-03",
    "code": "CS-10-D-03",
-   "subject_key": "computer_science",
+   "subject_key": "computer",
    "unit": "G10-CS-D",
    "statement": "will be able to apply the data science life understanding a business problem, data gathering, building interpreting results).",
    "statement_form": "quotation",
@@ -21604,7 +21603,7 @@
   {
    "id": "CS-10-F-01",
    "code": "CS-10-F-01",
-   "subject_key": "computer_science",
+   "subject_key": "computer",
    "unit": "G10-CS-F",
    "statement": "Understand and apply safe & responsible use of the internet to prevent addiction, promote information and data security",
    "statement_form": "quotation",
@@ -21626,7 +21625,7 @@
   {
    "id": "CS-10-F-02",
    "code": "CS-10-F-02",
-   "subject_key": "computer_science",
+   "subject_key": "computer",
    "unit": "G10-CS-F",
    "statement": "Evaluate the impact of and apply strategies to prevent cyberbullying/harassment Student",
    "statement_form": "quotation",
@@ -21649,7 +21648,7 @@
   {
    "id": "CS-10-F-03",
    "code": "CS-10-F-03",
-   "subject_key": "computer_science",
+   "subject_key": "computer",
    "unit": "G10-CS-F",
    "statement": "Analyze the impacts of the digital divide on access to critical information",
    "statement_form": "quotation",
@@ -21671,7 +21670,7 @@
   {
    "id": "CS-10-G-01",
    "code": "CS-10-G-01",
-   "subject_key": "computer_science",
+   "subject_key": "computer",
    "unit": "G10-CS-G",
    "statement": "Communicate and publish key ideas and details to a variety of audiences using appropriate digital tools and media-rich resources business solutions",
    "statement_form": "quotation",

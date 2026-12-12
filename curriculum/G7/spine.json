@@ -11,6 +11,30 @@
  "stage": "middle",
  "subjects": [
   {
+   "key": "urdu",
+   "title": "Urdu",
+   "status": "source_required",
+   "source_ids": [],
+   "source_required": {
+    "reason": "The official Urdu progression grid is a scanned Urdu (Nastaliq) document. Its OCR text layer is garbled and the available OCR engine does not read Urdu, so the SLO statements could not be extracted without inventing text.",
+    "needed": "An Urdu reader transcribes the Urdu SLOs (codes U-GG-X-NN) for this grade from the official grid, then a second person checks the transcription against the page.",
+    "located_documents": [
+     "ncp-urdu-pg",
+     "ncc-urdu-af"
+    ],
+    "grade": "G7"
+   },
+   "units": [],
+   "review_requirements": [
+    "verify each extracted statement against the cited source page",
+    "subject_expert",
+    "instructional_designer",
+    "a11y_specialist",
+    "language_editor",
+    "safety_officer"
+   ]
+  },
+  {
    "key": "english",
    "title": "English",
    "status": "sourced",
@@ -1445,30 +1469,6 @@
    ]
   },
   {
-   "key": "urdu",
-   "title": "Urdu",
-   "status": "source_required",
-   "source_ids": [],
-   "source_required": {
-    "reason": "The official Urdu progression grid is a scanned Urdu (Nastaliq) document. Its OCR text layer is garbled and the available OCR engine does not read Urdu, so the SLO statements could not be extracted without inventing text.",
-    "needed": "An Urdu reader transcribes the Urdu SLOs (codes U-GG-X-NN) for this grade from the official grid, then a second person checks the transcription against the page.",
-    "located_documents": [
-     "ncp-urdu-pg",
-     "ncc-urdu-af"
-    ],
-    "grade": "G7"
-   },
-   "units": [],
-   "review_requirements": [
-    "verify each extracted statement against the cited source page",
-    "subject_expert",
-    "instructional_designer",
-    "a11y_specialist",
-    "language_editor",
-    "safety_officer"
-   ]
-  },
-  {
    "key": "math",
    "title": "Mathematics",
    "status": "sourced",
@@ -2437,8 +2437,8 @@
    ]
   },
   {
-   "key": "islamiat",
-   "title": "Islamiat (incl. Nazra Quran / Translation of the Holy Quran)",
+   "key": "islamiat_ethics",
+   "title": "Islamiat / Religious Education for minorities (replaces Ethics)",
    "status": "source_required",
    "source_ids": [],
    "source_required": {
@@ -2447,7 +2447,34 @@
     "located_documents": [
      "ncp-islamiat-cg",
      "ncc-islamiat-af",
+     "ncp-re",
      "sos-2025"
+    ],
+    "also_required": "Religious Education (seven religions) for minority students: the official RE standards (ncp-re) are machine-readable but were not extracted in this pass.",
+    "grade": "G7"
+   },
+   "units": [],
+   "review_requirements": [
+    "verify each extracted statement against the cited source page",
+    "subject_expert",
+    "instructional_designer",
+    "a11y_specialist",
+    "language_editor",
+    "safety_officer",
+    "scholar"
+   ]
+  },
+  {
+   "key": "quran_translation_ethics",
+   "title": "Translation of the Holy Quran / Ethics for minorities",
+   "status": "source_required",
+   "source_ids": [],
+   "source_required": {
+    "reason": "Translation of the Holy Quran (Grades 6-12) is a separate compulsory subject; the surah lists per grade are in the Scheme of Studies (Urdu/Arabic text) and the Islamiat guidelines (scanned Urdu).",
+    "needed": "A scholar records the grade's surah list and learning outcomes from the official documents and a second person checks them.",
+    "located_documents": [
+     "sos-2025",
+     "ncp-islamiat-cg"
     ],
     "grade": "G7"
    },
@@ -2463,19 +2490,323 @@
    ]
   },
   {
-   "key": "religious_education",
-   "title": "Religious Education (for minority students; replaces Ethics)",
-   "status": "source_required",
-   "source_ids": [],
-   "source_required": {
-    "reason": "The official Religious Education standards (seven religions, Grades 1-12) are located and machine-readable, but were not extracted in this pass. NCP 2022-23 states that Religious Education replaces the subject 'Ethics' of the 2006 curriculum.",
-    "needed": "Extract the progression grid of each religion for this grade from the RE document, then have a member of each faith community and a subject expert verify it.",
-    "located_documents": [
-     "ncp-re"
-    ],
-    "grade": "G7"
-   },
-   "units": [],
+   "key": "computer",
+   "title": "Computer Science",
+   "status": "sourced",
+   "source_ids": [
+    "ncp-cs-pg"
+   ],
+   "source_required": null,
+   "units": [
+    {
+     "key": "G7-CS-A",
+     "source_ref": "Domain A",
+     "title": "ICT Fundamentals",
+     "objectives": [
+      "CS-07-A-01",
+      "CS-07-A-02"
+     ],
+     "lessons": [
+      {
+       "id": "G7-CS-A-L01",
+       "title": "Identify the use of emerging technologies in various walks …",
+       "objectives": [
+        "CS-07-A-01"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G7-CS-A-L02",
+       "title": "Identify (advanced) hardware components of a computing system (e.g",
+       "objectives": [
+        "CS-07-A-02"
+       ],
+       "optional": false,
+       "status": "not_started"
+      }
+     ],
+     "assessment_requirements": [
+      {
+       "kind": "formative-mastery",
+       "basis": "taleem-policy",
+       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
+      },
+      {
+       "kind": "unit-check",
+       "basis": "taleem-policy",
+       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
+      },
+      {
+       "kind": "practical",
+       "basis": "source",
+       "source_id": "sos-2025",
+       "rule": "The Scheme of Studies allocates theory and practical marks for this subject; practical objectives need a supervised or simulated practical route."
+      }
+     ],
+     "mastery_outcomes": {
+      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
+      "required_objectives": [
+       "CS-07-A-01",
+       "CS-07-A-02"
+      ],
+      "optional_objectives": []
+     }
+    },
+    {
+     "key": "G7-CS-B",
+     "source_ref": "Domain B",
+     "title": "Digital Skills",
+     "objectives": [
+      "CS-07-B-01",
+      "CS-07-B-02"
+     ],
+     "lessons": [
+      {
+       "id": "G7-CS-B-L01",
+       "title": "Develop and demonstrate word-processing and presentation skills",
+       "objectives": [
+        "CS-07-B-01"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G7-CS-B-L02",
+       "title": "Get introduced to electronic mailing systems",
+       "objectives": [
+        "CS-07-B-02"
+       ],
+       "optional": false,
+       "status": "not_started"
+      }
+     ],
+     "assessment_requirements": [
+      {
+       "kind": "formative-mastery",
+       "basis": "taleem-policy",
+       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
+      },
+      {
+       "kind": "unit-check",
+       "basis": "taleem-policy",
+       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
+      },
+      {
+       "kind": "practical",
+       "basis": "source",
+       "source_id": "sos-2025",
+       "rule": "The Scheme of Studies allocates theory and practical marks for this subject; practical objectives need a supervised or simulated practical route."
+      }
+     ],
+     "mastery_outcomes": {
+      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
+      "required_objectives": [
+       "CS-07-B-01",
+       "CS-07-B-02"
+      ],
+      "optional_objectives": []
+     }
+    },
+    {
+     "key": "G7-CS-C",
+     "source_ref": "Domain C",
+     "title": "Algorithmic Thinking and Problem Solving",
+     "objectives": [
+      "CS-07-C-01",
+      "CS-07-C-02"
+     ],
+     "lessons": [
+      {
+       "id": "G7-CS-C-L01",
+       "title": "Apply the concept of computational thinking to handle complex …",
+       "objectives": [
+        "CS-07-C-01"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G7-CS-C-L02",
+       "title": "Apply concepts of conditional statements, finite and infinite loops …",
+       "objectives": [
+        "CS-07-C-02"
+       ],
+       "optional": false,
+       "status": "not_started"
+      }
+     ],
+     "assessment_requirements": [
+      {
+       "kind": "formative-mastery",
+       "basis": "taleem-policy",
+       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
+      },
+      {
+       "kind": "unit-check",
+       "basis": "taleem-policy",
+       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
+      },
+      {
+       "kind": "practical",
+       "basis": "source",
+       "source_id": "sos-2025",
+       "rule": "The Scheme of Studies allocates theory and practical marks for this subject; practical objectives need a supervised or simulated practical route."
+      }
+     ],
+     "mastery_outcomes": {
+      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
+      "required_objectives": [
+       "CS-07-C-01",
+       "CS-07-C-02"
+      ],
+      "optional_objectives": []
+     }
+    },
+    {
+     "key": "G7-CS-D",
+     "source_ref": "Domain D",
+     "title": "Programming",
+     "objectives": [
+      "CS-07-D-01",
+      "CS-07-D-02"
+     ],
+     "lessons": [
+      {
+       "id": "G7-CS-D-L01",
+       "title": "Explain how computers encode and decode computer programs",
+       "objectives": [
+        "CS-07-D-01"
+       ],
+       "optional": false,
+       "status": "not_started"
+      },
+      {
+       "id": "G7-CS-D-L02",
+       "title": "Apply fundamental programming constructs to create multi-sprite, multi-script programs …",
+       "objectives": [
+        "CS-07-D-02"
+       ],
+       "optional": false,
+       "status": "not_started"
+      }
+     ],
+     "assessment_requirements": [
+      {
+       "kind": "formative-mastery",
+       "basis": "taleem-policy",
+       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
+      },
+      {
+       "kind": "unit-check",
+       "basis": "taleem-policy",
+       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
+      },
+      {
+       "kind": "practical",
+       "basis": "source",
+       "source_id": "sos-2025",
+       "rule": "The Scheme of Studies allocates theory and practical marks for this subject; practical objectives need a supervised or simulated practical route."
+      }
+     ],
+     "mastery_outcomes": {
+      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
+      "required_objectives": [
+       "CS-07-D-01",
+       "CS-07-D-02"
+      ],
+      "optional_objectives": []
+     }
+    },
+    {
+     "key": "G7-CS-E",
+     "source_ref": "Domain E",
+     "title": "Digital Citizenship",
+     "objectives": [
+      "CS-07-E-01"
+     ],
+     "lessons": [
+      {
+       "id": "G7-CS-E-L01",
+       "title": "Identify ways to protect against malicious the basics of …",
+       "objectives": [
+        "CS-07-E-01"
+       ],
+       "optional": false,
+       "status": "not_started"
+      }
+     ],
+     "assessment_requirements": [
+      {
+       "kind": "formative-mastery",
+       "basis": "taleem-policy",
+       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
+      },
+      {
+       "kind": "unit-check",
+       "basis": "taleem-policy",
+       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
+      },
+      {
+       "kind": "practical",
+       "basis": "source",
+       "source_id": "sos-2025",
+       "rule": "The Scheme of Studies allocates theory and practical marks for this subject; practical objectives need a supervised or simulated practical route."
+      }
+     ],
+     "mastery_outcomes": {
+      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
+      "required_objectives": [
+       "CS-07-E-01"
+      ],
+      "optional_objectives": []
+     }
+    },
+    {
+     "key": "G7-CS-F",
+     "source_ref": "Domain F",
+     "title": "Entrepreneurship in Digital Age",
+     "objectives": [
+      "CS-07-F-01"
+     ],
+     "lessons": [
+      {
+       "id": "G7-CS-F-L01",
+       "title": "Analyze the uses and benefits of design thinking for …",
+       "objectives": [
+        "CS-07-F-01"
+       ],
+       "optional": false,
+       "status": "not_started"
+      }
+     ],
+     "assessment_requirements": [
+      {
+       "kind": "formative-mastery",
+       "basis": "taleem-policy",
+       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
+      },
+      {
+       "kind": "unit-check",
+       "basis": "taleem-policy",
+       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
+      },
+      {
+       "kind": "practical",
+       "basis": "source",
+       "source_id": "sos-2025",
+       "rule": "The Scheme of Studies allocates theory and practical marks for this subject; practical objectives need a supervised or simulated practical route."
+      }
+     ],
+     "mastery_outcomes": {
+      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
+      "required_objectives": [
+       "CS-07-F-01"
+      ],
+      "optional_objectives": []
+     }
+    }
+   ],
    "review_requirements": [
     "verify each extracted statement against the cited source page",
     "subject_expert",
@@ -2486,7 +2817,7 @@
    ]
   },
   {
-   "key": "general_science",
+   "key": "science",
    "title": "General Science",
    "status": "sourced",
    "source_ids": [
@@ -4152,333 +4483,6 @@
        "G-07-C-03",
        "G-07-C-04",
        "G-07-C-05"
-      ],
-      "optional_objectives": []
-     }
-    }
-   ],
-   "review_requirements": [
-    "verify each extracted statement against the cited source page",
-    "subject_expert",
-    "instructional_designer",
-    "a11y_specialist",
-    "language_editor",
-    "safety_officer"
-   ]
-  },
-  {
-   "key": "computer_science",
-   "title": "Computer Science",
-   "status": "sourced",
-   "source_ids": [
-    "ncp-cs-pg"
-   ],
-   "source_required": null,
-   "units": [
-    {
-     "key": "G7-CS-A",
-     "source_ref": "Domain A",
-     "title": "ICT Fundamentals",
-     "objectives": [
-      "CS-07-A-01",
-      "CS-07-A-02"
-     ],
-     "lessons": [
-      {
-       "id": "G7-CS-A-L01",
-       "title": "Identify the use of emerging technologies in various walks …",
-       "objectives": [
-        "CS-07-A-01"
-       ],
-       "optional": false,
-       "status": "not_started"
-      },
-      {
-       "id": "G7-CS-A-L02",
-       "title": "Identify (advanced) hardware components of a computing system (e.g",
-       "objectives": [
-        "CS-07-A-02"
-       ],
-       "optional": false,
-       "status": "not_started"
-      }
-     ],
-     "assessment_requirements": [
-      {
-       "kind": "formative-mastery",
-       "basis": "taleem-policy",
-       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
-      },
-      {
-       "kind": "unit-check",
-       "basis": "taleem-policy",
-       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
-      },
-      {
-       "kind": "practical",
-       "basis": "source",
-       "source_id": "sos-2025",
-       "rule": "The Scheme of Studies allocates theory and practical marks for this subject; practical objectives need a supervised or simulated practical route."
-      }
-     ],
-     "mastery_outcomes": {
-      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
-      "required_objectives": [
-       "CS-07-A-01",
-       "CS-07-A-02"
-      ],
-      "optional_objectives": []
-     }
-    },
-    {
-     "key": "G7-CS-B",
-     "source_ref": "Domain B",
-     "title": "Digital Skills",
-     "objectives": [
-      "CS-07-B-01",
-      "CS-07-B-02"
-     ],
-     "lessons": [
-      {
-       "id": "G7-CS-B-L01",
-       "title": "Develop and demonstrate word-processing and presentation skills",
-       "objectives": [
-        "CS-07-B-01"
-       ],
-       "optional": false,
-       "status": "not_started"
-      },
-      {
-       "id": "G7-CS-B-L02",
-       "title": "Get introduced to electronic mailing systems",
-       "objectives": [
-        "CS-07-B-02"
-       ],
-       "optional": false,
-       "status": "not_started"
-      }
-     ],
-     "assessment_requirements": [
-      {
-       "kind": "formative-mastery",
-       "basis": "taleem-policy",
-       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
-      },
-      {
-       "kind": "unit-check",
-       "basis": "taleem-policy",
-       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
-      },
-      {
-       "kind": "practical",
-       "basis": "source",
-       "source_id": "sos-2025",
-       "rule": "The Scheme of Studies allocates theory and practical marks for this subject; practical objectives need a supervised or simulated practical route."
-      }
-     ],
-     "mastery_outcomes": {
-      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
-      "required_objectives": [
-       "CS-07-B-01",
-       "CS-07-B-02"
-      ],
-      "optional_objectives": []
-     }
-    },
-    {
-     "key": "G7-CS-C",
-     "source_ref": "Domain C",
-     "title": "Algorithmic Thinking and Problem Solving",
-     "objectives": [
-      "CS-07-C-01",
-      "CS-07-C-02"
-     ],
-     "lessons": [
-      {
-       "id": "G7-CS-C-L01",
-       "title": "Apply the concept of computational thinking to handle complex …",
-       "objectives": [
-        "CS-07-C-01"
-       ],
-       "optional": false,
-       "status": "not_started"
-      },
-      {
-       "id": "G7-CS-C-L02",
-       "title": "Apply concepts of conditional statements, finite and infinite loops …",
-       "objectives": [
-        "CS-07-C-02"
-       ],
-       "optional": false,
-       "status": "not_started"
-      }
-     ],
-     "assessment_requirements": [
-      {
-       "kind": "formative-mastery",
-       "basis": "taleem-policy",
-       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
-      },
-      {
-       "kind": "unit-check",
-       "basis": "taleem-policy",
-       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
-      },
-      {
-       "kind": "practical",
-       "basis": "source",
-       "source_id": "sos-2025",
-       "rule": "The Scheme of Studies allocates theory and practical marks for this subject; practical objectives need a supervised or simulated practical route."
-      }
-     ],
-     "mastery_outcomes": {
-      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
-      "required_objectives": [
-       "CS-07-C-01",
-       "CS-07-C-02"
-      ],
-      "optional_objectives": []
-     }
-    },
-    {
-     "key": "G7-CS-D",
-     "source_ref": "Domain D",
-     "title": "Programming",
-     "objectives": [
-      "CS-07-D-01",
-      "CS-07-D-02"
-     ],
-     "lessons": [
-      {
-       "id": "G7-CS-D-L01",
-       "title": "Explain how computers encode and decode computer programs",
-       "objectives": [
-        "CS-07-D-01"
-       ],
-       "optional": false,
-       "status": "not_started"
-      },
-      {
-       "id": "G7-CS-D-L02",
-       "title": "Apply fundamental programming constructs to create multi-sprite, multi-script programs …",
-       "objectives": [
-        "CS-07-D-02"
-       ],
-       "optional": false,
-       "status": "not_started"
-      }
-     ],
-     "assessment_requirements": [
-      {
-       "kind": "formative-mastery",
-       "basis": "taleem-policy",
-       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
-      },
-      {
-       "kind": "unit-check",
-       "basis": "taleem-policy",
-       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
-      },
-      {
-       "kind": "practical",
-       "basis": "source",
-       "source_id": "sos-2025",
-       "rule": "The Scheme of Studies allocates theory and practical marks for this subject; practical objectives need a supervised or simulated practical route."
-      }
-     ],
-     "mastery_outcomes": {
-      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
-      "required_objectives": [
-       "CS-07-D-01",
-       "CS-07-D-02"
-      ],
-      "optional_objectives": []
-     }
-    },
-    {
-     "key": "G7-CS-E",
-     "source_ref": "Domain E",
-     "title": "Digital Citizenship",
-     "objectives": [
-      "CS-07-E-01"
-     ],
-     "lessons": [
-      {
-       "id": "G7-CS-E-L01",
-       "title": "Identify ways to protect against malicious the basics of …",
-       "objectives": [
-        "CS-07-E-01"
-       ],
-       "optional": false,
-       "status": "not_started"
-      }
-     ],
-     "assessment_requirements": [
-      {
-       "kind": "formative-mastery",
-       "basis": "taleem-policy",
-       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
-      },
-      {
-       "kind": "unit-check",
-       "basis": "taleem-policy",
-       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
-      },
-      {
-       "kind": "practical",
-       "basis": "source",
-       "source_id": "sos-2025",
-       "rule": "The Scheme of Studies allocates theory and practical marks for this subject; practical objectives need a supervised or simulated practical route."
-      }
-     ],
-     "mastery_outcomes": {
-      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
-      "required_objectives": [
-       "CS-07-E-01"
-      ],
-      "optional_objectives": []
-     }
-    },
-    {
-     "key": "G7-CS-F",
-     "source_ref": "Domain F",
-     "title": "Entrepreneurship in Digital Age",
-     "objectives": [
-      "CS-07-F-01"
-     ],
-     "lessons": [
-      {
-       "id": "G7-CS-F-L01",
-       "title": "Analyze the uses and benefits of design thinking for …",
-       "objectives": [
-        "CS-07-F-01"
-       ],
-       "optional": false,
-       "status": "not_started"
-      }
-     ],
-     "assessment_requirements": [
-      {
-       "kind": "formative-mastery",
-       "basis": "taleem-policy",
-       "rule": "Each required objective needs a reviewed pool of at least 5 items; mastery is confirmed at 4 of the last 5 distinct items (Taleem mastery model, curriculum/grade-4/GRADE4_PACKAGE.md section 2)."
-      },
-      {
-       "kind": "unit-check",
-       "basis": "taleem-policy",
-       "rule": "One unit check covering every required objective of the unit; only auto-markable items are scored, open answers are never marked by the system."
-      },
-      {
-       "kind": "practical",
-       "basis": "source",
-       "source_id": "sos-2025",
-       "rule": "The Scheme of Studies allocates theory and practical marks for this subject; practical objectives need a supervised or simulated practical route."
-      }
-     ],
-     "mastery_outcomes": {
-      "criterion": "taleem-mastery-4-of-last-5 (Taleem policy, not an NCP rule)",
-      "required_objectives": [
-       "CS-07-F-01"
       ],
       "optional_objectives": []
      }
@@ -8105,9 +8109,228 @@
    "prerequisite_basis": "progression-grid-row: same row of the official grid, nearest earlier grade (layout-derived, unverified)"
   },
   {
+   "id": "CS-07-A-01",
+   "code": "CS-07-A-01",
+   "subject_key": "computer",
+   "unit": "G7-CS-A",
+   "statement": "Students will be able to identify the use of emerging technologies in various walks of life (e.g. artificial intelligence, biometrics, robotics, computer-assisted translation,",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-cs-pg",
+   "source_page": 5,
+   "source_pages": [
+    5,
+    6
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [],
+   "prerequisite_basis": null
+  },
+  {
+   "id": "CS-07-A-02",
+   "code": "CS-07-A-02",
+   "subject_key": "computer",
+   "unit": "G7-CS-A",
+   "statement": "Students will be able to identify (advanced) hardware components of a computing system (e.g. different types of 1/0 ports, different types of peripherals, and networking components).",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-cs-pg",
+   "source_page": 6,
+   "source_pages": [
+    6
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [
+    "CS-06-A-03"
+   ],
+   "prerequisite_basis": "progression-grid-row: same row of the official grid, nearest earlier grade (layout-derived, unverified)"
+  },
+  {
+   "id": "CS-07-B-01",
+   "code": "CS-07-B-01",
+   "subject_key": "computer",
+   "unit": "G7-CS-B",
+   "statement": "Students will be able to develop and demonstrate word-processing and presentation skills",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-cs-pg",
+   "source_page": 6,
+   "source_pages": [
+    6
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [
+    "CS-06-B-02"
+   ],
+   "prerequisite_basis": "progression-grid-row: same row of the official grid, nearest earlier grade (layout-derived, unverified)"
+  },
+  {
+   "id": "CS-07-B-02",
+   "code": "CS-07-B-02",
+   "subject_key": "computer",
+   "unit": "G7-CS-B",
+   "statement": "Students will get introduced to electronic mailing systems (e-mail) and learn appropriate usage.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-cs-pg",
+   "source_page": 7,
+   "source_pages": [
+    7
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [
+    "CS-06-B-03"
+   ],
+   "prerequisite_basis": "progression-grid-row: same row of the official grid, nearest earlier grade (layout-derived, unverified)"
+  },
+  {
+   "id": "CS-07-C-01",
+   "code": "CS-07-C-01",
+   "subject_key": "computer",
+   "unit": "G7-CS-C",
+   "statement": "Students will be able to apply the concept of computational thinking to handle complex problems.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-cs-pg",
+   "source_page": 7,
+   "source_pages": [
+    7
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [
+    "CS-06-C-01"
+   ],
+   "prerequisite_basis": "progression-grid-row: same row of the official grid, nearest earlier grade (layout-derived, unverified)"
+  },
+  {
+   "id": "CS-07-C-02",
+   "code": "CS-07-C-02",
+   "subject_key": "computer",
+   "unit": "G7-CS-C",
+   "statement": "Students will be able to apply concepts of conditional statements, finite and infinite loops to write different algorithms.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-cs-pg",
+   "source_page": 7,
+   "source_pages": [
+    7
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [
+    "CS-06-C-02"
+   ],
+   "prerequisite_basis": "progression-grid-row: same row of the official grid, nearest earlier grade (layout-derived, unverified)"
+  },
+  {
+   "id": "CS-07-D-01",
+   "code": "CS-07-D-01",
+   "subject_key": "computer",
+   "unit": "G7-CS-D",
+   "statement": "Students will be able to explain how computers encode and decode computer programs (i.e. identification of decimal to binary and vice versa, conversion of texts, images and sounds in binary).",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-cs-pg",
+   "source_page": 8,
+   "source_pages": [
+    8
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [
+    "CS-06-D-01"
+   ],
+   "prerequisite_basis": "progression-grid-row: same row of the official grid, nearest earlier grade (layout-derived, unverified)"
+  },
+  {
+   "id": "CS-07-D-02",
+   "code": "CS-07-D-02",
+   "subject_key": "computer",
+   "unit": "G7-CS-D",
+   "statement": "Students will be able to apply fundamental programming constructs to create multi-sprite, multi-script programs using visual programming tools. [SLO: CS-07-D-Add] Additional SLO: Students will be able to apply crede mut prie, milingeripistructs to programs using textual programming",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-cs-pg",
+   "source_page": 8,
+   "source_pages": [
+    8
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [
+    "CS-06-D-02"
+   ],
+   "prerequisite_basis": "progression-grid-row: same row of the official grid, nearest earlier grade (layout-derived, unverified)"
+  },
+  {
+   "id": "CS-07-E-01",
+   "code": "CS-07-E-01",
+   "subject_key": "computer",
+   "unit": "G7-CS-E",
+   "statement": "Students will identify ways to protect against malicious the basics of information literacy and digital ways of protecting against cybercrimes. activities or behaviors in the digital civility and appropriate uses of technology. environment.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-cs-pg",
+   "source_page": 9,
+   "source_pages": [
+    9
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [
+    "CS-06-E-01"
+   ],
+   "prerequisite_basis": "progression-grid-row: same row of the official grid, nearest earlier grade (layout-derived, unverified)"
+  },
+  {
+   "id": "CS-07-F-01",
+   "code": "CS-07-F-01",
+   "subject_key": "computer",
+   "unit": "G7-CS-F",
+   "statement": "Students will analyze the uses and benefits of design thinking for entrepreneurs.",
+   "statement_form": "quotation",
+   "statement_truncated": false,
+   "advanced": false,
+   "source_id": "ncp-cs-pg",
+   "source_page": 10,
+   "source_pages": [
+    10
+   ],
+   "text_source": "apple-vision-ocr",
+   "text_verified": false,
+   "extraction_flags": [],
+   "prerequisites": [
+    "CS-06-F-01"
+   ],
+   "prerequisite_basis": "progression-grid-row: same row of the official grid, nearest earlier grade (layout-derived, unverified)"
+  },
+  {
    "id": "S-07-A-01",
    "code": "S-07-A-01",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-A",
    "statement": "Explain the root and shoot system in plants. Label different parts of leaf. stem and root (external and internal structure).",
    "statement_form": "quotation",
@@ -8130,7 +8353,7 @@
   {
    "id": "S-07-A-02",
    "code": "S-07-A-02",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-A",
    "statement": "Predict the role of xylem and phloem in transport of water and food in plants by observing the cross section of the stem.",
    "statement_form": "quotation",
@@ -8150,7 +8373,7 @@
   {
    "id": "S-07-A-03",
    "code": "S-07-A-03",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-A",
    "statement": "1 Define the process of photosynthesis and derive word equations for it.",
    "statement_form": "quotation",
@@ -8172,7 +8395,7 @@
   {
    "id": "S-07-A-04",
    "code": "S-07-A-04",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-A",
    "statement": "Know that plants require ninerals to maintai lealthy growth and lif processes (limited to magnesium to make chlorophyll and nitrates to make protein).",
    "statement_form": "quotation",
@@ -8196,7 +8419,7 @@
   {
    "id": "S-07-A-05",
    "code": "S-07-A-05",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-A",
    "statement": "Explain that the structure of leaves is adapted to the process of photosynthesis.",
    "statement_form": "quotation",
@@ -8220,7 +8443,7 @@
   {
    "id": "S-07-A-06",
    "code": "S-07-A-06",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-A",
    "statement": "respirinhesis and",
    "statement_form": "quotation",
@@ -8244,7 +8467,7 @@
   {
    "id": "S-07-A-07",
    "code": "S-07-A-07",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-A",
    "statement": "Investigate the phenomena of transpiration and its importance in a plant (wind, temperature light, humidity affecting rate of transpiration in plants).",
    "statement_form": "quotation",
@@ -8264,7 +8487,7 @@
   {
    "id": "S-07-A-08",
    "code": "S-07-A-08",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-A",
    "statement": "Explore and apply natural raise of water based on the principle of transpiration.",
    "statement_form": "quotation",
@@ -8284,7 +8507,7 @@
   {
    "id": "S-07-A-09",
    "code": "S-07-A-09",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-A",
    "statement": "Differentiate between the processes of espiration an reathin",
    "statement_form": "quotation",
@@ -8307,7 +8530,7 @@
   {
    "id": "S-07-A-10",
    "code": "S-07-A-10",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-A",
    "statement": "Differentiate between aerobic and anaerobic respiration.",
    "statement_form": "quotation",
@@ -8330,7 +8553,7 @@
   {
    "id": "S-07-A-11",
    "code": "S-07-A-11",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-A",
    "statement": "Trace the path of air in and out of the body and ow the oxygen ontains is used duri the process of respiration.",
    "statement_form": "quotation",
@@ -8353,7 +8576,7 @@
   {
    "id": "S-07-A-12",
    "code": "S-07-A-12",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-A",
    "statement": "Sketch and label the human circulatory system.",
    "statement_form": "quotation",
@@ -8376,7 +8599,7 @@
   {
    "id": "S-07-A-13",
    "code": "S-07-A-13",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-A",
    "statement": "Describe the role and function of major organs in the human respiratory system including trachea, lungs and alveoli (air sacs).",
    "statement_form": "quotation",
@@ -8398,7 +8621,7 @@
   {
    "id": "S-07-A-14",
    "code": "S-07-A-14",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-A",
    "statement": "Describe the role and function of major organs in the human respiratory system including trachea, lungs and alveoli (air sacs).",
    "statement_form": "quotation",
@@ -8420,7 +8643,7 @@
   {
    "id": "S-07-A-15",
    "code": "S-07-A-15",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-A",
    "statement": "Explain that living organisms have a complex transport system for transfer of various solids, liquids, and gases across the",
    "statement_form": "quotation",
@@ -8442,7 +8665,7 @@
   {
    "id": "S-07-A-16",
    "code": "S-07-A-16",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-A",
    "statement": "Describe the structure and function of the human heart.",
    "statement_form": "quotation",
@@ -8466,7 +8689,7 @@
   {
    "id": "S-07-A-17",
    "code": "S-07-A-17",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-A",
    "statement": "Explain how blood circulates in the human body through a network of vessels (arteries, veins and capillaries), and transports gases, nutrients, wastes and heat.",
    "statement_form": "quotation",
@@ -8490,7 +8713,7 @@
   {
    "id": "S-07-A-18",
    "code": "S-07-A-18",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-A",
    "statement": "Compare and contras arteries, veins an capillaries.",
    "statement_form": "quotation",
@@ -8514,7 +8737,7 @@
   {
    "id": "S-07-A-19",
    "code": "S-07-A-19",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-A",
    "statement": "Describe the composinion of rec cells, white cells, platelets and plasma.",
    "statement_form": "quotation",
@@ -8538,7 +8761,7 @@
   {
    "id": "S-07-A-20",
    "code": "S-07-A-20",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-A",
    "statement": "Explain the various lines of defenses that the body has against pathogens.",
    "statement_form": "quotation",
@@ -8564,7 +8787,7 @@
   {
    "id": "S-07-A-21",
    "code": "S-07-A-21",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-A",
    "statement": "Describe the three types of immunity in humans - innate, adaptive, and passive",
    "statement_form": "quotation",
@@ -8590,7 +8813,7 @@
   {
    "id": "S-07-A-22",
    "code": "S-07-A-22",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-A",
    "statement": "Identify the various cause in pathogens that diseases.",
    "statement_form": "quotation",
@@ -8616,7 +8839,7 @@
   {
    "id": "S-07-A-23",
    "code": "S-07-A-23",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-A",
    "statement": "how they function to produce an immune",
    "statement_form": "quotation",
@@ -8642,7 +8865,7 @@
   {
    "id": "S-07-A-24",
    "code": "S-07-A-24",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-A",
    "statement": "(unate develops iv ins ove",
    "statement_form": "quotation",
@@ -8668,7 +8891,7 @@
   {
    "id": "S-07-A-25",
    "code": "S-07-A-25",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-A",
    "statement": "Visualize the ways to add additional layers of defense (such as wearing masks, using sanitizers, etc.).",
    "statement_form": "quotation",
@@ -8694,7 +8917,7 @@
   {
    "id": "S-07-A-26",
    "code": "S-07-A-26",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-A",
    "statement": "Propose some common strategies for strengthening their immune system.",
    "statement_form": "quotation",
@@ -8714,7 +8937,7 @@
   {
    "id": "S-07-A-27",
    "code": "S-07-A-27",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-A",
    "statement": "hepatitis, covid-19, typhoid, and dengue are caused /contracted, how they are tested and diagnosed, and how they can be prevented.",
    "statement_form": "quotation",
@@ -8736,7 +8959,7 @@
   {
    "id": "S-07-A-28",
    "code": "S-07-A-28",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-A",
    "statement": null,
    "statement_form": "quotation",
@@ -8760,7 +8983,7 @@
   {
    "id": "S-07-B-01",
    "code": "S-07-B-01",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-B",
    "statement": "terms of electrons, protons and neutrons.",
    "statement_form": "quotation",
@@ -8782,7 +9005,7 @@
   {
    "id": "S-07-B-02",
    "code": "S-07-B-02",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-B",
    "statement": "electrically neatatom is",
    "statement_form": "quotation",
@@ -8804,7 +9027,7 @@
   {
    "id": "S-07-B-03",
    "code": "S-07-B-03",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-B",
    "statement": "Differentiate between atomic number and mass number.",
    "statement_form": "quotation",
@@ -8824,7 +9047,7 @@
   {
    "id": "S-07-B-04",
    "code": "S-07-B-04",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-B",
    "statement": "Determine the atomic number and mass number of elements on the basis of the number of protons, electrons and neutrons.",
    "statement_form": "quotation",
@@ -8844,7 +9067,7 @@
   {
    "id": "S-07-B-05",
    "code": "S-07-B-05",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-B",
    "statement": "Show the arrangement of ectrons in K, L and hells of elemen draw the atomic structure of he first eighteen element f the Periodic Tabl",
    "statement_form": "quotation",
@@ -8864,7 +9087,7 @@
   {
    "id": "S-07-B-06",
    "code": "S-07-B-06",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-B",
    "statement": null,
    "statement_form": "quotation",
@@ -8886,7 +9109,7 @@
   {
    "id": "S-07-B-07",
    "code": "S-07-B-07",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-B",
    "statement": "order.",
    "statement_form": "quotation",
@@ -8910,7 +9133,7 @@
   {
    "id": "S-07-B-08",
    "code": "S-07-B-08",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-B",
    "statement": "Recognize periods and groups in the Periodic Table.",
    "statement_form": "quotation",
@@ -8932,7 +9155,7 @@
   {
    "id": "S-07-B-09",
    "code": "S-07-B-09",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-B",
    "statement": "Define valency and explai n of ion:",
    "statement_form": "quotation",
@@ -8952,7 +9175,7 @@
   {
    "id": "S-07-B-10",
    "code": "S-07-B-10",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-B",
    "statement": "Write chemical formulae on the basis of valency of the constituent elements such as HO NaCI, NH3, CO2, CO, etc.",
    "statement_form": "quotation",
@@ -8974,7 +9197,7 @@
   {
    "id": "S-07-B-11",
    "code": "S-07-B-11",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-B",
    "statement": "Recognize that a chemical bond results from the attraction between atoms in a compound and that the atoms' electrons are involved in this bonding.",
    "statement_form": "quotation",
@@ -8994,7 +9217,7 @@
   {
    "id": "S-07-B-12",
    "code": "S-07-B-12",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-B",
    "statement": "al literamnsiderin",
    "statement_form": "quotation",
@@ -9018,7 +9241,7 @@
   {
    "id": "S-07-B-13",
    "code": "S-07-B-13",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-B",
    "statement": "Reeded ine that osien is rusting and tarnishing.",
    "statement_form": "quotation",
@@ -9038,7 +9261,7 @@
   {
    "id": "S-07-B-14",
    "code": "S-07-B-14",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-B",
    "statement": "xplore methods o reventing rustin",
    "statement_form": "quotation",
@@ -9058,7 +9281,7 @@
   {
    "id": "S-07-B-15",
    "code": "S-07-B-15",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-B",
    "statement": "Relate uses of materials to their chemical properties (e.g., tendency to rust, flammability.",
    "statement_form": "quotation",
@@ -9078,7 +9301,7 @@
   {
    "id": "S-07-B-16",
    "code": "S-07-B-16",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-B",
    "statement": "Evaluate Impact o ombustion reaction or environment.",
    "statement_form": "quotation",
@@ -9098,7 +9321,7 @@
   {
    "id": "S-07-B-17",
    "code": "S-07-B-17",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-B",
    "statement": "‹elate uses of materials t heir physical propertie (e.g., melting point, boiling point, solubility, thermal",
    "statement_form": "quotation",
@@ -9122,7 +9345,7 @@
   {
    "id": "S-07-B-18",
    "code": "S-07-B-18",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-B",
    "statement": "Distinguish between physical and chemical properties of matter.",
    "statement_form": "quotation",
@@ -9144,7 +9367,7 @@
   {
    "id": "S-07-B-19",
    "code": "S-07-B-19",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-B",
    "statement": "Demonstrate the process of olution formation (usin water as universal solvent).",
    "statement_form": "quotation",
@@ -9164,7 +9387,7 @@
   {
    "id": "S-07-B-21",
    "code": "S-07-B-21",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-B",
    "statement": "Define solubility.",
    "statement_form": "quotation",
@@ -9186,7 +9409,7 @@
   {
    "id": "S-07-B-22",
    "code": "S-07-B-22",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-B",
    "statement": null,
    "statement_form": "quotation",
@@ -9208,7 +9431,7 @@
   {
    "id": "S-07-B-23",
    "code": "S-07-B-23",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-B",
    "statement": "Identify the factors which affect the solubility of a solute in a solvent and ecognize the importance o hese factors in homes an industries.",
    "statement_form": "quotation",
@@ -9228,7 +9451,7 @@
   {
    "id": "S-07-B-24",
    "code": "S-07-B-24",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-B",
    "statement": "Explain what is meant by a concentrated and dilute solution.",
    "statement_form": "quotation",
@@ -9248,7 +9471,7 @@
   {
    "id": "S-07-B-25",
    "code": "S-07-B-25",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-B",
    "statement": "entify ways (",
    "statement_form": "quotation",
@@ -9270,7 +9493,7 @@
   {
    "id": "S-07-B-26",
    "code": "S-07-B-26",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-B",
    "statement": "Explore the effectiveness of various cleaning solutions in cleaning tarnished and oxidized coins. (STEAM)",
    "statement_form": "quotation",
@@ -9290,7 +9513,7 @@
   {
    "id": "S-07-B-27",
    "code": "S-07-B-27",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-B",
    "statement": null,
    "statement_form": "quotation",
@@ -9312,7 +9535,7 @@
   {
    "id": "S-07-B-28",
    "code": "S-07-B-28",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-B",
    "statement": "Destrice the es of matter on heating, and contraction on cooling, in terms of",
    "statement_form": "quotation",
@@ -9334,7 +9557,7 @@
   {
    "id": "S-07-B-29",
    "code": "S-07-B-29",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-B",
    "statement": "Predict the effects of heat gain and heat loss.",
    "statement_form": "quotation",
@@ -9356,7 +9579,7 @@
   {
    "id": "S-07-B-30",
    "code": "S-07-B-30",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-B",
    "statement": "Compare all three scales of temperature (including inter-conversion of temperature scales).",
    "statement_form": "quotation",
@@ -9378,7 +9601,7 @@
   {
    "id": "S-07-B-31",
    "code": "S-07-B-31",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-B",
    "statement": "Define the terms heat and emperature on the basis o Cinetic Molecular Theory",
    "statement_form": "quotation",
@@ -9400,7 +9623,7 @@
   {
    "id": "S-07-B-32",
    "code": "S-07-B-32",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-B",
    "statement": "Explain why metals are good thermal conductors and fluids are poor conductors of heat using the particle model.",
    "statement_form": "quotation",
@@ -9422,7 +9645,7 @@
   {
    "id": "S-07-B-33",
    "code": "S-07-B-33",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-B",
    "statement": "Construct the concept of heat conduction, convection and radiation by applying particle theory including daily life examples.",
    "statement_form": "quotation",
@@ -9442,7 +9665,7 @@
   {
    "id": "S-07-B-34",
    "code": "S-07-B-34",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-B",
    "statement": "dentify the effects of hermal expansion an contraction with their applications in daily life.",
    "statement_form": "quotation",
@@ -9462,7 +9685,7 @@
   {
    "id": "S-07-B-35",
    "code": "S-07-B-35",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-B",
    "statement": null,
    "statement_form": "quotation",
@@ -9484,7 +9707,7 @@
   {
    "id": "S-07-B-36",
    "code": "S-07-B-36",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-B",
    "statement": "Define a wave.",
    "statement_form": "quotation",
@@ -9506,7 +9729,7 @@
   {
    "id": "S-07-B-37",
    "code": "S-07-B-37",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-B",
    "statement": "Compare the types of waves (mechanical and electromagnetic) with daily life examples.",
    "statement_form": "quotation",
@@ -9526,7 +9749,7 @@
   {
    "id": "S-07-B-38",
    "code": "S-07-B-38",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-B",
    "statement": "Distinguish between Longitudinal and Transverse waves.",
    "statement_form": "quotation",
@@ -9546,7 +9769,7 @@
   {
    "id": "S-07-B-39",
    "code": "S-07-B-39",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-B",
    "statement": "dentify; 1. water wave and Sound wave as mechanical wave; 2. light wave as electromagnetic wave.",
    "statement_form": "quotation",
@@ -9566,7 +9789,7 @@
   {
    "id": "S-07-B-40",
    "code": "S-07-B-40",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-B",
    "statement": "Define the terms: Wavelength, frequency, and time period of wave.",
    "statement_form": "quotation",
@@ -9586,7 +9809,7 @@
   {
    "id": "S-07-B-41",
    "code": "S-07-B-41",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-B",
    "statement": "Define and relate: 1. Pitch and frequency. 2. Amplitude and frequency.",
    "statement_form": "quotation",
@@ -9606,7 +9829,7 @@
   {
    "id": "S-07-B-42",
    "code": "S-07-B-42",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-B",
    "statement": "xplain the tacto ffecting pitch and loudnes of sound.",
    "statement_form": "quotation",
@@ -9626,7 +9849,7 @@
   {
    "id": "S-07-B-43",
    "code": "S-07-B-43",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-B",
    "statement": "Waveform in terme of pich and loudness.",
    "statement_form": "quotation",
@@ -9646,7 +9869,7 @@
   {
    "id": "S-07-B-44",
    "code": "S-07-B-44",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-B",
    "statement": "students will be expected to: types of forces, including contact electrical, magnetic, and gravitational. from experiments to produce describe motion. investigation the relationship between",
    "statement_form": "quotation",
@@ -9667,7 +9890,7 @@
   {
    "id": "S-07-B-45",
    "code": "S-07-B-45",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-B",
    "statement": "students will be expected to: types of forces, including contact electrical, magnetic, and gravitational. from experiments to produce describe motion. investigation the relationship between",
    "statement_form": "quotation",
@@ -9688,7 +9911,7 @@
   {
    "id": "S-07-B-46",
    "code": "S-07-B-46",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-B",
    "statement": "Describe the effect of force on changing the speed and direction of motion with time.",
    "statement_form": "quotation",
@@ -9708,7 +9931,7 @@
   {
    "id": "S-07-B-47",
    "code": "S-07-B-47",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-B",
    "statement": "Define and state the SI unit of force.",
    "statement_form": "quotation",
@@ -9728,7 +9951,7 @@
   {
    "id": "S-07-B-48",
    "code": "S-07-B-48",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-B",
    "statement": "Formulate the relationship between speed, distance and time.",
    "statement_form": "quotation",
@@ -9748,7 +9971,7 @@
   {
    "id": "S-07-B-49",
    "code": "S-07-B-49",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-B",
    "statement": "State SI (System International) unit of speed",
    "statement_form": "quotation",
@@ -9768,7 +9991,7 @@
   {
    "id": "S-07-B-50",
    "code": "S-07-B-50",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-B",
    "statement": "Calculate average speed.",
    "statement_form": "quotation",
@@ -9790,7 +10013,7 @@
   {
    "id": "S-07-B-51",
    "code": "S-07-B-51",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-B",
    "statement": "Interpret a distance-time graph.",
    "statement_form": "quotation",
@@ -9812,7 +10035,7 @@
   {
    "id": "S-07-B-52",
    "code": "S-07-B-52",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-B",
    "statement": "Give examples of contact forces and non-contact forces.",
    "statement_form": "quotation",
@@ -9834,7 +10057,7 @@
   {
    "id": "S-07-B-53",
    "code": "S-07-B-53",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-B",
    "statement": "Demonstrate that force Iways work in action an reaction pairs (equal in magnitude, opposite in direction).",
    "statement_form": "quotation",
@@ -9854,7 +10077,7 @@
   {
    "id": "S-07-B-54",
    "code": "S-07-B-54",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-B",
    "statement": "Design a model to demonstrate drip & sprinkler irrigation system for conservation of water.",
    "statement_form": "quotation",
@@ -9879,7 +10102,7 @@
   {
    "id": "S-07-B-55",
    "code": "S-07-B-55",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-B",
    "statement": "Use different techniques of preserving foods like orange juice, apple jam and pickles.",
    "statement_form": "quotation",
@@ -9904,7 +10127,7 @@
   {
    "id": "S-07-B-56",
    "code": "S-07-B-56",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-B",
    "statement": "Make a simple Stethoscope.",
    "statement_form": "quotation",
@@ -9931,7 +10154,7 @@
   {
    "id": "S-07-B-57",
    "code": "S-07-B-57",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-B",
    "statement": "Make a sanitizer using suitable substances. Earth & Space",
    "statement_form": "quotation",
@@ -9957,7 +10180,7 @@
   {
    "id": "S-07-C-01",
    "code": "S-07-C-01",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-C",
    "statement": "Recognize that the force of gravity keeps planets and noons in their orbits",
    "statement_form": "quotation",
@@ -9979,7 +10202,7 @@
   {
    "id": "S-07-C-02",
    "code": "S-07-C-02",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-C",
    "statement": "Differentiate between mass",
    "statement_form": "quotation",
@@ -10003,7 +10226,7 @@
   {
    "id": "S-07-C-03",
    "code": "S-07-C-03",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-C",
    "statement": "Recognize that tides are caused by the gravitational pull of the Moon",
    "statement_form": "quotation",
@@ -10023,7 +10246,7 @@
   {
    "id": "S-07-C-04",
    "code": "S-07-C-04",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-C",
    "statement": "Describe the effects of the Earth's annual revolution around the Sun, given the tilt of its axis (e.g., different seasons, different constellations visible at different times of the year).",
    "statement_form": "quotation",
@@ -10045,7 +10268,7 @@
   {
    "id": "S-07-C-05",
    "code": "S-07-C-05",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G7-SCI-C",
    "statement": "Describe how seasons in Earth's Northern and Southern Hemispheres are related to Earth's annual movement around the Sun.",
    "statement_form": "quotation",
@@ -10833,225 +11056,6 @@
    "extraction_flags": [],
    "prerequisites": [
     "G-06-C-05"
-   ],
-   "prerequisite_basis": "progression-grid-row: same row of the official grid, nearest earlier grade (layout-derived, unverified)"
-  },
-  {
-   "id": "CS-07-A-01",
-   "code": "CS-07-A-01",
-   "subject_key": "computer_science",
-   "unit": "G7-CS-A",
-   "statement": "Students will be able to identify the use of emerging technologies in various walks of life (e.g. artificial intelligence, biometrics, robotics, computer-assisted translation,",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-cs-pg",
-   "source_page": 5,
-   "source_pages": [
-    5,
-    6
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [],
-   "prerequisite_basis": null
-  },
-  {
-   "id": "CS-07-A-02",
-   "code": "CS-07-A-02",
-   "subject_key": "computer_science",
-   "unit": "G7-CS-A",
-   "statement": "Students will be able to identify (advanced) hardware components of a computing system (e.g. different types of 1/0 ports, different types of peripherals, and networking components).",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-cs-pg",
-   "source_page": 6,
-   "source_pages": [
-    6
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [
-    "CS-06-A-03"
-   ],
-   "prerequisite_basis": "progression-grid-row: same row of the official grid, nearest earlier grade (layout-derived, unverified)"
-  },
-  {
-   "id": "CS-07-B-01",
-   "code": "CS-07-B-01",
-   "subject_key": "computer_science",
-   "unit": "G7-CS-B",
-   "statement": "Students will be able to develop and demonstrate word-processing and presentation skills",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-cs-pg",
-   "source_page": 6,
-   "source_pages": [
-    6
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [
-    "CS-06-B-02"
-   ],
-   "prerequisite_basis": "progression-grid-row: same row of the official grid, nearest earlier grade (layout-derived, unverified)"
-  },
-  {
-   "id": "CS-07-B-02",
-   "code": "CS-07-B-02",
-   "subject_key": "computer_science",
-   "unit": "G7-CS-B",
-   "statement": "Students will get introduced to electronic mailing systems (e-mail) and learn appropriate usage.",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-cs-pg",
-   "source_page": 7,
-   "source_pages": [
-    7
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [
-    "CS-06-B-03"
-   ],
-   "prerequisite_basis": "progression-grid-row: same row of the official grid, nearest earlier grade (layout-derived, unverified)"
-  },
-  {
-   "id": "CS-07-C-01",
-   "code": "CS-07-C-01",
-   "subject_key": "computer_science",
-   "unit": "G7-CS-C",
-   "statement": "Students will be able to apply the concept of computational thinking to handle complex problems.",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-cs-pg",
-   "source_page": 7,
-   "source_pages": [
-    7
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [
-    "CS-06-C-01"
-   ],
-   "prerequisite_basis": "progression-grid-row: same row of the official grid, nearest earlier grade (layout-derived, unverified)"
-  },
-  {
-   "id": "CS-07-C-02",
-   "code": "CS-07-C-02",
-   "subject_key": "computer_science",
-   "unit": "G7-CS-C",
-   "statement": "Students will be able to apply concepts of conditional statements, finite and infinite loops to write different algorithms.",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-cs-pg",
-   "source_page": 7,
-   "source_pages": [
-    7
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [
-    "CS-06-C-02"
-   ],
-   "prerequisite_basis": "progression-grid-row: same row of the official grid, nearest earlier grade (layout-derived, unverified)"
-  },
-  {
-   "id": "CS-07-D-01",
-   "code": "CS-07-D-01",
-   "subject_key": "computer_science",
-   "unit": "G7-CS-D",
-   "statement": "Students will be able to explain how computers encode and decode computer programs (i.e. identification of decimal to binary and vice versa, conversion of texts, images and sounds in binary).",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-cs-pg",
-   "source_page": 8,
-   "source_pages": [
-    8
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [
-    "CS-06-D-01"
-   ],
-   "prerequisite_basis": "progression-grid-row: same row of the official grid, nearest earlier grade (layout-derived, unverified)"
-  },
-  {
-   "id": "CS-07-D-02",
-   "code": "CS-07-D-02",
-   "subject_key": "computer_science",
-   "unit": "G7-CS-D",
-   "statement": "Students will be able to apply fundamental programming constructs to create multi-sprite, multi-script programs using visual programming tools. [SLO: CS-07-D-Add] Additional SLO: Students will be able to apply crede mut prie, milingeripistructs to programs using textual programming",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-cs-pg",
-   "source_page": 8,
-   "source_pages": [
-    8
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [
-    "CS-06-D-02"
-   ],
-   "prerequisite_basis": "progression-grid-row: same row of the official grid, nearest earlier grade (layout-derived, unverified)"
-  },
-  {
-   "id": "CS-07-E-01",
-   "code": "CS-07-E-01",
-   "subject_key": "computer_science",
-   "unit": "G7-CS-E",
-   "statement": "Students will identify ways to protect against malicious the basics of information literacy and digital ways of protecting against cybercrimes. activities or behaviors in the digital civility and appropriate uses of technology. environment.",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-cs-pg",
-   "source_page": 9,
-   "source_pages": [
-    9
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [
-    "CS-06-E-01"
-   ],
-   "prerequisite_basis": "progression-grid-row: same row of the official grid, nearest earlier grade (layout-derived, unverified)"
-  },
-  {
-   "id": "CS-07-F-01",
-   "code": "CS-07-F-01",
-   "subject_key": "computer_science",
-   "unit": "G7-CS-F",
-   "statement": "Students will analyze the uses and benefits of design thinking for entrepreneurs.",
-   "statement_form": "quotation",
-   "statement_truncated": false,
-   "advanced": false,
-   "source_id": "ncp-cs-pg",
-   "source_page": 10,
-   "source_pages": [
-    10
-   ],
-   "text_source": "apple-vision-ocr",
-   "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [
-    "CS-06-F-01"
    ],
    "prerequisite_basis": "progression-grid-row: same row of the official grid, nearest earlier grade (layout-derived, unverified)"
   }

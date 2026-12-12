@@ -11,6 +11,30 @@
  "stage": "primary",
  "subjects": [
   {
+   "key": "urdu",
+   "title": "Urdu",
+   "status": "source_required",
+   "source_ids": [],
+   "source_required": {
+    "reason": "The official Urdu progression grid is a scanned Urdu (Nastaliq) document. Its OCR text layer is garbled and the available OCR engine does not read Urdu, so the SLO statements could not be extracted without inventing text.",
+    "needed": "An Urdu reader transcribes the Urdu SLOs (codes U-GG-X-NN) for this grade from the official grid, then a second person checks the transcription against the page.",
+    "located_documents": [
+     "ncp-urdu-pg",
+     "ncc-urdu-af"
+    ],
+    "grade": "G3"
+   },
+   "units": [],
+   "review_requirements": [
+    "verify each extracted statement against the cited source page",
+    "subject_expert",
+    "instructional_designer",
+    "a11y_specialist",
+    "language_editor",
+    "safety_officer"
+   ]
+  },
+  {
    "key": "english",
    "title": "English",
    "status": "sourced",
@@ -1497,30 +1521,6 @@
    ]
   },
   {
-   "key": "urdu",
-   "title": "Urdu",
-   "status": "source_required",
-   "source_ids": [],
-   "source_required": {
-    "reason": "The official Urdu progression grid is a scanned Urdu (Nastaliq) document. Its OCR text layer is garbled and the available OCR engine does not read Urdu, so the SLO statements could not be extracted without inventing text.",
-    "needed": "An Urdu reader transcribes the Urdu SLOs (codes U-GG-X-NN) for this grade from the official grid, then a second person checks the transcription against the page.",
-    "located_documents": [
-     "ncp-urdu-pg",
-     "ncc-urdu-af"
-    ],
-    "grade": "G3"
-   },
-   "units": [],
-   "review_requirements": [
-    "verify each extracted statement against the cited source page",
-    "subject_expert",
-    "instructional_designer",
-    "a11y_specialist",
-    "language_editor",
-    "safety_officer"
-   ]
-  },
-  {
    "key": "math",
    "title": "Mathematics",
    "status": "sourced",
@@ -2237,8 +2237,8 @@
    ]
   },
   {
-   "key": "islamiat",
-   "title": "Islamiat (incl. Nazra Quran / Translation of the Holy Quran)",
+   "key": "islamiat_ethics",
+   "title": "Islamiat / Religious Education for minorities (replaces Ethics)",
    "status": "source_required",
    "source_ids": [],
    "source_required": {
@@ -2247,7 +2247,34 @@
     "located_documents": [
      "ncp-islamiat-cg",
      "ncc-islamiat-af",
+     "ncp-re",
      "sos-2025"
+    ],
+    "also_required": "Religious Education (seven religions) for minority students: the official RE standards (ncp-re) are machine-readable but were not extracted in this pass.",
+    "grade": "G3"
+   },
+   "units": [],
+   "review_requirements": [
+    "verify each extracted statement against the cited source page",
+    "subject_expert",
+    "instructional_designer",
+    "a11y_specialist",
+    "language_editor",
+    "safety_officer",
+    "scholar"
+   ]
+  },
+  {
+   "key": "nazra_quran_ethics",
+   "title": "Nazra Quran / Ethics for minorities",
+   "status": "source_required",
+   "source_ids": [],
+   "source_required": {
+    "reason": "Nazra Quran (Grades 1-5) is a separate compulsory subject in the Scheme of Studies; its grade-wise portions are given in Urdu in the Scheme of Studies and the Islamiat guidelines, neither of which could be machine-read.",
+    "needed": "A qualified reviewer records the grade's Nazra portion and the Ethics alternative for minority students from the official documents.",
+    "located_documents": [
+     "sos-2025",
+     "ncp-islamiat-cg"
     ],
     "grade": "G3"
    },
@@ -2263,30 +2290,7 @@
    ]
   },
   {
-   "key": "religious_education",
-   "title": "Religious Education (for minority students; replaces Ethics)",
-   "status": "source_required",
-   "source_ids": [],
-   "source_required": {
-    "reason": "The official Religious Education standards (seven religions, Grades 1-12) are located and machine-readable, but were not extracted in this pass. NCP 2022-23 states that Religious Education replaces the subject 'Ethics' of the 2006 curriculum.",
-    "needed": "Extract the progression grid of each religion for this grade from the RE document, then have a member of each faith community and a subject expert verify it.",
-    "located_documents": [
-     "ncp-re"
-    ],
-    "grade": "G3"
-   },
-   "units": [],
-   "review_requirements": [
-    "verify each extracted statement against the cited source page",
-    "subject_expert",
-    "instructional_designer",
-    "a11y_specialist",
-    "language_editor",
-    "safety_officer"
-   ]
-  },
-  {
-   "key": "general_knowledge",
+   "key": "gk",
    "title": "General Knowledge",
    "status": "sourced",
    "source_ids": [
@@ -6527,7 +6531,7 @@
   {
    "id": "GK-03-A-01",
    "code": "GK-03-A-01",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-A",
    "statement": "Recognise that present time is different from the past in terms of living style, food, communication, clothes etc.",
    "statement_form": "quotation",
@@ -6554,7 +6558,7 @@
   {
    "id": "GK-03-A-02",
    "code": "GK-03-A-02",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-A",
    "statement": "Recognise the need for personal safety",
    "statement_form": "quotation",
@@ -6574,7 +6578,7 @@
   {
    "id": "GK-03-A-03",
    "code": "GK-03-A-03",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-A",
    "statement": "Explain the risk and danger associated with the use of electric appliances/ sharp objects/ fire/ strangers, water bodies and animals.",
    "statement_form": "quotation",
@@ -6594,7 +6598,7 @@
   {
    "id": "GK-03-A-04",
    "code": "GK-03-A-04",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-A",
    "statement": "Express feelings of discomfort, confusion, fear, and danger to their parents/ teachers/ guardians to stay safe from any unexpected situation.",
    "statement_form": "quotation",
@@ -6614,7 +6618,7 @@
   {
    "id": "GK-03-A-05",
    "code": "GK-03-A-05",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-A",
    "statement": "Identify some natural disasters and ways to stay safe.",
    "statement_form": "quotation",
@@ -6634,7 +6638,7 @@
   {
    "id": "GK-03-A-ADD.1",
    "code": "GK-03-A-ADD",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-A",
    "statement": "Sequence events in a narrative in chronological order.",
    "statement_form": "quotation",
@@ -6661,7 +6665,7 @@
   {
    "id": "GK-03-A-ADD.2",
    "code": "GK-03-A-ADD",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-A",
    "statement": "Identify how schools, communities, and transportation have changed over time (from the given pictures).",
    "statement_form": "quotation",
@@ -6688,7 +6692,7 @@
   {
    "id": "GK-03-A-ADD.3",
    "code": "GK-03-A-ADD",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-A",
    "statement": "Practice safety measures while using electrical appliances",
    "statement_form": "quotation",
@@ -6708,7 +6712,7 @@
   {
    "id": "GK-03-A-ADD.4",
    "code": "GK-03-A-ADD",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-A",
    "statement": "List the various hazards they can face at home (bare wires, damaged roof, broken glass, fire, scissor etc.)",
    "statement_form": "quotation",
@@ -6729,7 +6733,7 @@
   {
    "id": "GK-03-B-01",
    "code": "GK-03-B-01",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-B",
    "statement": "Recognise some disagreements/conflicts that occur at home, in school and in the local community. I",
    "statement_form": "quotation",
@@ -6756,7 +6760,7 @@
   {
    "id": "GK-03-B-02",
    "code": "GK-03-B-02",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-B",
    "statement": "Identify feelings of people in different conflicting situations. I",
    "statement_form": "quotation",
@@ -6783,7 +6787,7 @@
   {
    "id": "GK-03-B-03",
    "code": "GK-03-B-03",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-B",
    "statement": "Identify reasons for disagreements with friends and family members.",
    "statement_form": "quotation",
@@ -6810,7 +6814,7 @@
   {
    "id": "GK-03-B-04",
    "code": "GK-03-B-04",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-B",
    "statement": "Explore the ways in which people resolve conflicts/ disagreements at home and school.",
    "statement_form": "quotation",
@@ -6837,7 +6841,7 @@
   {
    "id": "GK-03-B-ADD.1",
    "code": "GK-03-B-ADD",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-B",
    "statement": "Apply discussion and problem-solving methods to work out disagreement.",
    "statement_form": "quotation",
@@ -6864,7 +6868,7 @@
   {
    "id": "GK-03-C-01",
    "code": "GK-03-C-01",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-C",
    "statement": "Recognise that people are members of a local community",
    "statement_form": "quotation",
@@ -6891,7 +6895,7 @@
   {
    "id": "GK-03-C-02",
    "code": "GK-03-C-02",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-C",
    "statement": "Recognise that communities meet people's needs",
    "statement_form": "quotation",
@@ -6918,7 +6922,7 @@
   {
    "id": "GK-03-C-03",
    "code": "GK-03-C-03",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-C",
    "statement": "Suggest ways the government and people can work together to meet people's needs in the area",
    "statement_form": "quotation",
@@ -6945,7 +6949,7 @@
   {
    "id": "GK-03-C-04",
    "code": "GK-03-C-04",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-C",
    "statement": "Identify ways they can demonstrate good citizenship (playing fairly, helping others, following rules, taking responsibility for one's actions, sense of ownership of public goods).",
    "statement_form": "quotation",
@@ -6972,7 +6976,7 @@
   {
    "id": "GK-03-C-ADD.1",
    "code": "GK-03-C-ADD",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-C",
    "statement": "Describe the activities that individuals perform for the welfare of the community",
    "statement_form": "quotation",
@@ -6999,7 +7003,7 @@
   {
    "id": "GK-03-C-ADD.2",
    "code": "GK-03-C-ADD",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-C",
    "statement": "Identify key problems in their local area (shortage of drinking water, lack of health and educational facilities, poor sewerage system etc.)",
    "statement_form": "quotation",
@@ -7026,7 +7030,7 @@
   {
    "id": "GK-03-D-01",
    "code": "GK-03-D-01",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-D",
    "statement": "Introduce Quaid-e-Azam Muhammad Ali Jinnah as the founder of Pakistan",
    "statement_form": "quotation",
@@ -7054,7 +7058,7 @@
   {
    "id": "GK-03-D-02",
    "code": "GK-03-D-02",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-D",
    "statement": "Narrate the major events in the life of Quaid-e Azam Muhammad Ali Jinnah (date of birth, founder of Pakistan, few major contributions, and the date when he died).",
    "statement_form": "quotation",
@@ -7082,7 +7086,7 @@
   {
    "id": "GK-03-D-03",
    "code": "GK-03-D-03",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-D",
    "statement": "Introduce Mohtarma Fatima Jinnah as a key figure in the formation of Pakistan",
    "statement_form": "quotation",
@@ -7110,7 +7114,7 @@
   {
    "id": "GK-03-D-04",
    "code": "GK-03-D-04",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-D",
    "statement": "Introduce Allama Muhammad Iqbal as a personality who expounded the idea of Pakistan.",
    "statement_form": "quotation",
@@ -7138,7 +7142,7 @@
   {
    "id": "GK-03-D-05",
    "code": "GK-03-D-05",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-D",
    "statement": "Narrate the major events in the life of Allama Muhammad Iqbal (date of birth, national poet, some famous poems for children, and the date when he died).",
    "statement_form": "quotation",
@@ -7166,7 +7170,7 @@
   {
    "id": "GK-03-D-06",
    "code": "GK-03-D-06",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-D",
    "statement": "Discuss what they have (learnt from the major events/contributions of Quaid-e-Azam Muhammad Ali Jinnah.",
    "statement_form": "quotation",
@@ -7190,7 +7194,7 @@
   {
    "id": "GK-03-E-01",
    "code": "GK-03-E-01",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-E",
    "statement": "Define the term \"resources\".",
    "statement_form": "quotation",
@@ -7214,7 +7218,7 @@
   {
    "id": "GK-03-E-02",
    "code": "GK-03-E-02",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-E",
    "statement": "State types of resources: natural resources, human resources and capital resources.",
    "statement_form": "quotation",
@@ -7238,7 +7242,7 @@
   {
    "id": "GK-03-E-03",
    "code": "GK-03-E-03",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-E",
    "statement": "Identify natural resources (plants, animals, water, air, land, forests and soil), human resources (farmers, builders, painters etc.), capital resources (trucks, computers, factory buildings etc.).",
    "statement_form": "quotation",
@@ -7262,7 +7266,7 @@
   {
    "id": "GK-03-E-04",
    "code": "GK-03-E-04",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-E",
    "statement": "Define the terms: goods, services, buyers and sellers.",
    "statement_form": "quotation",
@@ -7286,7 +7290,7 @@
   {
    "id": "GK-03-E-05",
    "code": "GK-03-E-05",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-E",
    "statement": "Identify the main goods and services of their local area.",
    "statement_form": "quotation",
@@ -7310,7 +7314,7 @@
   {
    "id": "GK-03-E-06",
    "code": "GK-03-E-06",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-E",
    "statement": "Describe the need for interdependence as not all goods and services are available in their area.",
    "statement_form": "quotation",
@@ -7334,7 +7338,7 @@
   {
    "id": "GK-03-E-07",
    "code": "GK-03-E-07",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-E",
    "statement": "Describe scarcity and recognise that people make economic choices because goods and services are limited.",
    "statement_form": "quotation",
@@ -7359,7 +7363,7 @@
   {
    "id": "GK-03-F-01",
    "code": "GK-03-F-01",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-F",
    "statement": "Recognise that healthy living requires eating a balanced diet, keeping clean, sleeping well, and exercising regularly, drinking clean water, brushing teeth",
    "statement_form": "quotation",
@@ -7385,7 +7389,7 @@
   {
    "id": "GK-03-F-02",
    "code": "GK-03-F-02",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-F",
    "statement": "Identify certain food groups as fruits, vegetables, grains, dairy product, eggs, meat and dry fruit and their relative proportions.",
    "statement_form": "quotation",
@@ -7411,7 +7415,7 @@
   {
    "id": "GK-03-F-03",
    "code": "GK-03-F-03",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-F",
    "statement": "Recognise that certain diseases are infectious, and vaccinations can help prevent such diseases.",
    "statement_form": "quotation",
@@ -7437,7 +7441,7 @@
   {
    "id": "GK-03-F-04",
    "code": "GK-03-F-04",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-F",
    "statement": "Describe how good hygiene and healthy habits can control the spread of diseases.",
    "statement_form": "quotation",
@@ -7463,7 +7467,7 @@
   {
    "id": "GK-03-F-05",
    "code": "GK-03-F-05",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-F",
    "statement": "Recognise the term 'habitat'",
    "statement_form": "quotation",
@@ -7491,7 +7495,7 @@
   {
    "id": "GK-03-F-06",
    "code": "GK-03-F-06",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-F",
    "statement": "Recognise the type of habitats for living things (polar, desert, forest, aquatic).",
    "statement_form": "quotation",
@@ -7517,7 +7521,7 @@
   {
    "id": "GK-03-F-07",
    "code": "GK-03-F-07",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-F",
    "statement": "Name plants and animals that live in each of these different habitats.",
    "statement_form": "quotation",
@@ -7543,7 +7547,7 @@
   {
    "id": "GK-03-F-08",
    "code": "GK-03-F-08",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-F",
    "statement": "Identify the environmental factors (temperature, light, water) that support life in a habitat.",
    "statement_form": "quotation",
@@ -7569,7 +7573,7 @@
   {
    "id": "GK-03-F-09",
    "code": "GK-03-F-09",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-F",
    "statement": "Identify the ways in which human activities affect natural habitats.",
    "statement_form": "quotation",
@@ -7595,7 +7599,7 @@
   {
    "id": "GK-03-F-10",
    "code": "GK-03-F-10",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-F",
    "statement": "Research and suggest the ways in which habitats can be protected.",
    "statement_form": "quotation",
@@ -7621,7 +7625,7 @@
   {
    "id": "GK-03-F-11",
    "code": "GK-03-F-11",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-F",
    "statement": "Compare different stages of lifespan of plants and animals (from pictures, through observation / video etc.)",
    "statement_form": "quotation",
@@ -7643,7 +7647,7 @@
   {
    "id": "GK-03-F-12",
    "code": "GK-03-F-12",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-F",
    "statement": "Identify the changes in the lifespan of an animal and a plant.",
    "statement_form": "quotation",
@@ -7672,7 +7676,7 @@
   {
    "id": "GK-03-F-ADD.1",
    "code": "GK-03-F-ADD",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-F",
    "statement": null,
    "statement_form": "quotation",
@@ -7700,7 +7704,7 @@
   {
    "id": "GK-03-G-01",
    "code": "GK-03-G-01",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-G",
    "statement": "Recognise that energy is required for doing work.",
    "statement_form": "quotation",
@@ -7726,7 +7730,7 @@
   {
    "id": "GK-03-G-02",
    "code": "GK-03-G-02",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-G",
    "statement": "Inquire that sources of energy are used for many things (move an object, heating, lighting, transportation, electric appliances, etc.).",
    "statement_form": "quotation",
@@ -7752,7 +7756,7 @@
   {
    "id": "GK-03-G-03",
    "code": "GK-03-G-03",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-G",
    "statement": "Identify natural sources of energy (sun, wood, flowing water, wind, coal, oil, gas).",
    "statement_form": "quotation",
@@ -7778,7 +7782,7 @@
   {
    "id": "GK-03-G-04",
    "code": "GK-03-G-04",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-G",
    "statement": "Demonstrate that energy is present in all matter and in sound, light, and heat.",
    "statement_form": "quotation",
@@ -7804,7 +7808,7 @@
   {
    "id": "GK-03-G-05",
    "code": "GK-03-G-05",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-G",
    "statement": "Identify materials as either solids, liquids or gases.",
    "statement_form": "quotation",
@@ -7830,7 +7834,7 @@
   {
    "id": "GK-03-G-06",
    "code": "GK-03-G-06",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-G",
    "statement": "Recognise basic differences between states of matter",
    "statement_form": "quotation",
@@ -7856,7 +7860,7 @@
   {
    "id": "GK-03-G-07",
    "code": "GK-03-G-07",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-G",
    "statement": "Discuss different states of water.",
    "statement_form": "quotation",
@@ -7882,7 +7886,7 @@
   {
    "id": "GK-03-G-08",
    "code": "GK-03-G-08",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-G",
    "statement": "Identify how we use electricity and safety measures",
    "statement_form": "quotation",
@@ -7906,7 +7910,7 @@
   {
    "id": "GK-03-G-09",
    "code": "GK-03-G-09",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-G",
    "statement": "Recognise the basic components of a simple circuit: cells, wires, and bulb",
    "statement_form": "quotation",
@@ -7930,7 +7934,7 @@
   {
    "id": "GK-03-G-10",
    "code": "GK-03-G-10",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-G",
    "statement": "Explore construction of simple circuit",
    "statement_form": "quotation",
@@ -7955,7 +7959,7 @@
   {
    "id": "GK-03-H-01",
    "code": "GK-03-H-01",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-H",
    "statement": "Explain that our solar system is made of a large star and eight planets.",
    "statement_form": "quotation",
@@ -7982,7 +7986,7 @@
   {
    "id": "GK-03-H-02",
    "code": "GK-03-H-02",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-H",
    "statement": "Recognise that heat and light of the Sun helps to sustain life on Earth which is the only known planet where life exists.",
    "statement_form": "quotation",
@@ -8009,7 +8013,7 @@
   {
    "id": "GK-03-H-03",
    "code": "GK-03-H-03",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-H",
    "statement": "Explain how the rotation of the Earth causes day and night",
    "statement_form": "quotation",
@@ -8036,7 +8040,7 @@
   {
    "id": "GK-03-H-04",
    "code": "GK-03-H-04",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-H",
    "statement": "Identify that on Earth, the direction of sunrise is 'East' and the direction of sunset is 'West'.",
    "statement_form": "quotation",
@@ -8063,7 +8067,7 @@
   {
    "id": "GK-03-H-05",
    "code": "GK-03-H-05",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-H",
    "statement": "Identify South and North with respect to East and West, namely, South and North.",
    "statement_form": "quotation",
@@ -8091,7 +8095,7 @@
   {
    "id": "GK-03-H-06",
    "code": "GK-03-H-06",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-H",
    "statement": "Define the term pollution",
    "statement_form": "quotation",
@@ -8113,7 +8117,7 @@
   {
    "id": "GK-03-H-07",
    "code": "GK-03-H-07",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-H",
    "statement": "List different types of pollution (land, water, air, noise).",
    "statement_form": "quotation",
@@ -8133,7 +8137,7 @@
   {
    "id": "GK-03-H-08",
    "code": "GK-03-H-08",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-H",
    "statement": "Suggest ways to reduce pollution (3 r's)",
    "statement_form": "quotation",
@@ -8154,7 +8158,7 @@
   {
    "id": "GK-03-H-09",
    "code": "GK-03-H-09",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-H",
    "statement": "Identify the endangered animals of Pakistan (Indus dolphin, markhor, blackbuck etc.).",
    "statement_form": "quotation",
@@ -8174,7 +8178,7 @@
   {
    "id": "GK-03-H-10",
    "code": "GK-03-H-10",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-H",
    "statement": "Suggest ways to protect the endangered animals.",
    "statement_form": "quotation",
@@ -8194,7 +8198,7 @@
   {
    "id": "GK-03-H-ADD.1",
    "code": "GK-03-H-ADD",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-H",
    "statement": "Name the eight planets of solar system",
    "statement_form": "quotation",
@@ -8218,7 +8222,7 @@
   {
    "id": "GK-03-H-ADD.2",
    "code": "GK-03-H-ADD",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-H",
    "statement": "Name places towards North, South, East, and West of the school/home.",
    "statement_form": "quotation",
@@ -8242,7 +8246,7 @@
   {
    "id": "GK-03-H-ADD.3",
    "code": "GK-03-H-ADD",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-H",
    "statement": "Describe the formation of shadows",
    "statement_form": "quotation",
@@ -8266,7 +8270,7 @@
   {
    "id": "GK-03-H-ADD.4",
    "code": "GK-03-H-ADD",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-H",
    "statement": "Recognise that the size and direction of the shadow can be used to estimate (guess) time",
    "statement_form": "quotation",
@@ -8290,7 +8294,7 @@
   {
    "id": "GK-03-H-ADD.5",
    "code": "GK-03-H-ADD",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-H",
    "statement": "Predict what would happen if natural resources were all used up.",
    "statement_form": "quotation",
@@ -8310,7 +8314,7 @@
   {
    "id": "GK-03-H-ADD.6",
    "code": "GK-03-H-ADD",
-   "subject_key": "general_knowledge",
+   "subject_key": "gk",
    "unit": "G3-GK-H",
    "statement": "Identify animals, which are extinct (dinosaurs, etc.).",
    "statement_form": "quotation",

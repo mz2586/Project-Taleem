@@ -11,6 +11,30 @@
  "stage": "primary",
  "subjects": [
   {
+   "key": "urdu",
+   "title": "Urdu",
+   "status": "source_required",
+   "source_ids": [],
+   "source_required": {
+    "reason": "The official Urdu progression grid is a scanned Urdu (Nastaliq) document. Its OCR text layer is garbled and the available OCR engine does not read Urdu, so the SLO statements could not be extracted without inventing text.",
+    "needed": "An Urdu reader transcribes the Urdu SLOs (codes U-GG-X-NN) for this grade from the official grid, then a second person checks the transcription against the page.",
+    "located_documents": [
+     "ncp-urdu-pg",
+     "ncc-urdu-af"
+    ],
+    "grade": "G4"
+   },
+   "units": [],
+   "review_requirements": [
+    "verify each extracted statement against the cited source page",
+    "subject_expert",
+    "instructional_designer",
+    "a11y_specialist",
+    "language_editor",
+    "safety_officer"
+   ]
+  },
+  {
    "key": "english",
    "title": "English",
    "status": "sourced",
@@ -1634,30 +1658,6 @@
    ]
   },
   {
-   "key": "urdu",
-   "title": "Urdu",
-   "status": "source_required",
-   "source_ids": [],
-   "source_required": {
-    "reason": "The official Urdu progression grid is a scanned Urdu (Nastaliq) document. Its OCR text layer is garbled and the available OCR engine does not read Urdu, so the SLO statements could not be extracted without inventing text.",
-    "needed": "An Urdu reader transcribes the Urdu SLOs (codes U-GG-X-NN) for this grade from the official grid, then a second person checks the transcription against the page.",
-    "located_documents": [
-     "ncp-urdu-pg",
-     "ncc-urdu-af"
-    ],
-    "grade": "G4"
-   },
-   "units": [],
-   "review_requirements": [
-    "verify each extracted statement against the cited source page",
-    "subject_expert",
-    "instructional_designer",
-    "a11y_specialist",
-    "language_editor",
-    "safety_officer"
-   ]
-  },
-  {
    "key": "math",
    "title": "Mathematics",
    "status": "sourced",
@@ -2505,8 +2505,8 @@
    ]
   },
   {
-   "key": "islamiat",
-   "title": "Islamiat (incl. Nazra Quran / Translation of the Holy Quran)",
+   "key": "islamiat_ethics",
+   "title": "Islamiat / Religious Education for minorities (replaces Ethics)",
    "status": "source_required",
    "source_ids": [],
    "source_required": {
@@ -2515,7 +2515,34 @@
     "located_documents": [
      "ncp-islamiat-cg",
      "ncc-islamiat-af",
+     "ncp-re",
      "sos-2025"
+    ],
+    "also_required": "Religious Education (seven religions) for minority students: the official RE standards (ncp-re) are machine-readable but were not extracted in this pass.",
+    "grade": "G4"
+   },
+   "units": [],
+   "review_requirements": [
+    "verify each extracted statement against the cited source page",
+    "subject_expert",
+    "instructional_designer",
+    "a11y_specialist",
+    "language_editor",
+    "safety_officer",
+    "scholar"
+   ]
+  },
+  {
+   "key": "nazra_quran_ethics",
+   "title": "Nazra Quran / Ethics for minorities",
+   "status": "source_required",
+   "source_ids": [],
+   "source_required": {
+    "reason": "Nazra Quran (Grades 1-5) is a separate compulsory subject in the Scheme of Studies; its grade-wise portions are given in Urdu in the Scheme of Studies and the Islamiat guidelines, neither of which could be machine-read.",
+    "needed": "A qualified reviewer records the grade's Nazra portion and the Ethics alternative for minority students from the official documents.",
+    "located_documents": [
+     "sos-2025",
+     "ncp-islamiat-cg"
     ],
     "grade": "G4"
    },
@@ -2531,30 +2558,7 @@
    ]
   },
   {
-   "key": "religious_education",
-   "title": "Religious Education (for minority students; replaces Ethics)",
-   "status": "source_required",
-   "source_ids": [],
-   "source_required": {
-    "reason": "The official Religious Education standards (seven religions, Grades 1-12) are located and machine-readable, but were not extracted in this pass. NCP 2022-23 states that Religious Education replaces the subject 'Ethics' of the 2006 curriculum.",
-    "needed": "Extract the progression grid of each religion for this grade from the RE document, then have a member of each faith community and a subject expert verify it.",
-    "located_documents": [
-     "ncp-re"
-    ],
-    "grade": "G4"
-   },
-   "units": [],
-   "review_requirements": [
-    "verify each extracted statement against the cited source page",
-    "subject_expert",
-    "instructional_designer",
-    "a11y_specialist",
-    "language_editor",
-    "safety_officer"
-   ]
-  },
-  {
-   "key": "general_science",
+   "key": "science",
    "title": "General Science",
    "status": "sourced",
    "source_ids": [
@@ -7957,7 +7961,7 @@
   {
    "id": "S-04-A-01",
    "code": "S-04-A-01",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G4-SCI-A",
    "statement": "Understand that living things grow, take in nutrients, breathe, reproduce eliminate waste and die.",
    "statement_form": "quotation",
@@ -7977,7 +7981,7 @@
   {
    "id": "S-04-A-02",
    "code": "S-04-A-02",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G4-SCI-A",
    "statement": "Discuss that living things need energy to grow, live and be healthy, and plants get their energy from light (photosynthesis) while animals get their energy from eating plants and other animals.",
    "statement_form": "quotation",
@@ -7997,7 +8001,7 @@
   {
    "id": "S-04-A-03",
    "code": "S-04-A-03",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G4-SCI-A",
    "statement": "Explore the requirements of plants for life and growth (air, light, water, nutrients from soil, and room to grow).",
    "statement_form": "quotation",
@@ -8017,7 +8021,7 @@
   {
    "id": "S-04-A-04",
    "code": "S-04-A-04",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G4-SCI-A",
    "statement": "Classify the plants into two major groups (flowering, non- flowering), and give examples of each group.",
    "statement_form": "quotation",
@@ -8037,7 +8041,7 @@
   {
    "id": "S-04-A-05",
    "code": "S-04-A-05",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G4-SCI-A",
    "statement": "Describe the functions of different parts of flowering plants: Roots, stem/ trunk, leaves and flowers.",
    "statement_form": "quotation",
@@ -8057,7 +8061,7 @@
   {
    "id": "S-04-A-06",
    "code": "S-04-A-06",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G4-SCI-A",
    "statement": "Investigate the way in which water is transported within plants.",
    "statement_form": "quotation",
@@ -8077,7 +8081,7 @@
   {
    "id": "S-04-A-07",
    "code": "S-04-A-07",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G4-SCI-A",
    "statement": "Identify the parts of the plant transport system and describe their functions (stem, -leaf, -root). Note: - Recall of the relative positions of water and food carrying tubes is not required. - The use of specific terms ('xylem' and \"phloem') …",
    "statement_form": "quotation",
@@ -8097,7 +8101,7 @@
   {
    "id": "S-04-A-08",
    "code": "S-04-A-08",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G4-SCI-A",
    "statement": "Identify the parts of a flower and describe their functions (limited to petals, sepals, anthers, filaments, stamens, stigma, style, carpel, and ovary).",
    "statement_form": "quotation",
@@ -8117,7 +8121,7 @@
   {
    "id": "S-04-A-09",
    "code": "S-04-A-09",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G4-SCI-A",
    "statement": "Explore the role of flowers in the life cycle of flowering plants, including pollination, fruit and seed formation and seed dispersal.",
    "statement_form": "quotation",
@@ -8137,7 +8141,7 @@
   {
    "id": "S-04-A-10",
    "code": "S-04-A-10",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G4-SCI-A",
    "statement": "Describe seed germination and know that seeds require water and an appropriate temperature to germinate.",
    "statement_form": "quotation",
@@ -8157,7 +8161,7 @@
   {
    "id": "S-04-A-11",
    "code": "S-04-A-11",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G4-SCI-A",
    "statement": "Identify stages in the life cycles of common flowering plants.",
    "statement_form": "quotation",
@@ -8177,7 +8181,7 @@
   {
    "id": "S-04-A-12",
    "code": "S-04-A-12",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G4-SCI-A",
    "statement": "Relate that why plants are vital to sustaining life on Earth.",
    "statement_form": "quotation",
@@ -8197,7 +8201,7 @@
   {
    "id": "S-04-A-13",
    "code": "S-04-A-13",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G4-SCI-A",
    "statement": "Identify various professions associated with this unit of science. E.g., botanists, farmers, gardeners, florists, etc.",
    "statement_form": "quotation",
@@ -8217,7 +8221,7 @@
   {
    "id": "S-04-A-14",
    "code": "S-04-A-14",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G4-SCI-A",
    "statement": "Distinguish between major groups of animals with backbones (vertebrates: Fish, amphibians, reptiles, birds and mammals) and without backbones (invertebrates: Insects, snails, earthworm, jellyfish and corals) on the basis of their characteristics.",
    "statement_form": "quotation",
@@ -8237,7 +8241,7 @@
   {
    "id": "S-04-A-15",
    "code": "S-04-A-15",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G4-SCI-A",
    "statement": "Identify that some animals (spider, crab, beetles) have an exoskeleton.",
    "statement_form": "quotation",
@@ -8257,7 +8261,7 @@
   {
    "id": "S-04-A-16",
    "code": "S-04-A-16",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G4-SCI-A",
    "statement": "Describe some of the important functions of the skeleton.",
    "statement_form": "quotation",
@@ -8277,7 +8281,7 @@
   {
    "id": "S-04-A-17",
    "code": "S-04-A-17",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G4-SCI-A",
    "statement": "Describe the Human Digestive System including the simple functions of the organs involved (mouth, esophagus, stomach, small and large intestine).",
    "statement_form": "quotation",
@@ -8297,7 +8301,7 @@
   {
    "id": "S-04-A-18",
    "code": "S-04-A-18",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G4-SCI-A",
    "statement": "Recognize that humans have different types of teeth (molar, premolar, incisors, canine) and know their functions in digestion of food.",
    "statement_form": "quotation",
@@ -8317,7 +8321,7 @@
   {
    "id": "S-04-A-19",
    "code": "S-04-A-19",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G4-SCI-A",
    "statement": "Investigate the causes and prevention of tooth decay and gum diseases.",
    "statement_form": "quotation",
@@ -8337,7 +8341,7 @@
   {
    "id": "S-04-A-20",
    "code": "S-04-A-20",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G4-SCI-A",
    "statement": "Identify that many vertebrates have a digestive system similar to humans.",
    "statement_form": "quotation",
@@ -8357,7 +8361,7 @@
   {
    "id": "S-04-A-21",
    "code": "S-04-A-21",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G4-SCI-A",
    "statement": "Recognize the items of the first aid box.",
    "statement_form": "quotation",
@@ -8377,7 +8381,7 @@
   {
    "id": "S-04-A-22",
    "code": "S-04-A-22",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G4-SCI-A",
    "statement": "Recognize that ecosystems (e.g., forests, ponds, rivers, grasslands and deserts) consist of habitats that provide living things with what they need.",
    "statement_form": "quotation",
@@ -8397,7 +8401,7 @@
   {
    "id": "S-04-A-23",
    "code": "S-04-A-23",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G4-SCI-A",
    "statement": "Recognize and explain that living things respond to environmental conditio",
    "statement_form": "quotation",
@@ -8417,7 +8421,7 @@
   {
    "id": "S-04-A-24",
    "code": "S-04-A-24",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G4-SCI-A",
    "statement": "Describe how plants and animals adapt to environments that are hot, cold, wet and/or dry and describe common physical adaptations of plants (e.g., a thick stem, a waxy coating helps it survive with less water) and animals e.g., colours of …",
    "statement_form": "quotation",
@@ -8437,7 +8441,7 @@
   {
    "id": "S-04-A-25",
    "code": "S-04-A-25",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G4-SCI-A",
    "statement": "Associate behaviors of animals with the environments in which they live,, and describe how these behaviors help them to survive (e.g., migration and hibernation).",
    "statement_form": "quotation",
@@ -8457,7 +8461,7 @@
   {
    "id": "S-04-A-26",
    "code": "S-04-A-26",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G4-SCI-A",
    "statement": "Explore how human actions such as urbanization and population growth can affect a habitat.",
    "statement_form": "quotation",
@@ -8477,7 +8481,7 @@
   {
    "id": "S-04-A-27",
    "code": "S-04-A-27",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G4-SCI-A",
    "statement": "Explain that when a habitat changes, organisms living in it are affected as well. 6. Biotechnology",
    "statement_form": "quotation",
@@ -8498,7 +8502,7 @@
   {
    "id": "S-04-B-01",
    "code": "S-04-B-01",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G4-SCI-B",
    "statement": "Design models of sphere, cube, prism, cylinder and cone with clay or playdough/ environment friendly materials.",
    "statement_form": "quotation",
@@ -8518,7 +8522,7 @@
   {
    "id": "S-04-B-02",
    "code": "S-04-B-02",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G4-SCI-B",
    "statement": "Identify and describe three states of matter (i.e., a solid has a definite shape and volume, a liquid has a definite volume but not a definite shape, and a gas has neither a definite shape nor a definite volume).",
    "statement_form": "quotation",
@@ -8538,7 +8542,7 @@
   {
    "id": "S-04-B-03",
    "code": "S-04-B-03",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G4-SCI-B",
    "statement": "Compare and sort the materials on physical properties (mass, volume, density, states of matter, conduction of heat and electricity.",
    "statement_form": "quotation",
@@ -8558,7 +8562,7 @@
   {
    "id": "S-04-B-04",
    "code": "S-04-B-04",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G4-SCI-B",
    "statement": "Properties of metals (appearance, texture, color, density, conduction of heat and electricity using daily life examples).",
    "statement_form": "quotation",
@@ -8578,7 +8582,7 @@
   {
    "id": "S-04-B-05",
    "code": "S-04-B-05",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G4-SCI-B",
    "statement": "Investigate the conditions that cause matter to change states (heating or cooling), and explain the processes associated with it (i.e., melting, freezing, and boiling).",
    "statement_form": "quotation",
@@ -8598,7 +8602,7 @@
   {
    "id": "S-04-B-06",
    "code": "S-04-B-06",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G4-SCI-B",
    "statement": "Recognize the basic forms of energy (light, sound, heat, electrical, and magnetic) as the ability to cause motion or create change.",
    "statement_form": "quotation",
@@ -8618,7 +8622,7 @@
   {
    "id": "S-04-B-07",
    "code": "S-04-B-07",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G4-SCI-B",
    "statement": "Describe the properties of light (travels in a straight line, travels very fast and in all directions).",
    "statement_form": "quotation",
@@ -8638,7 +8642,7 @@
   {
    "id": "S-04-B-08",
    "code": "S-04-B-08",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G4-SCI-B",
    "statement": "Relate familiar physical phenomena (shadow, reflection, rainbow) to the behavior of light.",
    "statement_form": "quotation",
@@ -8658,7 +8662,7 @@
   {
    "id": "S-04-B-09",
    "code": "S-04-B-09",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G4-SCI-B",
    "statement": "Demonstrate the production of sound.",
    "statement_form": "quotation",
@@ -8678,7 +8682,7 @@
   {
    "id": "S-04-B-10",
    "code": "S-04-B-10",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G4-SCI-B",
    "statement": "Relate familiar physical phenomena (vibrating objects) to the behavior of sound.",
    "statement_form": "quotation",
@@ -8698,7 +8702,7 @@
   {
    "id": "S-04-B-11",
    "code": "S-04-B-11",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G4-SCI-B",
    "statement": "Identify the different sounds on the basis of softness and loudness.",
    "statement_form": "quotation",
@@ -8718,7 +8722,7 @@
   {
    "id": "S-04-B-12",
    "code": "S-04-B-12",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G4-SCI-B",
    "statement": "Understand temperature as the degree of hotness or coldness of an object or place.",
    "statement_form": "quotation",
@@ -8738,7 +8742,7 @@
   {
    "id": "S-04-B-13",
    "code": "S-04-B-13",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G4-SCI-B",
    "statement": "Demonstrate that the warmer objects have higher temperature than cooler objects.",
    "statement_form": "quotation",
@@ -8758,7 +8762,7 @@
   {
    "id": "S-04-B-14",
    "code": "S-04-B-14",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G4-SCI-B",
    "statement": "Demonstrate changes occur when hotter objects are brought closer to the cooler objects.",
    "statement_form": "quotation",
@@ -8778,7 +8782,7 @@
   {
    "id": "S-04-B-15",
    "code": "S-04-B-15",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G4-SCI-B",
    "statement": "Describe the ways to measure the temperature and its units.",
    "statement_form": "quotation",
@@ -8798,7 +8802,7 @@
   {
    "id": "S-04-B-16",
    "code": "S-04-B-16",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G4-SCI-B",
    "statement": "Use various instruments (room thermometers, anemometer, clinical thermometer, etc.) and measure and record temperature using different scales.",
    "statement_form": "quotation",
@@ -8818,7 +8822,7 @@
   {
    "id": "S-04-B-17",
    "code": "S-04-B-17",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G4-SCI-B",
    "statement": "Recognize that electrical energy in a circuit can be transformed into other forms of energy (light, heat, sound).",
    "statement_form": "quotation",
@@ -8838,7 +8842,7 @@
   {
    "id": "S-04-B-18",
    "code": "S-04-B-18",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G4-SCI-B",
    "statement": "Demonstrate that simple electrical systems (e.g., a flashlight) require a complete (unbroken) electrical pathway.",
    "statement_form": "quotation",
@@ -8858,7 +8862,7 @@
   {
    "id": "S-04-B-19",
    "code": "S-04-B-19",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G4-SCI-B",
    "statement": "Describe different types of force (friction, resistance, muscular forces, applied, gravitational, magnetic, electric).",
    "statement_form": "quotation",
@@ -8878,7 +8882,7 @@
   {
    "id": "S-04-B-20",
    "code": "S-04-B-20",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G4-SCI-B",
    "statement": "Investigate that friction can either be detrimental or useful under different circumstances (ways to reduce friction).",
    "statement_form": "quotation",
@@ -8898,7 +8902,7 @@
   {
    "id": "S-04-B-21",
    "code": "S-04-B-21",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G4-SCI-B",
    "statement": "List uses of different types of force in our daily life.",
    "statement_form": "quotation",
@@ -8918,7 +8922,7 @@
   {
    "id": "S-04-B-22",
    "code": "S-04-B-22",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G4-SCI-B",
    "statement": "Explore how force can move or stop objects, change direction, shape, & speed.",
    "statement_form": "quotation",
@@ -8938,7 +8942,7 @@
   {
    "id": "S-04-B-23",
    "code": "S-04-B-23",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G4-SCI-B",
    "statement": "Describe that an object may have multiple forces acting on it, even when at rest.",
    "statement_form": "quotation",
@@ -8958,7 +8962,7 @@
   {
    "id": "S-04-B-24",
    "code": "S-04-B-24",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G4-SCI-B",
    "statement": "Compare the effects of force of different strengths in the same or opposite directions acting on an object.",
    "statement_form": "quotation",
@@ -8978,7 +8982,7 @@
   {
    "id": "S-04-B-25",
    "code": "S-04-B-25",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G4-SCI-B",
    "statement": "Recognize that simple machines, (e.g., levers, pulleys, gears, ramps) help make motion easier (e.g., make lifting things easier, reduce the amount of force required, change the distance, change the direction of the force).",
    "statement_form": "quotation",
@@ -8998,7 +9002,7 @@
   {
    "id": "S-04-B-26",
    "code": "S-04-B-26",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G4-SCI-B",
    "statement": "Design hammer, wheels, rollers and gears using clay or playdough/ cardboard/ environment friendly material.",
    "statement_form": "quotation",
@@ -9018,7 +9022,7 @@
   {
    "id": "S-04-B-27",
    "code": "S-04-B-27",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G4-SCI-B",
    "statement": "Use scientific instruments/ apparatus in everyday life (e.g. thermometer, blood pressure apparatus, digital balance, stop watch, calculator, available digital devices).",
    "statement_form": "quotation",
@@ -9038,7 +9042,7 @@
   {
    "id": "S-04-B-28",
    "code": "S-04-B-28",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G4-SCI-B",
    "statement": "Use a plumb line to install a flagpole vertically. Earth and its Resources Earth in the Solar System",
    "statement_form": "quotation",
@@ -9059,7 +9063,7 @@
   {
    "id": "S-04-C-01",
    "code": "S-04-C-01",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G4-SCI-C",
    "statement": "Define natural resources",
    "statement_form": "quotation",
@@ -9081,7 +9085,7 @@
   {
    "id": "S-04-C-02",
    "code": "S-04-C-02",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G4-SCI-C",
    "statement": "Recognize that the Earth's surface is made up of land and water and is surrounded by a layer of air called the atmosphere which is a mixture of different gases (nitrogen, carbon dioxide, and oxygen, etc.).",
    "statement_form": "quotation",
@@ -9101,7 +9105,7 @@
   {
    "id": "S-04-C-03",
    "code": "S-04-C-03",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G4-SCI-C",
    "statement": "Describe the sources of water on earth.",
    "statement_form": "quotation",
@@ -9121,7 +9125,7 @@
   {
    "id": "S-04-C-04",
    "code": "S-04-C-04",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G4-SCI-C",
    "statement": "Apply knowledge of changes of state of water to common weather events (e.g., cloud formation, dew formation, the evaporation of puddles, snow, and rain) and understand the Water Cycle.",
    "statement_form": "quotation",
@@ -9141,7 +9145,7 @@
   {
    "id": "S-04-C-05",
    "code": "S-04-C-05",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G4-SCI-C",
    "statement": "Recognize that most water on Earth is not pure and has dissolved substances in it.",
    "statement_form": "quotation",
@@ -9161,7 +9165,7 @@
   {
    "id": "S-04-C-06",
    "code": "S-04-C-06",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G4-SCI-C",
    "statement": "Describe the Solar System with the Sun at the center and the planets revolving around the Sun.",
    "statement_form": "quotation",
@@ -9181,7 +9185,7 @@
   {
    "id": "S-04-C-07",
    "code": "S-04-C-07",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G4-SCI-C",
    "statement": "Understand that planetary systems can contain stars, planets, asteroids, and comets.",
    "statement_form": "quotation",
@@ -9201,7 +9205,7 @@
   {
    "id": "S-04-C-08",
    "code": "S-04-C-08",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G4-SCI-C",
    "statement": "Recognize that the Earth has a Moon that revolves around it, and from the Earth the Moon looks different at different times of the month (Phases of the Moon).",
    "statement_form": "quotation",
@@ -9221,7 +9225,7 @@
   {
    "id": "S-04-C-09",
    "code": "S-04-C-09",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G4-SCI-C",
    "statement": "Investigate and describe how day and night are related to Earth's daily rotation about its axis, and provide evidence of this rotation from the changing appearance of shadows during the day.",
    "statement_form": "quotation",
@@ -9241,7 +9245,7 @@
   {
    "id": "S-04-C-10",
    "code": "S-04-C-10",
-   "subject_key": "general_science",
+   "subject_key": "science",
    "unit": "G4-SCI-C",
    "statement": "Illustrate and explain how Solar and Lunar Eclipses occur",
    "statement_form": "quotation",

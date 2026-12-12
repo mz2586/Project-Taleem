@@ -8,7 +8,7 @@
  "accessed": "2026-12-12",
  "grade": "KG",
  "grade_label": "Kindergarten / pre-primary (approximate age 4-5)",
- "stage": "early-years",
+ "stage": "ece",
  "subjects": [
   {
    "key": "personal_social_emotional",
@@ -19,6 +19,7 @@
     "ncp-ece-pg"
    ],
    "source_required": null,
+   "pack_subjects": [],
    "units": [
     {
      "key": "KG-A1",
@@ -466,6 +467,10 @@
     "ncp-ece-pg"
    ],
    "source_required": null,
+   "pack_subjects": [
+    "urdu",
+    "english"
+   ],
    "units": [
     {
      "key": "KG-B1",
@@ -1278,6 +1283,9 @@
     "ncp-ece-pg"
    ],
    "source_required": null,
+   "pack_subjects": [
+    "math"
+   ],
    "units": [
     {
      "key": "KG-C1",
@@ -1949,6 +1957,7 @@
     "ncp-ece-pg"
    ],
    "source_required": null,
+   "pack_subjects": [],
    "units": [
     {
      "key": "KG-D1",
@@ -2915,6 +2924,7 @@
     "ncp-ece-pg"
    ],
    "source_required": null,
+   "pack_subjects": [],
    "units": [
     {
      "key": "KG-E1",
@@ -3208,6 +3218,7 @@
     "ncp-ece-pg"
    ],
    "source_required": null,
+   "pack_subjects": [],
    "units": [
     {
      "key": "KG-F1",
@@ -3626,6 +3637,7 @@
     "ncp-ece-pg"
    ],
    "source_required": null,
+   "pack_subjects": [],
    "units": [
     {
      "key": "KG-G1",
@@ -6702,11 +6714,11 @@
    ],
    "text_source": "apple-vision-ocr",
    "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [
-    "ECE-00-E2-02:3-4y"
+   "extraction_flags": [
+    "age_3_4_counterpart_not_extracted"
    ],
-   "prerequisite_basis": "continuum-of-learning: the official ECE grid places the 3-4 and 4-5 outcomes of one code side by side"
+   "prerequisites": [],
+   "prerequisite_basis": null
   },
   {
    "id": "ECE-00-E2-03:4-5y",
@@ -6726,11 +6738,11 @@
    ],
    "text_source": "apple-vision-ocr",
    "text_verified": false,
-   "extraction_flags": [],
-   "prerequisites": [
-    "ECE-00-E2-03:3-4y"
+   "extraction_flags": [
+    "age_3_4_counterpart_not_extracted"
    ],
-   "prerequisite_basis": "continuum-of-learning: the official ECE grid places the 3-4 and 4-5 outcomes of one code side by side"
+   "prerequisites": [],
+   "prerequisite_basis": null
   },
   {
    "id": "ECE-00-E2-04:4-5y",

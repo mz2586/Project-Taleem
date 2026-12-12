@@ -8,7 +8,7 @@
  "accessed": "2026-12-12",
  "grade": "ECE",
  "grade_label": "Early Childhood Education (approximate age 3-4)",
- "stage": "early-years",
+ "stage": "ece",
  "subjects": [
   {
    "key": "personal_social_emotional",
@@ -19,6 +19,7 @@
     "ncp-ece-pg"
    ],
    "source_required": null,
+   "pack_subjects": [],
    "units": [
     {
      "key": "ECE-A1",
@@ -466,6 +467,10 @@
     "ncp-ece-pg"
    ],
    "source_required": null,
+   "pack_subjects": [
+    "urdu",
+    "english"
+   ],
    "units": [
     {
      "key": "ECE-B1",
@@ -1278,6 +1283,9 @@
     "ncp-ece-pg"
    ],
    "source_required": null,
+   "pack_subjects": [
+    "math"
+   ],
    "units": [
     {
      "key": "ECE-C1",
@@ -1949,6 +1957,7 @@
     "ncp-ece-pg"
    ],
    "source_required": null,
+   "pack_subjects": [],
    "units": [
     {
      "key": "ECE-D1",
@@ -2935,6 +2944,7 @@
     "ncp-ece-pg"
    ],
    "source_required": null,
+   "pack_subjects": [],
    "units": [
     {
      "key": "ECE-E1",
@@ -3188,6 +3198,7 @@
     "ncp-ece-pg"
    ],
    "source_required": null,
+   "pack_subjects": [],
    "units": [
     {
      "key": "ECE-F1",
@@ -3606,6 +3617,7 @@
     "ncp-ece-pg"
    ],
    "source_required": null,
+   "pack_subjects": [],
    "units": [
     {
      "key": "ECE-G1",
