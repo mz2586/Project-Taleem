@@ -300,7 +300,7 @@ export interface LessonDraftIn {
   provenance?: { aligned_slo_codes: string[] };
 }
 
-async function req<T>(path: string, init?: RequestInit, retried = false): Promise<T> {
+async function send(path: string, init?: RequestInit, retried = false): Promise<Response> {
   const token = studioSession.token();
   let res: Response;
   try {
@@ -325,12 +325,16 @@ async function req<T>(path: string, init?: RequestInit, retried = false): Promis
     if (res.status === 401) {
       // Expired access token: rotate once through the staff refresh token, then retry. If the
       // session is over (revoked, suspended, idle-expired) refreshStaffSession signs the tab out.
-      if (!retried && (await refreshStaffSession())) return req<T>(path, init, true);
+      if (!retried && (await refreshStaffSession())) return send(path, init, true);
       studioSession.clear();
     }
     throw new ApiError(res.status, { ...problem, status: res.status });
   }
-  return (await res.json()) as T;
+  return res;
+}
+
+async function req<T>(path: string, init?: RequestInit): Promise<T> {
+  return (await (await send(path, init)).json()) as T;
 }
 
 const post = <T>(path: string, body: unknown = {}): Promise<T> =>
@@ -373,6 +377,11 @@ export const studioApi = {
     }),
   /** Register a diagram or recording (scanned server-side; the same bytes register once). */
   registerMedia: (body: MediaIn) => post<MediaAsset>("/v1/studio/media", body),
+  /** The bytes of a clean registered asset (flagged or unknown: 404), for the draft diagram preview. */
+  mediaContent: async (assetId: string): Promise<{ mime: string; data: Uint8Array }> => {
+    const res = await send(`/v1/studio/media/${encodeURIComponent(assetId)}/content`);
+    return { mime: res.headers.get("content-type") ?? "", data: new Uint8Array(await res.arrayBuffer()) };
+  },
   versions: (id: string) => req<{ versions: VersionView[] }>(`/v1/studio/lessons/${encodeURIComponent(id)}/versions`),
   create: (body: LessonDraftIn) => post<LessonView>("/v1/studio/lessons", body),
   validate: (id: string) => post<ValidationResult>(`/v1/studio/lessons/${encodeURIComponent(id)}:validate`),

@@ -1727,6 +1727,22 @@ export const en = {
       uploaded: "Uploaded and scanned: {id}",
       flagged: "The file did not pass the safety scan and cannot be used: {reasons}",
       badFile: "Choose an SVG, PNG, WebP or JPEG file.",
+      preview: {
+        heading: "Draft preview",
+        draftNote: "Draft — not reviewed or published. Learners do not see this yet. It shows the form as it is now, before you save.",
+        empty: "Upload a diagram or enter its registered asset id to preview it here.",
+        loading: "Loading the preview…",
+        noAlt: "No alt text yet: learners using a screen reader will hear nothing for this diagram.",
+        errors: {
+          notAnId: "The preview needs the registered asset id from an upload (for example 1b4e28ba-2fa1-11d2-883f-0016d3cca427).",
+          notFound: "No clean diagram is registered with this id (it may not exist, or it did not pass the safety scan).",
+          offline: "The preview could not reach the server. Check the connection and try again.",
+          notADiagram: "This asset is not a picture a lesson can show (SVG, PNG, WebP, JPEG or GIF).",
+          empty: "This asset is empty.",
+          corrupt: "This file does not contain a valid picture of its type, so a lesson could not draw it.",
+          undrawable: "The browser could not draw this diagram. Upload it again or choose another file.",
+        },
+      },
       names: {
         visual_concepts: "Diagrams",
         interactive_activities: "Activities",

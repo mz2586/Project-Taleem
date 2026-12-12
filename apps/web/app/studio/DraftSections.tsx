@@ -33,6 +33,7 @@ import {
   type SimpleSection,
 } from "@/lib/studio/sections";
 
+import { DiagramPreview } from "./DiagramPreview";
 import { LocFields, fileBytes, guardedSave, problemDetail, type Loc } from "./LocFields";
 import { SelectField } from "./controls";
 
@@ -458,6 +459,7 @@ function SimpleForm({
           <LocFields id={`${idBase}-alt`} label={f("altText")} value={d.a} locales={locales} onChange={(a) => set({ a })} multiline />
           <VisualUpload idBase={`${idBase}-upload`} lesson={lesson} altText={d.a} onUploaded={(id) => set({ key: id })} />
           <TextField id={`${idBase}-asset`} label={f("assetId")} dir="ltr" value={d.key} onChange={(e) => set({ key: e.target.value })} />
+          <DiagramPreview assetId={d.key} alt={d.a} locales={locales} />
         </>
       ) : null}
       {section === "hints" ? (

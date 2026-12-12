@@ -2,10 +2,11 @@
 // A lesson's diagrams and recorded explanation, from a saved package on this phone when there is one
 // (offline, or simply to spare a slow connection), else from the network when online
 // (lib/student/lessonMedia.ts). Renders nothing when the lesson has no media — or none is reachable —
-// so the lesson always plays from its text. Bytes become blob: URLs (revoked on unmount); an image
-// is shown through <img>, which never runs an SVG's scripts.
+// so the lesson always plays from its text. Bytes become blob: URLs (revoked on unmount); a diagram
+// is drawn by DiagramFigure through <img>, which never runs an SVG's scripts.
 import { useEffect, useState } from "react";
 
+import { DiagramFigure } from "@/components/student/DiagramFigure";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { currentlyOnline } from "@/lib/offline";
 import { sha256Hex } from "@/lib/offline/sha256";
@@ -62,14 +63,13 @@ export function LessonMedia({
     <section aria-label={t("student.session.media.label")} data-lesson-media="" style={{ display: "grid", gap: "var(--space-2)", minWidth: 0 }}>
       {items.map((m) =>
         m.role === "diagram" ? (
-          <figure key={m.assetId} data-media-source={m.source} style={{ margin: 0, display: "grid", gap: "var(--space-1)" }}>
-            {/* A blob: URL from verified bytes; next/image cannot serve it. */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={m.url} alt={m.alt} style={{ maxWidth: "100%", height: "auto", background: "var(--color-bg-canvas)" }} />
-            {m.source === "phone" ? (
-              <figcaption style={{ fontSize: "var(--font-size-body-min)", opacity: 0.85 }}>{t("student.session.media.fromPhone")}</figcaption>
-            ) : null}
-          </figure>
+          <DiagramFigure
+            key={m.assetId}
+            url={m.url}
+            alt={m.alt}
+            caption={m.source === "phone" ? t("student.session.media.fromPhone") : null}
+            dataAttributes={{ "data-media-source": m.source }}
+          />
         ) : (
           <div key={m.assetId} data-media-source={m.source} style={{ display: "grid", gap: "var(--space-1)" }}>
             <span id={`media-${m.assetId.replace(/[^A-Za-z0-9_-]/g, "_")}`}>{t("student.session.media.audio")}</span>
