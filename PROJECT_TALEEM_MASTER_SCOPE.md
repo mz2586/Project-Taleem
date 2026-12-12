@@ -1,7 +1,7 @@
 # Project Taleem — Master Product Scope & Roadmap
 
 **Status:** Living document — the single authoritative scope-status and execution reference ·
-**Last updated:** 2026-10-25 · **Repository HEAD at last update:** `0369136`
+**Last updated:** 2026-12-12 · **Repository HEAD at last update:** `ad9b425`
 
 **Binding product definition:** [`docs/GLOBAL_PRODUCT_SCOPE.md`](docs/GLOBAL_PRODUCT_SCOPE.md)
 (revised 2026-10-24 to the definitive mission in §0). That document says *what* the product must
@@ -120,6 +120,98 @@ no Batch, Files or code execution.**
 
 Full brief: [`FD-03`](docs/decisions/FD-03-ai-provider-residency.md). The adapter stays inert until
 `TALEEM_AI_FD03_APPROVAL_REF` names the recorded approval.
+
+### 0.5 Completion assessment (2026-12-12, at `ad9b425`)
+
+Assessed from the repository, this document, the decision records (`FOUNDER_DECISIONS.md`, FD-03, FD-14,
+`ACCREDITATION_PATHWAYS.md`), `GO_NO_GO_DECISION.md`, CI and the deployments. It does not count
+commits or tests as progress. Effort is in **engineer-weeks (ew)** for one experienced full-stack
+engineer working with AI agents, at the pace of this repository's history. These are estimates, with
+roughly ±30% uncertainty.
+
+**Two numbers, deliberately separate:**
+
+- **A. Software completion: about 65%.** This is the share of the software needed to deliver the
+  AI-led school product, covering R1 (reliable learning platform) and R2 (real AI Teacher) of
+  `docs/GLOBAL_PRODUCT_SCOPE.md`, with the global multi-market engine but not every market's content.
+- **B. Real-school launch readiness: about 25%.** This is how close Taleem is to real children using
+  it safely and legitimately as an operating school, for a first supervised Grade 4 pilot in Pakistan.
+
+#### A. Software completion: weighted work packages
+
+The weight is the estimated total build effort of each package, so large hard packages count more
+than many small finished ones.
+
+| # | Workstream | Weight (total ew) | Remaining ew | Done | Basis |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Core app and student journey | 16 | 3 | 81% | Journey passes in CI on a browser. Left: fixes after real low-end Android testing; audio playback against real assets; notification channel |
+| 2 | Real AI Teacher and provider | 20 | 10 | 50% | Deterministic teacher, gate, Claude adapter, eval/red-team harnesses, budget and spend cap are built. **No real model has ever produced output for evaluation.** Left: guided tutoring turn (in progress), multi-turn conversational tutoring, in-house distress classifier (prerequisite for any child free text to a model), child-safety system prompt, real-model tuning and evaluation after approval, transcript-sampling review tool |
+| 3 | Learning intelligence | 10 | 2 | 80% | BKT mastery, forgetting, spaced review, explainable recommendations. Left: threshold calibration hooks (FD-09); psychometric validation needs real data |
+| 4 | Curriculum platform (Studio, pipeline) | 10 | 1.5 | 85% | Studio, 5-stage review, gates, provenance, packs. Left: diagram and audio asset ingestion and alt-text workflow |
+| 5 | Homework, assessment, exams, progression | 12 | 4 | 67% | Homework, auto-marking, unit checks, record and report cards are verified. Left: end-of-grade examinations (not started), AI rubric marking of open answers (blocked by FD-03 and the classifier) |
+| 6 | Offline and sync | 10 | 1.5 | 85% | Signed packages, idempotent sync, offline homework. Left: fixes from real devices |
+| 7 | Guardian and academic records | 6 | 1 | 83% | Portal, consent, export, report cards. Left: limited-literacy usability fixes, notifications |
+| 8 | Child safety, privacy, identity | 12 | 3 | 75% | Consent gate, triage queue, disclosure screen, erasure, contact-detail removal. Left: KMS keys (FD-14), envelope encryption and crypto-shred, retention configuration, privacy-notice surfaces |
+| 9 | Global languages and curricula | 10 | 6 | 40% | Packs, BCP-47 locales, RTL/LTR. **Only one pack (PK-NCP), one grade with content, and two locales.** Left: a second pack and locale end to end, regional configuration, numerals per context (FD-15) |
+| 10 | Production infrastructure, security, reliability | 10 | 5 | 50% | Containers, migrations, alerts as code, k6, backup drill on dev data. A Vercel demo deployment exists. **No verified production environment.** Left: infrastructure on the FD-02 cloud, scheduled backups, deployed monitoring and paging, performance re-measured, pentest remediation |
+| 11 | Operations and governance tooling | 6 | 3 | 50% | Kill switch, triage queue. Left: administrator role and console, safeguarding on-call tooling, audit review screens |
+| 12 | Qualification support | 3 | 2 | 33% | Academic record exists. Left: exam-preparation tracks and portable verifiable records (FD-17) |
+| | **Total** | **125** | **42** | **≈ 66%** | Reported as ~65% |
+
+**Remaining engineering effort:** about **42 ew**. With 3–4 parallel streams (AI Teacher;
+infrastructure and security; global and curriculum platform; examinations and operations), that is
+about **12–16 weeks elapsed**. About **15 ew of it cannot finish before external events**: FD-03
+approval for real-model tuning, FD-02/FD-14 for production infrastructure and keys, pentest findings,
+and real-device results.
+
+#### B. Real-school launch readiness: weighted gates for a supervised pilot
+
+| Gate | Weight | Done | Contribution | Why |
+| --- | --- | --- | --- | --- |
+| Software for the pilot scope (A, adjusted) | 25% | 66% | 16.5 | As in table A |
+| Reviewed, published pilot curriculum with diagrams and Urdu audio | 25% | 20% | 5 | 139 AI drafts exist (drafting is about 20% of content work). **0 reviewed, 0 published, 0 diagrams, 0 audio files**, and 366 review flags open |
+| M-Gov: lawful basis, DPIA, residency, privacy notice, retention | 15% | 10% | 1.5 | Analysis and briefs exist. **No decision is signed** (FD-01, FD-02, FD-05, retention) |
+| M-Safe: policy, 24/7 staffing, phrase-list sign-off, live drill | 15% | 15% | 2.25 | Software and the review pack are ready. **No safeguarding lead, no roster, no drill** (FD-04, FD-06) |
+| External assurance: pentest, accessibility audit, independent safety review | 10% | 0% | 0 | None commissioned (FD-08) |
+| Production operations: environment, on-call, backups, paging | 7% | 25% | 1.75 | Runbooks and alerts as code only |
+| Funding and qualification route | 3% | 15% | 0.45 | Cost model and FD-03 cost per learner exist. **No funding committed, no exam-centre partner** |
+| **Total** | 100% | | **≈ 27%** | Reported as ~25% |
+
+`GO_NO_GO_DECISION.md` stands: **Pilot 1 with real children is NO-GO** until M-Gov and M-Safe close.
+
+#### Status by workstream: decisions and external dependencies
+
+| # | Workstream | Needs owner decision | Needs external professionals or approvals | Parallel with |
+| --- | --- | --- | --- | --- |
+| 1 | Core app | — | Real low-end Android device test | all |
+| 2 | AI Teacher | FD-03 (six approvals), FD-07 envelope, FD-04 (child free text) | Anthropic written ZDR and acceptance of ages 6–12; external red team (EV-08); transcript reviewers | 3, 5 |
+| 3 | Learning intelligence | FD-09 mastery threshold | Psychometrician on pilot data | 2 |
+| 4 | Curriculum | Pilot lesson scope | Subject experts, Islamiat scholar, safeguarding reviewer, Urdu language editor, illustrator, Urdu voice talent; NCC/MoFEPT MoU (optional) | all |
+| 5 | Assessment and exams | FD-17, exam route | Exam board / centre partner | 2 |
+| 6 | Offline | — | Device lab or field testers | all |
+| 7 | Guardian | — | Limited-literacy usability test with real guardians | all |
+| 8 | Safety, privacy, identity | FD-01, FD-05, FD-14, FD-16 | Privacy counsel, DPO | 10 |
+| 9 | Global | Second market choice | Native-language curriculum authors | 4 |
+| 10 | Infrastructure | FD-02, hosting account owner | Penetration testers | 8 |
+| 11 | Governance and operations | FD-04, FD-06, FD-08 | Safeguarding lead and 24/7 cover or partner; child-protection NGO | — |
+| 12 | Accreditation | Private-candidate route (see ACCREDITATION_PATHWAYS) | FBISE / Cambridge / Pearson centres; ALP programme authorities | — |
+
+#### Earliest realistic pilot
+
+A **supervised pilot of 20–30 Grade 4 children in Pakistan** could run on the deterministic teacher
+with a narrow published set of about 20 reviewed lessons with audio. Its earliest realistic date is
+**June–July 2027**, about 6–7 months from now, assuming all of the following:
+
+- FD-01, FD-02, FD-04, FD-05, FD-06, FD-08 and FD-14 are decided by **end of January 2027**.
+- Funding covers reviewers, a safeguarding lead with cover, a pentest and an accessibility audit.
+- About 20 lessons complete the 5-stage review, diagrams and Urdu audio in about 12 weeks.
+- A pentest and remediation take about 6 weeks, run in parallel.
+- A live safeguarding drill passes.
+
+With the **real AI Teacher** in the pilot, add FD-03 approval, the real-model evaluation and an
+external red team. These can run in parallel, so the date is the same only if FD-03 is decided by
+February 2027; otherwise the AI Teacher follows in a later pilot. Any slip in owner decisions moves
+the date one-for-one. Engineering is not the critical path.
 
 ## 1. Executive Summary
 
@@ -1275,6 +1367,7 @@ Optional or later: generative AI (R2, FD-03), a recognized-qualification pathway
 
 | Date | Change | Author |
 | --- | --- | --- |
+| 2026-12-12 | §0.5 completion assessment: software ~65% (42 engineer-weeks left), launch readiness ~25%, earliest supervised pilot June–July 2027 if owner decisions land by end of January 2027. Homework contact-detail removal and safer writing prompts (`2ff1688`). FD-03 §9 engineering gaps closed: per-locale acceptance, real-model red-team runner, platform daily spend cap, atomic quota reservation (alembic `0023`, `ad9b425`). |  Engineering |
 | 2026-10-25 | FD-03 re-researched against official provider terms and pricing: Google excluded (under-18 prohibition), no in-region option near Pakistan, Anthropic first-party `us` + ZDR recommended, per-learner cost scenarios and exact approval list; Sonnet 5.5 cache-read price corrected in the adapter. | Engineering |
 | 2026-10-25 | Learner-chosen lessons from the path and remediation; homework offline through sync (alembic `0020`, `7cc2a20`, CI green). Guardian recovery codes without email, wrong codes never lock the account (alembic `0021`); real Claude adapter for the AI Teacher, inert until FD-03 is approved (switching on is configuration only) (`9a6af92`). | Engineering |
 | 2026-10-25 | Production cycle: teacher-free homework (self-paced practice, exact-key auto-marking with retry, open answers compare-your-answer, disclosure screen; alembic `0017`, `6f763e4`); lesson titles instead of codes and safeguarding-lead access to flagged work (`21556a5`); immutable flagged-work snapshot (alembic `0018`) and disclosures withheld from the guardian export, with their audit events; unit checks, progression and academic record (alembic `0019`, `ec67b01`). CI green on all jobs incl. PostgreSQL migrations and the browser journey (`ce5c906`). | Engineering |
