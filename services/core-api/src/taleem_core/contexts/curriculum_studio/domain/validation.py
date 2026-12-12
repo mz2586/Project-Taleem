@@ -24,6 +24,7 @@ from .content import Difficulty, LocalizedText
 from .hierarchy import EducationSystem, placement_errors
 from .interaction import lesson_answer_key_errors
 from .lesson import Lesson
+from .media import FIXTURE_VISUALS, VisualAssetResolver
 from .packs import CurriculumPack, InstructionRules, PackRegistry, default_pack, default_registry
 from .provenance import check_provenance
 from .quality import Finding, Gate, GateResult, Severity
@@ -261,16 +262,29 @@ def _alignment_gate(
 
 
 def _accessibility_gate(
-    lesson: Lesson, ctx: _PackContext, audio_assets: AudioAssetResolver
+    lesson: Lesson,
+    ctx: _PackContext,
+    audio_assets: AudioAssetResolver,
+    visual_assets: VisualAssetResolver,
 ) -> GateResult:
     f: list[Finding] = []
+    demo = lesson.metadata.audience == "demo"
     for i, mv in enumerate(lesson.visual_concepts):
         if not any(v.strip() for v in mv.alt_text.text.values()):
             f.append(_blk(f"visual concept {i} missing alt text", "visual_concepts"))
-        if lesson.metadata.audience != "demo" and mv.media_id.strip().startswith(
-            DEMO_PLACEHOLDER_PREFIX
-        ):
+        ref = mv.media_id.strip()
+        if not demo and ref.startswith(DEMO_PLACEHOLDER_PREFIX):
             f.append(_blk(f"visual concept {i} is a demo placeholder", "visual_concepts"))
+        elif not (demo and ref.startswith(DEMO_PLACEHOLDER_PREFIX)) and not visual_assets.exists(
+            ref
+        ):
+            # A diagram ref must name a registered, scanned-clean asset (as recorded audio must).
+            f.append(
+                _blk(
+                    f"visual concept {i} ({ref or 'no ref'}) is not a registered, clean asset",
+                    "visual_concepts",
+                )
+            )
     if ctx.pack is None or ctx.rules is None:
         f.append(_blk(ctx.unresolved(), "student_explanation"))
     else:
@@ -333,6 +347,7 @@ def validate(
     registry: PackRegistry | None = None,
     audio_assets: AudioAssetResolver | None = None,
     hierarchy: EducationSystem | None = None,
+    visual_assets: VisualAssetResolver | None = None,
 ) -> ValidationResult:
     """Run structural + provenance + automated gate pre-checks under the lesson's pack rules.
 
@@ -341,7 +356,8 @@ def validate(
 
     ``audio_assets`` resolves recorded-audio refs. Without one, only the synthetic dev/test
     fixture refs resolve (``audio.SYNTHETIC_FIXTURE_AUDIO``); production wiring passes the media
-    registry resolver. ``demo-placeholder/`` refs resolve only for a lesson whose audience is
+    registry resolver. ``visual_assets`` does the same for diagram refs (``media.FIXTURE_VISUALS``
+    when None). ``demo-placeholder/`` refs resolve only for a lesson whose audience is
     ``demo`` and never for any other lesson (DEMO_COHORT_CONTRACT §3), in every environment.
     """
     ctx = _resolve(lesson, registry if registry is not None else default_registry())
@@ -353,7 +369,9 @@ def validate(
         structural=_structural_findings(lesson, ctx),
         gate_results=[
             _alignment_gate(lesson, ctx, hierarchy),
-            _accessibility_gate(lesson, ctx, audio),
+            _accessibility_gate(
+                lesson, ctx, audio, visual_assets if visual_assets is not None else FIXTURE_VISUALS
+            ),
             _readability_gate(lesson, ctx),
             _performance_gate(lesson),
         ],

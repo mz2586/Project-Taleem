@@ -6,6 +6,8 @@ resolve body types via module globals). Governance-safe: no child data.
 
 from __future__ import annotations
 
+import base64
+import binascii
 import copy
 from collections.abc import Callable
 from typing import Any
@@ -304,6 +306,20 @@ def _etag_matches(header: str | None, current: str) -> bool:
 
 
 RESOURCE = "curriculum.lesson"
+MEDIA_RESOURCE = "curriculum.media"
+# Base64 inflates by 4/3: the largest asset (audio, 5 MB) fits; anything bigger is refused early.
+MAX_MEDIA_BASE64 = 7_000_000
+
+
+class MediaIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    kind: str = Field(min_length=1, max_length=16)
+    mime: str = Field(min_length=1, max_length=64)
+    content_base64: str = Field(min_length=1, max_length=MAX_MEDIA_BASE64)
+    origin: str = Field(min_length=1, max_length=16)
+    license: str = Field(min_length=1, max_length=200)
+    alt_text: dict[str, str] = Field(default_factory=dict)
+    pack: str | None = Field(default=None, max_length=64)
 
 
 def build_studio_router(
@@ -329,6 +345,77 @@ def build_studio_router(
             # Two writers raced the same lesson (e.g. a double-submitted review). Optimistic-lock
             # loser -> a retryable 409, never a 500. The client re-reads and retries.
             raise conflict("this lesson was modified concurrently; reload and retry") from exc
+
+    @router.post("/media", status_code=201)
+    def register_media(
+        body: MediaIn,
+        response: Response,
+        claims: Claims = Depends(claims_dependency),
+        s: CurriculumStudioService = Depends(service_provider),
+    ) -> dict[str, Any]:
+        """Register a diagram or recording (200 when the same bytes are already registered)."""
+        authorize(claims, "register", MEDIA_RESOURCE)
+        if any(len(k) > 16 or len(v) > 600 for k, v in body.alt_text.items()):
+            raise Problem(
+                422,
+                "STUDIO_RULE_VIOLATION",
+                "Curriculum Studio rule violation",
+                "alt_text: locale keys up to 16 and texts up to 600 characters",
+            )
+        try:
+            data = base64.b64decode(body.content_base64, validate=True)
+        except (binascii.Error, ValueError) as exc:
+            raise Problem(
+                422,
+                "STUDIO_RULE_VIOLATION",
+                "Curriculum Studio rule violation",
+                "content_base64 is not valid base64",
+            ) from exc
+        view, created = _guard(
+            lambda: s.register_media(
+                kind=body.kind,
+                mime=body.mime,
+                data=data,
+                origin=body.origin,
+                license=body.license,
+                alt_text=body.alt_text,
+                actor_role=claims.role,
+                pack_id=body.pack,
+            )
+        )
+        if not created:
+            response.status_code = 200
+        return dict(view)
+
+    @router.get("/media/{asset_id}")
+    def media_info(
+        asset_id: str,
+        claims: Claims = Depends(claims_dependency),
+        s: CurriculumStudioService = Depends(service_provider),
+    ) -> dict[str, Any]:
+        authorize(claims, "read", MEDIA_RESOURCE)
+        view = s.media(asset_id)
+        if view is None:
+            raise not_found("media asset")
+        return view
+
+    @router.get("/media/{asset_id}/content")
+    def media_content(
+        asset_id: str,
+        claims: Claims = Depends(claims_dependency),
+        s: CurriculumStudioService = Depends(service_provider),
+    ) -> Response:
+        """The bytes of a clean asset, for review in the Studio. Flagged assets are never served."""
+        authorize(claims, "read", MEDIA_RESOURCE)
+        found = s.media_content(asset_id)
+        if found is None:
+            raise not_found("media asset")
+        mime, data = found
+        headers = {
+            "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'",
+            "X-Content-Type-Options": "nosniff",
+        }
+        return Response(content=data, media_type=mime, headers=headers)
 
     @router.get("/hierarchy")
     def hierarchy(

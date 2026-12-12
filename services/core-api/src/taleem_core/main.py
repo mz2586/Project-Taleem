@@ -48,6 +48,7 @@ from .contexts.curriculum_studio.adapters.persistence import (
     create_db_engine,
     create_session_factory,
     studio_audio_resolver,
+    studio_visual_resolver,
     unit_of_work,
 )
 from .contexts.curriculum_studio.application.service import CurriculumStudioService
@@ -429,12 +430,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             # Recorded audio must resolve in the media registry; synthetic fixture refs are
             # accepted outside production only.
             audio = studio_audio_resolver(uow.audio_assets, production=settings.is_production)
+            # Diagram refs resolve the same way: registered, clean assets (fixtures outside prod).
+            visual = studio_visual_resolver(uow.visual_assets, production=settings.is_production)
             yield CurriculumStudioService(
                 uow.lessons,
                 uow.publish,
                 on_commit=uow.commit,
                 audio_assets=audio,
                 hierarchy=uow.hierarchy,
+                visual_assets=visual,
+                media=uow.media,
             )
 
     app.include_router(

@@ -14,6 +14,60 @@ tags:
   - name: curriculum-studio
     description: Lesson authoring lifecycle (draft → review → publish → version).
 paths:
+  /v1/studio/media:
+    post:
+      tags: [curriculum-studio]
+      operationId: registerMedia
+      summary: Register a lesson diagram or recording (scanned, content-addressed)
+      description: >-
+        Roles `subject_author`, `a11y_specialist` and `curriculum_architect`. Kinds `svg`, `diagram`,
+        `image` (PNG, WebP, JPEG, SVG) and `audio` (MP3, OGG, M4A), with size caps. Origin
+        `authored`, `cc0` or `licensed`; an all-rights-reserved licence is refused. Visual assets
+        need alt text in the pack's language of instruction (Urdu for PK-NCP). The bytes are
+        scanned before storage: unsafe SVG (script, event handlers, foreignObject, external or
+        `javascript:` references, DTD) or content that does not match its type is registered as
+        `flagged` and never resolves for a lesson or is served. The same bytes register once
+        (`200` with the existing asset). Registering publishes nothing.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/MediaIn" } } }
+      responses:
+        "201": { description: Registered, content: { application/json: { schema: { $ref: "#/components/schemas/MediaAsset" } } } }
+        "200": { description: Already registered, content: { application/json: { schema: { $ref: "#/components/schemas/MediaAsset" } } } }
+        "403": { description: Role may not register media, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "422": { description: Rule violation, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        default: { description: Error, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+  /v1/studio/media/{assetId}:
+    get:
+      tags: [curriculum-studio]
+      operationId: getMedia
+      summary: A registered asset's metadata and scan status
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: assetId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Asset, content: { application/json: { schema: { $ref: "#/components/schemas/MediaAsset" } } } }
+        "404": { description: Not found, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        default: { description: Error, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+  /v1/studio/media/{assetId}/content:
+    get:
+      tags: [curriculum-studio]
+      operationId: getMediaContent
+      summary: The bytes of a clean asset, for review in the Studio (flagged assets are never served)
+      description: Served with `Content-Security-Policy default-src 'none'` and `nosniff`.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: assetId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Asset bytes
+          content:
+            image/svg+xml: { schema: { type: string, format: binary } }
+            image/png: { schema: { type: string, format: binary } }
+            audio/mpeg: { schema: { type: string, format: binary } }
+        "404": { description: Not found or not clean, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        default: { description: Error, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
   /v1/studio/hierarchy:
     get:
       tags: [curriculum-studio]
@@ -479,6 +533,32 @@ components:
               gate: { type: string }
               passed: { type: boolean }
               findings: { type: array, items: { type: string } }
+    MediaIn:
+      type: object
+      additionalProperties: false
+      required: [kind, mime, content_base64, origin, license]
+      properties:
+        kind: { type: string, enum: [svg, diagram, image, audio] }
+        mime: { type: string, enum: [image/svg+xml, image/png, image/webp, image/jpeg, audio/mpeg, audio/ogg, audio/mp4] }
+        content_base64: { type: string, maxLength: 7000000 }
+        origin: { type: string, enum: [authored, cc0, licensed] }
+        license: { type: string, minLength: 1, maxLength: 200 }
+        alt_text: { type: object, additionalProperties: { type: string, maxLength: 600 }, description: "Per locale; required in the pack's language of instruction for visual kinds." }
+        pack: { type: string, maxLength: 64, description: Curriculum pack id (default PK-NCP). }
+    MediaAsset:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        kind: { type: string }
+        storage_key: { type: string, description: "Content-addressed: media/<kind>/<sha256>.<ext>" }
+        content_hash: { type: string }
+        mime: { type: string }
+        byte_size: { type: integer }
+        license: { type: string }
+        origin: { type: string }
+        scan_status: { type: string, enum: [clean, flagged] }
+        scan_reasons: { type: array, items: { type: string }, description: Present on registration only. }
+        alt_text: { type: object, additionalProperties: { type: string } }
     Problem:
       type: object
       description: RFC 9457 Problem Details

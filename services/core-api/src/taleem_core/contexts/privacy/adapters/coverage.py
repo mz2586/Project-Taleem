@@ -19,6 +19,7 @@ _CURRICULUM = (
     "quality_gate_result",
     "workflow_transition",
     "media_asset",
+    "media_blob",
     "lesson_media",
     "attachment",
     "offline_package",

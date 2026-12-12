@@ -384,6 +384,7 @@ class _Stack:
     def studio(self) -> Iterator[Any]:
         from ..contexts.curriculum_studio.adapters.persistence import (
             studio_audio_resolver,
+            studio_visual_resolver,
             unit_of_work,
         )
         from ..contexts.curriculum_studio.application.service import CurriculumStudioService
@@ -396,6 +397,7 @@ class _Stack:
                 on_commit=uow.commit,
                 audio_assets=studio_audio_resolver(uow.audio_assets, production=self.production),
                 hierarchy=uow.hierarchy,
+                visual_assets=studio_visual_resolver(uow.visual_assets, production=self.production),
             )
 
     def dispose(self) -> None:

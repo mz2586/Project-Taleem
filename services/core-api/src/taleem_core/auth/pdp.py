@@ -68,6 +68,12 @@ def _curriculum_rules() -> set[tuple[str, str, str]]:
     rules |= {(r, "review", res) for r in _REVIEWER_ROLES}
     rules.add(("curriculum_architect", "publish", res))
     rules.add(("curriculum_architect", "rollback", res))
+    # Lesson media (diagrams, recorded audio): every Studio role reads; authors, the accessibility
+    # reviewer (alt text) and the architect register. Registering never publishes anything.
+    media = "curriculum.media"
+    rules |= {(r, "read", media) for r in _CURRICULUM_ROLES}
+    rules |= {(r, "register", media) for r in ("subject_author", "a11y_specialist")}
+    rules.add(("curriculum_architect", "register", media))
     return rules
 
 

@@ -28,7 +28,7 @@ from sqlalchemy.orm.exc import StaleDataError
 from .....platform.concurrency import ConcurrencyConflictError
 from .....platform.ids import uuid7
 from .hierarchy import SqlAlchemyHierarchyRepository
-from .media import SqlMediaAudioResolver
+from .media import SqlMediaAudioResolver, SqlMediaRegistry, SqlMediaVisualResolver
 from .models import AuditLogRow, OutboxRow
 from .repository import SqlAlchemyLessonRepository, SqlAlchemyPublishPort
 
@@ -50,6 +50,8 @@ class UnitOfWork:
         self.lessons = SqlAlchemyLessonRepository(self._session, self)
         self.publish = SqlAlchemyPublishPort(self._session, self)
         self.audio_assets = SqlMediaAudioResolver(self._session)
+        self.visual_assets = SqlMediaVisualResolver(self._session)
+        self.media = SqlMediaRegistry(self._session)
         self.hierarchy = SqlAlchemyHierarchyRepository(self._session, self)
         return self
 

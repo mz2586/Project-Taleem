@@ -24,6 +24,7 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     Integer,
+    LargeBinary,
     Numeric,
     String,
     Text,
@@ -347,6 +348,23 @@ class MediaAssetRow(Base):
     origin: Mapped[str] = mapped_column(Text, nullable=False)
     scan_status: Mapped[str] = mapped_column(Text, nullable=False, default="pending")
     alt_text: Mapped[dict[str, Any]] = mapped_column(_JSON, nullable=False, default=dict)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+
+class MediaBlobRow(Base):
+    """The bytes of a registered asset, keyed by its content-addressed ``storage_key``.
+
+    The default object store until FD-02 names an object-storage service (alembic 0024). Lesson
+    assets only (diagrams, recorded audio): never child data.
+    """
+
+    __tablename__ = "media_blob"
+    __table_args__ = ({"schema": SCHEMA},)
+
+    storage_key: Mapped[str] = mapped_column(Text, primary_key=True)
+    data: Mapped[bytes] = mapped_column(LargeBinary, nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )

@@ -17,7 +17,13 @@ from .base import (
     session_scope,
 )
 from .hierarchy import SqlAlchemyHierarchyRepository
-from .media import SqlMediaAudioResolver, studio_audio_resolver
+from .media import (
+    SqlMediaAudioResolver,
+    SqlMediaRegistry,
+    SqlMediaVisualResolver,
+    studio_audio_resolver,
+    studio_visual_resolver,
+)
 from .repository import SqlAlchemyLessonRepository, SqlAlchemyPublishPort
 from .uow import UnitOfWork
 
@@ -39,5 +45,8 @@ __all__ = [
     "create_session_factory",
     "session_scope",
     "studio_audio_resolver",
+    "studio_visual_resolver",
+    "SqlMediaRegistry",
+    "SqlMediaVisualResolver",
     "unit_of_work",
 ]

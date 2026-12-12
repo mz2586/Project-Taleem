@@ -8,9 +8,12 @@ from __future__ import annotations
 
 import builtins
 import time
+import uuid
 from collections.abc import Callable
+from typing import Any, Protocol
 
 from ....platform import observability
+from ..domain import media as media_rules
 from ..domain import validation
 from ..domain.audio import AudioAssetResolver
 from ..domain.hierarchy import (
@@ -20,7 +23,8 @@ from ..domain.hierarchy import (
     placement_errors,
 )
 from ..domain.lesson import Lesson
-from ..domain.packs import CurriculumPack, PackRegistry, default_registry
+from ..domain.media import VisualAssetResolver
+from ..domain.packs import DEFAULT_PACK_ID, CurriculumPack, PackRegistry, default_registry
 from ..domain.quality import (
     ALL_GATES,
     Gate,
@@ -52,6 +56,15 @@ class StudioError(ValueError):
     """Raised on an invalid Curriculum Studio operation."""
 
 
+class MediaRegistry(Protocol):
+    """Port to the media registry (metadata + bytes). Lesson assets only, never child data."""
+
+    def find_by_hash(self, content_hash: str) -> dict[str, Any] | None: ...
+    def get(self, asset_id: str) -> dict[str, Any] | None: ...
+    def add(self, asset: dict[str, Any], data: bytes) -> dict[str, Any]: ...
+    def content(self, asset_id: str) -> tuple[str, bytes] | None: ...
+
+
 class CurriculumStudioService:
     def __init__(
         self,
@@ -62,8 +75,12 @@ class CurriculumStudioService:
         audio_assets: AudioAssetResolver | None = None,
         packs: PackRegistry | None = None,
         hierarchy: HierarchyRepository | None = None,
+        visual_assets: VisualAssetResolver | None = None,
+        media: MediaRegistry | None = None,
     ) -> None:
+        self._media = media  # None = media registration not configured (refused)
         self._repo = repo
+        self._visual_assets = visual_assets  # None = synthetic fixture diagram refs only
         # Gate dependencies: the audio-asset resolver (None = synthetic dev/test fixture refs only;
         # production wiring passes the media registry) and the curriculum-pack registry
         # (None = the packs shipped with the package).
@@ -275,10 +292,82 @@ class CurriculumStudioService:
         self._commit()
         return lesson
 
+    # ---- media (diagrams, recorded audio) ----
+    def register_media(
+        self,
+        *,
+        kind: str,
+        mime: str,
+        data: bytes,
+        origin: str,
+        license: str,
+        alt_text: dict[str, str],
+        actor_role: str,
+        pack_id: str | None = None,
+    ) -> tuple[dict[str, Any], bool]:
+        """Register a lesson asset: (asset view, created). The same bytes register once.
+
+        The asset is scanned before it is stored; a ``flagged`` asset is kept (so a reviewer can see
+        why) but never resolves for a lesson. Visual assets need alt text in the pack's language
+        of instruction. Raises ``StudioError`` on any rule."""
+        if self._media is None:
+            raise StudioError("media registration is not configured")
+        pack = (self._packs or default_registry()).get(pack_id or DEFAULT_PACK_ID)
+        if pack is None:
+            raise StudioError(f"unknown curriculum pack {pack_id}")
+        required = [pack.language_of_instruction]
+        try:
+            media_rules.check_upload(
+                kind=kind,
+                mime=mime,
+                data=data,
+                origin=origin,
+                license=license,
+                alt_text=alt_text,
+                required_alt_locales=required,
+            )
+        except media_rules.MediaRejectedError as exc:
+            raise StudioError(f"{exc.field}: {exc}") from exc
+        digest = media_rules.content_hash(data)
+        existing = self._media.find_by_hash(digest)
+        if existing is not None:
+            return existing, False
+        result = media_rules.scan(kind, mime, data)
+        view = self._media.add(
+            {
+                "id": str(uuid.uuid4()),
+                "kind": kind,
+                "storage_key": media_rules.storage_key(kind, mime, data),
+                "content_hash": digest,
+                "mime": mime,
+                "license": license.strip(),
+                "origin": origin,
+                "scan_status": result.status,
+                "alt_text": {k: v.strip() for k, v in alt_text.items() if v.strip()},
+            },
+            data,
+        )
+        self._commit()
+        observability.log_event(
+            "media_registered", kind=kind, scan_status=result.status, actor_role=actor_role
+        )
+        return {**view, "scan_reasons": list(result.reasons)}, True
+
+    def media(self, asset_id: str) -> dict[str, Any] | None:
+        return self._media.get(asset_id) if self._media is not None else None
+
+    def media_content(self, asset_id: str) -> tuple[str, bytes] | None:
+        """Bytes of a clean asset only."""
+        return self._media.content(asset_id) if self._media is not None else None
+
     # ---- helpers ----
     def _validate(self, lesson: Lesson) -> validation.ValidationResult:
         return validation.validate(
-            lesson, self._packs, self._audio_assets, hierarchy=self._stored_hierarchy(lesson)
+            lesson,
+            self._packs,
+            self._audio_assets,
+            hierarchy=self._stored_hierarchy(lesson),
+            visual_assets=self._visual_assets,
         )
 
     def _stored_hierarchy(self, lesson: Lesson) -> EducationSystem | None:
