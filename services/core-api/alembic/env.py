@@ -13,6 +13,8 @@ import os
 from alembic import context
 from sqlalchemy import engine_from_config, pool
 
+# Registers curriculum_studio.offline_package_release (0029) on the curriculum metadata.
+import taleem_core.contexts.offline_packages.adapters.persistence  # noqa: F401
 from taleem_core.contexts.curriculum_studio.adapters.persistence.base import SCHEMA, Base
 from taleem_core.contexts.identity.adapters.persistence.base import IdentityBase
 from taleem_core.contexts.learning.adapters.persistence.base import LearningBase

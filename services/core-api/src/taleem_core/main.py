@@ -122,6 +122,10 @@ from .contexts.learning.domain.decision import DecisionConfig
 from .contexts.learning.domain.estimator import BKTEstimator
 from .contexts.learning.domain.forgetting import HalfLifeForgettingModel
 from .contexts.learning.domain.runtime import TemplatedTeachingRuntime
+from .contexts.offline_packages.adapters.api import build_curriculum_package_router
+from .contexts.offline_packages.adapters.persistence import SqlReleaseLedger
+from .contexts.offline_packages.adapters.studio_source import StudioCurriculumSource
+from .contexts.offline_packages.application import CurriculumPackageService
 from .contexts.ops.adapters.ops_api import build_ops_router
 from .contexts.ops.adapters.persistence.base import (
     OpsBase,
@@ -519,6 +523,26 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     offline_service = OfflinePackageService(read_model, time.time, signer=package_signer)
     app.include_router(
         build_offline_router(offline_service, claims_dependency), dependencies=learner_permitted
+    )
+
+    # ---- Downloadable curriculum packages (pack, grade, subject, locale) ----
+    # Published lessons only, pinned by their signed lesson packages, plus registered scan-clean
+    # media; versioned by an append-only release ledger (alembic 0029) for since-deltas. Signed by
+    # the same PackageSigner (and key) as lesson packages.
+    def _lesson_manifests() -> list[dict[str, object]]:
+        packages = offline_service.list_packages()["packages"]
+        return [p for p in packages if isinstance(p, dict)] if isinstance(packages, list) else []
+
+    curriculum_packages = CurriculumPackageService(
+        StudioCurriculumSource(studio_sf),
+        _lesson_manifests,
+        SqlReleaseLedger(studio_sf),
+        time.time,
+        signer=package_signer,
+    )
+    app.include_router(
+        build_curriculum_package_router(curriculum_packages, claims_dependency),
+        dependencies=learner_permitted,
     )
 
     # ---- School / organization pilot minimum (teachers, classes, assignments) ----

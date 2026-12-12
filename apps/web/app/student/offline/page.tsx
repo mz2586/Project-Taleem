@@ -160,6 +160,7 @@ export default function OfflineLibraryPage() {
   return (
     <AppShell title={t("student.offline.title")} band={band}>
       <p style={{ margin: 0 }}>{t("student.offline.intro")}</p>
+      <ButtonLink href="/student/offline/packages" variant="ghost" label={t("offlinePackages.entry")} />
       <div aria-live="polite" style={{ display: "grid", gap: "var(--space-4)" }}>
         {notice ? <p role="status" style={{ margin: 0 }}>{notice}</p> : null}
         {model.kind === "loading" ? <Skeleton lines={4} label={t("student.offline.loading")} /> : null}

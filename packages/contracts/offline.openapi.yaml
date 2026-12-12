@@ -10,7 +10,9 @@ info:
     sent to the device — grading stays server-side), and content_hash / version change iff content
     changes (automatic cache versioning + invalidation). No Ed25519 signing yet (that is 6.2C).
     Authenticated (bearer JWT), authorized to read learning.knowledge. Not IDOR-scoped: curriculum
-    is not per-child data.
+    is not per-child data. Curriculum packages (/v1/offline/curriculum) bundle every published
+    lesson of one (pack, grade, subject, locale) with its registered, scan-clean media in a
+    signed, release-versioned manifest with delta updates.
   license:
     name: Proprietary — license undecided; see repository LICENSE
 servers:
@@ -88,6 +90,168 @@ paths:
               schema: { $ref: "#/components/schemas/Problem" }
         "404":
           description: No published package for this lesson
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+  /v1/offline/curriculum:
+    get:
+      tags: [offline]
+      operationId: listCurriculumPackages
+      summary: Downloadable curriculum packages (pack, grade, subject, locale) with their sizes
+      description: >-
+        One entry per (curriculum pack, grade, subject, locale) that has at least one published
+        lesson visible to the caller. `release` is the current release number when the package's
+        content is unchanged since it was last recorded, else null (the next manifest request
+        records a new release). Not signed: a chooser list. Sizes let a device decide before
+        downloading on a slow or metered connection (`lite_bytes` = without recorded audio).
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Package index
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CurriculumPackageIndex" }
+        "401":
+          description: Unauthorized
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "403":
+          description: Not permitted (role, or the live learner gate)
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+  /v1/offline/curriculum/{pack}/{grade}/{subject}/{locale}:
+    get:
+      tags: [offline]
+      operationId: getCurriculumPackageManifest
+      summary: Signed manifest of a curriculum package's current release (+ delta since a release)
+      description: >-
+        Published lessons only (never drafts or lessons in review), each pinned by the content
+        hash of its own signed lesson package (`GET /v1/offline/packages/{lessonId}`), plus the
+        registered, scan-clean media those lessons reference (diagrams; the locale's recorded
+        explanation audio), each pinned by SHA-256. Pending, flagged, wrong-kind and unregistered
+        media refs are never shipped (`excluded_media` counts them). `content_hash` is SHA-256 over
+        the canonical JSON (sorted keys, compact separators) of `{package_id, lessons, media}`;
+        the Ed25519 `signature` covers `package_id + "\n" + version + "\n" + content_hash` with
+        the same key as lesson packages (`GET /v1/offline/signing-keys`). `version` is the release
+        number as a string; releases are recorded only when `content_hash` changes. With `since`,
+        `delta` lists entry keys (`lesson:{id}` / `media:{assetId}`) added, changed and removed
+        since that release; `delta` is null when `since` is absent, unknown or pruned (fetch
+        whatever is missing).
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: pack, in: path, required: true, schema: { type: string } }
+        - { name: grade, in: path, required: true, schema: { type: string } }
+        - { name: subject, in: path, required: true, schema: { type: string } }
+        - name: locale
+          in: path
+          required: true
+          schema: { type: string, pattern: "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$" }
+        - name: since
+          in: query
+          required: false
+          description: The release the device holds.
+          schema: { type: integer, minimum: 0 }
+      responses:
+        "200":
+          description: Manifest
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CurriculumPackageManifest" }
+        "401":
+          description: Unauthorized
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "403":
+          description: Not permitted (role, or the live learner gate)
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "404":
+          description: No such package, or no published lesson in it (PACKAGE_NOT_FOUND)
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+  /v1/offline/curriculum/media/{assetId}:
+    get:
+      tags: [offline]
+      operationId: getCurriculumPackageMedia
+      summary: Bytes of a media asset a published lesson ships (whole or one chunk)
+      description: >-
+        Served only for a registered, scan-clean asset that a published lesson visible to the
+        caller references; anything else (flagged, pending, unused, a draft's) is 404. Chunked,
+        resumable downloads: `offset` + `length` (no CORS preflight; what the web client uses) or
+        a single `Range: bytes=a-b` header; a chunk is at most 1 MiB. The strong `ETag` is the
+        asset's SHA-256 — verify the reassembled bytes against the manifest's `sha256`.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: assetId, in: path, required: true, schema: { type: string } }
+        - { name: offset, in: query, required: false, schema: { type: integer, minimum: 0 } }
+        - { name: length, in: query, required: false, schema: { type: integer, minimum: 1 } }
+        - name: Range
+          in: header
+          required: false
+          schema: { type: string, example: "bytes=0-1048575" }
+      responses:
+        "200":
+          description: The whole asset
+          headers:
+            ETag:
+              description: The asset's SHA-256, quoted
+              schema: { type: string }
+          content:
+            image/svg+xml: { schema: { type: string, format: binary } }
+            image/png: { schema: { type: string, format: binary } }
+            image/webp: { schema: { type: string, format: binary } }
+            image/jpeg: { schema: { type: string, format: binary } }
+            audio/mpeg: { schema: { type: string, format: binary } }
+            audio/ogg: { schema: { type: string, format: binary } }
+            audio/mp4: { schema: { type: string, format: binary } }
+        "206":
+          description: One chunk (same media type as the asset)
+          headers:
+            Content-Range:
+              description: "bytes start-end/size"
+              schema: { type: string }
+            ETag:
+              description: The asset's SHA-256, quoted
+              schema: { type: string }
+          content:
+            application/octet-stream: { schema: { type: string, format: binary } }
+        "401":
+          description: Unauthorized
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "403":
+          description: Not permitted (role, or the live learner gate)
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "404":
+          description: Not a shipped, clean asset (MEDIA_NOT_FOUND)
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "416":
+          description: Range not satisfiable
           content:
             application/problem+json:
               schema: { $ref: "#/components/schemas/Problem" }
@@ -225,6 +389,95 @@ components:
       properties:
         manifest: { $ref: "#/components/schemas/PackageManifest" }
         content: { $ref: "#/components/schemas/OfflineContent" }
+    CurriculumPackageTotals:
+      type: object
+      required:
+        [lesson_count, media_count, lesson_bytes, visual_bytes, audio_bytes, media_bytes, total_bytes, lite_bytes]
+      properties:
+        lesson_count: { type: integer }
+        media_count: { type: integer }
+        lesson_bytes: { type: integer }
+        visual_bytes: { type: integer }
+        audio_bytes: { type: integer }
+        media_bytes: { type: integer }
+        total_bytes: { type: integer }
+        lite_bytes: { type: integer, description: Everything except recorded audio. }
+    CurriculumPackageSummary:
+      type: object
+      required: [package_id, pack, grade, subject, locale, content_hash, totals]
+      properties:
+        package_id: { type: string, description: "cpkg/{pack}/{grade}/{subject}/{locale}" }
+        pack: { type: string }
+        grade: { type: string }
+        subject: { type: string }
+        locale: { type: string }
+        subject_title: { type: object, additionalProperties: { type: string } }
+        content_hash: { type: string }
+        release: { type: ["integer", "null"] }
+        totals: { $ref: "#/components/schemas/CurriculumPackageTotals" }
+    CurriculumPackageIndex:
+      type: object
+      required: [packages]
+      properties:
+        packages:
+          type: array
+          items: { $ref: "#/components/schemas/CurriculumPackageSummary" }
+    CurriculumLessonEntry:
+      type: object
+      required: [lesson_id, package_id, content_hash, bytes, objective_code, lesson_version]
+      properties:
+        lesson_id: { type: string }
+        package_id: { type: string, description: The lesson's own package pointer (pkg/...). }
+        content_hash: { type: string, description: Equals that lesson package's content_hash. }
+        bytes: { type: integer }
+        objective_code: { type: string }
+        lesson_version: { type: ["integer", "null"] }
+    CurriculumMediaEntry:
+      type: object
+      required: [asset_id, kind, role, mime, sha256, bytes, alt_text, lesson_ids]
+      properties:
+        asset_id: { type: string }
+        kind: { type: string, enum: [svg, diagram, image, audio] }
+        role: { type: string, enum: [diagram, explanation_audio] }
+        mime: { type: string }
+        sha256: { type: string }
+        bytes: { type: integer }
+        alt_text: { type: string, description: The text alternative in the package locale (empty for audio). }
+        lesson_ids: { type: array, items: { type: string } }
+    CurriculumPackageDelta:
+      type: object
+      required: [since, added, changed, removed, bytes]
+      properties:
+        since: { type: integer }
+        added: { type: array, items: { type: string } }
+        changed: { type: array, items: { type: string } }
+        removed: { type: array, items: { type: string } }
+        bytes: { type: integer, description: Bytes of the added and changed entries. }
+    CurriculumPackageManifest:
+      type: object
+      required:
+        [package_id, pack, grade, subject, locale, version, release, content_hash, lessons, media, totals, excluded_media, created_at_ms, signature, signing_key_id, delta]
+      properties:
+        package_id: { type: string }
+        pack: { type: string }
+        grade: { type: string }
+        subject: { type: string }
+        locale: { type: string }
+        subject_title: { type: object, additionalProperties: { type: string } }
+        version: { type: string, description: The release number as a string (signed). }
+        release: { type: integer }
+        content_hash: { type: string }
+        lessons: { type: array, items: { $ref: "#/components/schemas/CurriculumLessonEntry" } }
+        media: { type: array, items: { $ref: "#/components/schemas/CurriculumMediaEntry" } }
+        totals: { $ref: "#/components/schemas/CurriculumPackageTotals" }
+        excluded_media: { type: integer, description: Media refs not shipped (never says which). }
+        created_at_ms: { type: integer }
+        signature: { type: string, description: Hex Ed25519 signature. }
+        signing_key_id: { type: string }
+        delta:
+          oneOf:
+            - { $ref: "#/components/schemas/CurriculumPackageDelta" }
+            - { type: "null" }
     Problem:
       type: object
       description: RFC 9457 problem+json.

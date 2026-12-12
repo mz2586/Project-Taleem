@@ -8,8 +8,10 @@
 // modules fully unit-testable (with fake-indexeddb or MemoryStore) without a real browser.
 
 export const DB_NAME = "taleem-offline";
-// v2 (Phase 6.2B) adds the durable outbound sync queue. Missing stores are created on upgrade.
-export const DB_VERSION = 2;
+// v2 (Phase 6.2B) adds the durable outbound sync queue. v3 adds curriculum packages (records,
+// content-addressed media, partial media chunks) and the durable replay queue for online-only
+// submissions (unit checks). Missing stores are created on upgrade; nothing is migrated.
+export const DB_VERSION = 3;
 
 // Object stores (OFFLINE_STORAGE_SPEC.md §1). Durable stores are never evicted before sync.
 export const STORES = {
@@ -21,6 +23,14 @@ export const STORES = {
   syncMeta: "sync_meta",
   prefs: "prefs",
   evidenceQueue: "evidence_queue",
+  // Curriculum packages (C0): one record per installed (pack, grade, subject, locale) package.
+  curriculumPackages: "curriculum_packages",
+  // Verified media bytes, keyed by SHA-256 (content-addressed: shared across packages).
+  media: "media_blobs",
+  // Partial media downloads (resume state + received chunks), deleted once verified.
+  mediaChunks: "media_chunks",
+  // Durable queue of submissions replayed against online APIs (unit-check answers) — C2.
+  replayQueue: "replay_queue",
 } as const;
 
 export type StoreName = (typeof STORES)[keyof typeof STORES];

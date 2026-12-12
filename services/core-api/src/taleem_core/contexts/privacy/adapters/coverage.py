@@ -23,6 +23,7 @@ _CURRICULUM = (
     "lesson_media",
     "attachment",
     "offline_package",
+    "offline_package_release",
     "translation",
     "audit_log",
     "outbox",

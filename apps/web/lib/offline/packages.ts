@@ -52,6 +52,15 @@ export interface DownloadDeps {
   allowUnsignedForTests?: true;
   // 6.2C-1: optional hardening-event hook (diagnostics).
   events?: DownloadEvents;
+  // Lessons that LRU eviction must never remove: those an installed curriculum package pins
+  // (lib/offline/curriculumPackages.ts). Evicting one would silently break that package.
+  pinned?: () => Promise<ReadonlySet<string>>;
+}
+
+export interface DownloadOptions {
+  // false: refuse (QuotaExceededError) rather than evict other lessons to make room. A curriculum
+  // package install checks its whole size up front and must not evict its siblings mid-way.
+  allowEviction?: boolean;
 }
 
 export class QuotaExceededError extends Error {
@@ -121,6 +130,7 @@ export class DownloadManager {
   async download(
     lessonId: string,
     onProgress?: (fraction: number) => void,
+    options: DownloadOptions = {},
   ): Promise<StoredPackage> {
     onProgress?.(0);
     const pkg = await this.deps.fetchPackage(lessonId);
@@ -131,7 +141,7 @@ export class DownloadManager {
     onProgress?.(0.5);
 
     // Storage pre-flight — try LRU eviction of disposable packages, then refuse rather than half-install.
-    await this.ensureSpace(pkg.manifest.total_bytes);
+    await this.ensureSpace(pkg.manifest.total_bytes, options.allowEviction ?? true);
 
     // Integrity: the received content must match the manifest's content hash.
     const ok = await verifyContent(pkg.content, pkg.manifest.content_hash);
@@ -213,7 +223,7 @@ export class DownloadManager {
   // Ensure `needBytes` can fit: if not, LRU-evict disposable packages, then refuse if still short.
   // Only ever evicts installed packages/content (C0 curriculum, always re-downloadable) — NEVER the
   // un-synced evidence queue or checkpoints (those live in other stores and are untouched here).
-  async ensureSpace(needBytes: number): Promise<void> {
+  async ensureSpace(needBytes: number, allowEviction = true): Promise<void> {
     if (!this.deps.estimate) return;
     const headroom = this.deps.headroomBytes ?? 0;
     let est = await this.deps.estimate();
@@ -223,6 +233,7 @@ export class DownloadManager {
     if (est.quota <= 0) return;
     if (fitsInQuota(needBytes, est, headroom)) return;
 
+    if (!allowEviction) throw new QuotaExceededError(needBytes, Math.max(0, est.quota - est.usage));
     const deficit = needBytes + headroom - Math.max(0, est.quota - est.usage);
     await this.evictLRU(deficit);
 
@@ -236,9 +247,10 @@ export class DownloadManager {
   // Returns bytes freed. Safe: packages/content are re-downloadable curriculum (C0).
   async evictLRU(bytesToFree: number): Promise<number> {
     if (bytesToFree <= 0) return 0;
-    const byLru = (await this.installedPackages()).sort(
-      (a, b) => a.last_used_at - b.last_used_at,
-    );
+    const pinned = (await this.deps.pinned?.()) ?? new Set<string>();
+    const byLru = (await this.installedPackages())
+      .filter((p) => !pinned.has(p.lesson_id))
+      .sort((a, b) => a.last_used_at - b.last_used_at);
     let freed = 0;
     for (const pkg of byLru) {
       if (freed >= bytesToFree) break;

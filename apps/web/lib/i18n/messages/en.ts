@@ -14,6 +14,7 @@
 import { examinationEn } from "./examination";
 import { learnerStageEn } from "./learnerStage";
 import { progressionEn } from "./progression";
+import { offlinePackagesEn } from "./offlinePackages";
 
 export const en = {
   common: {
@@ -1898,4 +1899,5 @@ export const en = {
   },
   progression: progressionEn,
   examination: examinationEn,
+  offlinePackages: offlinePackagesEn,
 };

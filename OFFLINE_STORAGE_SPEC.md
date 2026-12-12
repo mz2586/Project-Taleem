@@ -192,3 +192,32 @@ store  auth (6.2C, encrypted, governance-gated)   keyPath: "session"
 **Gaps referenced:** the IndexedDB layer + these stores do not exist yet (scaffold only, gap **G7**) —
 net-new frontend work in 6.2A/B; at-rest encryption + de-enrolment purge are 6.2C (security review §3,
 §5). No completed server system is modified by this storage design.
+
+---
+
+## 5. Curriculum packages and the replay queue (IndexedDB version 3)
+
+Added additively in `apps/web/lib/offline/kv.ts` (`DB_VERSION = 3`); no existing store changes.
+
+```text
+store  curriculum_packages  key: "{pack}/{grade}/{subject}/{locale}"     // C0, no child data
+        record: { package_id, pack, grade, subject, locale, state('downloading'|'ready'), release,
+                  content_hash, target_release, target_hash, lite, lessons[{lesson_id, content_hash,
+                  bytes}], media[{asset_id, sha256, bytes, kind, mime, alt_text, lesson_ids}],
+                  total_bytes, installed_at, last_used_at }
+
+store  media_blobs          key: sha256                                   // C0, content-addressed
+        record: { sha256, mime, bytes(Uint8Array), size }   // written only after the hash verifies
+
+store  media_chunks         key: sha256 (resume state) | "{sha256}:{i}" (chunk bytes)   // transient
+        record: { sha256, asset_id, size, received, chunks } | Uint8Array
+
+store  replay_queue         key: id (uuid7)                               // C2 (student_ref only)
+        record: { id, kind('unit_check.answer'|'unit_check.finish'), studentRef, dedupeKey, group,
+                  path, body, seq, state('pending'|'failed'|'held'|'dead'), attempts, nextAttemptAt,
+                  createdAt, lastError?, reason? }
+```
+
+Eviction: curriculum stores are disposable C0 (removed per package, refcounted); `replay_queue` is
+never evicted before it drains and is purged with the learner. Media bytes live in IndexedDB rather
+than Cache Storage so they are written only after verification and removed with their package.

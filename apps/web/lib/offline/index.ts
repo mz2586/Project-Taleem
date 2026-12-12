@@ -26,6 +26,11 @@ import { SyncQueue } from "./syncQueue";
 import { AckLedger } from "./syncStatus";
 import { HomeworkResultLedger } from "./homeworkResults";
 import type { PurgeResult } from "./purge";
+import { CurriculumPackageManager } from "./curriculumPackages";
+import type { CurriculumApi } from "./curriculumPackages";
+import { ReplayQueue } from "./replayQueue";
+import type { ReplaySender, ReplaySummary } from "./replayQueue";
+import { RetryScheduler } from "./retry";
 import type {
   BatchResult,
   DrainSummary,
@@ -34,10 +39,26 @@ import type {
   QueuedDelta,
   SigningKey,
   StorageEstimate,
+  SyncBlock,
   SyncDelta,
 } from "./types";
 
 export * from "./types";
+export * from "./curriculumTypes";
+export {
+  CurriculumPackageManager,
+  curriculumContentHash,
+  DownloadAbortedError,
+  packageBytes,
+  packageKeyId,
+  wantedEntries,
+} from "./curriculumPackages";
+export type { CurriculumApi, InstallPlan, InstallProgress, LessonInstaller } from "./curriculumPackages";
+export { ReplayQueue } from "./replayQueue";
+export type { ReplayEntry, ReplaySender, ReplaySummary } from "./replayQueue";
+export { RetryScheduler } from "./retry";
+export { FEATURES, featureEnabled, featureState, featureTier, isCloudOnly, offlineMatrix } from "./liveFeatures";
+export type { FeatureState, FeatureTier, LiveFeature } from "./liveFeatures";
 export { STORES } from "./kv";
 export { SHELL_CACHE, APP_SHELL_VERSION, packageIsStale, isPackageCurrent } from "./cacheVersion";
 export { fitsInQuota, QuotaExceededError, IntegrityError, SignatureError, DownloadManager } from "./packages";
@@ -84,10 +105,18 @@ export interface OfflineSync {
   reconcile: (studentRef: string) => Promise<{ enqueued: number; drain: DrainSummary }>;
   startAutoDrain: () => () => void;
   registerBackgroundSync: () => Promise<boolean>;
+  /** Unit-check answers (and finishes) given offline, replayed against the online routes. */
+  replay: ReplayQueue;
+  /** Send due replay entries for the signed-in learner (`force` ignores backoff). */
+  drainReplay: (force?: boolean) => Promise<ReplaySummary>;
+  /** Drains both queues; retries with backoff + jitter while the network is failing. */
+  scheduler: RetryScheduler;
 }
 
 export interface OfflineClient {
   downloads: DownloadManager;
+  /** Whole (pack, grade, subject, locale) packages: download / update / evict. */
+  curriculum: CurriculumPackageManager;
   progress: ProgressStore;
   checkpoints: CheckpointStore;
   reads: ReadCache;
@@ -133,7 +162,20 @@ export interface CreateClientOptions {
   // Told about every answered delta before its queue copy is released (after the homework
   // results are recorded), e.g. to wipe a homework draft once the server confirmed it.
   onSettled?: (settled: Array<{ delta: QueuedDelta; result: ItemResult }>) => Promise<void>;
+  // GET /v1/offline/curriculum/... (manifest + media chunks). Without it, curriculum package
+  // installs fail with an offline-style error (nothing is written).
+  curriculumApi?: CurriculumApi;
+  // Sends one replay entry to its online route (unit checks). Without it nothing is replayed.
+  sendReplay?: ReplaySender;
+  // Timer hooks for the retry scheduler (tests).
+  setTimer?: (fn: () => void, ms: number) => unknown;
+  clearTimer?: (handle: unknown) => void;
 }
+
+const NO_CURRICULUM_API: CurriculumApi = {
+  manifest: () => Promise.reject(Object.assign(new Error("curriculum packages unavailable"), { status: 0 })),
+  mediaChunk: () => Promise.reject(Object.assign(new Error("curriculum packages unavailable"), { status: 0 })),
+};
 
 export interface DownloadConfig {
   store: KVStore;
@@ -146,6 +188,7 @@ export interface DownloadConfig {
   allowUnsignedForTests?: true;
   events?: DownloadEvents;
   subtle?: SubtleCrypto;
+  pinned?: () => Promise<ReadonlySet<string>>;
 }
 
 // THE download-manager configuration: every install path goes through this, so every package is
@@ -167,6 +210,7 @@ export function createDownloadManager(config: DownloadConfig): DownloadManager {
     requireSignature: true,
     ...(config.allowUnsignedForTests ? { allowUnsignedForTests: true as const } : {}),
     ...(config.events ? { events: config.events } : {}),
+    ...(config.pinned ? { pinned: config.pinned } : {}),
   });
 }
 
@@ -202,6 +246,30 @@ export function createOfflineClient(opts: CreateClientOptions): OfflineClient {
       onIntegrityFailure: () => void diagnostics.recordIntegrityFailure(),
       onEviction: (_lesson, bytes) => void diagnostics.recordEviction(bytes),
     },
+    // LRU eviction never removes a lesson an installed curriculum package pins.
+    pinned: () => curriculum.pinnedLessons(),
+  });
+  // Curriculum packages: the same trusted keys, the same lesson install path (`downloads`).
+  const curriculum = new CurriculumPackageManager({
+    store,
+    api: opts.curriculumApi ?? NO_CURRICULUM_API,
+    lessons: downloads,
+    resolveKey: trustedKeyResolver({
+      store,
+      configured: pinnedKeys,
+      ...(opts.fetchSigningKeys ? { fetchKeys: opts.fetchSigningKeys } : {}),
+      ...(opts.subtle ? { subtle: opts.subtle } : {}),
+    }),
+    ...(opts.subtle ? { subtle: opts.subtle } : {}),
+    ...(opts.allowUnsignedForTests ? { allowUnsignedForTests: true as const } : {}),
+    estimate: browserEstimate,
+    ...(opts.headroomBytes !== undefined ? { headroomBytes: opts.headroomBytes } : {}),
+    now,
+    events: {
+      onSignatureFailure: () => void diagnostics.recordSignatureFailure(),
+      onIntegrityFailure: () => void diagnostics.recordIntegrityFailure(),
+      onEviction: (_pkg, bytes) => void diagnostics.recordEviction(bytes),
+    },
   });
   const progress = new ProgressStore(store, now);
   const checkpoints = new CheckpointStore(store, now);
@@ -229,10 +297,35 @@ export function createOfflineClient(opts: CreateClientOptions): OfflineClient {
         await purge.purgeStudent(ref);
         await acks.forget(ref);
         await homework.forget(ref);
+        await replay.removeLearner(ref);
       }
     },
   });
   const drain = () => client.drain();
+
+  const replay = new ReplayQueue(store, now);
+  const drainReplay = (force = false): Promise<ReplaySummary> =>
+    opts.sendReplay
+      ? replay.drain(opts.sendReplay, { owner: opts.currentLearner ? opts.currentLearner() : null, force })
+      : Promise.resolve({ sent: 0, applied: 0, duplicate: 0, conflict: 0, held: 0, remaining: 0, blocked: null, nextAttemptAt: null });
+  // One pass over both queues. Retry later (backoff + jitter) when the network or the server
+  // stopped a drain with work left; auth/permission blocks wait for a session change instead.
+  let forceReplay = false;
+  const scheduler = new RetryScheduler({
+    run: async () => {
+      const force = forceReplay;
+      forceReplay = false;
+      const summary = await drain();
+      const replayed = await drainReplay(force);
+      const transient = (b: SyncBlock | null | undefined) => b === "offline" || b === "server";
+      return (
+        (summary.remaining > 0 && transient(summary.blocked)) ||
+        (replayed.remaining > 0 && (transient(replayed.blocked) || replayed.nextAttemptAt !== null))
+      );
+    },
+    ...(opts.setTimer ? { setTimer: opts.setTimer } : {}),
+    ...(opts.clearTimer ? { clearTimer: opts.clearTimer } : {}),
+  });
 
   const sync: OfflineSync = {
     queue,
@@ -247,12 +340,28 @@ export function createOfflineClient(opts: CreateClientOptions): OfflineClient {
     drain,
     reconcile: (studentRef: string) =>
       reconcileAndResume(studentRef, { progress, checkpoints, queue, drain }),
-    startAutoDrain: () => startAutoDrain({ drain }),
+    // Connectivity regained / tab visible / SW wake-up: reset the backoff and drain both queues now.
+    startAutoDrain: () => {
+      const stopAuto = startAutoDrain({
+        drain: () => {
+          forceReplay = true;
+          return scheduler.kick();
+        },
+      });
+      return () => {
+        stopAuto();
+        scheduler.stop();
+      };
+    },
     registerBackgroundSync: () => registerBackgroundSync(),
+    replay,
+    drainReplay,
+    scheduler,
   };
 
   return {
     downloads,
+    curriculum,
     progress,
     checkpoints,
     reads,
@@ -261,6 +370,7 @@ export function createOfflineClient(opts: CreateClientOptions): OfflineClient {
     purgeStudent: async (studentRef: string) => {
       const result = await purge.purgeStudent(studentRef);
       await homework.forget(studentRef);
+      await replay.removeLearner(studentRef);
       return result;
     },
     requestPersistentStorage,

@@ -45,6 +45,24 @@ export async function contentHash(
   return sha256HexFrom(canonicalJson(content), subtle);
 }
 
+// SHA-256 hex of raw bytes (media integrity: compared with a manifest's signed `sha256`).
+export async function sha256Hex(
+  bytes: Uint8Array,
+  subtle: SubtleCrypto = globalThis.crypto.subtle,
+): Promise<string> {
+  const copy = new Uint8Array(bytes.byteLength);
+  copy.set(bytes);
+  const digest = await subtle.digest("SHA-256", copy);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+// SHA-256 hex of a string's UTF-8 bytes.
+export async function sha256Text(text: string, subtle: SubtleCrypto = globalThis.crypto.subtle): Promise<string> {
+  return sha256HexFrom(text, subtle);
+}
+
 // Verify a downloaded package's content matches the hash its manifest claims.
 export async function verifyContent(
   content: OfflineContent,

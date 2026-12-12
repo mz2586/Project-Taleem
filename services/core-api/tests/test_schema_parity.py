@@ -21,6 +21,7 @@ from sqlalchemy import create_engine, inspect
 import taleem_core.contexts.curriculum_studio.adapters.persistence.models  # noqa: F401
 import taleem_core.contexts.identity.adapters.persistence.models  # noqa: F401
 import taleem_core.contexts.learning.adapters.persistence.models  # noqa: F401
+import taleem_core.contexts.offline_packages.adapters.persistence  # noqa: F401
 import taleem_core.contexts.ops.adapters.persistence.models  # noqa: F401
 import taleem_core.contexts.reporting.adapters.persistence.models  # noqa: F401
 from taleem_core.contexts.curriculum_studio.adapters.persistence.base import Base

@@ -25,14 +25,18 @@ const APP_SHELL = ["/", "/manifest.webmanifest", URDU_FONT];
 // Offline lessons (R1): the library and the player must open with the network off. Precached
 // best-effort (a missing route never fails the install), and refreshed under their OWN URL on every
 // online visit, so offline they render themselves rather than the root shell.
-const OFFLINE_ROUTES = ["/student/offline", "/student/offline/play"];
+const OFFLINE_ROUTES = ["/student/offline", "/student/offline/play", "/student/offline/packages"];
 
 function isOfflineRoute(url) {
   return OFFLINE_ROUTES.includes(url.pathname);
 }
 
-// Read routes safe to cache for offline rendering (GET, no child mutation).
+// Read routes safe to cache for offline rendering (GET, no child mutation). Curriculum packages
+// (/v1/offline/curriculum/) are NOT cached here: their verified bytes live in IndexedDB (written by
+// the app after hash checks), media chunks are 206 partial responses the Cache API refuses, and a
+// cached manifest would only ever duplicate what the package manager already holds.
 function isCacheableRead(url) {
+  if (url.pathname.startsWith("/v1/offline/curriculum")) return false;
   return url.pathname.startsWith("/v1/offline/") || url.pathname.startsWith("/v1/learning/students/");
 }
 

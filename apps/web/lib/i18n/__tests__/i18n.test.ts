@@ -61,9 +61,9 @@ describe("catalog parity", () => {
     }
   });
 
-  it("reserves extensible namespaces, including guardian, auth, teacher, studio, safeguarding, progression and examination", () => {
+  it("reserves extensible namespaces, including guardian, auth, teacher, studio, safeguarding, progression, examination and offlinePackages", () => {
     for (const locale of SUPPORTED_LOCALES) {
-      expect(Object.keys(CATALOGS[locale])).toEqual(["common", "home", "student", "guardian", "auth", "teacher", "studio", "safeguarding", "progression", "examination"]);
+      expect(Object.keys(CATALOGS[locale])).toEqual(["common", "home", "student", "guardian", "auth", "teacher", "studio", "safeguarding", "progression", "examination", "offlinePackages"]);
     }
   });
 });

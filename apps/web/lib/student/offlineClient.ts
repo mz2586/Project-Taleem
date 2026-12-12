@@ -26,6 +26,8 @@ import type { ItemResult, OfflineClient, QueuedDelta } from "../offline";
 import { sessionStore, withSession } from "../session/store";
 import type { StoredSession } from "../session/store";
 import { offlineApi, syncApi } from "./api";
+import { curriculumHttp } from "./offlineCurriculum";
+import { replaySender } from "./offlineUnitCheck";
 
 let singleton: OfflineClient | null = null;
 
@@ -48,11 +50,18 @@ export function getOfflineClient(): OfflineClient {
       refreshSession: async () => (await sessionStore.refresh()) !== null,
       currentLearner: () => learnerOf(sessionStore.peek()),
       onSettled: async (settled) => wipeConfirmedDrafts(settled),
+      // Grade / subject packages (lib/student/offlineCurriculum.ts) and unit-check replays
+      // (lib/student/offlineUnitCheck.ts), both under the learner's session.
+      curriculumApi: curriculumHttp,
+      sendReplay: replaySender,
     });
     let lastLearner = learnerOf(sessionStore.peek());
     sessionStore.subscribe((session) => {
       const learner = learnerOf(session);
-      if (learner && learner !== lastLearner) void client.sync.queue.releaseHeld(learner);
+      if (learner && learner !== lastLearner) {
+        void client.sync.queue.releaseHeld(learner);
+        void client.sync.replay.releaseHeld(learner);
+      }
       lastLearner = learner;
     });
     singleton = client;

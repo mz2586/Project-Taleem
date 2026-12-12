@@ -187,9 +187,13 @@ export async function importPublicKey(
   return Object.freeze({ kind: "noble-ed25519" as const, bytes });
 }
 
-// Verify a manifest's signature against an imported public key. False on any malformity.
+// Verify a manifest's signature against an imported public key. False on any malformity. Any
+// signed descriptor with the same three signed fields verifies here — lesson packages and
+// curriculum packages (lib/offline/curriculumPackages.ts) alike.
+export type SignedDescriptor = Pick<PackageManifest, "package_id" | "version" | "content_hash" | "signature">;
+
 export async function verifyManifestSignature(
-  manifest: PackageManifest,
+  manifest: SignedDescriptor,
   publicKey: VerifyKey,
   subtle: SubtleCrypto | undefined = defaultSubtle(),
 ): Promise<boolean> {

@@ -287,3 +287,68 @@ to `duplicate` via `client_event_id` + `evidence_id`.
 **Readiness:** the contract and its tests already exist; 6.2B is a **CONDITIONAL GO** pending G3 design
 sign-off and the Option A/B decision (full GO/NO-GO in [OFFLINE_ARCHITECTURE.md](OFFLINE_ARCHITECTURE.md)
 §14).
+
+---
+
+## 8. Offline for every grade: curriculum packages, queued submissions, recovery
+
+Implemented in `apps/web/lib/offline/{curriculumPackages,replayQueue,retry,liveFeatures}.ts` and
+`services/core-api/src/taleem_core/contexts/offline_packages/` (contract:
+`packages/contracts/offline.openapi.yaml`, `/v1/offline/curriculum`).
+
+### 8.1 Curriculum packages (download / update / evict)
+
+- One package per `(pack, grade, subject, locale)`; id `cpkg/{pack}/{grade}/{subject}/{locale}`
+  (`~demo` suffix for the demo cohort). It lists **published** lessons only (each pinned by the
+  `content_hash` of its own signed lesson package) and **registered, scan-clean** media those lessons
+  use (diagrams; the locale's recorded explanation audio), each pinned by SHA-256. Drafts, flagged and
+  pending media never appear (`excluded_media` counts what was left out).
+- The manifest's `content_hash` is SHA-256 over the canonical JSON of `{package_id, lessons, media}`;
+  `version = release` (a server-side, monotonically increasing release number recorded in
+  `curriculum_studio.offline_package_release`, migration `0029_offline_packages`). It is signed through
+  the existing `PackageSigner` over `package_id \n version \n content_hash` — the lesson-package
+  payload; the `cpkg/` vs `pkg/` namespace keeps one kind from being replayed as the other.
+- Delta: `?since=<release>` returns `delta {added, changed, removed, bytes}` against that release
+  (null when the release is unknown — the client then diffs against what it holds).
+- Device rules: fail closed on signature, identity (the manifest must name the requested key) and
+  document hash; quota checked for the whole remaining size before the first byte; lessons installed
+  through the one `DownloadManager` without evicting (`allowEviction: false`) and must match the pinned
+  hash; media fetched in `offset/length` chunks, persisted per chunk (resume after a closed tab or a
+  lost network), reassembled and hash-checked — a mismatch discards the asset's chunks and the package
+  stays `downloading`. LRU eviction skips lessons any installed package pins; evicting a package removes
+  only lessons/media no other installed package pins. Learner data is never touched.
+
+### 8.2 Queued submissions — what goes where
+
+| Submission | Queue | Idempotency key | Duplicate prevention | Conflict rule |
+| --- | --- | --- | --- | --- |
+| Lesson interaction (`attempt.submitted`) | `evidence_queue` → `POST /v1/sync/batch` | `client_event_id` (uuid7) + `evidence_id` | server ledger: a replay answers `duplicate` | evidence is append-only; first write per `evidence_id` wins (§4–§5) |
+| Homework answer (`homework.submitted`) | `evidence_queue` → sync batch | `client_event_id` | server ledger | the homework service's own rules (§1a); a rejection dead-letters with its code |
+| Unit-check answer | `replay_queue` → `POST …/checks/{sitting}:answer` | `(sitting, item_ref)` (natural; entry id uuid7) | device: a second answer for the same item is not queued; server: `duplicate: true` | **first answer wins** (as the server keeps it); `SITTING_EXPIRED`/`ITEM_NOT_IN_SITTING`/404/409/410/422 dead-letter with the code |
+| Unit-check finish | `replay_queue` → `POST …/checks/{sitting}:finish` | the sitting | one finish per sitting | sent only after that sitting's queued answers settle (same drain) |
+
+Common, deterministic outcomes (both queues): 2xx / `duplicate` → removed (acknowledged); conflict /
+validation → dead-letter, kept with the server's reason, never silently dropped; offline / 5xx →
+retried, never dead-lettered; 401 → stop, queue untouched (one session refresh is tried by the sync
+client); 403 → held until the session changes (no hot loop on withdrawn consent). Ordering is by a
+persisted monotonic sequence, never the wall clock. Entries are only sent for the signed-in learner and
+purged with that learner (`purgeStudent`, server purge on the sync response).
+
+### 8.3 Backoff and recovery after interrupted connectivity
+
+`RetryScheduler` drains both queues. When a drain stops on `offline`/`server` with work left (or replay
+entries are backing off), the next run is scheduled with exponential backoff + full jitter
+(base 2 s, cap 5 min, floor 500 ms) — it does not wait for an `online` event that may never fire. An
+explicit kick (`online`, tab visible, Background Sync `taleem-sync`) resets the backoff and runs at
+once; replay backoff times are ignored on such a kick. Kicks during a run coalesce into one follow-up
+run. Downloads resume from the last stored chunk; a package left `downloading` is shown as
+"interrupted" with a Continue action.
+
+### 8.4 "Needs connection" — the generative tier is cloud-only
+
+`liveFeatures.ts` is the single source: **deterministic** teaching (explanation, worked examples,
+hints, practice, packaged media) works offline; **server** work (grading, homework, unit-check answers)
+is "saved on this phone, sent when online"; the adaptive plan shows the cached copy; the **generative**
+tier (explain another way, ask your teacher, tutoring turns) is cloud-only — offline it is
+`needs_connection`, its control disabled (not hidden) with an explicit label, and it is always labelled
+as the online AI teacher. No generative model runs on the device (AR-C-06).
