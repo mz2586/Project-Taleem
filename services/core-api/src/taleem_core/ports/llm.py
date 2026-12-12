@@ -35,6 +35,12 @@ class Tier(StrEnum):
     SAFETY = "safety"  # strongest tier; distress-adjacent turns route here regardless of cost
 
 
+# Prompt templates a request may carry (``LLMRequest.template``). A real adapter's minimisation
+# guard checks the prompt against the template named here and refuses any other name.
+REPHRASE_TEMPLATE = "rephrase"
+TUTORING_TEMPLATE = "tutoring_turn/v1"  # == ai_teacher_tutoring.TUTORING_TEMPLATE_VERSION
+
+
 @dataclass(frozen=True)
 class LLMRequest:
     prompt: str
@@ -50,6 +56,8 @@ class LLMRequest:
     # in-process by a real adapter's minimisation guard to refuse a request carrying any of them;
     # never transmitted.
     never_send: tuple[str, ...] = ()
+    # Which grounded template ``prompt`` is (``REPHRASE_TEMPLATE`` or ``TUTORING_TEMPLATE``).
+    template: str = REPHRASE_TEMPLATE
 
 
 @dataclass(frozen=True)

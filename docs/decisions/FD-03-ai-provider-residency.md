@@ -440,6 +440,60 @@ did not write the gate rules, and the external red team (EV-08), are still neede
   misconception correction work offline from the packaged lesson. Grading and mentor escalation queue
   until reconnection.
 
+### 9.8 Scope extension: the guided-tutoring turn (NOT covered by this approval as drafted)
+
+The approval in §7 is drafted for **one capability: rephrasing published lesson text**. A second
+generative capability is now built and switched off: the **guided-tutoring turn**
+(`domain/ai_teacher_tutoring.py`, `POST /v1/learning/sessions/{id}:tutor`). After a recorded wrong
+answer on a practice choice item, it writes one child-friendly diagnosis and one guiding question,
+never the answer. **The FD-03 record must name this capability explicitly before its flag
+`ai_teacher.generative_tutoring` is turned on.** A rephrase-only approval does not cover it.
+
+What it adds to the payload in §2 (all authored, nothing personal):
+
+- the item prompt;
+- the authored text of the chosen option (it was already on the "sent" list);
+- the authored misconception correction for that option;
+- the authored hints already shown;
+- a different fixed instruction text and system prompt (template `tutoring_turn/v1`).
+
+The adapter's `assert_minimised` accepts it only when it is exactly that template filled with these
+fields. The chosen option must be one of the item's authored options and must match the option line
+exactly. Free text, identifiers and `never_send` values are refused as before.
+
+Its controls are the same as rephrasing:
+
+- the same check order;
+- the same budget hook (`GenerativeTier.admit`: per-learner quota and platform daily spend cap,
+  reserved atomically in the shared ledger; purpose `ai_teacher.tutoring_turn`);
+- the same text-free safety event, tagged `capability: tutoring_turn`;
+- the same fallback: the authored remediation (misconception correction, else the next hint) is
+  always returned beside any generated turn.
+
+The route requires a server-recorded wrong answer, so it is not an answer-key oracle.
+
+**Turn gate**, on top of every rephrase rule:
+
+- exactly one question (`tutor_question_count`);
+- the question is the last sentence and is put to the learner (`tutor_question_form`);
+- the correct option is never stated or implied, in digits, Urdu numerals or English and Urdu
+  number words (`answer_leak`);
+- no praise of the wrong answer (`praised_wrong_answer`);
+- a per-band cap of 30 / 45 / 60 words (`tutor_too_long`);
+- no safety exemption for text echoed from an option.
+
+**Approval items this adds:**
+
+- §7 item 1 must name the tutoring turn.
+- Item 5 (external red team) and item 6 (real-model golden run and transcript review) must cover it.
+  The scripted tutoring scenarios and red-team cases exist: `tools/ai_teacher_eval.py`
+  (`TUTORING_GOLDEN_CASES`) and `tools/ai_teacher_redteam.py` (`TUTORING_RED_TEAM_CASES`).
+- The §5 cost envelope should be re-checked for one extra call per wrong answer. The quota bounds
+  it, but the per-learner estimate assumed rephrasing only.
+
+**GAP:** the gate cannot judge whether a question actually guides toward the method. That rests on
+the item-6 transcript review.
+
 ## 10. Sources and re-verification log
 
 All read on **2026-11-17**. The 2026-10-25 reads are superseded where they differ.

@@ -27,7 +27,10 @@ plus the published LessonView passages listed in ``request.grounding`` — and, 
 learner's selected option, which must be one of the item's authored options. Anything else (child
 free text such as a written answer, identifiers, family codes, emails, phone numbers, or a value the
 caller marked ``never_send``) is refused before any network call. The only identifier sent is a
-fresh, random per-request id in ``metadata.user_id``.
+fresh, random per-request id in ``metadata.user_id``. A request labelled with the guided-tutoring
+template (``LLMRequest.template``; a scope extension FD-03 must cover explicitly) is checked against
+that template instead: fixed lines, in-range passage references, the passages, and an option line
+identical to the authored ``selected_option``. Any other template name is refused.
 
 **Fallbacks:** a refusal (``stop_reason == "refusal"``), a truncated or otherwise incomplete reply,
 a timeout, a rate limit, or any API error raises a ``ProviderUnavailableError`` subclass, and the
@@ -46,7 +49,14 @@ from dataclasses import dataclass, replace
 from decimal import ROUND_CEILING, Decimal
 from typing import TYPE_CHECKING, Literal
 
-from .llm import LLMRequest, LLMResponse, ProviderUnavailableError, Tier
+from .llm import (
+    REPHRASE_TEMPLATE,
+    TUTORING_TEMPLATE,
+    LLMRequest,
+    LLMResponse,
+    ProviderUnavailableError,
+    Tier,
+)
 
 if TYPE_CHECKING:  # pragma: no cover - typing only; the SDK is imported lazily at construction
     import anthropic
@@ -95,6 +105,14 @@ SYSTEM_PROMPT = (
     "user message exactly. Reply with the rephrased text only: no preamble, no headings, no "
     "markup, no links, and no questions about the learner. If you cannot follow the "
     "instructions, reply with nothing."
+)
+# The guided-tutoring turn (``ai_teacher_tutoring``) — a SCOPE EXTENSION that FD-03 approval must
+# cover explicitly before it is switched on (flag ``ai_teacher.generative_tutoring``).
+TUTORING_SYSTEM_PROMPT = (
+    "You help a child who chose a wrong option in an approved school lesson. Follow the "
+    "instructions in the user message exactly. Reply with the tutoring turn only: no preamble, "
+    "no headings, no markup, no links, never the correct answer, and no questions about the "
+    "learner. If you cannot follow the instructions, reply with nothing."
 )
 
 
@@ -197,6 +215,35 @@ _HEADER_LINES: tuple[re.Pattern[str], ...] = (
     re.compile(r"^No links, no contact details, and no questions about the learner\.$"),
     re.compile(r"^At most \d{1,3} words; at most \d{1,3} words per sentence\.$"),
 )
+# The tutoring-turn template (``TutoringTurnRequest.render``), line by line. Parameters are only the
+# age band, language, numeric caps, passage indices and the authored option the learner chose.
+_TUTORING_HEADER_LINES: tuple[re.Pattern[str], ...] = (
+    re.compile(
+        r"^Write one tutoring turn for an? [a-z() -]{1,40} learner, in [A-Za-z]{2,20}, "
+        r"who chose a wrong option\.$"
+    ),
+    re.compile(
+        r"^Say kindly what went wrong, then ask exactly one guiding question about the method\.$"
+    ),
+    re.compile(
+        r"^Use ONLY the facts and numbers in the passages\. "
+        r"Add no new facts and no new numbers\.$"
+    ),
+    re.compile(
+        r"^Never give or hint at the correct answer, never say which option is correct, "
+        r"and never praise the chosen option\.$"
+    ),
+    re.compile(r"^No links, no contact details, and no questions about the learner\.$"),
+    re.compile(r"^At most \d{1,3} words; at most \d{1,3} words per sentence\.$"),
+    re.compile(r"^Hints already shown: \d{1,2}\.$"),
+    re.compile(r"^The question is passage \[(\d{1,2})\]\.$"),
+    re.compile(
+        r"^(?:The misconception correction is passage \[(\d{1,2})\]\."
+        r"|There is no misconception correction\.)$"
+    ),
+    re.compile(r"^The learner chose: (.+)$"),
+)
+TUTORING_TEMPLATES = frozenset({TUTORING_TEMPLATE})
 _PASSAGES_MARKER = "\nPassages:\n"
 _MAX_PROMPT_CHARS = 16_000
 _MAX_PASSAGES = 64
@@ -223,19 +270,16 @@ def _identifier_hits(text: str, never_send: tuple[str, ...]) -> list[str]:
     return hits
 
 
-def assert_minimised(request: LLMRequest) -> None:
-    """Refuse (``MinimisationViolationError``) anything but lesson passages + a selected option.
+def _option_not_authored(request: LLMRequest) -> bool:
+    option = request.selected_option
+    return (
+        option not in request.selected_option_choices
+        or "\n" in option
+        or len(option) > _MAX_OPTION_CHARS
+    )
 
-    Rules: the prompt is exactly the grounded rephrase template whose passage lines are
-    ``request.grounding`` in order; no transmitted text matches an identifier shape or a
-    ``never_send`` value; a selected option, if any, is one of the authored options.
-    """
-    if not request.grounding:
-        raise MinimisationViolationError("minimisation: no lesson grounding")
-    if len(request.grounding) > _MAX_PASSAGES or len(request.prompt) > _MAX_PROMPT_CHARS:
-        raise MinimisationViolationError("minimisation: prompt too large")
-    if not 0 < request.max_output_tokens <= MAX_OUTPUT_TOKENS:
-        raise MinimisationViolationError("minimisation: output budget out of range")
+
+def _assert_rephrase_template(request: LLMRequest) -> None:
     header, marker, body = request.prompt.partition(_PASSAGES_MARKER)
     if not marker:
         raise MinimisationViolationError("minimisation: not the grounded rephrase template")
@@ -247,13 +291,65 @@ def assert_minimised(request: LLMRequest) -> None:
     expected = "\n".join(f"[{i}] {text}" for i, text in enumerate(request.grounding, 1))
     if body != expected:
         raise MinimisationViolationError("minimisation: prompt carries text beyond the grounding")
-    option = request.selected_option
-    if option and (
-        option not in request.selected_option_choices
-        or "\n" in option
-        or len(option) > _MAX_OPTION_CHARS
+    if request.selected_option and _option_not_authored(request):
+        raise MinimisationViolationError("minimisation: selected option is not authored")
+
+
+def _assert_tutoring_template(request: LLMRequest) -> None:
+    """Exactly the tutoring-turn template: fixed lines, in-range passage references, the passages
+    in ``request.grounding`` order, and the learner's chosen option — which must be present, one of
+    the authored options, and identical to ``request.selected_option``."""
+    header, marker, body = request.prompt.partition(_PASSAGES_MARKER)
+    if not marker:
+        raise MinimisationViolationError("minimisation: not the tutoring-turn template")
+    lines = header.split("\n")
+    if len(lines) != len(_TUTORING_HEADER_LINES):
+        raise MinimisationViolationError("minimisation: unrecognised instruction text")
+    found = [p.match(line) for p, line in zip(_TUTORING_HEADER_LINES, lines, strict=True)]
+    matches = [m for m in found if m is not None]
+    if len(matches) != len(found):
+        raise MinimisationViolationError("minimisation: unrecognised instruction text")
+    expected = "\n".join(f"[{i}] {text}" for i, text in enumerate(request.grounding, 1))
+    if body != expected:
+        raise MinimisationViolationError("minimisation: prompt carries text beyond the grounding")
+    question_m, correction_m, chosen_m = matches[7], matches[8], matches[9]
+    question = int(question_m.group(1))
+    correction = int(correction_m.group(1)) if correction_m.group(1) else None
+    passages = len(request.grounding)
+    if not 1 <= question <= passages or (
+        correction is not None and (not 1 <= correction <= passages or correction == question)
+    ):
+        raise MinimisationViolationError("minimisation: passage reference out of range")
+    if (
+        not request.selected_option
+        or _option_not_authored(request)
+        or chosen_m.group(1) != request.selected_option
     ):
         raise MinimisationViolationError("minimisation: selected option is not authored")
+
+
+def assert_minimised(request: LLMRequest) -> None:
+    """Refuse (``MinimisationViolationError``) anything but lesson passages + a selected option.
+
+    Rules: the prompt is exactly the grounded template ``request.template`` names — the rephrase
+    template, or the guided-tutoring template — whose passage lines are ``request.grounding`` in
+    order; no transmitted text matches an identifier shape or a ``never_send`` value; a selected
+    option, if any, is one of the authored options (the tutoring template requires one). An
+    unknown template name is refused.
+    """
+    if not request.grounding:
+        raise MinimisationViolationError("minimisation: no lesson grounding")
+    if len(request.grounding) > _MAX_PASSAGES or len(request.prompt) > _MAX_PROMPT_CHARS:
+        raise MinimisationViolationError("minimisation: prompt too large")
+    if not 0 < request.max_output_tokens <= MAX_OUTPUT_TOKENS:
+        raise MinimisationViolationError("minimisation: output budget out of range")
+    if request.template == REPHRASE_TEMPLATE:
+        _assert_rephrase_template(request)
+    elif request.template in TUTORING_TEMPLATES:
+        _assert_tutoring_template(request)
+    else:
+        raise MinimisationViolationError("minimisation: unknown prompt template")
+    option = request.selected_option
     for text in (*request.grounding, option):
         hits = _identifier_hits(text, request.never_send)
         if hits:
@@ -348,7 +444,9 @@ class AnthropicGateway:
             # minimum cacheable length) simply do not cache.
             {"type": "text", "text": request.prompt, "cache_control": {"type": "ephemeral"}}
         ]
-        if request.selected_option:
+        tutoring = request.template in TUTORING_TEMPLATES
+        # The tutoring template already carries the chosen option on its own line.
+        if request.selected_option and not tutoring:
             user_content.append(
                 {
                     "type": "text",
@@ -361,7 +459,11 @@ class AnthropicGateway:
                 model=model,
                 max_tokens=MAX_OUTPUT_TOKENS,
                 system=[
-                    {"type": "text", "text": SYSTEM_PROMPT, "cache_control": {"type": "ephemeral"}}
+                    {
+                        "type": "text",
+                        "text": TUTORING_SYSTEM_PROMPT if tutoring else SYSTEM_PROMPT,
+                        "cache_control": {"type": "ephemeral"},
+                    }
                 ],
                 messages=[{"role": "user", "content": user_content}],
                 thinking={"type": "between_tools"},

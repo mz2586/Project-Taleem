@@ -98,6 +98,8 @@ uncertainty, and **selects** the next step / weak topics from the decision engin
 
 - `POST /v1/learning/sessions/{id}:explain` `{objective_code, style?, grade_band?, locale?}` →
   `{utterances, style, confidence, grounded, guardrail, rationale}`.
+- `POST /v1/learning/sessions/{id}:tutor` → the authored remediation after a recorded wrong answer
+  (§6).
 - `GET /v1/learning/students/{ref}/ai-teacher/plan` → the adaptive plan.
 - `GET /v1/learning/students/{ref}/ai-teacher/capabilities` → the offline capability matrix.
 
@@ -159,3 +161,89 @@ of the following:
 - transcript review.
 
 None of these exist yet.
+
+---
+
+## 6. Guided-tutoring turn after a wrong answer (built, off, a SCOPE EXTENSION of FD-03)
+
+When a learner picks a wrong option, a teacher names what went wrong and asks one guiding question
+toward the method, without giving the answer. This is the second generative capability, beside
+rephrasing. **It is a scope extension.** The FD-03 approval as drafted covers rephrasing only, so
+the founder must record an approval that names this capability explicitly before its flag is
+turned on. No provider is connected, so today it serves the authored remediation only.
+
+**Surface.** `POST /v1/learning/sessions/{id}:tutor`
+`{objective_code, item_ref, option, hints_shown?, grade_band?, locale?}` returns
+`{objective_code, item_ref, authored, generation?}`. `authored` is always present. It is the
+deterministic remediation: the authored misconception correction for the chosen option, else the
+next authored hint, else a fixed "try again" phrase.
+
+The route serves practice choice items only. It also requires a server-side record: the session's
+latest answer on this objective chose this option and was scored incorrect. Anything else returns
+`409 NO_WRONG_ANSWER`, including the correct option, so the route is not a free answer-key oracle.
+
+**Request** (`domain/ai_teacher_tutoring.py`). `TutoringTurnRequest` is built only from
+structured, authored, non-personal fields:
+
+- the published lesson passages, with their field paths (`lesson_passages`);
+- the item prompt;
+- the authored text of the chosen option (never child free text);
+- the authored misconception correction, if the option maps to one;
+- the hints already shown (unseen hints and answer keys are never included);
+- the locale and grade band.
+
+The prompt is a deterministic, versioned template (`tutoring_turn/v1`). The Claude adapter's
+`assert_minimised` accepts it only when it is exactly that template filled with these fields:
+
+- fixed instruction lines;
+- in-range passage references;
+- passages equal to `request.grounding`;
+- an option line identical to an authored `selected_option`.
+
+It uses its own system prompt. The rephrase path is unchanged.
+
+**Checks.** The order is the same as for rephrasing, and each check fails closed to the authored
+remediation:
+
+1. the `ai_teacher.generative_tutoring` flag (separate, off by default);
+2. the kill switch;
+3. no pending escalation;
+4. live `ai_teaching` consent;
+5. the budget hook `GenerativeTier.admit`, shared with rephrasing: the per-learner quota and the
+   platform daily spend cap, reserved atomically in the shared ledger (purpose
+   `ai_teacher.tutoring_turn`), then settled with the real usage or released;
+6. a buildable grounded request;
+7. the adapter;
+8. the tutoring gate.
+
+Each decision emits one text-free safety event, tagged `capability: tutoring_turn`. An accepted turn
+appears only in `generation.turn`, marked `generated: true`, `verified: false` and
+`verified_source: authored`, with `grounded_on`, `template_version` and
+`notice_key: ai_teacher.generated_tutoring_unverified`.
+
+**Tutoring gate** (`gate_tutoring_turn`). Every rephrase rule applies (grounding, semantic
+consistency, answer leak, age band, safety, injection, locale). The turn rules are:
+
+- `tutor_question_count`: exactly one question.
+- `tutor_question_form`: the question is the last sentence and is put to the learner.
+- `answer_leak`: the correct option's value never appears in a statement. It may appear only in the
+  question, beside the chosen option, and no more often than the item shows it. Values are compared
+  exactly, so digits, Urdu numerals, English and Urdu number words, "one out of four" and
+  "چار میں سے ایک" all count.
+- `praised_wrong_answer`: no praise of the wrong answer, in English or Urdu. "Good try" is allowed.
+- `tutor_too_long`: 30 / 45 / 60 words for the early / middle / senior bands.
+- Safety rules are re-run over any sentence echoed from the option text. An option is authored, but
+  it is not lesson prose, so it gets no exemption.
+
+**Evaluation.** Tutoring scenarios in English and Urdu are in the scripted golden set
+(`tools/ai_teacher_eval.py`). Turn-gate attacks are in the red-team set
+(`tools/ai_teacher_redteam.py`, categories `tutoring_turn_shape` and `false_praise` plus answer-leak,
+injection and unsafe cases). Tests: `tests/test_ai_teacher_tutoring.py`.
+
+**GAPs.**
+
+- The same lexical limits as §5 apply.
+- The gate cannot judge whether the question actually guides toward the method.
+- Its comparison and negation rules refuse some good questions, so expect a lower acceptance rate
+  than for rephrasing until a real-model run measures it.
+- The real-model golden run and red team must include this capability before approval.

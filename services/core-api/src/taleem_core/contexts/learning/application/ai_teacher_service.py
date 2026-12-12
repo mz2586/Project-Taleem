@@ -23,6 +23,14 @@ separate ``generation`` block marked ``generated: true`` / ``verified: false`` w
 and a notice key the client must display — never mixed into the verified ``utterances``. The only
 real provider adapter (``ports/llm_anthropic.py``) refuses to construct until every FD-03 approval
 setting is present; until then a named provider is inert (``ports/llm_inert.py``).
+
+A second generative capability, the **guided-tutoring turn** (``tutor_after_wrong_answer``), runs
+after a learner picks a wrong option: one short, child-friendly diagnosis and ONE guiding question,
+never the answer (``domain/ai_teacher_tutoring.py``). It is behind its own flag,
+``ai_teacher.generative_tutoring`` (default OFF), with the same check order, quota, cost ledger and
+text-free safety event, and it always returns the deterministic remediation (the authored
+misconception correction, else the next authored hint) beside any generated turn. It is a SCOPE
+EXTENSION: the FD-03 approval as drafted covers rephrasing only and must cover this explicitly.
 """
 
 from __future__ import annotations
@@ -54,13 +62,15 @@ from ....ports.llm import (
 )
 from ...learning.domain import ai_teacher as ait
 from ...learning.domain import ai_teacher_gate as gate
+from ...learning.domain import ai_teacher_tutoring as tut
 from ...learning.domain import explain as xp
 from ...learning.domain import lesson_qa as qa
-from ...learning.domain.curriculum_view import LessonView
+from ...learning.domain.curriculum_view import CHOOSE, LessonView
 from ...learning.domain.decision import CurriculumGraph, DecisionConfig
 from ...learning.domain.knowledge import StudentKnowledge
 from ...learning.domain.runtime import TemplatedTeachingRuntime, Utterance
-from ...learning.domain.values import Mastery
+from ...learning.domain.session import Session
+from ...learning.domain.values import Mastery, Outcome
 from .knowledge_service import KnowledgeService
 from .ports import CurriculumReadModel
 from .session_service import SessionService
@@ -92,6 +102,17 @@ class AskRefusedError(Exception):
 REPHRASE_PURPOSE = "ai_teacher.rephrase"
 # The client must show this notice with any generated text: an AI rephrase, not verified fact.
 GENERATED_NOTICE_KEY = "ai_teacher.generated_explanation_unverified"
+TUTORING_PURPOSE = "ai_teacher.tutoring_turn"
+# The notice for a generated tutoring turn: AI-written, not verified; the authored text is.
+TUTORING_NOTICE_KEY = "ai_teacher.generated_tutoring_unverified"
+
+
+class TutoringRefusedError(Exception):
+    """A tutoring request that cannot be served (unknown item, not a recorded wrong answer...)."""
+
+    def __init__(self, code: str) -> None:
+        super().__init__(code)
+        self.code = code
 
 
 # ---------------------------------------------------------------------------- generative tier
@@ -113,6 +134,7 @@ SAFETY_EVENT_FIELDS: tuple[str, ...] = (
     "prompt_tokens",
     "completion_tokens",
     "cost_micros",
+    "capability",
 )
 SAFETY_LOG_ALLOW: frozenset[str] = DEFAULT_ALLOW | frozenset(SAFETY_EVENT_FIELDS)
 
@@ -141,6 +163,7 @@ class SafetyEvent:
     prompt_tokens: int = 0
     completion_tokens: int = 0
     cost_micros: int = 0
+    capability: str = "rephrase"  # rephrase | tutoring_turn
 
     def log_fields(self) -> dict[str, Any]:
         return {k: getattr(self, k) for k in SAFETY_EVENT_FIELDS}
@@ -266,6 +289,74 @@ class CallReservation:
 
 
 @dataclass(frozen=True)
+class TutoringOutcome:
+    status: str  # accepted | refused | unavailable
+    text: str  # the accepted turn; "" otherwise (a refused output is discarded, never stored)
+    request: tut.TutoringTurnRequest
+    verdict: gate.GateVerdict | None
+    provider: str
+    tier: Tier
+    usage: UsageRecord | None
+    error: str = ""
+    output_chars: int = 0
+    output_sha256: str = ""
+
+
+def run_tutoring_turn(
+    lesson: LessonView,
+    request: tut.TutoringTurnRequest,
+    gateway: LLMGateway,
+    *,
+    cost_meter: CostMeter,
+    learner_ref: str = "",
+    now: float = 0.0,
+) -> TutoringOutcome:
+    """Prompt the gateway with the tutoring template, account the call, and gate the output.
+
+    The request carries only authored, non-personal fields; ``learner_ref`` attributes the cost in
+    the ledger and is marked ``never_send`` (a real adapter refuses any request carrying it).
+    """
+    tier = route_tier(distress_adjacent=False, difficulty="normal")
+    if not request.passages:  # defensive: a built request always has the item prompt
+        verdict = gate.unverifiable("no grounding passages")
+        return TutoringOutcome("refused", "", request, verdict, gateway.name, tier, None)
+    llm_request = LLMRequest(
+        prompt=request.render(),
+        tier=tier,
+        grounding=request.texts,
+        selected_option=request.chosen_option,
+        selected_option_choices=request.option_choices,
+        never_send=(learner_ref,) if learner_ref else (),
+        template=request.template_version,
+    )
+    try:
+        response = gateway.complete(llm_request)
+    except Exception as exc:  # any provider failure degrades to the authored remediation
+        billed = exc.billed if isinstance(exc, ProviderUnavailableError) else None
+        spent: UsageRecord | None = None
+        if billed is not None:
+            spent = usage_of(billed, TUTORING_PURPOSE, learner_ref=learner_ref, recorded_at=now)
+            cost_meter.record(spent)
+        return TutoringOutcome(
+            "unavailable", "", request, None, gateway.name, tier, spent, type(exc).__name__
+        )
+    usage = usage_of(response, TUTORING_PURPOSE, learner_ref=learner_ref, recorded_at=now)
+    cost_meter.record(usage)
+    verdict = tut.gate_tutoring_turn(lesson, request, response.text)
+    return TutoringOutcome(
+        status="accepted" if verdict.accepted else "refused",
+        text=response.text.strip() if verdict.accepted else "",
+        request=request,
+        verdict=verdict,
+        provider=response.provider,
+        tier=response.tier,
+        usage=usage,
+        output_chars=len(response.text),
+        output_sha256=hashlib.sha256(response.text.encode("utf-8")).hexdigest()[:16],
+    )
+
+
+@dataclass(frozen=True)
 class GenerativeTier:
     """Everything the optional rephrase tier needs. Absent => the templated tier only."""
 
@@ -319,6 +410,25 @@ class GenerativeTier:
 
     def enabled_for(self, student_ref: str) -> bool:
         return self.flags.is_enabled(gate.GENERATIVE_FLAG, context=f"student:{student_ref}")
+
+    def tutoring_enabled_for(self, student_ref: str) -> bool:
+        return self.flags.is_enabled(tut.TUTORING_FLAG, context=f"student:{student_ref}")
+
+
+def _last_answer_was_wrong(session: Session, objective_code: str, option: int) -> bool:
+    """Server-trusted: the session's latest answer on this objective chose ``option`` and was
+    scored incorrect. A tutoring turn follows a recorded wrong answer only, so ``:tutor`` is never
+    a free oracle for the answer key."""
+    for interaction in reversed(session.interactions):
+        if interaction.objective_code != objective_code:
+            continue
+        answers = [t for t in interaction.turns if t.actor == "student" and t.kind == "answer"]
+        return (
+            interaction.outcome == Outcome.INCORRECT.value
+            and bool(answers)
+            and answers[-1].text == str(option)
+        )
+    return False
 
 
 def _fail_closed(check: Callable[[], bool], *, default: bool) -> bool:
@@ -533,7 +643,217 @@ class AITeacherService:
         )
         return result
 
+    # ------------------------------------------------------------------------ guided tutoring
+
+    def tutor_after_wrong_answer(
+        self,
+        session: Session,
+        objective_code: str,
+        *,
+        item_ref: str,
+        option: int,
+        hints_shown: int = 0,
+        grade_band: str = "middle",
+        locale: str = "ur",
+    ) -> dict[str, Any] | None:
+        """Feedback after a recorded wrong answer: the authored remediation, and — only when the
+        ``ai_teacher.generative_tutoring`` flag and every generative check allow it — a gated,
+        generated tutoring turn beside it (one diagnosis, one guiding question, never the answer).
+
+        Returns None if the objective has no published lesson (404). Raises
+        ``TutoringRefusedError`` for an unknown practice item, a non-choice item, an option out of
+        range, or when the session's latest answer on this objective was not this wrong option.
+        """
+        lesson = self._curriculum.lesson_for(objective_code)
+        if lesson is None:
+            return None
+        item = next((i for i in lesson.practice_items if i.item_ref == item_ref), None)
+        if item is None:
+            raise TutoringRefusedError("ITEM_NOT_FOUND")
+        if item.kind != CHOOSE:
+            raise TutoringRefusedError("NOT_A_CHOICE_ITEM")
+        if not 0 <= option < len(item.options):
+            raise TutoringRefusedError("OPTION_OUT_OF_RANGE")
+        if option == item.correct_option or not _last_answer_was_wrong(
+            session, objective_code, option
+        ):
+            raise TutoringRefusedError("NO_WRONG_ANSWER")
+        shown = max(0, min(hints_shown, len(item.hints)))
+
+        # The deterministic remediation: the authored misconception correction for this option,
+        # else the next authored hint, else the fixed "let's try again" phrase.
+        ref = tut.misconception_for(item, option)
+        hint = self._runtime.hint(item, shown, locale)
+        if ref and ref in lesson.misconception_corrections:
+            authored, source = (
+                self._runtime.correct(lesson, ref, locale),
+                "misconception_correction",
+            )
+        elif hint is not None:
+            authored, source = hint, "hint"
+        else:
+            authored, source = self._runtime.correct(lesson, "", locale), "retry"
+        result: dict[str, Any] = {
+            "objective_code": objective_code,
+            "item_ref": item.item_ref,
+            "authored": {
+                "kind": authored.kind.value,
+                "text": authored.text,
+                "locale": authored.locale,
+                "source": source,
+            },
+        }
+        knowledge = self._knowledge.snapshot(session.student_ref)
+        obj = knowledge.get(objective_code) if knowledge else None
+        escalate = (obj.consecutive_failures if obj else 0) >= 3
+        generation = self._maybe_tutor(
+            session.student_ref,
+            lesson,
+            item.item_ref,
+            option,
+            hints_shown=shown,
+            locale=locale,
+            grade_band=grade_band,
+            escalate=escalate,
+        )
+        if generation is not None:
+            result["generation"] = generation
+        return result
+
     # ------------------------------------------------------------------------ generative tier
+
+    def _preflight(
+        self,
+        tier: GenerativeTier,
+        student_ref: str,
+        skip: Callable[[str], None],
+        *,
+        escalate: bool,
+    ) -> bool:
+        """Checks 2-4 of every generative call (the caller checked its flag; the budget check,
+        ``tier.admit``, comes next): kill switch, no pending escalation, live consent. False after
+        emitting the skip event (the authored response is then served unchanged)."""
+        if _fail_closed(tier.kill_switch_engaged, default=True):
+            skip("kill_switch_engaged")
+            return False
+        if escalate:
+            skip("escalating_to_human")
+            return False
+        if not _fail_closed(lambda: tier.ai_teaching_consent(student_ref), default=False):
+            skip("no_ai_teaching_consent")
+            return False
+        return True
+
+    def _maybe_tutor(
+        self,
+        student_ref: str,
+        lesson: LessonView,
+        item_ref: str,
+        option: int,
+        *,
+        hints_shown: int,
+        locale: str,
+        grade_band: str,
+        escalate: bool,
+    ) -> dict[str, Any] | None:
+        """The tutoring ``generation`` block, or None to serve the authored remediation only."""
+        tier = self._generative
+        if tier is None or not _fail_closed(
+            lambda: tier.tutoring_enabled_for(student_ref), default=False
+        ):
+            return None  # flag off: nothing else is consulted
+
+        def event(decision: str, reason: str, **kw: Any) -> SafetyEvent:
+            return SafetyEvent(
+                decision,
+                reason,
+                lesson.lesson_id,
+                lesson.objective_code,
+                locale,
+                grade_band,
+                capability="tutoring_turn",
+                **kw,
+            )
+
+        def skip(reason: str) -> None:
+            self._emit(tier, event("skipped", reason))
+
+        if not self._preflight(tier, student_ref, skip, escalate=escalate):
+            return None
+        now = self._now()
+        # The same budget hook as rephrasing: the learner quota and the platform spend cap,
+        # reserved atomically in the shared ledger (fails closed on an unreadable ledger).
+        admitted = tier.admit(student_ref, now, purpose=TUTORING_PURPOSE)
+        if isinstance(admitted, str):
+            registry().inc("taleem_ai_teacher_budget_refusals_total", reason=admitted)
+            skip(admitted)
+            return None
+        try:
+            try:
+                request = tut.build_tutoring_request(
+                    lesson,
+                    item_ref,
+                    option,
+                    hints_shown=hints_shown,
+                    locale=locale,
+                    grade_band=grade_band,
+                )
+            except tut.TutoringRequestError:
+                # Nothing authored to ground on (e.g. an unverifiable locale): no model call.
+                self._emit(tier, event("refused", gate.GateRule.UNVERIFIABLE.value))
+                registry().inc("taleem_ai_teacher_tutoring_total", status="refused")
+                return {"status": "refused", "fallback": "authored", "turn": None}
+            outcome = run_tutoring_turn(
+                lesson,
+                request,
+                tier.gateway,
+                cost_meter=admitted,
+                learner_ref=student_ref,
+                now=now,
+            )
+        finally:
+            admitted.close()  # releases the reservation if the call was never settled
+        verdict, usage = outcome.verdict, outcome.usage
+        self._emit(
+            tier,
+            event(
+                outcome.status,
+                ",".join(verdict.rules) if verdict is not None else outcome.error,
+                provider=outcome.provider,
+                tier=outcome.tier.value,
+                dimensions=",".join(verdict.dimensions) if verdict is not None else "",
+                output_chars=outcome.output_chars,
+                output_sha256=outcome.output_sha256,
+                grounding_fields=len(request.passages),
+                prompt_tokens=usage.prompt_tokens if usage else 0,
+                completion_tokens=usage.completion_tokens if usage else 0,
+                cost_micros=usage.cost_micros if usage else 0,
+            ),
+        )
+        registry().inc("taleem_ai_teacher_tutoring_total", status=outcome.status)
+        if outcome.status != "accepted":
+            # Refuse, don't soften: the authored remediation is the whole answer.
+            return {"status": outcome.status, "fallback": "authored", "turn": None}
+        return {
+            "status": "accepted",
+            "fallback": None,
+            "turn": {
+                "text": outcome.text,
+                "locale": locale,
+                "generated": True,  # NOT verified curriculum text — the client must label it
+                "verified": False,  # the gate checks it lexically; it cannot vouch for it
+                "verified_source": "authored",  # the authored remediation is the verified text
+                "notice_key": TUTORING_NOTICE_KEY,
+                "source": "generated",
+                "lesson_id": lesson.lesson_id,
+                "objective_code": lesson.objective_code,
+                "item_ref": request.item_ref,
+                "grounded_on": [*request.fields, request.chosen_option_field],
+                "template_version": request.template_version,
+                "provider": outcome.provider,
+                "tier": outcome.tier.value,
+            },
+        }
 
     def _maybe_rephrase(
         self,
@@ -560,14 +880,7 @@ class AITeacherService:
                 ),
             )
 
-        if _fail_closed(tier.kill_switch_engaged, default=True):
-            skip("kill_switch_engaged")
-            return None
-        if escalate:
-            skip("escalating_to_human")
-            return None
-        if not _fail_closed(lambda: tier.ai_teaching_consent(student_ref), default=False):
-            skip("no_ai_teaching_consent")
+        if not self._preflight(tier, student_ref, skip, escalate=escalate):
             return None
         now = self._now()
         admitted = tier.admit(student_ref, now)

@@ -13,6 +13,9 @@ info:
     Phase D (additive): an optional, flag-gated (default off), consent-gated generative tier may
     add a separate `generation` block to an explanation — a safety-gated rephrase marked
     `generated: true` with LessonView provenance. No real model provider is connected (FD-03).
+    `:tutor` (additive) returns the authored remediation after a recorded wrong answer; behind
+    its own flag (`ai_teacher.generative_tutoring`, default off) a gated generated tutoring turn
+    may be added beside it — a scope extension FD-03 approval must cover explicitly.
   license:
     name: Proprietary — license undecided; see repository LICENSE
 servers:
@@ -117,6 +120,71 @@ paths:
               schema: { $ref: "#/components/schemas/Problem" }
         "422":
           description: UNKNOWN_INTENT, QUESTION_REQUIRED or QUESTION_TOO_LONG
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+  /v1/learning/sessions/{sessionId}:tutor:
+    post:
+      tags: [ai-teacher]
+      operationId: aiTeacherTutor
+      summary: Feedback after a recorded wrong answer — authored remediation (+ optional gated turn)
+      description: >-
+        Called after `:answer` scored a choice item wrong. Returns the deterministic remediation —
+        the authored misconception correction for the chosen option, else the next authored hint,
+        else a fixed "try again" phrase. Requires that the session's latest answer on this
+        objective chose exactly this option and was scored incorrect (409 NO_WRONG_ANSWER
+        otherwise, including for the correct option), so the route is never a free oracle for the
+        answer key. Practice choice items only. When the `ai_teacher.generative_tutoring` flag is
+        on (default off; a SCOPE EXTENSION that FD-03 approval must cover explicitly) and every
+        generative check passes, a separate, safety-gated `generation` block may add one
+        generated tutoring turn — one child-friendly diagnosis and ONE guiding question, never the
+        answer. No real model provider is connected (FD-03).
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TutorIn" }
+      responses:
+        "200":
+          description: Authored remediation, and a generation block only when the flag is on
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TutoringFeedback" }
+        "401":
+          description: Unauthorized
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "403":
+          description: Forbidden (IDOR guard)
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "404":
+          description: Session, published lesson or practice item (ITEM_NOT_FOUND) not found
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "409":
+          description: >-
+            NO_WRONG_ANSWER — the session's latest answer on this objective was not this option,
+            scored incorrect
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "422":
+          description: NOT_A_CHOICE_ITEM, OPTION_OUT_OF_RANGE, or an invalid body
           content:
             application/problem+json:
               schema: { $ref: "#/components/schemas/Problem" }
@@ -353,6 +421,103 @@ components:
             "lesson.explanation.en", "lesson.worked_example_steps[2]".
           items: { type: string }
         provider: { type: string, description: The gateway adapter that produced the text }
+        tier: { type: string, enum: [light, standard, deep, safety] }
+    TutorIn:
+      type: object
+      required: [objective_code, item_ref, option]
+      properties:
+        objective_code: { type: string, minLength: 1, maxLength: 64 }
+        item_ref: { type: string, minLength: 1, maxLength: 128 }
+        option:
+          type: integer
+          minimum: 0
+          maximum: 63
+          description: Index of the AUTHORED option the learner chose (never free text).
+        hints_shown:
+          type: integer
+          minimum: 0
+          maximum: 32
+          default: 0
+          description: How many authored hints were already shown (clamped to the ladder).
+        grade_band: { type: string, enum: [early, middle, senior], default: middle }
+        locale: { type: string, default: ur, maxLength: 35 }
+    AuthoredRemediation:
+      type: object
+      description: The verified, authored remediation. Always present, with or without generation.
+      required: [kind, text, locale, source]
+      properties:
+        kind: { type: string, enum: [remediate, hint] }
+        text: { type: string }
+        locale: { type: string }
+        source:
+          type: string
+          enum: [misconception_correction, hint, retry]
+          description: >-
+            misconception_correction — the authored correction for the chosen option; hint — the
+            next authored hint; retry — the fixed "let's try again" phrase.
+    TutoringFeedback:
+      type: object
+      required: [objective_code, item_ref, authored]
+      properties:
+        objective_code: { type: string }
+        item_ref: { type: string }
+        authored: { $ref: "#/components/schemas/AuthoredRemediation" }
+        generation: { $ref: "#/components/schemas/TutoringGeneration" }
+    TutoringGeneration:
+      type: object
+      description: >-
+        PRESENT ONLY when the `ai_teacher.generative_tutoring` flag is on (default off), a provider
+        is configured (none is, per FD-03), the kill switch is disengaged, the learner is not being
+        escalated, the guardian has live `ai_teaching` consent, and the learner's per-day inference
+        quota (shared with rephrasing) is not exhausted; otherwise the key is absent. A refused or
+        failed turn is never softened: `turn` is null and `authored` is the whole response.
+      required: [status, fallback, turn]
+      properties:
+        status: { type: string, enum: [accepted, refused, unavailable] }
+        fallback:
+          type: ["string", "null"]
+          enum: [authored, null]
+        turn:
+          oneOf:
+            - $ref: "#/components/schemas/GeneratedTutoringTurn"
+            - type: "null"
+    GeneratedTutoringTurn:
+      type: object
+      description: >-
+        A safety-gated tutoring turn: one diagnosis and exactly one guiding question, never the
+        correct option. NOT verified curriculum text; the client must show `notice_key` beside it.
+      required:
+        - text
+        - locale
+        - generated
+        - verified
+        - verified_source
+        - notice_key
+        - source
+        - lesson_id
+        - objective_code
+        - item_ref
+        - grounded_on
+        - template_version
+      properties:
+        text: { type: string }
+        locale: { type: string }
+        generated: { type: boolean, const: true }
+        verified: { type: boolean, const: false }
+        verified_source: { type: string, const: authored }
+        notice_key: { type: string, const: ai_teacher.generated_tutoring_unverified }
+        source: { type: string, const: generated }
+        lesson_id: { type: string }
+        objective_code: { type: string }
+        item_ref: { type: string }
+        grounded_on:
+          type: array
+          description: >-
+            Provenance — the published LessonView fields the turn was grounded on, including the
+            chosen option, e.g. "lesson.practice_items[p2].options[1]".
+          items: { type: string }
+        template_version: { type: string, description: 'The prompt template, e.g. "tutoring_turn/v1"' }
+        provider: { type: string }
         tier: { type: string, enum: [light, standard, deep, safety] }
     WeakTopic:
       type: object

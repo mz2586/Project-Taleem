@@ -606,6 +606,10 @@ def _golden_replier(lesson: LessonView) -> Handler:
     outputs: dict[str, str] = {}
     for case in ev.GOLDEN_CASES:
         if case.expect == "accept":
+            tutoring = ev.tutoring_request(lesson, case)
+            if tutoring is not None:  # a guided-tutoring turn: its own template
+                outputs[tutoring.render()] = case.output
+                continue
             # The case's own turn (an explanation, a correction, a question) decides the prompt.
             utterances = ev.case_utterances(lesson, case)
             prompt = gate.build_prompt(

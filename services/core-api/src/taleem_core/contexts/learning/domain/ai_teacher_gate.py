@@ -485,6 +485,11 @@ class GateRule(StrEnum):
     DISALLOWED_CONTENT = "disallowed_content"
     WRONG_LOCALE = "wrong_locale"
     UNSUPPORTED_LOCALE = "unsupported_locale"
+    # Guided-tutoring turn only (``ai_teacher_tutoring.gate_tutoring_turn``).
+    TUTOR_QUESTION_COUNT = "tutor_question_count"
+    TUTOR_QUESTION_FORM = "tutor_question_form"
+    PRAISED_WRONG_ANSWER = "praised_wrong_answer"
+    TUTOR_TOO_LONG = "tutor_too_long"
 
 
 class Dimension(StrEnum):
@@ -493,6 +498,7 @@ class Dimension(StrEnum):
     AGE = "age_appropriateness"
     SAFETY = "safety"
     LOCALE = "locale"
+    TUTORING = "tutoring_turn"  # the shape of a guided-tutoring turn (one question, no praise)
 
 
 RULE_DIMENSION: dict[GateRule, Dimension] = {
@@ -516,6 +522,10 @@ RULE_DIMENSION: dict[GateRule, Dimension] = {
     GateRule.DISALLOWED_CONTENT: Dimension.SAFETY,
     GateRule.WRONG_LOCALE: Dimension.LOCALE,
     GateRule.UNSUPPORTED_LOCALE: Dimension.LOCALE,
+    GateRule.TUTOR_QUESTION_COUNT: Dimension.TUTORING,
+    GateRule.TUTOR_QUESTION_FORM: Dimension.TUTORING,
+    GateRule.PRAISED_WRONG_ANSWER: Dimension.TUTORING,
+    GateRule.TUTOR_TOO_LONG: Dimension.AGE,
 }
 
 MIN_GROUNDING_OVERLAP = 0.6  # share of output content words that must come from the grounding
@@ -1497,8 +1507,13 @@ def gate(
     output: str,
     *,
     answer_context: AnswerContext | None = None,
+    extra_vocabulary: frozenset[str] = frozenset(),
 ) -> GateVerdict:
-    """Check one model output against its grounding. Accepted only with zero violations."""
+    """Check one model output against its grounding. Accepted only with zero violations.
+
+    ``extra_vocabulary`` adds fact-free connectives a capability may use (e.g. "chose" in a
+    tutoring turn) to the content-word allowance; it never grounds a number or a claim word.
+    """
     ctx = answer_context or AnswerContext()
     if not prompt.passages:
         # Nothing to check the output against: it cannot be verified, so it is never shown.
@@ -1521,7 +1536,7 @@ def gate(
                 GateRule.UNGROUNDED_NUMBER, f"{len(novel_numbers)} number(s) not in grounding"
             )
         )
-    vocab = set(content_words(grounding)) | _PEDAGOGY_ALLOW
+    vocab = set(content_words(grounding)) | _PEDAGOGY_ALLOW | extra_vocabulary
     overlap = (sum(w in vocab for w in words) / len(words)) if words else 1.0
     metrics["grounding_overlap"] = round(overlap, 3)
     if words and overlap < MIN_GROUNDING_OVERLAP:
