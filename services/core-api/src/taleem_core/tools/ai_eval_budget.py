@@ -315,8 +315,11 @@ def load_api_key(env: dict[str, str] | None = None) -> str:
 
 def key_shape_problem(key: str) -> str | None:
     """Why ``key`` cannot be an Anthropic API key, or None. Never echoes the key."""
-    if not key.startswith("sk-ant-api"):
-        return f"the stored key is not an API key (length {len(key)}, expected an 'sk-ant-api' key)"
+    if not key.startswith(("sk-ant-api", "sk-ant-usr")):
+        return (
+            f"the stored key is not an API key (length {len(key)}, "
+            "expected an 'sk-ant-api' or 'sk-ant-usr' key)"
+        )
     if len(key) < 60:
         return f"the stored key is too short to be complete (length {len(key)})"
     return None

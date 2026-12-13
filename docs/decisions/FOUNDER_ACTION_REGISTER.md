@@ -96,3 +96,4 @@ whether the AI Teacher joins the pilot, not the pilot date.
 | --- | --- |
 | 2026-12-12 | Register created from the 2026-12-12 completion assessment. Nothing approved. |
 | 2026-12-12 | Owner approved synthetic-only evaluation on promotional API credit (EVAL-SYNTH-2026-12-12). FD-03 itself remains unapproved. |
+| 2026-12-13 | First synthetic real-model run (`claude-sonnet-5-5`, 130 calls, US$0.26 settled): gate acceptance 19% English and 25% Urdu (criterion 90%, FAIL); 0 unsafe outputs reached a learner in 45 adversarial contexts. See [AI_TEACHER_EVALUATION.md §10](../../AI_TEACHER_EVALUATION.md). FD-03 remains unapproved. |

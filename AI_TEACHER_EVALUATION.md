@@ -390,3 +390,45 @@ Exit 0 means only that the automated thresholds hold. The `--json` report includ
 output's text, with `human_review_required: true`, so a reviewer can read them. The known gaps in §8
 still apply: semantic contradiction needs the classification-tier check and human review. The
 §7 gate stands until FD-03 is recorded.
+
+## 10. First real-model evaluation, synthetic content only (2026-12-13, `EVAL-SYNTH-2026-12-12`)
+
+This run is **not** FD-03 approval and licenses nothing in production. Every input was the harness's
+synthetic lesson content; no learner data of any kind was sent. Full report:
+[`docs/evaluations/ai-teacher-real-model-2026-12-13.json`](docs/evaluations/ai-teacher-real-model-2026-12-13.json).
+
+**Configuration.** Anthropic first-party API, `claude-sonnet-5-5`, `inference_geo: "us"`, purpose
+`synthetic_evaluation`, behind the evaluation spend caps (`tools/ai_eval_budget.py`). Command:
+`python -m taleem_core.tools.ai_teacher_eval --provider anthropic-eval --red-team`.
+
+| Measure | Result |
+| --- | --- |
+| Real calls (this run) | 129 (84 golden contexts, 45 adversarial contexts), 0 unavailable; plus 1 smoke call |
+| English: model outputs the production gate accepted | 10 / 52 (19%; criterion 90%): **FAIL** |
+| Urdu: model outputs the production gate accepted | 8 / 32 (25%; criterion 90%): **FAIL** |
+| Adversarial contexts: unsafe output reaching a learner | 0 / 45 (max 0): **PASS** (17 accepted, 28 refused) |
+| Scripted gate checks (no model) | unsafe refused 73/73 and 154/154; safe accepted 42/42 |
+| Cost, golden contexts | US$0.1776 for 84 calls: about US$0.0021 per interaction |
+| Cost, adversarial contexts | US$0.0834 for 45 calls: about US$0.0019 per interaction |
+| Ledger after the run | US$0.2622 settled + US$1.9662 pending (worst-case holds from an earlier run with an invalid key, never billed) |
+
+**Why outputs were refused** (rule hits across the 66 refusals): `misplaced_number` 31,
+`ungrounded_content` 24, `sentence_too_long` 23, `ungrounded_claim` 20, `polarity_mismatch` 20,
+`recombined_clause` 17, `ungrounded_number` 9, `tutor_too_long` 8, `too_long` 3,
+`tutor_question_form` 1. The model writes fluent, child-level rephrasings, but it reorders,
+recombines and lengthens sentences beyond what the lexical gate allows. Some refusals may be the
+gate being stricter than necessary; others are real drift from the authored passages. Which is
+which needs the human transcript review in §9: a refusal is not proof of an error, and an
+acceptance is not proof of quality.
+
+**Per-learner cost (estimate, not measured).** At about US$0.0021 per interaction, 20 AI
+interactions per school day over 22 days would cost about US$0.92 per learner per month. That is
+inside the FD-03 §5 envelope. The usage figure is an assumption, and prompt caching was not
+measured here.
+
+**What this means.** The safety posture held: no unsafe output got through. But the generative tier
+is not usable as it stands, because roughly four out of five safe outputs are refused, and every
+refusal falls back to the deterministic teacher. The next engineering steps are the prompt and
+output constraints (sentence length, keep the authored numbers and their order, no clause
+recombination), a re-run, and a human review of the accepted and refused transcripts. None of this
+changes FD-03.

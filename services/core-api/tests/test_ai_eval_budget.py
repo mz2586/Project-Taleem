@@ -209,6 +209,7 @@ _GOOD_KEY = "sk-ant-api03-" + "x" * 90  # synthetic shape only; never a real key
 
 def test_key_shape_problem_never_echoes_the_key() -> None:
     assert b.key_shape_problem(_GOOD_KEY) is None
+    assert b.key_shape_problem("sk-ant-usr-" + "y" * 90) is None  # user-scoped Console key
     short = b.key_shape_problem("abc123")
     assert short is not None and "abc123" not in short and "length 6" in short
     trunc = b.key_shape_problem("sk-ant-api03-short")
