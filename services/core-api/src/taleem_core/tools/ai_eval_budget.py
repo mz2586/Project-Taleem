@@ -313,13 +313,50 @@ def load_api_key(env: dict[str, str] | None = None) -> str:
     return out.stdout.strip() if out.returncode == 0 else ""
 
 
+def key_shape_problem(key: str) -> str | None:
+    """Why ``key`` cannot be an Anthropic API key, or None. Never echoes the key."""
+    if not key.startswith("sk-ant-api"):
+        return f"the stored key is not an API key (length {len(key)}, expected an 'sk-ant-api' key)"
+    if len(key) < 60:
+        return f"the stored key is too short to be complete (length {len(key)})"
+    return None
+
+
+def key_preflight(key: str, models: tuple[str, ...]) -> str | None:
+    """A free check that the key authenticates and each model is available, or why not.
+
+    Calls only ``GET /v1/models/{id}`` (no tokens, nothing billed, no lesson or learner content).
+    """
+    import anthropic
+
+    client = anthropic.Anthropic(api_key=key, max_retries=0, timeout=20.0)
+    try:
+        for model in models:
+            client.models.retrieve(model)
+    except anthropic.AuthenticationError:
+        return "the API key was rejected (401 authentication_error)"
+    except anthropic.PermissionDeniedError:
+        return "the API key lacks permission (403)"
+    except anthropic.NotFoundError:
+        return f"model {model!r} is not available to this key (404)"
+    except anthropic.APIConnectionError:
+        return "could not reach the Anthropic API (connection error)"
+    except anthropic.APIStatusError as exc:
+        return f"the key check failed (HTTP {exc.status_code})"
+    return None
+
+
 def evaluation_gateway(
     *,
     ledger: FileSpendLedger | None = None,
     approval_ref: str | None = None,
     label: str = "",
+    preflight: Callable[[str, tuple[str, ...]], str | None] = key_preflight,
 ) -> BudgetedGateway | None:
-    """The Claude adapter for SYNTHETIC evaluation behind the spend caps, or None (and why)."""
+    """The Claude adapter for SYNTHETIC evaluation behind the spend caps, or None (and why).
+
+    A bad key is caught by a free preflight before any call is sent or any budget is reserved.
+    """
     key = load_api_key()
     ref = approval_ref or os.environ.get("TALEEM_AI_EVAL_APPROVAL_REF", DEFAULT_EVAL_APPROVAL_REF)
     if not key:
@@ -328,6 +365,10 @@ def evaluation_gateway(
             f"{KEYCHAIN_SERVICE!r}); nothing was sent.",
             file=sys.stderr,
         )
+        return None
+    problem = key_shape_problem(key) or preflight(key, tuple(sorted(set(TIER_MODELS.values()))))
+    if problem:
+        print(f"refusing: {problem}; no evaluation call was sent.", file=sys.stderr)
         return None
     from ..ports.llm_anthropic import AnthropicNotApprovedError
 

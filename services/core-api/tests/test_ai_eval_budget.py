@@ -202,3 +202,49 @@ def test_unknown_purpose_is_refused() -> None:
     assert anthropic_config_problems(
         **_BASE, zdr_confirmed="true", fd03_approval_ref="FD03-1", purpose="prod"
     )
+
+
+_GOOD_KEY = "sk-ant-api03-" + "x" * 90  # synthetic shape only; never a real key
+
+
+def test_key_shape_problem_never_echoes_the_key() -> None:
+    assert b.key_shape_problem(_GOOD_KEY) is None
+    short = b.key_shape_problem("abc123")
+    assert short is not None and "abc123" not in short and "length 6" in short
+    trunc = b.key_shape_problem("sk-ant-api03-short")
+    assert trunc is not None and "too short" in trunc
+
+
+def test_bad_key_refused_before_any_call_or_reservation(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    led = _ledger(tmp_path)
+    monkeypatch.setenv("TALEEM_AI_ANTHROPIC_API_KEY", "abc123")
+    called: list[str] = []
+    gw = b.evaluation_gateway(ledger=led, preflight=lambda k, m: called.append(k) or None)
+    assert gw is None and called == []  # shape check refuses before the network preflight
+    assert led.summary().calls == 0 and led.summary().pending_micros == 0
+    assert "abc123" not in capsys.readouterr().err
+
+
+def test_preflight_failure_refuses_and_reserves_nothing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    led = _ledger(tmp_path)
+    monkeypatch.setenv("TALEEM_AI_ANTHROPIC_API_KEY", _GOOD_KEY)
+    gw = b.evaluation_gateway(ledger=led, preflight=lambda k, m: "the API key was rejected (401)")
+    assert gw is None
+    err = capsys.readouterr().err
+    assert "401" in err and _GOOD_KEY not in err
+    assert led.summary().pending_micros == 0
+
+
+def test_preflight_pass_builds_the_budgeted_gateway(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    led = _ledger(tmp_path)
+    monkeypatch.setenv("TALEEM_AI_ANTHROPIC_API_KEY", _GOOD_KEY)
+    seen: list[tuple[str, ...]] = []
+    gw = b.evaluation_gateway(ledger=led, preflight=lambda k, m: seen.append(m) or None)
+    assert isinstance(gw, b.BudgetedGateway)
+    assert seen and all(model.startswith("claude-") for model in seen[0])
