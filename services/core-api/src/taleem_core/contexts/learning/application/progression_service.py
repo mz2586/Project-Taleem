@@ -23,6 +23,7 @@ from sqlalchemy.exc import IntegrityError
 
 from ....platform.errors import conflict
 from ....platform.ids import uuid7
+from ....ports.domain_events import DomainEvent, DomainEventSink, NullEventSink
 from ..adapters.persistence.student_read_model import SqlAlchemyStudentReadModel
 from ..adapters.persistence.uow import LearningUnitOfWork
 from ..domain.curriculum_view import ItemView
@@ -157,12 +158,16 @@ class ProgressionService:
         grade_of: Callable[[str], int | None],
         clock: Callable[[], float],
         grades: GradeScheme | None = None,
+        events: DomainEventSink | None = None,
     ) -> None:
         self._uow = uow_factory
         self._curriculum = curriculum
         self._knowledge = knowledge
         self._grade_of = grade_of
         self._now = clock
+        # In-process domain events (refs only), after commit: main.py wires the in-app
+        # notifications. Settable after construction (``events``) like the clock.
+        self.events: DomainEventSink = events or NullEventSink()
         if grades is None:
             # The default curriculum pack: grade keys, levels and labels are pack data.
             from ...curriculum_studio.domain.packs import default_pack
@@ -744,6 +749,21 @@ class ProgressionService:
         sitting = self._retrying(_txn)
         if sitting.status is SittingStatus.INCOMPLETE:
             raise _expired()
+        if sitting.scored and sitting.result is not None:
+            # Idempotent downstream: a replayed finish re-emits, and the consumer dedupes by id.
+            self.events.emit(
+                DomainEvent(
+                    "unit_check.finished",
+                    sitting.student_ref,
+                    sitting.finished_at or now,
+                    {
+                        "sitting_id": sitting.sitting_id,
+                        "unit_key": unit_key_of(sitting.unit_id),
+                        "subject_key": sitting.subject_key,
+                        "passed": sitting.result.passed,
+                    },
+                )
+            )
         return self.result(sitting)
 
     def result(self, sitting: Sitting) -> dict[str, Any]:

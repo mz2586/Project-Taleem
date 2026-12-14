@@ -33,6 +33,7 @@ consent lifecycle ([14 §3](./14-privacy-model.md)).
 | **Security/audit logs** | Auth, privileged actions | Per security policy, PII-minimised | Security obligation | WORM + lifecycle |
 | **Analytics events** | Pseudonymous telemetry | Bounded; pseudonymous only | Legitimate interest | Warehouse TTL |
 | **C1 Operational** | Device IDs, rate counters | Short (Redis TTL) | Operational | Native TTL |
+| **In-app notifications** | "Homework assigned", "report card ready" (kind + refs, no text) | Not set — purge disabled until legal sign-off; erased with the learner | Legitimate learning purpose | Retention class `notifications` (dry-run) + learner erasure ([NOTIFICATIONS_CONTRACT](../06-portals/NOTIFICATIONS_CONTRACT.md)) |
 
 Numbers are planning assumptions; the DPO + Counsel confirm each period and legal basis (DECISION
 REQUIRED).
@@ -91,3 +92,4 @@ Mechanism:
 |---|---|---|
 | 2026-07-19 | Initial retention & deletion schedule (Phase 1.5): per-class periods, automated partition-drop enforcement, crypto-shred erasure across backups/processors/devices. | DPO |
 | 2026-12-14 | §4 implementation status: per-market retention configuration (all unset), unscheduled dry-run-by-default purge job, draft privacy notices linked to consent; crypto-shred blocked on a reviewed AEAD library. | Engineering |
+| 2026-12-14 | Added the in-app notifications class (period not set, purge disabled; erased with the learner). | Engineering |

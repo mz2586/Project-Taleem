@@ -21,6 +21,7 @@ from sqlalchemy.exc import IntegrityError
 
 from ....platform.errors import conflict
 from ....platform.ids import uuid7
+from ....ports.domain_events import DomainEvent, DomainEventSink, NullEventSink
 from ..adapters.persistence.student_read_model import SqlAlchemyStudentReadModel
 from ..adapters.persistence.uow import LearningUnitOfWork
 from ..domain.curriculum_view import ItemView, LessonView
@@ -112,12 +113,15 @@ class ExaminationService:
         clock: Callable[[], float],
         settings: ExamSettings | None = None,
         grades: GradeScheme | None = None,
+        events: DomainEventSink | None = None,
     ) -> None:
         self._uow = uow_factory
         self._curriculum = curriculum
         self._knowledge = knowledge
         self._grade_of = grade_of
         self._now = clock
+        # In-process domain events (refs only), after commit (main.py: in-app notifications).
+        self.events: DomainEventSink = events or NullEventSink()
         self.settings = settings or ExamSettings()
         if grades is None:
             from ...curriculum_studio.domain.packs import default_pack
@@ -537,8 +541,31 @@ class ExaminationService:
         sitting = self._retrying(_txn)
         if sitting.status is SittingStatus.INCOMPLETE:
             raise _expired()
+        if sitting.scored:
+            self.events.emit(
+                DomainEvent(
+                    "exam.finished",
+                    sitting.student_ref,
+                    now,
+                    {
+                        "sitting_id": sitting.sitting_id,
+                        "grade_key": sitting.grade_key,
+                        "subject_key": sitting.subject_key,
+                        "passed": bool(sitting.passed),
+                    },
+                )
+            )
         if sitting.passed:
-            self._promote_if_due(sitting.student_ref, sitting.grade_key)
+            promotion = self._promote_if_due(sitting.student_ref, sitting.grade_key)
+            if promotion is not None:
+                self.events.emit(
+                    DomainEvent(
+                        "grade.promoted",
+                        promotion.student_ref,
+                        promotion.promoted_at,
+                        {"promotion_id": promotion.promotion_id, "grade_key": promotion.grade_key},
+                    )
+                )
         return self.result(sitting)
 
     def _promote_if_due(self, student_ref: str, grade_key: str) -> GradePromotion | None:

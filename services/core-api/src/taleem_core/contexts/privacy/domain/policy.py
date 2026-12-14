@@ -78,6 +78,10 @@ RETENTION_CLASSES: dict[str, str] = {
     "security_audit": "identity audit trail (security/audit logs)",
     "session_credentials": "refresh-token rows (C1 operational)",
     "ai_usage": "AI usage ledger (per-learner inference metering)",
+    "notifications": (
+        "in-app notifications to a learner, their guardian or class teacher (kind and "
+        "references only, no message text)"
+    ),
 }
 
 

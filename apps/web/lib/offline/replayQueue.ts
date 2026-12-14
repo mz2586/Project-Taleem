@@ -28,7 +28,9 @@ import { STORES } from "./kv";
 import { backoffMs, classifyFailure } from "./syncClient";
 import type { AnswerBody, SyncBlock } from "./types";
 
-export type ReplayKind = "unit_check.answer" | "unit_check.finish";
+// `notification.read`: an in-app notification the learner marked read while offline
+// (NOTIFICATIONS_CONTRACT). Idempotent on the server; queued once per notification on the device.
+export type ReplayKind = "unit_check.answer" | "unit_check.finish" | "notification.read";
 export type ReplayState = "pending" | "failed" | "held" | "dead";
 
 export interface ReplayEntry {
@@ -147,6 +149,21 @@ export class ReplayQueue {
       group,
       dedupeKey: `unit_check:${group}:finish`,
       path: `/v1/learning/students/${seg(ref.studentRef)}/units/${seg(ref.unitKey)}/checks/${seg(ref.sittingId)}:finish`,
+      body: null,
+    });
+  }
+
+  /** Queue "mark read" for one of the learner's in-app notifications (once per notification). */
+  async enqueueNotificationRead(ref: {
+    studentRef: string;
+    notificationId: string;
+  }): Promise<{ entry: ReplayEntry; duplicate: boolean }> {
+    return this.enqueue({
+      kind: "notification.read",
+      studentRef: ref.studentRef,
+      group: `notifications:${ref.studentRef}`,
+      dedupeKey: `notification:${ref.studentRef}:read:${ref.notificationId}`,
+      path: `/v1/notifications/learners/${seg(ref.studentRef)}/items/${seg(ref.notificationId)}:read`,
       body: null,
     });
   }

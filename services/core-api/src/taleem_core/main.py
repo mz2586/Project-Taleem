@@ -18,7 +18,7 @@ import contextlib
 import os
 import time
 import traceback
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from typing import Any
 
 from fastapi import Depends, FastAPI, Request
@@ -131,6 +131,20 @@ from .contexts.learning.domain.decision import DecisionConfig
 from .contexts.learning.domain.estimator import BKTEstimator
 from .contexts.learning.domain.forgetting import HalfLifeForgettingModel
 from .contexts.learning.domain.runtime import TemplatedTeachingRuntime
+from .contexts.notifications.adapters.delivery import NoOpDeliveryChannel
+from .contexts.notifications.adapters.event_sink import NotificationEventSink
+from .contexts.notifications.adapters.notifications_api import (
+    build_notifications_guardian_router,
+    build_notifications_learner_router,
+    build_notifications_teacher_router,
+)
+from .contexts.notifications.adapters.persistence.base import (
+    NotificationsBase,
+    create_notifications_session_factory,
+    notifications_engine_sharing,
+)
+from .contexts.notifications.adapters.persistence.repository import SqlNotificationStore
+from .contexts.notifications.application.service import NotificationService
 from .contexts.offline_packages.adapters.api import build_curriculum_package_router
 from .contexts.offline_packages.adapters.persistence import SqlReleaseLedger
 from .contexts.offline_packages.adapters.studio_source import StudioCurriculumSource
@@ -322,6 +336,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 "description": (
                     "Academic records: signed report cards and transcripts (not accredited)"
                 ),
+            },
+            {
+                "name": "notifications",
+                "description": "In-app notifications: each recipient reads only their own",
             },
             {
                 "name": "identity",
@@ -586,6 +604,19 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         dependencies=learner_permitted,
     )
 
+    # ---- In-app notifications (NOTIFICATIONS_CONTRACT): domain events -> one notification per
+    # recipient (learner, guardian, class teacher). In-app ONLY: the delivery channel is the no-op
+    # adapter; no SMS / push / email provider is approved or reachable. Producers (school,
+    # reporting, progression, examinations) emit into ``notification_events`` after they commit;
+    # the service and the relationships it re-checks are resolved at call time (built below).
+    notifications_engine = notifications_engine_sharing(identity_engine)
+    if notifications_engine.dialect.name == "sqlite":
+        NotificationsBase.metadata.create_all(notifications_engine)
+    notifications_sf = create_notifications_session_factory(notifications_engine)
+    app.state.notifications_session_factory = notifications_sf
+    notification_events = NotificationEventSink(lambda event: notification_service.handle(event))
+    app.state.notification_events = notification_events
+
     # ---- School / organization pilot minimum (teachers, classes, assignments) ----
     # Identity, learning and curriculum are reached only through the school ports, wired here.
     # Teacher visibility of a learner is LIVE per request: the learner gate (consent + account)
@@ -754,6 +785,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         ),
         concerns=_TeacherConcerns(),
         disclosures=_DisclosureScreen(),
+        events=notification_events,
     )
     # AI rubric marking of open answers (HOMEWORK_AND_MARKING_CONTRACT §6) is deliberately NOT
     # wired: FD-03 and an in-region distress classifier come first. The port lives in
@@ -1027,6 +1059,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         records=CallableLearningRecords(learner_records.records),
         lessons=CallablePublishedLessons(read_model.published_versions),
         clock=time.time,
+        events=notification_events,
     )
     app.state.reporting_service = reporting_service
 
@@ -1069,14 +1102,25 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     # Grade keys, enrolment levels and labels come from the default curriculum pack (PK-NCP).
     progression_service = ProgressionService(
-        learning_uow, read_model, knowledge_service, _grade_of, time.time, grades=default_pack()
+        learning_uow,
+        read_model,
+        knowledge_service,
+        _grade_of,
+        time.time,
+        grades=default_pack(),
+        events=notification_events,
     )
     app.state.progression_service = progression_service
     # End-of-grade examinations (EXAMINATION_CONTRACT): the internal, non-accredited promotion
     # gate. Sittings and promotion events live in the learning schema (0025); scoring reads the
     # lesson versions the paper pinned.
     examination_service = ExaminationService(
-        learning_uow, read_model, knowledge_service, _grade_of, time.time
+        learning_uow,
+        read_model,
+        knowledge_service,
+        _grade_of,
+        time.time,
+        events=notification_events,
     )
     app.state.examination_service = examination_service
 
@@ -1216,6 +1260,46 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.include_router(build_records_public_router(records_service, verify_guard=_verify_guard))
 
+    # ---- In-app notifications: the service the event sink above hands events to ----
+    class _NotificationRecipients:
+        # Live relationships, read per call (the same rules as reporting / records).
+        def guardian_of(self, student_ref: str) -> str | None:
+            return _guardian_of(student_ref)
+
+        def learner_active(self, student_ref: str) -> bool:
+            return _learner_lookup(student_ref) is not None and (
+                learner_gate.refusal(student_ref) is None
+            )
+
+        def teacher_sees(self, teacher_ref: str, student_refs: Iterable[str]) -> set[str]:
+            refs = sorted(set(student_refs))
+            if not refs:
+                return set()
+            try:
+                rosters = school_service.reporting_rosters(teacher_ref)
+            except Problem:
+                return set()
+            mine = {r for roster in rosters for r in (roster.get("student_refs") or ())}
+            candidates = [r for r in refs if r in mine]
+            if not candidates:
+                return set()
+            seen = _teacher_visibility(candidates)
+            return {r for r, v in seen.items() if v.get("reason") is None}
+
+    notification_service = NotificationService(
+        SqlNotificationStore(notifications_sf),
+        _NotificationRecipients(),
+        time.time,
+        channel=NoOpDeliveryChannel(),
+    )
+    app.state.notification_service = notification_service
+    app.include_router(
+        build_notifications_learner_router(notification_service, claims_dependency),
+        dependencies=learner_permitted,
+    )
+    app.include_router(build_notifications_guardian_router(notification_service, claims_dependency))
+    app.include_router(build_notifications_teacher_router(notification_service, claims_dependency))
+
     # ---- Privacy: per-learner export, two-step erasure, retention dry-run (R1) ----
     privacy_service = build_privacy_service(
         identity_sf=identity_sf,
@@ -1224,6 +1308,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         safeguarding_sf=safeguarding_sf,
         reporting_sf=reporting_sf,
         records_sf=records_sf,
+        notifications_sf=notifications_sf,
         session_store=session_repo,
         sync_store=sync_store,
         ai_ledger=ai_cost_ledger,
@@ -1282,6 +1367,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         Module("safeguarding", "/v1/safeguarding", lambda: True),
         Module("reporting", "/v1/reporting", lambda: True, events_published=("ReportCardIssued",)),
         Module("records", "/v1/records", lambda: True),
+        Module("notifications", "/v1/notifications", lambda: True),
     ):
         # Idempotent across reloads/tests: re-registering the same module is a no-op.
         with contextlib.suppress(ValueError):

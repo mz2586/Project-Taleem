@@ -29,6 +29,7 @@ from ....platform.cohort import COHORTS, reading_as
 from ....platform.concurrency import ConcurrencyConflictError
 from ....platform.contact_details import remove_contact_details
 from ....platform.errors import Problem, conflict, not_found, unauthorized, validation_error
+from ....ports.domain_events import DomainEvent, DomainEventSink, NullEventSink
 from ..domain.model import (
     AUTO_REVIEWER,
     Assignment,
@@ -106,6 +107,7 @@ class SchoolService:
         written: WrittenWork | None = None,
         concerns: ConcernChannel | None = None,
         disclosures: DisclosureScreen | None = None,
+        events: DomainEventSink | None = None,
     ) -> None:
         self._uow = uow_factory
         self._hasher = hasher
@@ -121,6 +123,8 @@ class SchoolService:
         self._written = written
         self._concerns = concerns
         self._disclosures = disclosures
+        # Domain events (refs only, after commit) — the in-app notifications listen (main.py).
+        self._events: DomainEventSink = events or NullEventSink()
         self._equalising_hash = hasher.equalising_hash()
 
     # ------------------------------------------------------------------ operator (system role)
@@ -484,6 +488,19 @@ class SchoolService:
                 raise validation_error(str(exc)) from exc
             uow.assignments.add(assignment)
             uow.commit()
+            enrolled = [
+                e.student_ref
+                for e in uow.enrolments.for_class(classroom.organization_id, classroom.class_id)
+            ]
+        for student_ref in enrolled:
+            self._emit(
+                "homework.assigned",
+                student_ref,
+                assignment_id=assignment.assignment_id,
+                class_id=assignment.class_id,
+                objective_code=assignment.objective_code,
+                due_at=assignment.due_at,
+            )
         return _assignment_view(assignment)
 
     def list_assignments(self, *, teacher_ref: str, class_id: str) -> list[dict[str, Any]]:
@@ -844,16 +861,22 @@ class SchoolService:
         if sub.status is SubmissionStatus.MARKED:
             self._ensure_evidence(sub)
             self._record_submission("submission.marked", AUTO_REVIEWER, "system", sub)
-        self._screen(sub, screen_text)
+        flagged = self._screen(sub, screen_text)
+        if not flagged and not sub.self_paced and sub.status is SubmissionStatus.SUBMITTED:
+            # The class teacher has an answer to mark. Never for an answer the disclosure screen
+            # flagged: the safeguarding process owns what happens to it next.
+            self._notify_teacher(sub)
         return sub
 
-    def _screen(self, sub: Submission, text: str | None = None) -> None:
+    def _screen(self, sub: Submission, text: str | None = None) -> bool:
         """The disclosure screen (contract §6). It only escalates to a human: a failure here is
-        logged (refs only) and never changes or blocks the child's submission."""
+        logged (refs only) and never changes or blocks the child's submission. Returns whether a
+        concern exists for the submission (a failed screen counts as flagged: fail closed for
+        anything that would tell someone about the answer)."""
         if self._disclosures is None:
-            return
+            return False
         try:
-            self._disclosures.screen_submission(
+            return self._disclosures.screen_submission(
                 student_ref=sub.student_ref,
                 submission_id=sub.submission_id,
                 text=sub.text if text is None else text,
@@ -865,6 +888,44 @@ class SchoolService:
         except Exception:  # noqa: BLE001 - the child's answer is saved; the screen must not fail it
             observability.log_event("disclosure_screen_failed", submission_id=sub.submission_id)
             observability.record_event("taleem_disclosure_screen_failures_total")
+            return True
+
+    # ------------------------------------------------------------------ domain events (refs only)
+
+    def _emit(
+        self, event_type: str, student_ref: str, **refs: str | int | float | bool | None
+    ) -> None:
+        self._events.emit(DomainEvent(event_type, student_ref, self._now(), refs))
+
+    def _emit_submission(self, event_type: str, sub: Submission) -> None:
+        """A teacher marked or returned an answer. The outcome only — never the feedback text."""
+        self._emit(
+            event_type,
+            sub.student_ref,
+            submission_id=sub.submission_id,
+            assignment_id=sub.assignment_id,
+            objective_code=sub.objective_code,
+            outcome=sub.outcome.value if sub.outcome is not None else None,
+            attempt=sub.attempt,
+        )
+
+    def _notify_teacher(self, sub: Submission) -> None:
+        if sub.class_id is None:
+            return
+        with self._uow() as uow:
+            classroom = uow.classrooms.get(sub.organization_id, sub.class_id)
+        if classroom is None:
+            return
+        self._emit(
+            "homework.submitted",
+            sub.student_ref,
+            submission_id=sub.submission_id,
+            assignment_id=sub.assignment_id,
+            class_id=sub.class_id,
+            objective_code=sub.objective_code,
+            teacher_ref=classroom.teacher_ref,
+            attempt=sub.attempt,
+        )
 
     def _studied(self, student_ref: str) -> list[str]:
         if self._written is None:
@@ -931,6 +992,7 @@ class SchoolService:
             uow.commit()
         self._ensure_evidence(sub)
         self._record_submission("submission.marked", teacher.teacher_ref, "teacher", sub)
+        self._emit_submission("homework.marked", sub)
         lesson = self._lessons({sub.objective_code}).get(sub.objective_code)
         return _teacher_submission_view(sub, name, lesson)
 
@@ -949,6 +1011,7 @@ class SchoolService:
             uow.submissions.save(sub)
             uow.commit()
         self._record_submission("submission.returned", teacher.teacher_ref, "teacher", sub)
+        self._emit_submission("homework.returned", sub)
         lesson = self._lessons({sub.objective_code}).get(sub.objective_code)
         return _teacher_submission_view(sub, name, lesson)
 

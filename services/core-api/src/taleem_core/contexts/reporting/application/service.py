@@ -36,6 +36,7 @@ from typing import Any
 from ....platform import observability
 from ....platform.concurrency import ConcurrencyConflictError
 from ....platform.errors import Problem, conflict, not_found, validation_error
+from ....ports.domain_events import DomainEvent, DomainEventSink, NullEventSink
 from ..domain.report_card import (
     ACKNOWLEDGED,
     ALREADY_ISSUED,
@@ -118,6 +119,7 @@ class ReportingService:
         records: LearningRecords,
         lessons: PublishedLessons,
         clock: Callable[[], float],
+        events: DomainEventSink | None = None,
     ) -> None:
         self._uow = uow_factory
         self._school = school
@@ -125,6 +127,9 @@ class ReportingService:
         self._records = records
         self._lessons = lessons
         self._now = clock
+        # In-process domain events (refs only), emitted after the issue committed (main.py wires
+        # the in-app notifications); the outbox rows above stay the durable record.
+        self._events: DomainEventSink = events or NullEventSink()
 
     def _exams(self, student_ref: str) -> tuple[ExamRecord, ...]:
         """Submitted examination sittings, when the records port offers them (else none)."""
@@ -341,6 +346,19 @@ class ReportingService:
                     },
                 )
             uow.commit()
+        for card in cards:
+            self._events.emit(
+                DomainEvent(
+                    "report_card.issued",
+                    card.student_ref,
+                    now,
+                    {
+                        "card_id": card.card_id,
+                        "period_start": card.period_start,
+                        "period_end": card.period_end,
+                    },
+                )
+            )
 
     def _plan(
         self,
