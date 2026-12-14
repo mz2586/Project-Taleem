@@ -1499,6 +1499,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0] if __doc__ else "")
     parser.add_argument("--json", metavar="PATH", help="also write the report as JSON")
     parser.add_argument(
+        "--holdout",
+        action="store_true",
+        help="with a real model: also run the held-out Urdu contexts (reported separately)",
+    )
+    parser.add_argument(
         "--provider",
         choices=("stub", "anthropic", "anthropic-eval"),
         default="stub",
@@ -1550,6 +1555,15 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(real.render())
         out["real_model"] = real.to_dict()
         passed = passed and real.passed
+        if args.holdout:  # generalisation check: reported separately, never part of the criterion
+            from .ai_teacher_holdout import HOLDOUT_UR_CASES
+
+            held = evaluate_real_model(
+                real_gateway, cases=HOLDOUT_UR_CASES, min_samples=2 * len(HOLDOUT_UR_CASES)
+            )
+            print("Held-out Urdu contexts (not used for tuning; informational):")
+            print(held.render())
+            out["real_model_holdout_ur"] = held.to_dict()
     if budgeted is not None:
         spend = budgeted.ledger.summary()
         print(spend.render())
