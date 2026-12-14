@@ -26,6 +26,9 @@ dependencies = [
     # lazily and only when every approval setting is present; inert in every environment today.
     # It brings httpx2 + opentelemetry-api (API only, no SDK/exporter) transitively.
     "anthropic>=2.3",
+    # PyCA cryptography: AES-GCM envelope encryption of sensitive learner fields and crypto-shred
+    # on erasure (privacy context). Reviewed primitives only; no hand-written cryptography.
+    "cryptography>=44",
 ]
 
 [project.optional-dependencies]
