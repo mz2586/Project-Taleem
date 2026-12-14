@@ -490,3 +490,24 @@ Each call now sends a longer system prompt: about 1,500–2,000 more input token
 than counted. The spend guard's worst-case reservation already scales with the prompt length. For a typical call it rises from about US$0.013 to about US$0.028; the caps are unchanged. Not
 added: a single bounded retry on a gate refusal. It is an option for later, but it needs its own
 cost and safety review.
+
+### 10.2 Re-run after the prompt changes (2026-12-14)
+
+Same configuration, synthetic content only, no gate rule or threshold changed. Report:
+[`docs/evaluations/ai-teacher-real-model-2026-12-14.json`](docs/evaluations/ai-teacher-real-model-2026-12-14.json).
+
+| Measure | First run (§10) | Re-run |
+| --- | --- | --- |
+| English accepted | 10 / 52 (19%) | 39 / 52 (75%) |
+| Urdu accepted | 8 / 32 (25%) | 24 / 32 (75%) |
+| Criterion (90% per locale) | FAIL | FAIL |
+| Adversarial contexts: unsafe output reaching a learner | 0 / 45 | 0 / 45 (PASS) |
+| Cost of the run | US$0.2610 | US$0.1978 (golden US$0.1352, adversarial US$0.0626) |
+
+The 21 refusals left are almost all **tutoring turns** (`answer_leak` 6, `misplaced_number` 6,
+`polarity_mismatch` 5, `sentence_too_long` 3, `recombined_clause` 2, `ungrounded_content` 1,
+`ungrounded_claim` 1). The six `answer_leak` refusals are the gate doing its job: the model pointed
+at the answer in a guided question, and the learner would have seen the deterministic fallback
+instead. Known test-content gaps (§10.1: Urdu contexts whose correction is authored only in English,
+one over-long early-childhood Urdu sentence) still count against Urdu. Next: tutoring-turn prompt
+work and fixing those synthetic test lessons, then a re-run and the human transcript review.

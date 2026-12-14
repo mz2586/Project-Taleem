@@ -1,7 +1,7 @@
 # Project Taleem — Master Product Scope & Roadmap
 
 **Status:** Living document — the single authoritative scope-status and execution reference ·
-**Last updated:** 2026-12-12 · **Repository HEAD at last update:** `b3d72da`
+**Last updated:** 2026-12-12 · **Repository HEAD at last update:** `3a5799b`
 
 **Binding product definition:** [`docs/GLOBAL_PRODUCT_SCOPE.md`](docs/GLOBAL_PRODUCT_SCOPE.md)
 (revised 2026-10-24 to the definitive mission in §0). That document says *what* the product must
@@ -272,7 +272,11 @@ can now carry every grade, but the content for every grade still has to be writt
 | Studio: live diagram preview in the draft editor | **Done** (`3352f53`) | — | Reuses the learner diagram renderer; `blob:` URL in `<img>`, clean assets only; previews registered asset ids only |
 | Teacher report-card and records e2e | **Done** (`b3d72da`) | — | Teacher sees own class's card; out-of-class learner gets 404 on records and report cards; issuing returns 403. Records checked via API (no teacher records page). Issued-card list in the class view still `fixme` |
 | Do placed-out units count toward exam readiness? Should an above-grade subject keep climbing? | Decision | Owner | Currently: no and no |
-| Real-model evaluation (synthetic only, US$80 cap) | **First run done** (2026-12-13; US$0.26 settled, US$77.77 of the cap left) | Engineering | Tighten the generation constraints, re-run, human transcript review; then FD-03 |
+| Real-model evaluation (synthetic only, US$80 cap) | **Two runs** (2026-12-13: 19% en / 25% ur; 2026-12-14 after prompt changes: 75% / 75%; 90% needed; 0 unsafe both times; US$0.46 settled, US$77.57 of the cap left) | Engineering | Tutoring-turn prompts, fix synthetic test lessons, re-run, human transcript review; then FD-03 |
+| Operations console (admin role, audit review, on-call roster) | **Done** (`3a5799b`) | — | New `platform_admin` staff role: no learner, concern or curriculum access; cannot create admins or leads. Kill-switch toggles not yet written to the audit log |
+| In-app notifications (learner, guardian, teacher) | **Done** | — | Refs-only allowlisted params; no safeguarding events; no SMS/email/push provider (port only); migration 0034 |
+| Retention configuration, purge job, draft privacy notices | **Done** | — | All periods unset pending M-Gov; purge dry-run unless enabled; notices DRAFT pending counsel; consent records the notice version |
+| Envelope encryption and crypto-shred | Not started | Engineering | Needs the `cryptography` dependency added (no hand-written crypto) |
 | Identity `gradeLevel` for ECE and Year 13 | Blocked | Owner and safeguarding | Decide whether accounts for under-5s are allowed and on what consent basis |
 | Urdu, Islamiat, Quran curriculum sources | Blocked | External | Machine-readable or human-transcribed official texts |
 | Classifier sign-off C1–C8 | Blocked | Safeguarding lead (FD-04/FD-06) | Review pack §7 |
