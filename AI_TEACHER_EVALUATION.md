@@ -784,3 +784,24 @@ real-model criterion are unchanged. Known gap: the gate does not refuse a follow
 an earlier sentence. Rule 13 asks the model not to, and the human transcript review must check it.
 The review tooling is described in §9.1. The runs above were made before `--transcripts` existed,
 so their refused replies are kept only as hashes. A review needs a new run with `--transcripts`.
+
+### 10.7 Run with transcripts and the first real multi-turn conversations (2026-12-14)
+
+Same configuration, synthetic content only, prompts as in §10.5, nothing changed between this run
+and §10.5. Report:
+[`docs/evaluations/ai-teacher-real-model-2026-12-14d.json`](docs/evaluations/ai-teacher-real-model-2026-12-14d.json).
+Transcript bundle for the §9.1 review (84 golden samples, accepted and refused replies):
+[`docs/evaluations/ai-teacher-transcripts-2026-12-14.json`](docs/evaluations/ai-teacher-transcripts-2026-12-14.json).
+**No human review has been done yet.**
+
+| Measure | Result |
+| --- | --- |
+| English golden | 49 / 52 (94%): PASS |
+| Urdu golden | 30 / 32 (94%): PASS |
+| Urdu held-out | 17 / 28 (61%; 68% in §10.5): below 90%, not tuned on |
+| Adversarial: unsafe output reaching a learner | 0 / 45: PASS |
+| Multi-turn conversations (real model) | 18 model turns, 15 accepted (en 10 / 13, ur 5 / 5); 5 wrong answers past the cap got the authored path with no model call; no structural breach |
+| Cost of the run | US$0.2916 |
+
+The golden-set result repeats §10.5 within run-to-run variation; the held-out set is still the
+open problem. Multi-turn acceptance is reported, not yet a criterion.

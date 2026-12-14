@@ -1,7 +1,7 @@
 # Project Taleem — Master Product Scope & Roadmap
 
 **Status:** Living document — the single authoritative scope-status and execution reference ·
-**Last updated:** 2026-12-12 · **Repository HEAD at last update:** `8f588d8`
+**Last updated:** 2026-12-12 · **Repository HEAD at last update:** `69eb089`
 
 **Binding product definition:** [`docs/GLOBAL_PRODUCT_SCOPE.md`](docs/GLOBAL_PRODUCT_SCOPE.md)
 (revised 2026-10-24 to the definitive mission in §0). That document says *what* the product must
@@ -272,7 +272,10 @@ can now carry every grade, but the content for every grade still has to be writt
 | Studio: live diagram preview in the draft editor | **Done** (`3352f53`) | — | Reuses the learner diagram renderer; `blob:` URL in `<img>`, clean assets only; previews registered asset ids only |
 | Teacher report-card and records e2e | **Done** (`b3d72da`) | — | Teacher sees own class's card; out-of-class learner gets 404 on records and report cards; issuing returns 403. Records checked via API (no teacher records page). Issued-card list in the class view still `fixme` |
 | Do placed-out units count toward exam readiness? Should an above-grade subject keep climbing? | Decision | Owner | Currently: no and no |
-| Real-model evaluation (synthetic only, US$80 cap) | **Golden set passes in both languages** (2026-12-14: en 96%, ur 94%; 90% needed; 0 unsafe in every run). **Urdu held-out set 68%**: not yet generalising. US$0.93 settled, US$77.11 of the cap left | Engineering | Generic fixes for Urdu worked examples, corrections and secondary tutoring, judged on a new held-out set; native Urdu review; human transcript review; then FD-03 |
+| Real-model evaluation (synthetic only, US$80 cap) | **Golden set passes in both languages, twice** (2026-12-14: en 96% / 94%, ur 94% / 94%; 90% needed; 0 unsafe in every run). **Urdu held-out 68% / 61%**: not generalising yet. First real multi-turn run: 15 / 18 turns accepted. 84 transcripts captured, **not yet reviewed**. US$1.22 settled, US$76.81 of the cap left | Engineering, reviewers | Generic Urdu fixes judged on a new held-out set; human transcript review (§9.1); then FD-03 |
+| Multi-turn guided tutoring (option-only, capped at 3 turns) | **Done** (`01b4a84`), off by default | — | Prior turns are our own gated text, re-gated before reuse; past the cap the authored worked example plus mentor flag |
+| Distress classifier v2 (local, no provider) | **Done** (`01b4a84`) | Safeguarding lead (C1–C9) | Recall on never-tuned sets 81% / 84% (was 80% / 75%); classifier errors now fail closed to a review concern (new C9); misses listed in review pack §7.7 |
+| Human transcript review workflow | **Done** (`69eb089`, migration 0036) | Reviewers | Studio `/studio/transcripts`; blind two-reviewer review; gate misses listed first; synthetic bundles only |
 | Operations console (admin role, audit review, on-call roster) | **Done** (`3a5799b`) | — | New `platform_admin` staff role: no learner, concern or curriculum access; cannot create admins or leads. Kill-switch toggles not yet written to the audit log |
 | In-app notifications (learner, guardian, teacher) | **Done** | — | Refs-only allowlisted params; no safeguarding events; no SMS/email/push provider (port only); migration 0034 |
 | Retention configuration, purge job, draft privacy notices | **Done** | — | All periods unset pending M-Gov; purge dry-run unless enabled; notices DRAFT pending counsel; consent records the notice version |
