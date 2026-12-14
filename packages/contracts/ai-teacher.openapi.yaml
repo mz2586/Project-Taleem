@@ -143,7 +143,12 @@ paths:
         on (default off; a SCOPE EXTENSION that FD-03 approval must cover explicitly) and every
         generative check passes, a separate, safety-gated `generation` block may add one
         generated tutoring turn — one child-friendly diagnosis and ONE guiding question, never the
-        answer. No real model provider is connected (FD-03).
+        answer. With that flag on, wrong answers in a row on one practice item form a BOUNDED
+        conversation (`conversation`): each call is one turn, the hint ladder advances by one per
+        turn, a follow-up turn is written with the earlier accepted turns as context (never any
+        learner text), and once `max_turns` turns are used the next wrong answer gets the authored
+        worked example and `mentor_flag: true` with no model call. A correct answer ends the
+        conversation. No real model provider is connected (FD-03).
       security: [{ bearerAuth: [] }]
       parameters:
         - name: sessionId
@@ -446,15 +451,17 @@ components:
       description: The verified, authored remediation. Always present, with or without generation.
       required: [kind, text, locale, source]
       properties:
-        kind: { type: string, enum: [remediate, hint] }
+        kind: { type: string, enum: [remediate, hint, present] }
         text: { type: string }
         locale: { type: string }
         source:
           type: string
-          enum: [misconception_correction, hint, retry]
+          enum: [misconception_correction, hint, retry, worked_example]
           description: >-
             misconception_correction — the authored correction for the chosen option; hint — the
-            next authored hint; retry — the fixed "let's try again" phrase.
+            next authored hint; retry — the fixed "let's try again" phrase; worked_example — the
+            lesson's authored worked example, served (kind `present`) once a tutoring
+            conversation has used all its turns.
     TutoringFeedback:
       type: object
       required: [objective_code, item_ref, authored]
@@ -463,6 +470,45 @@ components:
         item_ref: { type: string }
         authored: { $ref: "#/components/schemas/AuthoredRemediation" }
         generation: { $ref: "#/components/schemas/TutoringGeneration" }
+        conversation: { $ref: "#/components/schemas/TutoringConversation" }
+    TutoringConversation:
+      type: object
+      description: >-
+        PRESENT ONLY when the `ai_teacher.generative_tutoring` flag is on for the learner. Where
+        the learner is in the bounded tutoring conversation on this item: refs and statuses only
+        (each generated turn's text was returned in `generation.turn` when it was served). Kept on
+        the live session, so it is exported and erased with it.
+      required: [turn_index, max_turns, turns_remaining, state, next, mentor_flag, turns]
+      properties:
+        turn_index:
+          type: integer
+          minimum: 0
+          description: 0-based index of this turn; past the cap, the number of turns served.
+        max_turns: { type: integer, minimum: 1, maximum: 8 }
+        turns_remaining: { type: integer, minimum: 0 }
+        state:
+          type: string
+          enum: [open, capped]
+          description: >-
+            open — this call was a tutoring turn; capped — every turn is used, so `authored` is
+            the worked example, `generation` is absent and no model was called.
+        next:
+          type: string
+          enum: [tutor, worked_example]
+          description: What another wrong answer on this item gets.
+        mentor_flag:
+          type: boolean
+          description: True once the conversation is capped (a person should pick the learner up).
+        turns:
+          type: array
+          items:
+            type: object
+            required: [turn_index, option, hints_shown, status]
+            properties:
+              turn_index: { type: integer, minimum: 0 }
+              option: { type: integer, minimum: 0, description: Index of the authored option chosen }
+              hints_shown: { type: integer, minimum: 0 }
+              status: { type: string, enum: [accepted, refused, unavailable, skipped] }
     TutoringGeneration:
       type: object
       description: >-
@@ -516,7 +562,15 @@ components:
             Provenance — the published LessonView fields the turn was grounded on, including the
             chosen option, e.g. "lesson.practice_items[p2].options[1]".
           items: { type: string }
-        template_version: { type: string, description: 'The prompt template, e.g. "tutoring_turn/v1"' }
+        template_version:
+          type: string
+          description: >-
+            The prompt template, e.g. "tutoring_turn/v1"; a follow-up turn of a conversation uses
+            "tutoring_conversation/v1" (or "/stage-v1").
+        turn_index:
+          type: integer
+          minimum: 0
+          description: 0-based index of this turn in the item's tutoring conversation.
         provider: { type: string }
         tier: { type: string, enum: [light, standard, deep, safety] }
     WeakTopic:

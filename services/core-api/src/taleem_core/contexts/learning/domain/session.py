@@ -87,6 +87,29 @@ class Interaction:
 
 
 @dataclass(frozen=True)
+class TutoringTurnRecord:
+    """One served turn of a bounded tutoring conversation on a practice item (AI Teacher §10.5).
+
+    Refs, a turn index and OUR OWN text only: the option is an authored option's index, and
+    ``text`` is set only for a generated turn the tutoring gate accepted ("" otherwise; a refused
+    output is never stored). Held in the transient session, so it is exported with the live
+    session and erased with it, and it lives no longer than the session itself.
+    """
+
+    objective_code: str
+    item_ref: str
+    interaction_id: str  # the recorded wrong answer this turn followed
+    turn_index: int
+    option: int
+    hints_shown: int
+    locale: str
+    grade_band: str
+    status: str  # accepted | refused | unavailable | skipped
+    text: str = ""
+    at: float = 0.0
+
+
+@dataclass(frozen=True)
 class DecisionRecord:
     """One "what next" decision in the session, with its rationale and who made it — so the
     session's "why" stays honest ("You chose this lesson" vs the AI teacher's pick)."""
@@ -111,6 +134,8 @@ class Session:
     # The objective the learner chose and is being taught (None: the engine's pick).
     learner_chosen_objective: str | None = None
     lock_version: int = 1
+    # Turns of bounded tutoring conversations (only while the tutoring flag is on for the learner).
+    tutoring_turns: list[TutoringTurnRecord] = field(default_factory=list)
 
     def transition_to(self, to: SessionState) -> None:
         allowed = _FORWARD.get(self.state, set())

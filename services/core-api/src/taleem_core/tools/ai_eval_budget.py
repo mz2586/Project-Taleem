@@ -48,6 +48,7 @@ from ..ports.llm_anthropic import (
     SYNTHETIC_EVALUATION_PURPOSE,
     SYSTEM_PROMPT,
     TIER_MODELS,
+    TUTORING_CONVERSATION_SYSTEM_PROMPT,
     TUTORING_SYSTEM_PROMPT,
     AnthropicGateway,
     MinimisationViolationError,
@@ -60,7 +61,12 @@ DEFAULT_LEDGER = Path.home() / ".taleem" / "ai-eval-ledger.json"
 KEYCHAIN_SERVICE = "taleem-anthropic-eval"
 DEFAULT_EVAL_APPROVAL_REF = "EVAL-SYNTH-2026-12-12"
 INFERENCE_GEO = "us"
-_SYSTEM_BYTES = max(len(SYSTEM_PROMPT.encode()), len(TUTORING_SYSTEM_PROMPT.encode()))
+# The longest system prompt any call may carry (a follow-up tutoring turn's is the longest), so
+# the worst-case reservation stays a true worst case. The caps themselves are unchanged.
+_SYSTEM_BYTES = max(
+    len(p.encode())
+    for p in (SYSTEM_PROMPT, TUTORING_SYSTEM_PROMPT, TUTORING_CONVERSATION_SYSTEM_PROMPT)
+)
 
 
 class BudgetExhaustedError(ProviderUnavailableError):

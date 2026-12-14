@@ -27,6 +27,15 @@ stage's fixed strategy lines (examples register, abstraction, feedback/praise ru
 under the ``tutoring_turn/stage-v3`` template, ``hints_shown`` is capped at the stage's hint-ladder
 depth, and the gate applies the stage's limits. A legacy band keeps ``tutoring_turn/v1`` unchanged.
 
+CONVERSATION (§10.5 of AI_TEACHER_EVALUATION.md): a practice item gets a BOUNDED run of turns.
+After each further wrong choice the next turn shows one more authored hint (``follow_up_hints``)
+and is built with ``turn_index`` >= 1 under the ``tutoring_conversation/*`` template, which adds
+fixed conversation lines and the earlier turns of the run. Those earlier turns are only our own
+outputs that this gate accepted, re-gated against the current lesson before reuse
+(``verified_prior_turns``); the learner contributes nothing but the index of the option chosen.
+The earlier turns are context, never grounding: the gate checks a follow-up turn against exactly
+the same passages as a first turn. ``build_tutoring_request`` refuses a turn at or past the cap.
+
 SCOPE: this is an extension of the generative tier beyond rephrasing. The FD-03 approval as drafted
 covers rephrasing only; this capability stays inert (flag ``ai_teacher.generative_tutoring``, off by
 default, and no approved provider) until an FD-03 approval explicitly covers it.
@@ -48,6 +57,14 @@ TUTORING_FLAG = "ai_teacher.generative_tutoring"
 # The versioned prompt template. The adapter accepts only template versions it knows; a change to
 # the template text is a new version, reviewed together with the adapter's minimisation guard.
 TUTORING_TEMPLATE_VERSION = "tutoring_turn/v1"
+# A follow-up turn (turn_index >= 1) of a bounded conversation; the stage variant is
+# ``ai_teacher_stage.TUTORING_CONVERSATION_STAGE_TEMPLATE_VERSION``.
+TUTORING_CONVERSATION_TEMPLATE_VERSION = "tutoring_conversation/v1"
+# How many tutoring turns one practice item may get before the deterministic authored path (worked
+# example + mentor flag) takes over; configurable per deployment up to ``MAX_TUTORING_TURNS``.
+DEFAULT_TUTORING_MAX_TURNS = 3
+MAX_TUTORING_TURNS = 8
+_MAX_PRIOR_TURN_CHARS = 600
 
 # A tutoring turn is shorter than a rephrase: one short diagnosis and one question. Legacy bands
 # unchanged; each school stage ("stage:<stage>") brings its profile's cap.
@@ -95,6 +112,11 @@ class TutoringTurnRequest:
     misconception_ref: str  # "" when the chosen option maps to no authored correction
     hints_shown: int
     template_version: str = TUTORING_TEMPLATE_VERSION
+    # The conversation: this turn's 0-based index, the cap, and the earlier turns WE wrote (gated
+    # outputs, oldest first). A first turn (index 0) has none and renders exactly as before.
+    turn_index: int = 0
+    max_turns: int = DEFAULT_TUTORING_MAX_TURNS
+    prior_turns: tuple[str, ...] = ()
 
     @property
     def fields(self) -> tuple[str, ...]:
@@ -136,6 +158,18 @@ class TutoringTurnRequest:
             correction,
             f"The learner chose: {self.chosen_option}",
         ]
+        if self.turn_index > 0:
+            # A follow-up turn: fixed conversation lines, then the turns already written (our own
+            # gated text, one line each). Never learner text: the learner only picks an option.
+            lines.extend(
+                [
+                    f"This is tutoring turn {self.turn_index + 1} of at most {self.max_turns}: "
+                    "the learner chose a wrong option again.",
+                    "Do not repeat a sentence you already said; use the next hint.",
+                    f"Turns you already wrote, oldest first: {len(self.prior_turns)}.",
+                ]
+            )
+            lines.extend(f"({i}) {text}" for i, text in enumerate(self.prior_turns, 1))
         profile = self.profile
         if profile is not None:
             # The stage's fixed strategy lines: examples register, abstraction, feedback/praise
@@ -196,15 +230,26 @@ def build_tutoring_request(
     hints_shown: int,
     locale: str,
     grade_band: str,
+    turn_index: int = 0,
+    max_turns: int = DEFAULT_TUTORING_MAX_TURNS,
+    prior_turns: tuple[str, ...] = (),
 ) -> TutoringTurnRequest:
     """Build the request from LessonView fields only; raise ``TutoringRequestError`` otherwise.
 
     Refused (no model call): an unknown or non-choice practice item, an option out of range, the
     CORRECT option (a tutoring turn follows a wrong answer only), an empty or multi-line option, a
-    locale the gate cannot verify, or an item with no authored prompt.
+    locale the gate cannot verify, or an item with no authored prompt. In a conversation: a turn
+    at or past the cap, earlier turns on a first turn or more of them than turns so far, or an
+    earlier turn that is not one non-empty line (callers pass ``verified_prior_turns`` output).
     """
     if locale not in g._LOCALES:
         raise TutoringRequestError("unsupported locale")
+    if not 1 <= max_turns <= MAX_TUTORING_TURNS or not 0 <= turn_index < max_turns:
+        raise TutoringRequestError("tutoring turn cap reached")
+    if len(prior_turns) > turn_index or any(
+        not p.strip() or "\n" in p or len(p) > _MAX_PRIOR_TURN_CHARS for p in prior_turns
+    ):
+        raise TutoringRequestError("earlier turns are not gated single lines")
     item = _practice_item(lesson, item_ref)
     if item is None:
         raise TutoringRequestError("no such practice item")
@@ -267,10 +312,78 @@ def build_tutoring_request(
         option_choices=tuple(item.options),
         misconception_ref=ref if correction is not None else "",
         hints_shown=shown,
-        template_version=(
-            TUTORING_TEMPLATE_VERSION if profile is None else st.TUTORING_STAGE_TEMPLATE_VERSION
-        ),
+        template_version=_template_version(profile is not None, turn_index > 0),
+        turn_index=turn_index,
+        max_turns=max_turns,
+        prior_turns=tuple(prior_turns),
     )
+
+
+def _template_version(stage: bool, follow_up: bool) -> str:
+    if follow_up:
+        return (
+            st.TUTORING_CONVERSATION_STAGE_TEMPLATE_VERSION
+            if stage
+            else TUTORING_CONVERSATION_TEMPLATE_VERSION
+        )
+    return st.TUTORING_STAGE_TEMPLATE_VERSION if stage else TUTORING_TEMPLATE_VERSION
+
+
+# ============================================================================ the conversation
+
+
+def follow_up_hints(requested: int, previous: int | None, ladder: int) -> int:
+    """How many authored hints this turn may treat as shown: the client's count on a first turn
+    (``previous`` None), else one more than the previous turn (the hint ladder advances after each
+    further wrong choice); never past the stage's ladder, never negative."""
+    shown = requested if previous is None else max(requested, previous + 1)
+    return max(0, min(shown, ladder))
+
+
+@dataclass(frozen=True)
+class PriorTurn:
+    """An earlier turn of the run, as recorded server-side: refs plus OUR OWN accepted text."""
+
+    item_ref: str
+    option: int
+    hints_shown: int
+    locale: str
+    grade_band: str
+    text: str
+
+
+def verified_prior_turns(
+    lesson: LessonView, prior: tuple[PriorTurn, ...], *, item_ref: str, locale: str
+) -> tuple[str, ...]:
+    """The earlier turns that may be shown to the model as context, oldest first.
+
+    Each must be for this item and locale, and must STILL pass ``gate_tutoring_turn`` on the
+    request it was written for, rebuilt from authored refs against the current lesson. Anything
+    else is dropped, never sent: a stored text that was altered, that the lesson no longer
+    grounds, or that holds anything but our own grounded words cannot reach a prompt. Whitespace
+    is collapsed so each turn is one prompt line.
+    """
+    out: list[str] = []
+    for turn in prior:
+        text = " ".join(turn.text.split())
+        if turn.item_ref != item_ref or turn.locale != locale or not text:
+            continue
+        if len(text) > _MAX_PRIOR_TURN_CHARS:
+            continue
+        try:
+            request = build_tutoring_request(
+                lesson,
+                turn.item_ref,
+                turn.option,
+                hints_shown=turn.hints_shown,
+                locale=turn.locale,
+                grade_band=turn.grade_band,
+            )
+        except TutoringRequestError:
+            continue
+        if gate_tutoring_turn(lesson, request, text).accepted:
+            out.append(text)
+    return tuple(out)
 
 
 # ============================================================================ the turn gate

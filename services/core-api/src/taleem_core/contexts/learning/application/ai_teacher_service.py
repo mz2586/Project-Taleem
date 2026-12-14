@@ -38,6 +38,15 @@ server-side and selects an instructional profile: allowed explanation styles, th
 depth, the prompt's strategy lines (stage-profiled templates) and the gate's stricter limits.
 Without it, the client-sent legacy band behaves exactly as before. A tutoring turn is only ever
 built for the item the server recorded for the learner's latest answer (``Interaction.item_ref``).
+
+**Bounded tutoring conversation** (AI_TEACHER_EVALUATION.md §10.5). With the tutoring flag on,
+the wrong answers a learner gives in a row on one practice item form one conversation: each
+``:tutor`` call is one turn, recorded on the session (``Session.tutoring_turns``: refs, the turn
+index and our own gated text only). A follow-up turn shows one more authored hint and gives the
+model the earlier ACCEPTED turns, re-gated first; the learner contributes only option indices.
+After ``tutoring_max_turns`` turns (default 3) the next wrong answer gets the deterministic
+authored path: the lesson's worked example and a mentor flag, with no model call. A correct answer
+(or an answer on another item) ends the conversation. Every turn passes the same checks and gate.
 """
 
 from __future__ import annotations
@@ -77,7 +86,7 @@ from ...learning.domain.curriculum_view import CHOOSE, LessonView
 from ...learning.domain.decision import CurriculumGraph, DecisionConfig, follow_path
 from ...learning.domain.knowledge import StudentKnowledge
 from ...learning.domain.runtime import TemplatedTeachingRuntime, Utterance
-from ...learning.domain.session import Session
+from ...learning.domain.session import Session, TutoringTurnRecord
 from ...learning.domain.values import Mastery, Outcome
 from .knowledge_service import KnowledgeService
 from .ports import CurriculumReadModel
@@ -337,6 +346,7 @@ def run_tutoring_turn(
         selected_option_choices=request.option_choices,
         never_send=(learner_ref,) if learner_ref else (),
         template=request.template_version,
+        prior_turns=request.prior_turns,  # our own gated turns only (a follow-up turn)
     )
     try:
         response = gateway.complete(llm_request)
@@ -447,6 +457,32 @@ def _last_answer_was_wrong(
     return False
 
 
+def _conversation_history(
+    session: Session, objective_code: str, item_ref: str
+) -> tuple[str, list[TutoringTurnRecord]]:
+    """The latest wrong answer's interaction id and the turns already served in its conversation.
+
+    The conversation is the unbroken run of the latest interactions on this objective that answered
+    ``item_ref`` wrong: a correct answer, or an answer on another item, ends it, so the next wrong
+    answer starts again at turn 0. Server-recorded state only (never anything the client sends).
+    """
+    run: set[str] = set()
+    latest = ""
+    for interaction in reversed(session.interactions):
+        if interaction.objective_code != objective_code:
+            continue
+        if interaction.item_ref != item_ref or interaction.outcome != Outcome.INCORRECT.value:
+            break
+        latest = latest or interaction.interaction_id
+        run.add(interaction.interaction_id)
+    turns = [
+        t
+        for t in session.tutoring_turns
+        if t.interaction_id in run and t.item_ref == item_ref and t.objective_code == objective_code
+    ]
+    return latest, turns
+
+
 def teaching_profile_json(profile: stage.InstructionalProfile) -> dict[str, Any]:
     """The client-facing part of a stage's instructional profile (presentation only)."""
     return {
@@ -494,7 +530,11 @@ class AITeacherService:
         ai_teaching_consent: Callable[[str], bool] | None = None,
         grade_of: Callable[[str], int | None] | None = None,
         path_focus: Callable[[str], str | None] | None = None,
+        tutoring_max_turns: int = tut.DEFAULT_TUTORING_MAX_TURNS,
     ) -> None:
+        # Tutoring turns per practice item before the deterministic path takes over (fail closed:
+        # a value out of range is clamped into 1..MAX_TUTORING_TURNS, never unbounded).
+        self._max_turns = max(1, min(int(tutoring_max_turns), tut.MAX_TUTORING_TURNS))
         # The objective the learner's own path teaches next (grade placement / promotion): the
         # plan's next action follows it exactly as a session's next decision does.
         self._path_focus = path_focus
@@ -756,7 +796,24 @@ class AITeacherService:
         # The stage's graduated hint ladder: how many authored hints are released before the
         # teacher re-teaches instead (a legacy band keeps the whole authored ladder).
         ladder = stage.hint_ladder(stage.profile_for_band(grade_band), len(item.hints))
-        shown = max(0, min(hints_shown, ladder))
+        # The bounded conversation exists only while the tutoring flag is on for this learner
+        # (flag off: nothing else is consulted and the response is unchanged).
+        tier = self._generative
+        conversational = tier is not None and _fail_closed(
+            lambda: tier.tutoring_enabled_for(session.student_ref), default=False
+        )
+        interaction_id, history = (
+            _conversation_history(session, objective_code, item.item_ref)
+            if conversational
+            else ("", [])
+        )
+        turn_index = len(history)
+        previous = history[-1].hints_shown if history else None
+        shown = tut.follow_up_hints(hints_shown, previous, ladder)
+        if conversational and turn_index >= self._max_turns:
+            return self._capped_conversation(
+                lesson, item.item_ref, history, locale=locale, grade_band=grade_band
+            )
 
         # The deterministic remediation: the authored misconception correction for this option,
         # else the next authored hint on the ladder, else the fixed "let's try again" phrase.
@@ -795,6 +852,22 @@ class AITeacherService:
         knowledge = self._knowledge.snapshot(session.student_ref)
         obj = knowledge.get(objective_code) if knowledge else None
         escalate = (obj.consecutive_failures if obj else 0) >= 3
+        prior = (
+            tut.verified_prior_turns(
+                lesson,
+                tuple(
+                    tut.PriorTurn(
+                        t.item_ref, t.option, t.hints_shown, t.locale, t.grade_band, t.text
+                    )
+                    for t in history
+                    if t.status == "accepted"
+                ),
+                item_ref=item.item_ref,
+                locale=locale,
+            )
+            if history
+            else ()
+        )
         generation = self._maybe_tutor(
             session.student_ref,
             lesson,
@@ -804,10 +877,117 @@ class AITeacherService:
             locale=locale,
             grade_band=grade_band,
             escalate=escalate,
+            turn_index=turn_index,
+            prior_turns=prior,
         )
         if generation is not None:
             result["generation"] = generation
+        if conversational:
+            turn = generation.get("turn") if generation is not None else None
+            record = TutoringTurnRecord(
+                objective_code=objective_code,
+                item_ref=item.item_ref,
+                interaction_id=interaction_id,
+                turn_index=turn_index,
+                option=option,
+                hints_shown=shown,
+                locale=locale,
+                grade_band=grade_band,
+                status=generation["status"] if generation is not None else "skipped",
+                # Only OUR text that the gate accepted is ever kept; nothing from the learner.
+                text=turn["text"] if turn else "",
+                at=self._now(),
+            )
+            session.tutoring_turns.append(record)
+            self._save(session)
+            result["conversation"] = self._conversation_json([*history, record], capped=False)
         return result
+
+    # ------------------------------------------------------------------------ conversation
+
+    def _save(self, session: Session) -> None:
+        if self._sessions is not None:
+            self._sessions.save_session(session)
+
+    def _conversation_json(
+        self, turns: list[TutoringTurnRecord], *, capped: bool
+    ) -> dict[str, Any]:
+        """Where the learner is in the bounded conversation: refs and statuses only (each turn's
+        text was returned when it was served, and is not repeated here)."""
+        served = len(turns)
+        remaining = 0 if capped else max(0, self._max_turns - served)
+        return {
+            "turn_index": served if capped else served - 1,
+            "max_turns": self._max_turns,
+            "turns_remaining": remaining,
+            "state": "capped" if capped else "open",
+            "next": "tutor" if remaining else "worked_example",
+            "mentor_flag": capped,
+            "turns": [
+                {
+                    "turn_index": t.turn_index,
+                    "option": t.option,
+                    "hints_shown": t.hints_shown,
+                    "status": t.status,
+                }
+                for t in turns
+            ],
+        }
+
+    def _capped_conversation(
+        self,
+        lesson: LessonView,
+        item_ref: str,
+        history: list[TutoringTurnRecord],
+        *,
+        locale: str,
+        grade_band: str,
+    ) -> dict[str, Any]:
+        """Past the cap: the deterministic authored path, never another model call. The lesson's
+        authored worked example (in the learner's locale where authored), else the fixed "let's
+        try again" phrase, and a mentor flag so a person picks the learner up."""
+        localized = lesson.worked_example_steps_localized
+        steps = [
+            (localized[i].get(locale, "") if i < len(localized) else "") or step
+            for i, step in enumerate(lesson.worked_example_steps)
+        ]
+        text = " ".join(s.strip() for s in steps if s.strip())
+        if text:
+            authored = {
+                "kind": "present",
+                "text": text,
+                "locale": locale,
+                "source": "worked_example",
+            }
+        else:
+            retry = self._runtime.correct(lesson, "", locale)
+            authored = {
+                "kind": retry.kind.value,
+                "text": retry.text,
+                "locale": retry.locale,
+                "source": "retry",
+            }
+        tier = self._generative
+        if tier is not None:
+            self._emit(
+                tier,
+                SafetyEvent(
+                    "skipped",
+                    "tutoring_turn_cap_reached",
+                    lesson.lesson_id,
+                    lesson.objective_code,
+                    locale,
+                    grade_band,
+                    capability="tutoring_turn",
+                ),
+            )
+        registry().inc("taleem_ai_teacher_tutoring_total", status="capped")
+        return {
+            "objective_code": lesson.objective_code,
+            "item_ref": item_ref,
+            "authored": authored,
+            "conversation": self._conversation_json(history, capped=True),
+        }
 
     # ------------------------------------------------------------------------ generative tier
 
@@ -844,6 +1024,8 @@ class AITeacherService:
         locale: str,
         grade_band: str,
         escalate: bool,
+        turn_index: int = 0,
+        prior_turns: tuple[str, ...] = (),
     ) -> dict[str, Any] | None:
         """The tutoring ``generation`` block, or None to serve the authored remediation only."""
         tier = self._generative
@@ -886,6 +1068,9 @@ class AITeacherService:
                     hints_shown=hints_shown,
                     locale=locale,
                     grade_band=grade_band,
+                    turn_index=turn_index,
+                    max_turns=self._max_turns,
+                    prior_turns=prior_turns,
                 )
             except tut.TutoringRequestError:
                 # Nothing authored to ground on (e.g. an unverifiable locale): no model call.
@@ -939,6 +1124,7 @@ class AITeacherService:
                 "item_ref": request.item_ref,
                 "grounded_on": [*request.fields, request.chosen_option_field],
                 "template_version": request.template_version,
+                "turn_index": request.turn_index,
                 "provider": outcome.provider,
                 "tier": outcome.tier.value,
             },

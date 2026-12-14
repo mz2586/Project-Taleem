@@ -640,7 +640,12 @@ def _service(
     )
 
 
-def _tutor(svc: AITeacherService, session: Session = WRONG_1, **kw: Any) -> dict[str, Any] | None:
+def _tutor(
+    svc: AITeacherService, session: Session | None = None, **kw: Any
+) -> dict[str, Any] | None:
+    # A fresh one-wrong-answer session by default: with the tutoring flag on, each call is a turn
+    # of the session's bounded conversation (state kept on the session), so tests must not share.
+    session = session if session is not None else _session((OBJECTIVE_CODE, 1, "incorrect"))
     objective = kw.pop("objective", OBJECTIVE_CODE)
     args: dict[str, Any] = {"item_ref": P2, "option": 1, "locale": "en"}
     args.update(kw)

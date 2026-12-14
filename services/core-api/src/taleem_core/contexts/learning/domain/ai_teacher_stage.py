@@ -46,6 +46,8 @@ from .curriculum_view import CHOOSE, FILL, MATCH, ORDER, SORT
 REPHRASE_STAGE_TEMPLATE_VERSION = "rephrase/stage-v2"
 # stage-v3 (2026-12-14, §10.3): new feedback lines only; the rephrase lines are unchanged (v2).
 TUTORING_STAGE_TEMPLATE_VERSION = "tutoring_turn/stage-v3"
+# A follow-up turn of a bounded tutoring conversation (§10.5) carries the same stage block.
+TUTORING_CONVERSATION_STAGE_TEMPLATE_VERSION = "tutoring_conversation/stage-v1"
 
 BAND_PREFIX = "stage:"
 
@@ -343,10 +345,14 @@ if set(PROFILES) != set(SchoolStage):  # pragma: no cover - a data error caught 
 STAGE_PROMPT_BLOCKS: dict[str, frozenset[tuple[str, ...]]] = {
     REPHRASE_STAGE_TEMPLATE_VERSION: frozenset(p.rephrase_lines() for p in PROFILES.values()),
     TUTORING_STAGE_TEMPLATE_VERSION: frozenset(p.tutoring_lines() for p in PROFILES.values()),
+    TUTORING_CONVERSATION_STAGE_TEMPLATE_VERSION: frozenset(
+        p.tutoring_lines() for p in PROFILES.values()
+    ),
 }
 STAGE_BLOCK_LINES: dict[str, int] = {
     REPHRASE_STAGE_TEMPLATE_VERSION: 4,
     TUTORING_STAGE_TEMPLATE_VERSION: 6,
+    TUTORING_CONVERSATION_STAGE_TEMPLATE_VERSION: 6,
 }
 
 
