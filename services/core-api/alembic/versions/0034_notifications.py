@@ -1,7 +1,7 @@
 """notifications schema: in-app notifications, one per recipient per event
 
 Revision ID: 0034_notifications
-Revises: 0031_academic_records
+Revises: 0032_ops_console
 Create Date: 2026-12-14
 
 NOTIFICATIONS_CONTRACT.md. Chained after ``0031_academic_records`` (the lead re-chains at
@@ -27,7 +27,7 @@ from collections.abc import Sequence
 from alembic import op
 
 revision: str = "0034_notifications"
-down_revision: str | None = "0031_academic_records"
+down_revision: str | None = "0032_ops_console"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

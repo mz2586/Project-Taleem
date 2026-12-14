@@ -6,6 +6,7 @@ import { gradePlacementUr } from "./gradePlacement";
 import { privacyUr } from "./privacy";
 import { notificationsUr } from "./notifications";
 import { recordsUr } from "./records";
+import { adminUr } from "./admin";
 import { progressionUr } from "./progression";
 import { offlinePackagesUr } from "./offlinePackages";
 import type { Messages } from "./types";
@@ -2022,4 +2023,5 @@ export const ur: Messages = {
   records: recordsUr,
   privacy: privacyUr,
   notifications: notificationsUr,
+  admin: adminUr,
 };

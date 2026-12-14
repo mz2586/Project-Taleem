@@ -9,7 +9,7 @@ that issues an UPDATE or DELETE against either table.
 
 from __future__ import annotations
 
-from sqlalchemy import delete, select
+from sqlalchemy import and_, delete, or_, select
 from sqlalchemy.orm import Session
 
 from ...domain.accounts import AccountStatus, GuardianAccount, LearnerAccount, roster_key
@@ -348,6 +348,39 @@ class SqlAuditRepository:
             .where(AuditRow.subject_ref.in_(subjects))
             .order_by(AuditRow.at.desc(), AuditRow.event_id.desc())
             .limit(limit)
+        ).all()
+        return [_to_audit(row) for row in rows]
+
+    def query(
+        self,
+        *,
+        actor_ref: str | None = None,
+        action: str | None = None,
+        subject_ref: str | None = None,
+        since: float | None = None,
+        until: float | None = None,
+        before: tuple[float, str] | None = None,
+        limit: int = 50,
+    ) -> list[AuditEvent]:
+        """The operations console's filtered, keyset-paginated read (newest first)."""
+        stmt = select(AuditRow)
+        if actor_ref:
+            stmt = stmt.where(AuditRow.actor_ref == actor_ref)
+        if action:
+            stmt = stmt.where(AuditRow.action == action)
+        if subject_ref:
+            stmt = stmt.where(AuditRow.subject_ref == subject_ref)
+        if since is not None:
+            stmt = stmt.where(AuditRow.at >= since)
+        if until is not None:
+            stmt = stmt.where(AuditRow.at <= until)
+        if before is not None:
+            at, event_id = before
+            stmt = stmt.where(
+                or_(AuditRow.at < at, and_(AuditRow.at == at, AuditRow.event_id < event_id))
+            )
+        rows = self._session.scalars(
+            stmt.order_by(AuditRow.at.desc(), AuditRow.event_id.desc()).limit(limit)
         ).all()
         return [_to_audit(row) for row in rows]
 

@@ -16,9 +16,9 @@ from dataclasses import dataclass
 from ....platform.ids import uuid7
 from .accounts import AccountStatus, InvalidAccountError, normalise_display_name, normalise_email
 
-# Exactly ``auth/pdp.py``'s STAFF_ACCOUNT_ROLES: the Curriculum Studio roles plus the safeguarding
-# lead (a test pins the two lists equal). No learner, guardian, teacher, mentor, or system role can
-# be held by a staff account.
+# Exactly ``auth/pdp.py``'s STAFF_ACCOUNT_ROLES: the Curriculum Studio roles, the safeguarding lead
+# and the platform administrator (a test pins the two lists equal). No learner, guardian, teacher,
+# mentor, or system role can be held by a staff account.
 STAFF_ROLES: tuple[str, ...] = (
     "subject_author",
     "subject_expert",
@@ -28,7 +28,13 @@ STAFF_ROLES: tuple[str, ...] = (
     "safety_officer",
     "curriculum_architect",
     "safeguarding_lead",
+    "platform_admin",
 )
+
+# Staff roles only the ``system`` operator may provision, suspend or reinstate. A platform admin
+# manages the Curriculum Studio roles; it cannot mint another admin (no self-propagating
+# privilege) or a safeguarding lead (no path from the admin console to C4 data).
+SYSTEM_MANAGED_ROLES: frozenset[str] = frozenset({"safeguarding_lead", "platform_admin"})
 
 STAFF_REF_PREFIX = "stf_"
 

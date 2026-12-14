@@ -7,8 +7,17 @@ info:
     disengage the kill switch (halt child-facing traffic with 503 during an incident while health,
     metrics, and these ops routes stay reachable) and read an ops status summary (kill-switch state,
     pseudonymous learning counters, and golden-signal monitoring). No child data — pseudonymous
-    counters only. Authenticated (bearer JWT) and PDP-gated: the `system` role operates the kill
-    switch (operate ops.control); `system` and `mentor` may read status (read ops.status).
+    counters only. Authenticated (bearer JWT) and PDP-gated: the `system` role and the
+    `platform_admin` staff role operate the kill switch (operate ops.control); `system`,
+    `platform_admin` and `mentor` may read status (read ops.status).
+
+    The operations and governance console adds a read-only, paginated, itself-audited review of the
+    identity audit log (read ops.audit: `system`, `platform_admin`) and the safeguarding on-call
+    roster with an anonymised queue overview (read / manage safeguarding.on_call: `system`,
+    `platform_admin`, `safeguarding_lead`). The console never returns a concern id, a learner ref,
+    a concern category or any free text; the audit log has no edit or delete route. A staff-role
+    token (platform_admin, safeguarding_lead) is refused with `403 STAFF_INACTIVE` once its account
+    is suspended or locked. Every other role is denied by default.
   license:
     name: Proprietary — license undecided; see repository LICENSE
 servers:
@@ -72,7 +81,9 @@ paths:
             application/problem+json:
               schema: { $ref: "#/components/schemas/Problem" }
         "403":
-          description: Forbidden (requires operate ops.control — system role)
+          description: >-
+            Forbidden (requires operate ops.control — system or platform_admin), or
+            STAFF_INACTIVE
           content:
             application/problem+json:
               schema: { $ref: "#/components/schemas/Problem" }
@@ -99,7 +110,9 @@ paths:
             application/problem+json:
               schema: { $ref: "#/components/schemas/Problem" }
         "403":
-          description: Forbidden (requires operate ops.control — system role)
+          description: >-
+            Forbidden (requires operate ops.control — system or platform_admin), or
+            STAFF_INACTIVE
           content:
             application/problem+json:
               schema: { $ref: "#/components/schemas/Problem" }
@@ -129,7 +142,209 @@ paths:
             application/problem+json:
               schema: { $ref: "#/components/schemas/Problem" }
         "403":
-          description: Forbidden (requires read ops.status — system or mentor)
+          description: >-
+            Forbidden (requires read ops.status — system, platform_admin or mentor), or
+            STAFF_INACTIVE
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+  /v1/ops/audit:
+    get:
+      tags: [ops]
+      operationId: reviewAuditLog
+      summary: Review the identity audit log (read-only, paginated, itself audited)
+      description: >-
+        Newest first. Filter by actor, action, subject and time; page with `next_cursor`
+        (opaque keyset cursor). Every page served is recorded as an `ops.audit_viewed` event
+        (viewer, role, filters, entries returned), appended after the read. There is no route that
+        edits or deletes an entry. Requires read ops.audit (`system`, `platform_admin`).
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: actor, in: query, required: false, schema: { type: string, maxLength: 64 } }
+        - name: action
+          in: query
+          required: false
+          description: One of `GET /v1/ops/audit/actions`.
+          schema: { type: string, maxLength: 64 }
+        - { name: subject, in: query, required: false, schema: { type: string, maxLength: 64 } }
+        - name: from
+          in: query
+          required: false
+          description: Epoch seconds, inclusive.
+          schema: { type: number, minimum: 0 }
+        - name: to
+          in: query
+          required: false
+          description: Epoch seconds, inclusive.
+          schema: { type: number, minimum: 0 }
+        - { name: cursor, in: query, required: false, schema: { type: string, maxLength: 256 } }
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+      responses:
+        "200":
+          description: One page of audit entries
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuditPage" }
+        "401":
+          description: Unauthorized
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "403":
+          description: Forbidden (requires read ops.audit), or STAFF_INACTIVE
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "422":
+          description: Unknown action, bad cursor, from after to, or limit out of range
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+  /v1/ops/audit/actions:
+    get:
+      tags: [ops]
+      operationId: listAuditActions
+      summary: The closed list of audit action names the filter accepts
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Action names
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuditActions" }
+        "401":
+          description: Unauthorized
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "403":
+          description: Forbidden (requires read ops.audit), or STAFF_INACTIVE
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+  /v1/ops/on-call:
+    get:
+      tags: [ops]
+      operationId: getOnCall
+      summary: Who is on call, coverage, and the anonymised safeguarding queue overview
+      description: >-
+        Shifts covering now and the next fourteen days, whether a live lead covers each tier, and
+        the open queue as counts plus one row per open concern (priority, status, age, overdue,
+        acknowledged, escalated) — no concern id, learner ref, raiser, category or text. Requires
+        read safeguarding.on_call (`system`, `platform_admin`, `safeguarding_lead`).
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: On-call view
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OnCallView" }
+        "401":
+          description: Unauthorized
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "403":
+          description: Forbidden (requires read safeguarding.on_call), or STAFF_INACTIVE
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+  /v1/ops/on-call/shifts:
+    post:
+      tags: [ops]
+      operationId: addOnCallShift
+      summary: Plan an on-call shift for a safeguarding lead (audited)
+      description: >-
+        `staffRef` must name an active `safeguarding_lead` staff account. A shift lasts at most
+        fourteen days, must not end in the past, and starts at most ninety days ahead. Audited as
+        `ops.on_call_shift_added`. Requires manage safeguarding.on_call.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ShiftIn" }
+      responses:
+        "201":
+          description: Shift planned
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OnCallShift" }
+        "401":
+          description: Unauthorized
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "403":
+          description: Forbidden (requires manage safeguarding.on_call), or STAFF_INACTIVE
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "422":
+          description: SHIFT_INVALID (tier, window, or not an active safeguarding lead)
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+  /v1/ops/on-call/shifts/{shiftId}:cancel:
+    post:
+      tags: [ops]
+      operationId: cancelOnCallShift
+      summary: Cancel a shift (idempotent; never deleted; audited)
+      description: >-
+        Records who cancelled it and when; the shift stays in the roster's history. Audited as
+        `ops.on_call_shift_cancelled` the first time. Requires manage safeguarding.on_call.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: shiftId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Shift cancelled
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OnCallShift" }
+        "401":
+          description: Unauthorized
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "403":
+          description: Forbidden (requires manage safeguarding.on_call), or STAFF_INACTIVE
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "404":
+          description: No such shift
           content:
             application/problem+json:
               schema: { $ref: "#/components/schemas/Problem" }
@@ -184,6 +399,105 @@ components:
         version: { type: string }
         counters: { $ref: "#/components/schemas/OpsStatusCounters" }
         monitoring: { $ref: "#/components/schemas/OpsStatusMonitoring" }
+    AuditEvent:
+      type: object
+      description: One immutable identity audit entry (refs and PII-light detail only).
+      properties:
+        event_id: { type: string }
+        at: { type: number, description: Epoch seconds }
+        action: { type: string }
+        actor_ref: { type: string }
+        actor_role: { type: string }
+        subject_ref: { type: string }
+        correlation_id: { type: string }
+        detail: { type: object, additionalProperties: true }
+    AuditPage:
+      type: object
+      properties:
+        events:
+          type: array
+          items: { $ref: "#/components/schemas/AuditEvent" }
+        next_cursor:
+          type: [string, "null"]
+          description: Pass as `cursor` for the next (older) page; null on the last page.
+    AuditActions:
+      type: object
+      properties:
+        actions:
+          type: array
+          items: { type: string }
+    ShiftIn:
+      type: object
+      additionalProperties: false
+      required: [staffRef, tier, startsAt, endsAt]
+      properties:
+        staffRef: { type: string, maxLength: 64 }
+        tier: { type: string, enum: [primary, backup] }
+        startsAt: { type: number, minimum: 0, description: Epoch seconds }
+        endsAt: { type: number, minimum: 0, description: Epoch seconds (after startsAt) }
+    OnCallShift:
+      type: object
+      properties:
+        shift_id: { type: string }
+        staff_ref: { type: string }
+        display_name: { type: [string, "null"] }
+        lead_active:
+          type: boolean
+          description: False once the lead's account is suspended, locked or no longer a lead.
+        tier: { type: string, enum: [primary, backup] }
+        starts_at: { type: number }
+        ends_at: { type: number }
+        created_by: { type: string }
+        created_at: { type: number }
+        cancelled_at: { type: [number, "null"] }
+    OnCallQueueItem:
+      type: object
+      description: One open concern, anonymised (no id, ref, category or text).
+      properties:
+        priority: { type: string, enum: [T1, T2, T3] }
+        status: { type: string, enum: [open, acknowledged, escalated] }
+        age_seconds: { type: number }
+        overdue: { type: [boolean, "null"], description: Null when no SLA threshold is set }
+        acknowledged: { type: boolean }
+        escalated: { type: boolean }
+    OnCallPriorityCount:
+      type: object
+      properties:
+        open: { type: integer }
+        unacknowledged: { type: integer }
+    OnCallQueue:
+      type: object
+      properties:
+        generated_at: { type: number }
+        sla: { type: object, additionalProperties: true }
+        open_total: { type: integer }
+        unacknowledged_total: { type: integer }
+        escalated_total: { type: integer }
+        overdue_total: { type: integer }
+        oldest_unacknowledged_age_seconds: { type: [number, "null"] }
+        by_priority:
+          type: object
+          additionalProperties: { $ref: "#/components/schemas/OnCallPriorityCount" }
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/OnCallQueueItem" }
+    OnCallCoverage:
+      type: object
+      properties:
+        primary: { type: boolean }
+        backup: { type: boolean }
+    OnCallView:
+      type: object
+      properties:
+        generated_at: { type: number }
+        on_call:
+          type: array
+          items: { $ref: "#/components/schemas/OnCallShift" }
+        upcoming:
+          type: array
+          items: { $ref: "#/components/schemas/OnCallShift" }
+        coverage: { $ref: "#/components/schemas/OnCallCoverage" }
+        queue: { $ref: "#/components/schemas/OnCallQueue" }
     Problem:
       type: object
       description: RFC 9457 problem+json.

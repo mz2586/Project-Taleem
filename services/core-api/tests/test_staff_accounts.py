@@ -113,7 +113,10 @@ def _audit(app: FastAPI, staff_ref: str) -> list[str]:
 
 def test_the_staff_role_set_is_exactly_the_pdp_staff_role_set() -> None:
     assert set(STAFF_ROLES) == set(pdp.STAFF_ACCOUNT_ROLES)
-    assert set(pdp.STAFF_ACCOUNT_ROLES) == set(pdp.CURRICULUM_ROLES) | {"safeguarding_lead"}
+    assert set(pdp.STAFF_ACCOUNT_ROLES) == set(pdp.CURRICULUM_ROLES) | {
+        "safeguarding_lead",
+        "platform_admin",
+    }
     assert not {"student", "guardian", "teacher", "mentor", "system"} & set(STAFF_ROLES)
 
 

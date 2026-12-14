@@ -818,11 +818,13 @@ paths:
       operationId: createStaff
       summary: Provision a Curriculum Studio staff account (operator)
       description: >-
-        `system` only. Creates an adult staff account holding exactly one staff role: a Studio role
-        (`subject_author`, `subject_expert`, `instructional_designer`, `a11y_specialist`,
-        `language_editor`, `safety_officer`, `curriculum_architect`) or `safeguarding_lead` (the
-        safeguarding triage console, which holds no Studio permission). No other role can be
-        requested, and the database refuses any other value. The `staff_ref` is the stable,
+        `system`, or a `platform_admin` for the Studio roles only. Creates an adult staff account
+        holding exactly one staff role: a Studio role (`subject_author`, `subject_expert`,
+        `instructional_designer`, `a11y_specialist`, `language_editor`, `safety_officer`,
+        `curriculum_architect`), `safeguarding_lead` (the safeguarding triage console, which holds
+        no Studio permission) or `platform_admin` (the operations console; ops.openapi.yaml). Only
+        `system` may create a `safeguarding_lead` or a `platform_admin` (403 otherwise). No other
+        role can be requested, and the database refuses any other value. The `staff_ref` is the stable,
         pseudonymous token subject the Studio uses to block self-approval, so one person must
         hold one account per role and never share it. Audited as `staff.created`.
       security: [{ bearerAuth: [] }]
@@ -843,7 +845,9 @@ paths:
             application/problem+json:
               schema: { $ref: "#/components/schemas/Problem" }
         "403":
-          description: Forbidden (operator only)
+          description: >-
+            Forbidden (`system`, or `platform_admin` for Studio roles only; `STAFF_INACTIVE` for
+            a suspended admin's token)
           content:
             application/problem+json:
               schema: { $ref: "#/components/schemas/Problem" }
@@ -879,7 +883,9 @@ paths:
             application/problem+json:
               schema: { $ref: "#/components/schemas/Problem" }
         "403":
-          description: Forbidden (operator only)
+          description: >-
+            Forbidden (`system`, or `platform_admin` for Studio roles only; `STAFF_INACTIVE` for
+            a suspended admin's token)
           content:
             application/problem+json:
               schema: { $ref: "#/components/schemas/Problem" }
@@ -896,7 +902,8 @@ paths:
       description: >-
         Sign-in stops, every refresh family is revoked, and the per-request staff gate refuses
         the account's live access token on its next Studio request (`403 STAFF_INACTIVE`).
-        Audited as `staff.suspended` with the number of sessions revoked.
+        Audited as `staff.suspended` with the number of sessions revoked and the operator's role.
+        A `platform_admin` may suspend Studio-role accounts only.
       security: [{ bearerAuth: [] }]
       parameters:
         - name: staffRef
@@ -915,7 +922,9 @@ paths:
             application/problem+json:
               schema: { $ref: "#/components/schemas/Problem" }
         "403":
-          description: Forbidden (operator only)
+          description: >-
+            Forbidden (`system`, or `platform_admin` for Studio roles only; `STAFF_INACTIVE` for
+            a suspended admin's token)
           content:
             application/problem+json:
               schema: { $ref: "#/components/schemas/Problem" }
@@ -936,7 +945,7 @@ paths:
       summary: Lift a suspension or a lockout (operator)
       description: >-
         The only unlock path after ten wrong passphrases. Clears the failure counter. Audited
-        as `staff.reinstated`.
+        as `staff.reinstated`. A `platform_admin` may reinstate Studio-role accounts only.
       security: [{ bearerAuth: [] }]
       parameters:
         - name: staffRef
@@ -955,7 +964,9 @@ paths:
             application/problem+json:
               schema: { $ref: "#/components/schemas/Problem" }
         "403":
-          description: Forbidden (operator only)
+          description: >-
+            Forbidden (`system`, or `platform_admin` for Studio roles only; `STAFF_INACTIVE` for
+            a suspended admin's token)
           content:
             application/problem+json:
               schema: { $ref: "#/components/schemas/Problem" }
@@ -1448,7 +1459,8 @@ components:
             `learner.signed_in`, `learner.sign_in_failed`,
             `learner.sign_in_denied_no_consent`, `learner.locked`, `learner.pin_reset`,
             `guardian.recovery_codes_generated`, `guardian.recovered`,
-            `guardian.recovery_failed`, `guardian.recovery_locked`.
+            `guardian.recovery_failed`, `guardian.recovery_locked`; operations console
+            entries `ops.audit_viewed`, `ops.on_call_shift_added`, `ops.on_call_shift_cancelled`.
         actor_ref: { type: string }
         actor_role: { type: string }
         subject_ref: { type: string }
@@ -1463,10 +1475,11 @@ components:
     StaffRole:
       type: string
       enum: [subject_author, subject_expert, instructional_designer, a11y_specialist,
-        language_editor, safety_officer, curriculum_architect, safeguarding_lead]
+        language_editor, safety_officer, curriculum_architect, safeguarding_lead, platform_admin]
       description: >-
         The seven Curriculum Studio roles, plus `safeguarding_lead` (the safeguarding triage console;
-        safeguarding.openapi.yaml). A staff account holds exactly one.
+        safeguarding.openapi.yaml) and `platform_admin` (the operations console; ops.openapi.yaml).
+        A staff account holds exactly one.
     StaffCreate:
       type: object
       additionalProperties: false

@@ -279,7 +279,7 @@ def _migration() -> ModuleType:
 
 def test_migration_pins_the_domain_constants() -> None:
     m = _migration()
-    assert (m.revision, m.down_revision) == ("0034_notifications", "0031_academic_records")
+    assert (m.revision, m.down_revision) == ("0034_notifications", "0032_ops_console")
     assert len(m.revision) <= 32
     assert tuple(m.KINDS) == KINDS
     assert tuple(m.RECIPIENT_ROLES) == AUDIENCES

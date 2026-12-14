@@ -17,6 +17,7 @@ import { gradePlacementEn } from "./gradePlacement";
 import { privacyEn } from "./privacy";
 import { notificationsEn } from "./notifications";
 import { recordsEn } from "./records";
+import { adminEn } from "./admin";
 import { progressionEn } from "./progression";
 import { offlinePackagesEn } from "./offlinePackages";
 
@@ -2051,4 +2052,5 @@ export const en = {
   records: recordsEn,
   privacy: privacyEn,
   notifications: notificationsEn,
+  admin: adminEn,
 };

@@ -31,9 +31,16 @@ CURRICULUM_ROLES: tuple[str, ...] = _CURRICULUM_ROLES
 # no curriculum, learning, school or identity permission: it reads safeguarding concerns and nothing
 # else. The doc-15 "Safety Officer" curriculum reviewer (`safety_officer`) is a different role.
 SAFEGUARDING_ROLES: tuple[str, ...] = ("safeguarding_lead",)
+# The platform administrator (operations console, docs/06-portals/27 §3). An operator-provisioned
+# staff account, not a superuser: it runs the kill switch, manages Curriculum Studio staff
+# accounts, keeps the safeguarding on-call roster and reviews the identity audit log. It holds no
+# curriculum, learning, school, reporting or safeguarding-triage permission, so it never reads a
+# concern, a child's words or a learner's progress; and only ``system`` provisions, suspends or
+# reinstates a platform_admin or a safeguarding_lead (settled in the staff service).
+ADMIN_ROLES: tuple[str, ...] = ("platform_admin",)
 # Every role an operator-provisioned staff account may hold (identity/domain/staff.py pins its own
 # copy equal to this one in a test).
-STAFF_ACCOUNT_ROLES: tuple[str, ...] = (*_CURRICULUM_ROLES, *SAFEGUARDING_ROLES)
+STAFF_ACCOUNT_ROLES: tuple[str, ...] = (*_CURRICULUM_ROLES, *SAFEGUARDING_ROLES, *ADMIN_ROLES)
 
 
 def _staff_rules() -> set[tuple[str, str, str]]:
@@ -41,6 +48,32 @@ def _staff_rules() -> set[tuple[str, str, str]]:
     rules = {("system", "manage", "identity.staff")}
     rules |= {(r, "read", "identity.staff_self") for r in STAFF_ACCOUNT_ROLES}
     return rules
+
+
+def _ops_console_rules() -> set[tuple[str, str, str]]:
+    """Operations and governance console (contexts/ops; OPS_CONSOLE in ops.openapi.yaml).
+
+    - ``ops.audit`` — the identity audit log, read-only, paginated; every read is itself audited.
+      Refs and PII-light detail only; there is no route that edits or deletes an entry.
+    - ``safeguarding.on_call`` — who is on call plus an anonymised queue overview (priority,
+      status, age, overdue, escalation): no concern id, learner ref, category or free text. A lead
+      keeps the roster for their own team; the operator and the platform admin may too.
+    - The platform admin also runs the kill switch and manages Studio staff accounts.
+    """
+    admin = "platform_admin"
+    return {
+        ("system", "read", "ops.audit"),
+        (admin, "read", "ops.audit"),
+        ("system", "read", "safeguarding.on_call"),
+        (admin, "read", "safeguarding.on_call"),
+        ("safeguarding_lead", "read", "safeguarding.on_call"),
+        ("system", "manage", "safeguarding.on_call"),
+        (admin, "manage", "safeguarding.on_call"),
+        ("safeguarding_lead", "manage", "safeguarding.on_call"),
+        (admin, "manage", "identity.staff"),
+        (admin, "read", "ops.status"),
+        (admin, "operate", "ops.control"),
+    }
 
 
 def _safeguarding_rules() -> set[tuple[str, str, str]]:
@@ -218,6 +251,7 @@ _ALLOW: frozenset[tuple[str, str, str]] = frozenset(
         *_reporting_rules(),
         *_records_rules(),
         *_notifications_rules(),
+        *_ops_console_rules(),
     }
 )
 
