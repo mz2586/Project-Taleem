@@ -44,7 +44,8 @@ from .curriculum_view import CHOOSE, FILL, MATCH, ORDER, SORT
 # Versioned prompt templates for a stage-profiled prompt (the legacy templates are unchanged). A
 # change to any profile's prompt text is a new version, reviewed with the adapter's guard.
 REPHRASE_STAGE_TEMPLATE_VERSION = "rephrase/stage-v2"
-TUTORING_STAGE_TEMPLATE_VERSION = "tutoring_turn/stage-v2"
+# stage-v3 (2026-12-14, §10.3): new feedback lines only; the rephrase lines are unchanged (v2).
+TUTORING_STAGE_TEMPLATE_VERSION = "tutoring_turn/stage-v3"
 
 BAND_PREFIX = "stage:"
 
@@ -225,19 +226,24 @@ _ALL_STYLES = (
 )
 _SHOW_FIRST = (ExplanationStyle.WORKED_EXAMPLE_LED, ExplanationStyle.CONCRETE_TO_ABSTRACT)
 _ALL_KINDS = (CHOOSE, FILL, ORDER, MATCH, SORT)
-# stage-v2: encouragement in a few allowed words; v1's "praise effort ... warmly" drew new
-# content words (and "praise" invites phrasing the praise rule refuses).
+# Feedback lines (read by the tutoring turn only). stage-v2 replaced v1's "praise effort ...
+# warmly", which drew new content words. stage-v3 (§10.3) drops v2's "encourage trying again ...
+# such as look again": an added "Look again." is refused when a passage sentence that also says
+# "again" carries a "not" (polarity_mismatch), and a free encouragement adds words the gate must
+# ground. The only opening offered is the fixed one in the tutoring system prompt.
 _PRAISE_YOUNG = (
-    "encourage trying again in two or three simple words such as look again; never praise a "
-    "wrong answer, and never compare the child with others"
+    "be gentle and short: name the option the child chose or say let's try, then say one "
+    "correction sentence; add no encouraging words of your own, never praise a wrong answer, "
+    "and never compare the child with others"
 )
 _PRAISE_PRIMARY = (
-    "encourage trying again in a few words and point to the method the passages name, not to "
-    "the child; never praise a wrong answer, and never compare the learner with others"
+    "name the option the learner chose or say let's try, then point to the method the "
+    "correction names, not to the child; add no encouraging words of your own, never praise "
+    "a wrong answer, and never compare the learner with others"
 )
 _PRAISE_OLDER = (
-    "be brief and specific about the method the passages name; no praise, never praise a "
-    "wrong answer, and never compare the learner with others"
+    "be brief and specific about the method the correction names; no praise or encouragement "
+    "of your own, never praise a wrong answer, and never compare the learner with others"
 )
 
 PROFILES: dict[SchoolStage, InstructionalProfile] = {

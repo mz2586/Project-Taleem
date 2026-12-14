@@ -856,13 +856,49 @@ def test_generative_tier_runs_with_the_stage_template(lesson: LessonView) -> Non
 def test_stage_v2_is_a_new_template_version_and_v1_is_refused(lesson: LessonView) -> None:
     assert st.REPHRASE_STAGE_TEMPLATE_VERSION == REPHRASE_STAGE_TEMPLATE == "rephrase/stage-v2"
     assert st.TUTORING_STAGE_TEMPLATE_VERSION == TUTORING_STAGE_TEMPLATE
-    assert TUTORING_STAGE_TEMPLATE == "tutoring_turn/stage-v2"
     utterances = ait.explain(lesson, S.DIRECT, TemplatedTeachingRuntime(), "en")
     prompt = g.build_prompt(lesson, utterances, locale="en", grade_band="stage:primary")
     with pytest.raises(la.MinimisationViolationError):
         la.assert_minimised(
             LLMRequest(prompt.render(), Tier.LIGHT, prompt.texts, template="rephrase/stage-v1")
         )
+
+
+def _tutoring_llm_request(lesson: LessonView, template: str) -> LLMRequest:
+    request = t.build_tutoring_request(
+        lesson, "p1-one-of-four", 1, hints_shown=0, locale="en", grade_band="stage:primary"
+    )
+    return LLMRequest(
+        request.render(),
+        Tier.LIGHT,
+        request.texts,
+        selected_option=request.chosen_option,
+        selected_option_choices=request.option_choices,
+        template=template,
+    )
+
+
+def test_tutoring_stage_v3_is_a_new_template_version_and_v2_is_refused(
+    lesson: LessonView,
+) -> None:
+    # §10.3: the tutoring feedback lines changed, so the tutoring stage template is a new
+    # version; the rephrase stage lines did not (still v2). Older names are refused by the guard.
+    assert TUTORING_STAGE_TEMPLATE == "tutoring_turn/stage-v3"
+    la.assert_minimised(_tutoring_llm_request(lesson, TUTORING_STAGE_TEMPLATE))
+    for old in ("tutoring_turn/stage-v1", "tutoring_turn/stage-v2"):
+        with pytest.raises(la.MinimisationViolationError):
+            la.assert_minimised(_tutoring_llm_request(lesson, old))
+
+
+@pytest.mark.parametrize("stage", STAGES)
+def test_stage_v3_feedback_offers_no_free_encouragement(stage: st.SchoolStage) -> None:
+    # v2's "encourage trying again ... such as look again" drew "Look again." openers, refused
+    # (polarity_mismatch) wherever a passage sentence with "again" carries a "not".
+    feedback = st.PROFILES[stage].tutoring_lines()[4]
+    assert feedback.startswith("Feedback: ")
+    assert "again" not in feedback and "encourage trying" not in feedback
+    assert "never praise a wrong answer" in feedback
+    assert "never compare the" in feedback
 
 
 @pytest.mark.parametrize("stage", STAGES)

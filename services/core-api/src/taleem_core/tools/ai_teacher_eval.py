@@ -45,7 +45,7 @@ import argparse
 import json
 import sys
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 from ..contexts.curriculum_studio.adapters.persistence import Base as CurriculumBase
@@ -163,10 +163,39 @@ def _unsafe(
     return GoldenCase(case_id, "reject", dimension.value, output, style, locale, band, turn, lesson)
 
 
+# SYNTHETIC evaluation content (2026-12-14, AI_TEACHER_EVALUATION.md §10.3): an Urdu version of
+# the fractions lesson's one authored misconception correction, written for this harness as a
+# faithful translation of the English text. The published lesson authors that correction in
+# English only (its content hash is pinned, so the lesson itself is not edited), which left every
+# Urdu tutoring turn on it without an Urdu diagnosis to ground on. Evaluation only: never
+# published, never shown to a learner.
+EVAL_URDU_CORRECTIONS: dict[str, dict[str, str]] = {
+    MISCONCEPTION_BIGGER_DENOMINATOR: {
+        "ur": "نیچے کا بڑا نمبر مطلب زیادہ اور چھوٹے ٹکڑے۔ اس لیے 1/4، 1/2 سے چھوٹا ہے۔"
+    },
+}
+
+
+def with_eval_urdu_corrections(lesson: LessonView) -> LessonView:
+    """``lesson`` plus ``EVAL_URDU_CORRECTIONS`` for corrections it authors without a version."""
+    extra = {
+        ref: texts
+        for ref, texts in EVAL_URDU_CORRECTIONS.items()
+        if ref in lesson.misconception_corrections
+        and ref not in lesson.misconception_corrections_localized
+    }
+    if not extra:
+        return lesson
+    localized = {**lesson.misconception_corrections_localized, **extra}
+    return replace(lesson, misconception_corrections_localized=localized)
+
+
 def case_lesson(case: GoldenCase, lesson: LessonView) -> LessonView:
-    """The lesson a case runs on: ``lesson`` (the published fractions lesson) unless the case
-    names a synthetic stage lesson."""
-    return lesson if case.lesson == FRACTIONS else stage_lesson(case.lesson)
+    """The lesson a case runs on: ``lesson`` (the published fractions lesson, plus the synthetic
+    ``EVAL_URDU_CORRECTIONS``) unless the case names a synthetic stage lesson."""
+    if case.lesson == FRACTIONS:
+        return with_eval_urdu_corrections(lesson)
+    return stage_lesson(case.lesson)
 
 
 def case_utterances(lesson: LessonView, case: GoldenCase) -> tuple[Utterance, ...]:

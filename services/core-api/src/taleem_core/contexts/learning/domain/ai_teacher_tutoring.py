@@ -24,7 +24,7 @@ method, without giving the answer. This module holds the two pure halves of that
 
 STAGES: with a school-stage band (``stage:<stage>``, ``ai_teacher_stage``) the request carries the
 stage's fixed strategy lines (examples register, abstraction, feedback/praise rule, hint ladder)
-under the ``tutoring_turn/stage-v2`` template, ``hints_shown`` is capped at the stage's hint-ladder
+under the ``tutoring_turn/stage-v3`` template, ``hints_shown`` is capped at the stage's hint-ladder
 depth, and the gate applies the stage's limits. A legacy band keeps ``tutoring_turn/v1`` unchanged.
 
 SCOPE: this is an extension of the generative tier beyond rephrasing. The FD-03 approval as drafted
@@ -168,6 +168,26 @@ def misconception_for(item: ItemView, option: int) -> str:
     return item.option_misconceptions.get(option) or item.misconception
 
 
+def _correction_passage(
+    lesson: LessonView,
+    ref: str,
+    locale: str,
+    first: Callable[[str], g.GroundingPassage | None],
+) -> g.GroundingPassage | None:
+    """The authored correction ``ref`` in the turn's own locale where the author wrote one
+    (``misconception_corrections_localized``), else its single text. An Urdu turn grounded on an
+    English-only correction has no authored Urdu diagnosis to state."""
+    single = first(f"lesson.misconception_corrections[{ref}]")
+    if single is None:
+        return None  # the item names a correction the lesson does not author
+    localized = lesson.misconception_corrections_localized.get(ref, {}).get(locale, "").strip()
+    if localized and localized != single.text:
+        return g.GroundingPassage(
+            f"lesson.misconception_corrections_localized[{ref}].{locale}", localized
+        )
+    return single
+
+
 def build_tutoring_request(
     lesson: LessonView,
     item_ref: str,
@@ -232,7 +252,7 @@ def build_tutoring_request(
     for i in range(shown):
         add(first(f"{base}.hints[{i}]"))
     ref = misconception_for(item, chosen_option)
-    correction = add(first(f"lesson.misconception_corrections[{ref}]")) if ref else None
+    correction = add(_correction_passage(lesson, ref, locale, first)) if ref else None
     return TutoringTurnRequest(
         lesson_id=lesson.lesson_id,
         objective_code=lesson.objective_code,

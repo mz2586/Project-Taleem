@@ -31,7 +31,7 @@ fresh, random per-request id in ``metadata.user_id``. A request labelled with th
 template (``LLMRequest.template``; a scope extension FD-03 must cover explicitly) is checked against
 that template instead: fixed lines, in-range passage references, the passages, and an option line
 identical to the authored ``selected_option``. A stage-profiled template (``rephrase/stage-v2``,
-``tutoring_turn/stage-v2``) is the same template followed by one school stage's fixed strategy
+``tutoring_turn/stage-v3``) is the same template followed by one school stage's fixed strategy
 lines, which must equal, line for line, one block of ``ai_teacher_stage.STAGE_PROMPT_BLOCKS`` (an
 exact whitelist: fixed text, no learner data). Any other template name is refused.
 
@@ -175,11 +175,15 @@ _SHARED_RULES = (
 )
 # The connectives the gate allows without grounding, minus the conjunctions rule 1 forbids for
 # joining sentences; a tutoring turn also leaves out words that make up praise phrases ("well
-# done", "good job", "great work") the praise rule refuses.
+# done", "good job", "great work") the praise rule refuses, and "again" / "دوبارہ": an added
+# "Look again." is read as rephrasing whichever passage sentence also says "again", and refused
+# when that sentence carries a "not" ("Do not count an apple again.": polarity_mismatch, found
+# replaying outputs offline after the second real-model run, §10.3).
 _LINKING = _gate._PEDAGOGY_ALLOW - _gate._CONJUNCTIONS
 _PRAISE_PARTS = _gate._words("good great well done")
+_ALIGNING_PARTS = _gate._words("again دوبارہ")
 _REPHRASE_ALLOWED = _word_list(_LINKING)
-_TUTORING_ALLOWED = _word_list((_LINKING | TUTORING_VOCABULARY) - _PRAISE_PARTS)
+_TUTORING_ALLOWED = _word_list((_LINKING | TUTORING_VOCABULARY) - _PRAISE_PARTS - _ALIGNING_PARTS)
 
 SYSTEM_PROMPT = (
     "You rephrase approved school lesson passages for a child. Follow the instructions in the "
@@ -193,21 +197,36 @@ TUTORING_SYSTEM_PROMPT = (
     "You help a child who chose a wrong option in an approved school lesson. Follow the "
     "instructions in the user message exactly. Reply with the tutoring turn only.\n"
     + _SHARED_RULES.replace("{allowed}", _TUTORING_ALLOWED)
-    + "\n8. Shape of the turn: one or two short statements, then exactly one question, which "
-    "is the last sentence. The whole reply contains exactly one question mark (? or ؟), at "
-    "its very end. The question starts with a question word (what, how, which, can, do, "
-    "کیا, کیسے, کون, کتنے) and is put to the learner.\n"
-    "9. Say what went wrong by repeating, almost word for word, the misconception "
-    "correction passage (or, if there is none, the lesson sentence that names the method). "
-    "Do not invent your own diagnosis and do not say 'not', 'no' or 'نہیں' about the chosen "
-    "option unless that passage says it.\n"
-    "10. Build the question from the words of the question passage, the correction passage "
-    "and any hint passages; add no comparison word they do not use.\n"
+    + "\n8. Shape of the turn: two or three short sentences, in this order. (a) An optional "
+    "opening, exactly 'You chose <the option, as the user message gives it>.' or 'Let's "
+    "try.' (in Urdu: 'آپ نے <option> چنا۔' or 'آئیے کوشش کریں۔'). (b) One diagnosis "
+    "sentence (rule 9). (c) One guiding question (rule 10), the last sentence. Write no other "
+    "sentence: no greeting, no encouragement of your own, no summary. The whole reply "
+    "contains exactly one question mark (? or ؟), at its very end.\n"
+    "9. The diagnosis: copy ONE sentence, word for word, from the misconception correction "
+    "passage, choosing the sentence that names the method. Do not shorten, reword, "
+    "translate or join it; keep its numbers and its 'not' / 'نہیں' / 'نہ' exactly as "
+    "written. Never pick a sentence that states a result or compares the options (it can "
+    "give the answer away). If there is no correction passage, or it is not written in the "
+    "language of the reply, copy instead one sentence of the lesson explanation (the first "
+    "passage) that names the method, on the same conditions. Never write a diagnosis of "
+    "your own, and never say 'not', 'no' or 'نہیں' about the chosen option.\n"
+    "10. The question asks about the method, never for the answer. Use the first of these "
+    "that fits. (a) A hint passage that is a question, copied word for word. (b) A short "
+    "question about your diagnosis sentence, made only of its own words and within the "
+    "per-sentence limit, when that sentence has no comparison word and no 'not', 'نہیں' "
+    "or 'نہ' (for 'The last digit shows the ones.': 'What does the last digit show?'). "
+    "(c) The question sentence of the question passage, copied word for word, when it has "
+    "no number or it names the option the learner chose. The question starts with a "
+    "question word (what, how, which, can, do, کیا, کیسے, کون, کتنے) and is put to the "
+    "learner.\n"
     "11. Never state, spell out or point to the correct option or its value; you may name "
-    "the option the learner chose. Never praise the chosen option. Encourage in at most "
-    "three of the allowed linking words (for example 'Look again.' / 'دوبارہ دیکھیں۔').\n"
-    "12. Stay under the total word limit in the user message; with a short limit, write one "
-    "statement and one question.\n"
+    "the option the learner chose. Never write a number or number word from the question "
+    "passage except in the option the learner chose, in the sentence you copy as the "
+    "diagnosis, or in a question copied under rule 10 (c). Never repeat a worked example's "
+    "result. Never praise the chosen option, and never say it is right or nearly right.\n"
+    "12. Stay under the total word limit in the user message; with a short limit, leave out "
+    "the opening and write only the diagnosis and the question.\n"
     "If you cannot follow the instructions, reply with nothing."
 )
 

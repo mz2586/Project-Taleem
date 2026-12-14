@@ -179,6 +179,12 @@ class LessonView:
     # source does not know it). Read by the end-of-grade examination blueprint's difficulty mix.
     # Not part of the offline content.
     difficulty: str = ""
+    # The same misconception corrections, per locale (ref -> {"ur": …, "en": …}) where the author
+    # wrote them in more than one language. ``misconception_corrections`` stays the single-text
+    # projection (the runtime, its fallbacks and offline content are unchanged). Today only the
+    # generative tutoring turn reads it, to ground a turn in the learner's locale; the Studio
+    # projection does not fill it yet. Not part of the offline content.
+    misconception_corrections_localized: dict[str, dict[str, str]] = field(default_factory=dict)
 
     @property
     def practice_questions(self) -> tuple[ItemView, ...]:
