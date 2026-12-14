@@ -12,6 +12,7 @@ from ..domain.policy import PrivacyConfig
 from .identity_data import IdentityLearnerData
 from .learning_data import LearningLearnerData
 from .memory_data import AiUsageLearnerData, GuardianViewData, SyncLearnerData
+from .notifications_data import NotificationsLearnerData
 from .records_data import RecordsLearnerData
 from .reporting_data import ReportingLearnerData
 from .safeguarding_data import SafeguardingLearnerData, flagged_submission_ids
@@ -26,6 +27,7 @@ def build_privacy_service(
     safeguarding_sf: sessionmaker[Session],
     reporting_sf: sessionmaker[Session],
     records_sf: sessionmaker[Session],
+    notifications_sf: sessionmaker[Session] | None = None,
     session_store: Any,
     sync_store: Any,
     ai_ledger: Any,
@@ -41,6 +43,7 @@ def build_privacy_service(
             SafeguardingLearnerData(safeguarding_sf),
             ReportingLearnerData(reporting_sf),
             RecordsLearnerData(records_sf),
+            *([NotificationsLearnerData(notifications_sf)] if notifications_sf else []),
             SyncLearnerData(sync_store),
             AiUsageLearnerData(ai_ledger),
             GuardianViewData(),

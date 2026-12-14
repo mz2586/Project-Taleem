@@ -5,9 +5,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
+import { GuardianNotifications } from "@/components/notifications/PortalNotifications";
 import { DemoAccountBadge } from "@/components/session/DemoAccountBadge";
 import { Button } from "@/design-system/Button";
 import { useLocale } from "@/lib/i18n/useLocale";
+import { clearLocalInbox } from "@/lib/notifications/storage";
 import { sessionStore } from "@/lib/session/store";
 
 import { LanguagePicker } from "./LanguagePicker";
@@ -17,6 +19,13 @@ const NAV = [
   { href: "/guardian/family", key: "guardian.shell.family" },
   { href: "/guardian/concerns", key: "safeguarding.guardian.nav" },
 ] as const;
+
+// A shared family phone: the guardian's saved messages leave with them.
+function signOut(): Promise<void> {
+  const session = sessionStore.peek();
+  if (session && typeof window !== "undefined") clearLocalInbox(window.localStorage, session.subject);
+  return sessionStore.signOut();
+}
 
 export function GuardianShell({ title, children }: { title: string; children: ReactNode }) {
   const { t } = useLocale();
@@ -39,6 +48,7 @@ export function GuardianShell({ title, children }: { title: string; children: Re
           <h1 style={{ margin: 0, fontSize: "var(--font-size-body-min-urdu)" }}>{title}</h1>
           <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "var(--space-2)" }}>
             <DemoAccountBadge />
+            <GuardianNotifications />
             <LanguagePicker />
           </div>
         </div>
@@ -69,7 +79,7 @@ export function GuardianShell({ title, children }: { title: string; children: Re
               );
             })}
             <li style={{ marginInlineStart: "auto" }}>
-              <Button variant="ghost" label={t("guardian.shell.signOut")} onClick={() => void sessionStore.signOut()} />
+              <Button variant="ghost" label={t("guardian.shell.signOut")} onClick={() => void signOut()} />
             </li>
           </ul>
         </nav>

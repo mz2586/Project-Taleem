@@ -372,6 +372,7 @@ class _Stack:
     reporting_sf: Any
     safeguarding_sf: Any
     records_sf: Any
+    notifications_sf: Any
     identity: Any
     knowledge: Any
     read_model: Any
@@ -438,6 +439,11 @@ def build_stack(url: str, *, clock: DemoClock, hasher: SecretHasher, production:
     from ..contexts.learning.domain.estimator import BKTEstimator
     from ..contexts.learning.domain.forgetting import HalfLifeForgettingModel
     from ..contexts.learning.domain.runtime import TemplatedTeachingRuntime
+    from ..contexts.notifications.adapters.persistence.base import (
+        NotificationsBase,
+        create_notifications_session_factory,
+        notifications_engine_sharing,
+    )
     from ..contexts.records.adapters.persistence.base import (
         RecordsBase,
         create_records_session_factory,
@@ -486,6 +492,7 @@ def build_stack(url: str, *, clock: DemoClock, hasher: SecretHasher, production:
     safeguarding_engine = safeguarding_engine_sharing(identity_engine)
     reporting_engine = reporting_engine_sharing(identity_engine)
     records_engine = records_engine_sharing(identity_engine)
+    notifications_engine = notifications_engine_sharing(identity_engine)
     if curriculum_engine.dialect.name == "sqlite":  # dev/test; PostgreSQL uses the migrations
         CurriculumBase.metadata.create_all(curriculum_engine)
         LearningBase.metadata.create_all(learning_engine)
@@ -494,6 +501,7 @@ def build_stack(url: str, *, clock: DemoClock, hasher: SecretHasher, production:
         SafeguardingBase.metadata.create_all(safeguarding_engine)
         ReportingBase.metadata.create_all(reporting_engine)
         RecordsBase.metadata.create_all(records_engine)
+        NotificationsBase.metadata.create_all(notifications_engine)
     studio_sf = create_session_factory(curriculum_engine)
     learning_sf = create_learning_session_factory(learning_engine)
     identity_sf = create_identity_session_factory(identity_engine)
@@ -501,6 +509,7 @@ def build_stack(url: str, *, clock: DemoClock, hasher: SecretHasher, production:
     safeguarding_sf = create_safeguarding_session_factory(safeguarding_engine)
     reporting_sf = create_reporting_session_factory(reporting_engine)
     records_sf = create_records_session_factory(records_engine)
+    notifications_sf = create_notifications_session_factory(notifications_engine)
 
     # Tokens minted while seeding are discarded: a per-run random HS256 key, never persisted.
     issuer = TokenIssuer(
@@ -623,6 +632,7 @@ def build_stack(url: str, *, clock: DemoClock, hasher: SecretHasher, production:
         reporting_sf=reporting_sf,
         safeguarding_sf=safeguarding_sf,
         records_sf=records_sf,
+        notifications_sf=notifications_sf,
         identity=identity,
         knowledge=knowledge,
         read_model=read_model,
@@ -1317,6 +1327,7 @@ def erase_demo(
             safeguarding_sf=stack.safeguarding_sf,
             reporting_sf=stack.reporting_sf,
             records_sf=stack.records_sf,
+            notifications_sf=stack.notifications_sf,
             session_store=InMemorySessionRepository(),
             sync_store=SyncStore(),
             ai_ledger=InMemoryCostLedger(),

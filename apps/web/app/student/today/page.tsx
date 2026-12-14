@@ -7,6 +7,7 @@
 // screen says there is nothing to learn yet, instead of offering a button into an empty session.
 import { useCallback, useEffect, useState } from "react";
 
+import { LearnerNotifications } from "@/components/notifications/PortalNotifications";
 import { AppShell } from "@/components/student/AppShell";
 import { LoadFailure } from "@/components/student/LoadFailure";
 import { ReadAloud } from "@/components/student/ReadAloud";
@@ -152,6 +153,10 @@ export default function TodayPage() {
         </div>
         {preset.audioFirst ? null : greetingAudio}
       </section>
+
+      <div style={{ display: "flex", justifyContent: "flex-end" }}>
+        <LearnerNotifications />
+      </div>
 
       {preset.guardianAssist ? (
         <GuardianAssistHint

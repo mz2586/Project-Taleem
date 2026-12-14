@@ -1,0 +1,246 @@
+openapi: 3.1.0
+info:
+  title: Project Taleem — In-app Notifications API
+  version: 0.1.0
+  description: >-
+    The in-app notification channel (docs/06-portals/NOTIFICATIONS_CONTRACT.md): what happened that
+    a learner, their guardian or their class teacher should know about, listed in the app and
+    marked read there.
+
+
+    Properties this contract commits to:
+
+
+    * **In-app only.** Nothing is sent off the platform: no SMS, email, WhatsApp or push. The
+      delivery-channel port is wired to a no-op adapter; no provider is approved.
+    * **Recipient-scoped.** Each route returns only the caller's own notifications, selected by
+      the token's role and subject — never by a request parameter. A learner's `studentRef` must
+      be the token subject (`403` otherwise). A guardian sees notifications only about a child
+      still linked to them; a teacher only about a learner in one of their own classes who still
+      shares progress. A notification that is not the caller's is a `404`, exactly like one that
+      does not exist. A role on another role's route family: `404`. Roles that receive no
+      notifications (mentor, operator, safeguarding and Studio roles): `403` (deny by default).
+    * **No free text.** A notification is a `kind` from a closed list and a few `params`
+      (references, codes, timestamps, flags) from a per-kind, per-audience allowlist. Never a
+      learner's answer, a teacher's feedback or a message body: clients word it from `kind`, in
+      the reader's language.
+    * **Safeguarding never notifies.** No safeguarding event produces a notification for anyone,
+      and an answer the disclosure screen flagged does not tell the teacher it is waiting. The
+      safeguarding process owns every contact about a concern.
+    * **Minimal for children.** The learner's copy carries the fewest params (no scores, no
+      pass / fail) and no `student_ref`.
+    * **Idempotent read state.** Marking read twice answers the same (safe to replay from an
+      offline queue). Each recipient's copy has its own read state.
+    * **Privacy.** Notifications are exported and erased with the learner they are about.
+      Retention class `notifications` (period not set: purge disabled pending M-Gov).
+  license:
+    name: Proprietary — license undecided; see repository LICENSE
+    identifier: LicenseRef-Proprietary
+servers:
+  - url: https://api.taleem.dev
+    description: Reference environment (placeholder; concrete host per FOUNDER_DECISIONS FD-02)
+tags:
+  - name: notifications
+    description: In-app notifications — each recipient reads only their own.
+paths:
+  /v1/notifications/learners/{studentRef}:
+    get:
+      tags: [notifications]
+      operationId: learnerNotifications
+      summary: The learner's own notifications, newest first
+      description: >-
+        Behind the live learner permission gate; halted by the kill switch (child-facing).
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/StudentRef"
+        - $ref: "#/components/parameters/Limit"
+      responses:
+        "200":
+          description: The list and the unread count
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NotificationList" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/notifications/learners/{studentRef}/items/{notificationId}:read:
+    post:
+      tags: [notifications]
+      operationId: learnerMarkNotificationRead
+      summary: Mark one of the learner's own notifications read (idempotent)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/StudentRef"
+        - $ref: "#/components/parameters/NotificationId"
+      responses:
+        "200":
+          description: The notification, now read
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Notification" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/notifications/guardian:
+    get:
+      tags: [notifications]
+      operationId: guardianNotifications
+      summary: The guardian's own notifications about their children, newest first
+      description: >-
+        `student_ref` narrows the list to one of the guardian's own children; another family's
+        child is a `404`.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/Limit"
+        - name: student_ref
+          in: query
+          required: false
+          schema: { type: string, minLength: 1, maxLength: 64 }
+      responses:
+        "200":
+          description: The list and the unread count
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NotificationList" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/notifications/guardian/items/{notificationId}:read:
+    post:
+      tags: [notifications]
+      operationId: guardianMarkNotificationRead
+      summary: Mark one of the guardian's own notifications read (idempotent)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/NotificationId"
+      responses:
+        "200":
+          description: The notification, now read
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Notification" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/notifications/teacher:
+    get:
+      tags: [notifications]
+      operationId: teacherNotifications
+      summary: The teacher's own notifications (answers waiting to be marked), newest first
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/Limit"
+      responses:
+        "200":
+          description: The list and the unread count
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NotificationList" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/notifications/teacher/items/{notificationId}:read:
+    post:
+      tags: [notifications]
+      operationId: teacherMarkNotificationRead
+      summary: Mark one of the teacher's own notifications read (idempotent)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/NotificationId"
+      responses:
+        "200":
+          description: The notification, now read
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Notification" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    StudentRef:
+      name: studentRef
+      in: path
+      required: true
+      schema: { type: string, maxLength: 64 }
+    NotificationId:
+      name: notificationId
+      in: path
+      required: true
+      description: "`ntf_…`"
+      schema: { type: string, maxLength: 64 }
+    Limit:
+      name: limit
+      in: query
+      required: false
+      schema: { type: integer, minimum: 1, maximum: 100, default: 50 }
+  responses:
+    Problem:
+      description: RFC 9457 problem details
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+  schemas:
+    Problem:
+      type: object
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        code: { type: string }
+        detail: { type: string }
+        traceId: { type: string }
+    Kind:
+      type: string
+      enum:
+        - homework_assigned
+        - homework_marked
+        - homework_returned
+        - homework_submitted
+        - report_card_issued
+        - unit_check_done
+        - exam_done
+        - grade_promoted
+      description: >-
+        Learner and guardian: every kind except `homework_submitted`. Teacher:
+        `homework_submitted` only.
+    Notification:
+      type: object
+      required: [id, kind, created_at, read, params]
+      properties:
+        id: { type: string, maxLength: 64, description: "`ntf_…`" }
+        kind: { $ref: "#/components/schemas/Kind" }
+        created_at: { type: number, description: Epoch seconds }
+        read: { type: boolean }
+        student_ref:
+          type: string
+          description: The learner it is about (guardian and teacher copies only).
+        params:
+          type: object
+          description: >-
+            Allowlisted references only, per kind and audience — `assignment_id`, `class_id`,
+            `objective_code`, `due_at`, `submission_id`, `outcome` (`met` / `not_yet`, guardian),
+            `card_id`, `period_start`, `period_end`, `unit_key`, `subject_key`, `grade_key`,
+            `passed` (guardian only). Never free text.
+          additionalProperties:
+            type: [string, number, boolean, "null"]
+    NotificationList:
+      type: object
+      required: [notifications, unread]
+      properties:
+        notifications:
+          type: array
+          maxItems: 100
+          items: { $ref: "#/components/schemas/Notification" }
+        unread: { type: integer, minimum: 0 }

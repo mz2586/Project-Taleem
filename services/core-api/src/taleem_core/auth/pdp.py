@@ -182,6 +182,22 @@ def _records_rules() -> set[tuple[str, str, str]]:
     }
 
 
+def _notifications_rules() -> set[tuple[str, str, str]]:
+    """In-app notifications (contexts/notifications, NOTIFICATIONS_CONTRACT).
+
+    Recipient-scoped: each of the three recipient roles reads and marks read only its *own*
+    notifications (selected by the token subject, never by a request parameter; a learner's route
+    ref must be the token subject). A guardian's are further limited to a child still linked to
+    them, a teacher's to a learner they may see now. Mentors, operators, safeguarding and Studio
+    roles receive no notifications and are denied by default.
+    """
+    return {
+        (role, action, "notifications.own")
+        for role in ("student", "guardian", "teacher")
+        for action in ("read", "mark_read")
+    }
+
+
 # Policy table: (role, action, resource) -> allow. Everything not listed is DENIED (fail closed).
 # Note: the Curriculum Studio *workflow* rules (correct stage role, no self-approval) are also
 # enforced in the domain service — the PDP is the coarse authZ gate, the domain is defence in depth.
@@ -201,6 +217,7 @@ _ALLOW: frozenset[tuple[str, str, str]] = frozenset(
         *_safeguarding_rules(),
         *_reporting_rules(),
         *_records_rules(),
+        *_notifications_rules(),
     }
 )
 

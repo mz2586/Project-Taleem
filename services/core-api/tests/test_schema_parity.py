@@ -21,6 +21,7 @@ from sqlalchemy import create_engine, inspect
 import taleem_core.contexts.curriculum_studio.adapters.persistence.models  # noqa: F401
 import taleem_core.contexts.identity.adapters.persistence.models  # noqa: F401
 import taleem_core.contexts.learning.adapters.persistence.models  # noqa: F401
+import taleem_core.contexts.notifications.adapters.persistence.models  # noqa: F401
 import taleem_core.contexts.offline_packages.adapters.persistence  # noqa: F401
 import taleem_core.contexts.ops.adapters.persistence.models  # noqa: F401
 import taleem_core.contexts.records.adapters.persistence.models  # noqa: F401
@@ -28,6 +29,7 @@ import taleem_core.contexts.reporting.adapters.persistence.models  # noqa: F401
 from taleem_core.contexts.curriculum_studio.adapters.persistence.base import Base
 from taleem_core.contexts.identity.adapters.persistence.base import IdentityBase
 from taleem_core.contexts.learning.adapters.persistence.base import LearningBase
+from taleem_core.contexts.notifications.adapters.persistence.base import NotificationsBase
 from taleem_core.contexts.ops.adapters.persistence.base import OpsBase
 from taleem_core.contexts.records.adapters.persistence.base import RecordsBase
 from taleem_core.contexts.reporting.adapters.persistence.base import ReportingBase
@@ -62,7 +64,15 @@ def test_orm_matches_migration_columns() -> None:
     inspector = inspect(engine)
     mismatches: list[str] = []
 
-    for base in (Base, LearningBase, OpsBase, IdentityBase, ReportingBase, RecordsBase):
+    for base in (
+        Base,
+        LearningBase,
+        OpsBase,
+        IdentityBase,
+        ReportingBase,
+        RecordsBase,
+        NotificationsBase,
+    ):
         for table in base.metadata.tables.values():
             schema = table.schema
             name = table.name

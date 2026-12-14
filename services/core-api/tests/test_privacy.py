@@ -26,6 +26,7 @@ from taleem_core.contexts.curriculum_studio.adapters.persistence import Base as 
 from taleem_core.contexts.identity.adapters.persistence.base import IdentityBase
 from taleem_core.contexts.identity.adapters.persistence.models import AuditRow, ConsentRow
 from taleem_core.contexts.learning.adapters.persistence.base import LearningBase
+from taleem_core.contexts.notifications.adapters.persistence.base import NotificationsBase
 from taleem_core.contexts.ops.adapters.persistence.base import OpsBase
 from taleem_core.contexts.privacy.adapters.coverage import EXEMPT_CATALOG_TABLES, EXEMPT_TABLES
 from taleem_core.contexts.privacy.adapters.identity_data import TOMBSTONE_ACTION
@@ -86,6 +87,7 @@ _SCHEMAS: tuple[tuple[MetaData, str], ...] = (
     (SafeguardingBase.metadata, "safeguarding_session_factory"),
     (ReportingBase.metadata, "reporting_session_factory"),
     (RecordsBase.metadata, "records_session_factory"),
+    (NotificationsBase.metadata, "notifications_session_factory"),
 )
 _CHILD_WORDS = "someone at home frightens me"
 
