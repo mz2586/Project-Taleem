@@ -24,7 +24,7 @@ method, without giving the answer. This module holds the two pure halves of that
 
 STAGES: with a school-stage band (``stage:<stage>``, ``ai_teacher_stage``) the request carries the
 stage's fixed strategy lines (examples register, abstraction, feedback/praise rule, hint ladder)
-under the ``tutoring_turn/stage-v1`` template, ``hints_shown`` is capped at the stage's hint-ladder
+under the ``tutoring_turn/stage-v2`` template, ``hints_shown`` is capped at the stage's hint-ladder
 depth, and the gate applies the stage's limits. A legacy band keeps ``tutoring_turn/v1`` unchanged.
 
 SCOPE: this is an extension of the generative tier beyond rephrasing. The FD-03 approval as drafted

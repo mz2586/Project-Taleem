@@ -43,8 +43,8 @@ from .curriculum_view import CHOOSE, FILL, MATCH, ORDER, SORT
 
 # Versioned prompt templates for a stage-profiled prompt (the legacy templates are unchanged). A
 # change to any profile's prompt text is a new version, reviewed with the adapter's guard.
-REPHRASE_STAGE_TEMPLATE_VERSION = "rephrase/stage-v1"
-TUTORING_STAGE_TEMPLATE_VERSION = "tutoring_turn/stage-v1"
+REPHRASE_STAGE_TEMPLATE_VERSION = "rephrase/stage-v2"
+TUTORING_STAGE_TEMPLATE_VERSION = "tutoring_turn/stage-v2"
 
 BAND_PREFIX = "stage:"
 
@@ -156,7 +156,11 @@ class InstructionalProfile:
         return (
             f"Teaching stage: {self.stage.value}.",
             _MODALITY_LINES[self.modality],
-            f"Examples: keep the lesson's own examples, framed in {self.examples_register}.",
+            # stage-v2: the lesson's examples are already framed for the stage
+            # (``examples_register`` documents how); the model keeps them and adds none. v1
+            # asked it to frame them "in <register>", which invited new objects and contexts
+            # the gate refuses (ungrounded_content / misplaced_number in the first real run).
+            _EXAMPLES_LINE,
             _ABSTRACTION_LINES[self.abstraction],
         )
 
@@ -164,35 +168,52 @@ class InstructionalProfile:
         return (
             *self.rephrase_lines(),
             f"Feedback: {self.praise_rule}.",
-            f"Hint ladder: {self.hint_ladder_depth} steps; the guiding question may go at most "
-            "one step past the hints already shown.",
+            f"Hint ladder: {self.hint_ladder_depth} steps; build the guiding question only from "
+            "the question, the correction and the hints already shown, and add no new hint.",
         )
 
 
+# Every line below ASKS for no more than the gate accepts: one passage sentence per output
+# sentence (sentence_too_long / recombined_clause), only the passages' own examples, steps and
+# reasons (ungrounded_content / ungrounded_claim / misplaced_number).
+_EXAMPLES_LINE = (
+    "Examples: use only the lesson's own examples and objects; add no new example, object, "
+    "place or context."
+)
 _MODALITY_LINES: dict[Modality, str] = {
     Modality.AUDIO_FIRST: (
         "The text will be read aloud to a child who may not read yet: use short spoken "
-        "sentences, and no symbols, lists or markup."
+        "sentences, one passage sentence each, and no symbols, lists or markup."
     ),
     Modality.TEXT_WITH_AUDIO: (
-        "The text is shown and can be read aloud: use short plain sentences and no markup."
+        "The text is shown and can be read aloud: use short plain sentences, one passage "
+        "sentence each, and no markup."
     ),
-    Modality.TEXT: "The text is read on screen: use plain sentences and no markup.",
+    Modality.TEXT: (
+        "The text is read on screen: use plain sentences, one passage sentence each, and no "
+        "markup."
+    ),
 }
 _ABSTRACTION_LINES: dict[Abstraction, str] = {
     Abstraction.CONCRETE: (
-        "Stay concrete: talk about the objects in the lesson, never rules, symbols or terms."
+        "Stay concrete: talk only about the objects in the passages, never rules, symbols or "
+        "terms."
     ),
     Abstraction.CONCRETE_PICTORIAL: (
-        "Go from the objects in the lesson to the picture, then to the number or symbol."
+        "Keep the passages' order from the objects to the number or symbol; add no step of "
+        "your own."
     ),
     Abstraction.PICTORIAL_SYMBOLIC: (
-        "Link the picture or situation in the lesson to its symbols and name the method."
+        "Link the situation in the passages to its symbols, naming the method only in the "
+        "passages' own words."
     ),
-    Abstraction.SYMBOLIC: "Work with the symbols and the method; say why each step holds.",
+    Abstraction.SYMBOLIC: (
+        "Work with the symbols and steps exactly as the passages give them; give a reason "
+        "only where a passage gives it."
+    ),
     Abstraction.ABSTRACT: (
-        "Reason with the general method and its conditions; link it to related ideas in the "
-        "lesson."
+        "Use the general method and its conditions as the passages state them; link only to "
+        "ideas the passages name."
     ),
 }
 
@@ -204,17 +225,19 @@ _ALL_STYLES = (
 )
 _SHOW_FIRST = (ExplanationStyle.WORKED_EXAMPLE_LED, ExplanationStyle.CONCRETE_TO_ABSTRACT)
 _ALL_KINDS = (CHOOSE, FILL, ORDER, MATCH, SORT)
+# stage-v2: encouragement in a few allowed words; v1's "praise effort ... warmly" drew new
+# content words (and "praise" invites phrasing the praise rule refuses).
 _PRAISE_YOUNG = (
-    "praise effort and trying again warmly and simply; never praise a wrong answer, and never "
-    "compare the child with others"
+    "encourage trying again in two or three simple words such as look again; never praise a "
+    "wrong answer, and never compare the child with others"
 )
 _PRAISE_PRIMARY = (
-    "praise effort and the strategy used, not the child; never praise a wrong answer, and never "
-    "compare the learner with others"
+    "encourage trying again in a few words and point to the method the passages name, not to "
+    "the child; never praise a wrong answer, and never compare the learner with others"
 )
 _PRAISE_OLDER = (
-    "be brief and specific about the method; no empty praise, never praise a wrong answer, and "
-    "never compare the learner with others"
+    "be brief and specific about the method the passages name; no praise, never praise a "
+    "wrong answer, and never compare the learner with others"
 )
 
 PROFILES: dict[SchoolStage, InstructionalProfile] = {

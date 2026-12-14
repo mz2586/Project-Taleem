@@ -198,7 +198,7 @@ class GroundedPrompt:
 
     @property
     def template_version(self) -> str:
-        """``rephrase`` (legacy bands) or the stage-profiled ``rephrase/stage-v1``."""
+        """``rephrase`` (legacy bands) or the stage-profiled ``rephrase/stage-v2``."""
         return REPHRASE_TEMPLATE if self.profile is None else st.REPHRASE_STAGE_TEMPLATE_VERSION
 
     def render(self) -> str:

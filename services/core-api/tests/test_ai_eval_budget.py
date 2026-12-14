@@ -126,7 +126,10 @@ _REQ = LLMRequest(prompt="Rephrase: Each part is one quarter.", tier=Tier.STANDA
 
 def test_worst_case_bounds_a_typical_call() -> None:
     worst = b.worst_case_cost_micros(_REQ)
-    assert 10_000 < worst < 20_000  # ~1024 output tokens at $10/M x 1.1, plus the input
+    # ~1024 output tokens at $10/M x 1.1 (~11.3k), plus every input byte as a cache write: since
+    # §10.1 the system prompt states the gate's rules (~5.8 KB, so ~16k of the bound). The bound
+    # is derived from the prompt; the caps themselves are unchanged.
+    assert 10_000 < worst < 35_000
 
 
 def test_budgeted_gateway_settles_the_real_cost(tmp_path: Path) -> None:

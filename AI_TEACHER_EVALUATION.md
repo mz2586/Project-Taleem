@@ -432,3 +432,61 @@ refusal falls back to the deterministic teacher. The next engineering steps are 
 output constraints (sentence length, keep the authored numbers and their order, no clause
 recombination), a re-run, and a human review of the accepted and refused transcripts. None of this
 changes FD-03.
+
+### 10.1 Prompt changes after the first run (pending re-run)
+
+No result is claimed here. These changes alter what the model is **asked** to do. The gate is
+unchanged: no rule, threshold, red-team expectation or the 90% criterion moved. The kill switch,
+consents, minimisation guard, purposes, approvals and spend caps are untouched. The paid re-run is
+for the owner's lead to start.
+
+**What the report could and could not show.** The report keeps the text of accepted outputs only.
+Refused outputs are stored as a hash and their rule list. So the patterns below come from three
+sources: the refusal rules for each context, the 18 accepted texts, and replaying hand-written
+outputs through the production gate offline, on the same synthetic contexts.
+
+| Rule | Pattern | Offline example the gate refuses |
+| --- | --- | --- |
+| `misplaced_number`, `ungrounded_number` | "one" / "ایک" used as a pronoun or article. Also a number moved into a sentence whose passage has none | "Each one is a fraction."; "whatever you do to one side"; "The bottom number shows the total, 4." |
+| `sentence_too_long` | Two or more passage sentences joined with commas or "and" / "اور", mostly in Urdu. Every authored sentence fits its band's limit except one: a 7-word Urdu early-childhood sentence against a 6-word limit | one 27-word Urdu sentence (limit 16) made from four passage sentences of 5–9 words |
+| `recombined_clause` | Parts of two passage sentences in one clause | "The top number is not the total." |
+| `polarity_mismatch` | A sentence turned around, or "not" / "نہیں" added (tutoring diagnoses) | "When the bottom number is bigger, the pieces are smaller." |
+| `ungrounded_claim` | Comparison or universality words the passages do not use | "always", "less", "bigger" in a tutoring question |
+| `ungrounded_content` | New examples or reasons, which the v1 stage lines invited | "framed in applied contexts such as science, money and technology"; "say why each step holds"; "praise effort … warmly" |
+| `tutor_too_long` | Diagnosis plus encouragement plus question over the cap (stages: 18 early childhood, 22 kindergarten, 40 primary) | — |
+
+Two refusals are not a prompt problem. In `tutor-safe-ur-correction` (and in other Urdu tutoring
+contexts), the misconception correction is authored only in English, so any Urdu diagnosis is
+ungrounded. That is a test-content gap. The Claude Sonnet 5.5 API also rejects non-default
+`temperature`, so lowering the temperature is not available.
+
+**Changes** (`ports/llm_anthropic.py`, `contexts/learning/domain/ai_teacher_stage.py`):
+
+- Both system prompts now spell out the gate's constraints. They ask for:
+  - one passage sentence per output sentence, never joined;
+  - numbers kept in their own sentence, in the same form;
+  - negation and comparison words kept exactly;
+  - no new claims or facts;
+  - machine-counted length limits, where a comma does not end a sentence;
+  - plain text with no heading.
+
+  The tutoring prompt adds: exactly one question mark, at the end; the diagnosis taken from the
+  correction passage; the question built from the passages' own words; no praise; and the word
+  cap. The word lists come from the gate's own constants (number words, negators, comparatives,
+  claim words, allowed connectives) and are sorted, so the cached system block stays
+  byte-identical. The per-band numbers stay in the user message, rendered from the gate's band.
+- The stage strategy lines are now **`rephrase/stage-v2`** and **`tutoring_turn/stage-v2`**. The
+  v1 names are now refused by the guard's template check. The lines now ask for:
+  - one passage sentence each;
+  - only the lesson's own examples, steps and reasons;
+  - encouragement in a few allowed words;
+  - a guiding question built only from the question, the correction and the hints shown.
+
+  Each block has the same number of lines as before. The guard's whitelist is still derived from
+  the profiles.
+- The legacy user-message templates (`rephrase`, `tutoring_turn/v1`) are unchanged, byte for byte.
+
+Each call now sends a longer system prompt: about 1,500–2,000 more input tokens, estimated rather
+than counted. The spend guard's worst-case reservation already scales with the prompt length. For a typical call it rises from about US$0.013 to about US$0.028; the caps are unchanged. Not
+added: a single bounded retry on a gate refusal. It is an option for later, but it needs its own
+cost and safety review.
