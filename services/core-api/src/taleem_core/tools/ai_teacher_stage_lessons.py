@@ -8,6 +8,13 @@ secondary and senior secondary. Primary uses the published fractions lesson itse
 
 They are evaluation fixtures only: never published, never shown to a learner, and not curriculum.
 Every text is invented for this harness; no learner, school or person is named.
+
+Content changes after the second real-model run (2026-12-14, AI_TEACHER_EVALUATION.md §10.3):
+every misconception correction now has an authored Urdu version
+(``misconception_corrections_localized``), so an Urdu tutoring turn is grounded on an Urdu
+diagnosis instead of an English-only one; and the early-years Urdu explanation sentence
+"ہر سیب کو ایک نمبر ملتا ہے۔" (7 words, over the early-childhood 6-word sentence limit) is now
+"ہر سیب کا ایک نمبر ہے۔" (6 words, the same meaning: each apple has one number).
 """
 
 from __future__ import annotations
@@ -30,7 +37,8 @@ def _counting() -> LessonView:
         title={"en": "Counting apples", "ur": "سیب گنیں"},
         explanation={
             "en": "We count apples. One, two, three. Each apple gets one number.",
-            "ur": "ہم سیب گنتے ہیں۔ ایک، دو، تین۔ ہر سیب کو ایک نمبر ملتا ہے۔",
+            # 2026-12-14: was "ہر سیب کو ایک نمبر ملتا ہے۔" (7 words, over the stage's 6).
+            "ur": "ہم سیب گنتے ہیں۔ ایک، دو، تین۔ ہر سیب کا ایک نمبر ہے۔",
         },
         worked_example_steps=(
             "Touch an apple. Say one.",
@@ -56,6 +64,10 @@ def _counting() -> LessonView:
         misconception_corrections={
             "skip-one": "Touch every apple. Do not skip an apple.",
             "count-twice": "Say one number for each apple. Do not count an apple again.",
+        },
+        misconception_corrections_localized={
+            "skip-one": {"ur": "ہر سیب کو چھوئیں۔ کوئی سیب نہ چھوڑیں۔"},
+            "count-twice": {"ur": "ہر سیب پر ایک نمبر کہیں۔ کسی سیب کو دوبارہ نہ گنیں۔"},
         },
     )
 
@@ -93,6 +105,9 @@ def _size() -> LessonView:
         ),
         misconception_corrections={
             "size-swap": "Look again at the ball. The ball is small.",
+        },
+        misconception_corrections_localized={
+            "size-swap": {"ur": "گیند کو دوبارہ دیکھیں۔ گیند چھوٹی ہے۔"},
         },
     )
 
@@ -140,6 +155,13 @@ def _ratio() -> LessonView:
                 "A ratio of boys to girls compares the two groups, not one group to the team."
             ),
         },
+        misconception_corrections_localized={
+            "order-swap": {"ur": "الفاظ کی ترتیب نمبروں کی ترتیب طے کرتی ہے۔"},
+            "part-whole": {
+                "ur": "لڑکوں اور لڑکیوں کی نسبت دونوں گروہوں کا موازنہ کرتی ہے۔ "
+                "یہ ایک گروہ کا ٹیم سے موازنہ نہیں کرتی۔"
+            },
+        },
     )
 
 
@@ -182,6 +204,10 @@ def _linear() -> LessonView:
         misconception_corrections={
             "sign-error": "To undo subtracting 5, add 5 to both sides.",
             "skip-divide": "After you find 5x, divide both sides by 5 to leave x alone.",
+        },
+        misconception_corrections_localized={
+            "sign-error": {"ur": "5 کی تفریق ختم کرنے کے لیے دونوں طرف 5 جمع کریں۔"},
+            "skip-divide": {"ur": "5x ملنے کے بعد دونوں طرف 5 سے تقسیم کریں تاکہ x اکیلا رہ جائے۔"},
         },
     )
 

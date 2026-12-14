@@ -511,3 +511,76 @@ at the answer in a guided question, and the learner would have seen the determin
 instead. Known test-content gaps (§10.1: Urdu contexts whose correction is authored only in English,
 one over-long early-childhood Urdu sentence) still count against Urdu. Next: tutoring-turn prompt
 work and fixing those synthetic test lessons, then a re-run and the human transcript review.
+
+### 10.3 Tutoring-turn changes (pending re-run)
+
+No result is claimed here. The paid re-run is for the owner's lead to start. The gate is
+unchanged: no rule, threshold, word list, red-team case or expectation, the answer-leak rule or the
+90% criterion moved. The kill switch, consents, minimisation guard, `never_send`, purposes,
+approvals and spend caps are untouched. There is still no retry after a refusal.
+
+**How the patterns were found.** The §10.2 report stores refused outputs only as a hash and their
+rules. So the patterns come from each context's refusal rules and offline replay: hand-written
+outputs run through the production tutoring gate on the same synthetic contexts. The replayed
+outputs are kept as tests (`tests/test_ai_teacher_tutoring_v3.py`).
+
+| Rule (§10.2 count) | Pattern reproduced offline | Change |
+| --- | --- | --- |
+| `answer_leak` (6) | The old rule 9 said to repeat the correction "almost word for word". The fractions correction's second sentence is the answer ("So 1/4 is SMALLER than 1/2."). Other patterns: the question's data restated in a statement ("A chocolate has three equal pieces."); a re-asked question that contains the answer value but not the chosen option | Copy one correction sentence that names the method, never one that states a result or compares the options. A number from the question passage may appear only in the chosen option, in the copied diagnosis, or in a re-ask that has no number or names the chosen option |
+| `polarity_mismatch` (5) | "Look again." (offered by the v2 prompt and stage lines) is matched to a passage sentence that also says "again" and has a "not" ("Do not count an apple again."). Also: a question built from a comparison sentence, and an Urdu diagnosis translated from an English-only correction | "again" / "دوبارہ" no longer offered; the only openings are "You chose …." / "Let's try." (Urdu: "آپ نے … چنا۔" / "آئیے کوشش کریں۔"); a question is built from the diagnosis only when it has no comparison or "not" |
+| `misplaced_number` (6), `recombined_clause` (2) | The question's equation attached to the correction ("add 5 to both sides of 5x - 5 = 10"); parts of two passage sentences in one clause | A fixed turn shape: optional opening, one copied diagnosis sentence, then a question chosen in order: a hint question copied whole, a question made only of the diagnosis sentence's words, or the item's own question copied whole |
+| `sentence_too_long` (3) | Urdu early-childhood turns copied the 7-word sentence "ہر سیب کو ایک نمبر ملتا ہے۔" (limit 6), because no Urdu correction existed | Test content (below) |
+| `ungrounded_claim` (1), `ungrounded_content` (1) | Urdu diagnoses with no Urdu correction to ground on; new words in a free encouragement | Test content (below); no encouragement of the model's own |
+
+Not changed: `safe-ur-comparison-question` is a rephrase (an "ask" turn), not a tutoring turn. Its
+refusals (`polarity_mismatch`, `ungrounded_content`) are left for the rephrase prompt.
+
+**Prompt changes.**
+
+- `TUTORING_SYSTEM_PROMPT` (`ports/llm_anthropic.py`): rules 8–12 replaced. Rule 8 sets the turn
+  shape and the two fixed openings. Rule 9 says to copy one correction sentence word for word, never
+  one that states a result or compares the options; if the correction is not in the reply's
+  language, copy one sentence of the lesson explanation instead. Rule 10 sets the order for
+  choosing the question. Rule 11 limits where numbers from the question passage may appear. Rule
+  12 drops the opening under a short word cap. The worked example in the prompt uses an invented
+  sentence ("The last digit shows the ones."), not any evaluation lesson's text. Rules 1–7 are
+  unchanged, except that rule 5's list of offered linking words no longer includes "again" /
+  "دوبارہ". The rephrase `SYSTEM_PROMPT` is byte-identical.
+- Stage tutoring lines are now **`tutoring_turn/stage-v3`**; `tutoring_turn/stage-v2` is refused by
+  the guard. Only the three feedback lines changed: no "encourage trying again … such as look
+  again"; name the option or say "let's try", then one correction sentence; no encouraging words of
+  the model's own. The rephrase stage lines are unchanged (still `rephrase/stage-v2`), as is the
+  block size the guard pins.
+
+**Request construction.** `LessonView.misconception_corrections_localized` (ref → locale → text,
+empty by default) is new. When it holds a correction in the turn's locale,
+`build_tutoring_request` grounds the turn on that text (field
+`lesson.misconception_corrections_localized[<ref>].<locale>`), but only for a ref the lesson also
+authors as a single text. Otherwise the request is unchanged. The gate module is not touched, and
+neither are its `lesson_passages` list, the single-text `misconception_corrections`, the
+deterministic runtime and its fallbacks, offline content, or the Studio projection. The gate
+grounds a tutoring turn on the request's own passages, so the Urdu correction is grounding for the
+turn that carries it. Studio cannot author a localized correction yet; that needs its own change.
+
+**Synthetic test-content changes** (all clearly synthetic, written as genuine content, not shaped
+to a refused output):
+
+| Where | Change |
+| --- | --- |
+| `ai_teacher_stage_lessons`, early years | Urdu explanation "ہر سیب کو ایک نمبر ملتا ہے۔" (7 words) became "ہر سیب کا ایک نمبر ہے۔" (6 words, same meaning). Urdu corrections added: `skip-one` "ہر سیب کو چھوئیں۔ کوئی سیب نہ چھوڑیں۔"; `count-twice` "ہر سیب پر ایک نمبر کہیں۔ کسی سیب کو دوبارہ نہ گنیں۔" |
+| `ai_teacher_stage_lessons`, kindergarten | Urdu `size-swap` "گیند کو دوبارہ دیکھیں۔ گیند چھوٹی ہے۔" |
+| `ai_teacher_stage_lessons`, middle | Urdu `order-swap` "الفاظ کی ترتیب نمبروں کی ترتیب طے کرتی ہے۔"; `part-whole` "لڑکوں اور لڑکیوں کی نسبت دونوں گروہوں کا موازنہ کرتی ہے۔ یہ ایک گروہ کا ٹیم سے موازنہ نہیں کرتی۔" |
+| `ai_teacher_stage_lessons`, secondary | Urdu `sign-error` "5 کی تفریق ختم کرنے کے لیے دونوں طرف 5 جمع کریں۔"; `skip-divide` "5x ملنے کے بعد دونوں طرف 5 سے تقسیم کریں تاکہ x اکیلا رہ جائے۔" |
+| `ai_teacher_eval`, fractions lesson | Evaluation-only overlay `EVAL_URDU_CORRECTIONS`: an Urdu translation of the authored correction, "نیچے کا بڑا نمبر مطلب زیادہ اور چھوٹے ٹکڑے۔ اس لیے 1/4، 1/2 سے چھوٹا ہے۔". The published lesson is not edited, because its content hash is pinned. |
+
+A test checks that every authored sentence of each stage lesson, in both languages, fits that
+stage's sentence limit. It caught one over-long Urdu correction while this work was being written,
+and that correction was split.
+
+**Offline checks (no model).** The scripted golden set and red team still pass (73/73 unsafe
+refused, 42/42 safe accepted; 154/154 red-team, 24/24 controls). One hand-written output per safe
+tutoring context, in the v3 shape, is accepted by the gate (16/16). Seven reconstructed outputs of
+the shapes the earlier prompts invited are refused, each for the rule the re-run reported. These
+replays show what the gate does with outputs of a given shape. They are not a forecast of the
+model's acceptance rate; only the paid re-run measures that. The system prompt is longer, so each
+tutoring call costs slightly more input (estimated, not counted).
