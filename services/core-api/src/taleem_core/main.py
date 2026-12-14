@@ -71,6 +71,7 @@ from .contexts.identity.adapters.persistence.rate_limit_store import SqlRateLimi
 from .contexts.identity.adapters.persistence.uow import SqlIdentityUnitOfWork
 from .contexts.identity.adapters.rate_limit import Limiter, RateLimiter, SharedRateLimiter
 from .contexts.identity.adapters.staff_api import build_staff_router, staff_gate_dependency
+from .contexts.identity.application.audit_review import AuditReviewService
 from .contexts.identity.application.identity_service import IdentityService
 from .contexts.identity.application.staff_service import StaffService
 from .contexts.identity.application.tokens import (
@@ -78,6 +79,7 @@ from .contexts.identity.application.tokens import (
     IssuedToken,
     TokenIssuer,
 )
+from .contexts.identity.domain.audit import AuditAction
 from .contexts.identity.domain.consent import ConsentEvidence, ConsentScope, derive_state
 from .contexts.identity.domain.credentials import SecretHasher
 from .contexts.learning.adapters.ai_teacher_api import build_ai_teacher_router
@@ -135,6 +137,7 @@ from .contexts.offline_packages.adapters.api import build_curriculum_package_rou
 from .contexts.offline_packages.adapters.persistence import SqlReleaseLedger
 from .contexts.offline_packages.adapters.studio_source import StudioCurriculumSource
 from .contexts.offline_packages.application import CurriculumPackageService
+from .contexts.ops.adapters.console_api import build_ops_console_router
 from .contexts.ops.adapters.ops_api import build_ops_router
 from .contexts.ops.adapters.persistence.base import (
     OpsBase,
@@ -142,6 +145,9 @@ from .contexts.ops.adapters.persistence.base import (
     create_ops_session_factory,
 )
 from .contexts.ops.adapters.persistence.kill_switch_store import SqlKillSwitchState
+from .contexts.ops.adapters.persistence.on_call_store import SqlOnCallRoster
+from .contexts.ops.application.on_call import LeadInfo, OnCallService
+from .contexts.ops.domain.on_call import OnCallShift
 from .contexts.privacy.adapters.privacy_api import build_privacy_router
 from .contexts.privacy.adapters.wiring import build_privacy_service
 from .contexts.records.adapters.context_ports import (
@@ -452,6 +458,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             clock=time.time,
             rate_limit_store=rate_limit_store,
             client_ip_header=settings.client_ip_header,
+            require_staff_account=settings.is_production,
         )
     )
     # A Studio-role token is re-checked against its live staff account on every Studio request, so
@@ -1262,7 +1269,65 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             },
         }
 
-    app.include_router(build_ops_router(kill_switch, ops_status, claims_dependency))
+    # The platform_admin staff role reaches the kill switch too, so the ops routes sit behind the
+    # live staff-account gate (other roles pass through it untouched; the PDP decides).
+    app.include_router(
+        build_ops_router(kill_switch, ops_status, claims_dependency),
+        dependencies=staff_permitted,
+    )
+
+    # ---- Operations and governance console: audit review + safeguarding on-call ----
+    audit_review = AuditReviewService(lambda: SqlIdentityUnitOfWork(identity_sf), time.time)
+    app.state.audit_review_service = audit_review
+
+    class _Leads:
+        def lead(self, staff_ref: str) -> LeadInfo | None:
+            account = staff_service.lookup(staff_ref)
+            if account is None:
+                return None
+            return LeadInfo(
+                staff_ref=account.staff_ref,
+                display_name=account.display_name,
+                role=account.role,
+                active=account.can_sign_in,
+            )
+
+    class _RosterAudit:
+        @staticmethod
+        def _detail(shift: OnCallShift) -> dict[str, Any]:
+            return {
+                "shift_id": shift.shift_id,
+                "tier": shift.tier.value,
+                "starts_at": shift.starts_at,
+                "ends_at": shift.ends_at,
+            }
+
+        def shift_added(self, *, actor_ref: str, actor_role: str, shift: OnCallShift) -> None:
+            audit_review.record(
+                action=AuditAction.ON_CALL_SHIFT_ADDED,
+                actor_ref=actor_ref,
+                actor_role=actor_role,
+                subject_ref=shift.staff_ref,
+                detail=self._detail(shift),
+            )
+
+        def shift_cancelled(self, *, actor_ref: str, actor_role: str, shift: OnCallShift) -> None:
+            audit_review.record(
+                action=AuditAction.ON_CALL_SHIFT_CANCELLED,
+                actor_ref=actor_ref,
+                actor_role=actor_role,
+                subject_ref=shift.staff_ref,
+                detail=self._detail(shift),
+            )
+
+    on_call_service = OnCallService(
+        SqlOnCallRoster(ops_sf), _Leads(), safeguarding_service, _RosterAudit(), time.time
+    )
+    app.state.on_call_service = on_call_service
+    app.include_router(
+        build_ops_console_router(audit_review, on_call_service, claims_dependency),
+        dependencies=staff_permitted,
+    )
 
     # Register the modules this deployable composes (plugin architecture).
     reg = module_registry()

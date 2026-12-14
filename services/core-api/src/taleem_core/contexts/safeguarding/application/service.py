@@ -628,6 +628,48 @@ class SafeguardingService:
             "concerns": [self._summary(c, now) for c in concerns],
         }
 
+    def on_call_overview(self) -> dict[str, Any]:
+        """The open queue as the on-call view shows it: anonymised, never a concern's content.
+
+        Each item carries priority, status, age, overdue and whether it is escalated or still
+        unacknowledged — no concern id, learner ref, raiser, category, context or free text — so
+        an operator or platform admin may watch the queue's health without reading a concern.
+        """
+        now = self._now()
+        with self._uow() as uow:
+            concerns = uow.concerns.queue(frozenset(OPEN_STATUSES), QUEUE_LIMIT)
+        items = [
+            {
+                "priority": c.priority.value,
+                "status": c.status.value,
+                "age_seconds": round(c.age(now), 3),
+                "overdue": c.overdue(self._sla, now),
+                "acknowledged": c.acknowledged_at is not None,
+                "escalated": c.status is Status.ESCALATED,
+            }
+            for c in concerns
+        ]
+        unacknowledged = [i for i in items if i["status"] == Status.OPEN.value]
+        return {
+            "generated_at": now,
+            "sla": self._sla.describe(),
+            "open_total": len(items),
+            "unacknowledged_total": len(unacknowledged),
+            "escalated_total": sum(1 for i in items if i["escalated"]),
+            "overdue_total": sum(1 for i in items if i["overdue"]),
+            "oldest_unacknowledged_age_seconds": max(
+                (round(c.age(now), 3) for c in concerns if c.status is Status.OPEN), default=None
+            ),
+            "by_priority": {
+                p.value: {
+                    "open": sum(1 for i in items if i["priority"] == p.value),
+                    "unacknowledged": sum(1 for i in unacknowledged if i["priority"] == p.value),
+                }
+                for p in Priority
+            },
+            "items": items,
+        }
+
     def _detail(self, uow: SafeguardingUnitOfWork, concern: Concern, now: float) -> dict[str, Any]:
         view = self._summary(concern, now)
         view.update(

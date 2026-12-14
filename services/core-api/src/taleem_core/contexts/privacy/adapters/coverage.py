@@ -51,6 +51,10 @@ EXEMPT_TABLES: dict[str, str] = {
         "a Curriculum Studio staff member, a separate adult data subject; no learner data"
     ),
     "ops.kill_switch": "operator control state; no learner data",
+    "ops.on_call_shift": (
+        "the safeguarding on-call roster (migration 0032): staff refs and times of adult staff "
+        "shifts; no learner ref or concern data"
+    ),
     "learning.ai_usage_lock": (
         "striped row locks for AI quota reservations (migration 0023): a bucket number and a "
         "counter only, never a learner ref"

@@ -58,6 +58,19 @@ class AuditRepository(Protocol):
     def for_guardian_family(
         self, guardian_ref: str, student_refs: list[str], *, limit: int = 100
     ) -> list[AuditEvent]: ...
+    def query(
+        self,
+        *,
+        actor_ref: str | None = None,
+        action: str | None = None,
+        subject_ref: str | None = None,
+        since: float | None = None,
+        until: float | None = None,
+        before: tuple[float, str] | None = None,
+        limit: int = 50,
+    ) -> list[AuditEvent]:
+        """Newest first; ``before`` is a keyset cursor ``(at, event_id)`` (exclusive)."""
+        ...
 
 
 class RefreshTokenRepository(Protocol):

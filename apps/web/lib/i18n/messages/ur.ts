@@ -4,6 +4,7 @@ import { examinationUr } from "./examination";
 import { learnerStageUr } from "./learnerStage";
 import { gradePlacementUr } from "./gradePlacement";
 import { recordsUr } from "./records";
+import { adminUr } from "./admin";
 import { progressionUr } from "./progression";
 import { offlinePackagesUr } from "./offlinePackages";
 import type { Messages } from "./types";
@@ -2018,4 +2019,5 @@ export const ur: Messages = {
   offlinePackages: offlinePackagesUr,
   gradePlacement: gradePlacementUr,
   records: recordsUr,
+  admin: adminUr,
 };

@@ -12,7 +12,11 @@ Rules this service holds, and why:
    self-approval by subject, so the subject must be stable and must not be shared.
 4. **Sign-in fails uniformly** (one 401 for every cause, with equalised work for an unknown
    address), and ten wrong passphrases lock the account durably. Only an operator unlocks.
-5. **Suspension is immediate.** Suspending revokes every refresh family, and the per-request staff
+5. **A platform admin manages the Studio roles only.** ``system`` provisions, suspends and
+   reinstates every staff role; a ``platform_admin`` only the Curriculum Studio roles
+   (``SYSTEM_MANAGED_ROLES`` refused with 403), so the admin console can neither mint another admin
+   nor reach a safeguarding lead's account. The audit records the real operator role.
+6. **Suspension is immediate.** Suspending revokes every refresh family, and the per-request staff
    gate (``staff_refusal``) refuses the still-unexpired access token on its next Studio request.
 """
 
@@ -23,11 +27,18 @@ from functools import partial
 from typing import Any, Protocol
 
 from ....platform.correlation import get_correlation_id
-from ....platform.errors import Problem, conflict, not_found, unauthorized, validation_error
+from ....platform.errors import (
+    Problem,
+    conflict,
+    forbidden,
+    not_found,
+    unauthorized,
+    validation_error,
+)
 from ..domain import credentials
 from ..domain.accounts import AccountStatus, InvalidAccountError, normalise_email
 from ..domain.audit import AuditAction, AuditEvent
-from ..domain.staff import STAFF_ROLES, StaffAccount
+from ..domain.staff import STAFF_ROLES, SYSTEM_MANAGED_ROLES, StaffAccount
 from .ports import IdentityUnitOfWork
 from .tokens import IssuedToken, TokenIssuer
 
@@ -37,6 +48,13 @@ STAFF_TOKEN_TTL_SECONDS = 60 * 60
 STAFF_REFRESH_TTL_SECONDS = 12 * 60 * 60
 
 STAFF_INACTIVE = "STAFF_INACTIVE"
+SYSTEM_OPERATOR_ROLE = "system"
+
+
+def _require_may_manage(operator_role: str, target_role: str) -> None:
+    """Only ``system`` touches a safeguarding lead's or a platform admin's account."""
+    if operator_role != SYSTEM_OPERATOR_ROLE and target_role in SYSTEM_MANAGED_ROLES:
+        raise forbidden("only the system operator manages this staff role")
 
 
 def _sign_in_failed() -> Problem:
@@ -113,7 +131,9 @@ class StaffService:
         passphrase: str,
         display_name: str,
         role: str,
+        operator_role: str = SYSTEM_OPERATOR_ROLE,
     ) -> dict[str, Any]:
+        _require_may_manage(operator_role, role)
         try:
             credentials.assert_passphrase_policy(passphrase)
             account = StaffAccount.create(
@@ -131,7 +151,9 @@ class StaffService:
             if uow.staff.by_email(account.email) is not None:
                 raise Problem(409, "EMAIL_IN_USE", "Conflict", "a staff account has this email")
             uow.staff.add(account)
-            self._audit(uow, AuditAction.STAFF_CREATED, operator_ref, "system", account, role=role)
+            self._audit(
+                uow, AuditAction.STAFF_CREATED, operator_ref, operator_role, account, role=role
+            )
             uow.commit()
         return staff_view(account)
 
@@ -139,10 +161,13 @@ class StaffService:
         with self._uow() as uow:
             return [staff_view(a) for a in uow.staff.all()]
 
-    def suspend_staff(self, *, operator_ref: str, staff_ref: str) -> dict[str, Any]:
+    def suspend_staff(
+        self, *, operator_ref: str, staff_ref: str, operator_role: str = SYSTEM_OPERATOR_ROLE
+    ) -> dict[str, Any]:
         now = self._now()
         with self._uow() as uow:
             account = self._require(uow, staff_ref)
+            _require_may_manage(operator_role, account.role)
             revoked = uow.refresh_tokens.revoke_all_for(staff_ref, now=now)
             if account.status is not AccountStatus.SUSPENDED or revoked:
                 account.status = AccountStatus.SUSPENDED
@@ -151,22 +176,25 @@ class StaffService:
                     uow,
                     AuditAction.STAFF_SUSPENDED,
                     operator_ref,
-                    "system",
+                    operator_role,
                     account,
                     revoked_sessions=revoked,
                 )
             uow.commit()
             return staff_view(account)
 
-    def reinstate_staff(self, *, operator_ref: str, staff_ref: str) -> dict[str, Any]:
+    def reinstate_staff(
+        self, *, operator_ref: str, staff_ref: str, operator_role: str = SYSTEM_OPERATOR_ROLE
+    ) -> dict[str, Any]:
         """Lift a suspension or a lockout (the operator is the only unlock path)."""
         with self._uow() as uow:
             account = self._require(uow, staff_ref)
+            _require_may_manage(operator_role, account.role)
             if account.status is not AccountStatus.ACTIVE:
                 account.status = AccountStatus.ACTIVE
                 account.failed_attempts = 0
                 uow.staff.save(account)
-                self._audit(uow, AuditAction.STAFF_REINSTATED, operator_ref, "system", account)
+                self._audit(uow, AuditAction.STAFF_REINSTATED, operator_ref, operator_role, account)
                 uow.commit()
             return staff_view(account)
 
@@ -271,6 +299,11 @@ class StaffService:
         with self._uow() as uow:
             account = self._require(uow, staff_ref)
         return {"staff": staff_view(account)}
+
+    def lookup(self, staff_ref: str) -> StaffAccount | None:
+        """The stored account or ``None`` (the on-call roster checks a lead is live)."""
+        with self._uow() as uow:
+            return uow.staff.get(staff_ref)
 
     def staff_refusal(self, staff_ref: str, role: str, *, require_account: bool) -> str | None:
         """Per-request check for a Studio-role token. ``None`` means proceed.

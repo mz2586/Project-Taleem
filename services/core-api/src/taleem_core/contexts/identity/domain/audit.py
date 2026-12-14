@@ -58,6 +58,11 @@ class AuditAction(StrEnum):
     LEARNER_ERASED = "privacy.learner_erased"
     # The demo seeder flagged a family as the synthetic demo cohort (DEMO_COHORT_CONTRACT §2).
     COHORT_ASSIGNED = "account.cohort_assigned"
+    # Operations console (contexts/ops). Reading the audit log is itself audited (who looked, with
+    # which filters); roster changes record the shift, never a learner.
+    OPS_AUDIT_VIEWED = "ops.audit_viewed"
+    ON_CALL_SHIFT_ADDED = "ops.on_call_shift_added"
+    ON_CALL_SHIFT_CANCELLED = "ops.on_call_shift_cancelled"
 
 
 # Actions a guardian must be able to see for their own family without an operator in the loop:

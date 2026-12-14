@@ -90,7 +90,10 @@ def test_the_migration_lists_match_the_domain_lists() -> None:
     assert set(module.PRIORITIES) == {p.value for p in Priority}  # type: ignore[attr-defined]
     assert set(module.STATUSES) == {s.value for s in Status}  # type: ignore[attr-defined]
     assert set(module.OUTCOMES) == {o.value for o in Outcome}  # type: ignore[attr-defined]
-    assert set(module.STAFF_ROLES) == set(pdp.STAFF_ACCOUNT_ROLES)  # type: ignore[attr-defined]
+    # 0012's list is history: the role set it introduced, before 0032 added platform_admin.
+    assert set(module.STAFF_ROLES) == set(pdp.STAFF_ACCOUNT_ROLES) - set(  # type: ignore[attr-defined]
+        pdp.ADMIN_ROLES
+    )
 
 
 @_pg_only

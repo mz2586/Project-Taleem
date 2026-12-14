@@ -1,6 +1,8 @@
 """FastAPI router for Curriculum Studio staff accounts (``/v1/identity/staff``).
 
-- Operator (``system``) routes create, list, suspend and reinstate staff accounts.
+- Operator (``system``) routes create, list, suspend and reinstate staff accounts. A
+  ``platform_admin`` (the operations console) reaches them too, but only for the Curriculum Studio
+  roles (the service refuses the rest), and its token passes the live staff-account gate first.
 - ``staff:signin`` is public, rate limited per client on the shared limiter, and fails with one
   uniform ``401`` for every cause.
 - ``staff/me`` and ``staff/me:passphrase`` are the staff member's own.
@@ -90,8 +92,20 @@ def build_staff_router(
     clock: Callable[[], float],
     rate_limit_store: RateLimitStore | None = None,
     client_ip_header: str = "",
+    require_staff_account: bool = False,
 ) -> APIRouter:
     router = APIRouter(prefix="/v1/identity", tags=["identity"])
+
+    def _operator(claims: Claims) -> str:
+        """PDP first; then a staff-role operator (platform_admin) must hold a live account, so a
+        suspension stops its still-unexpired token here as it does on the Studio routes."""
+        authorize(claims, "manage", "identity.staff")
+        if claims.role in STAFF_ROLES and service.staff_refusal(
+            claims.sub, claims.role, require_account=require_staff_account
+        ):
+            raise staff_inactive()
+        return claims.sub
+
     limiter: Limiter = (
         SharedRateLimiter(
             "identity.staff_sign_in",
@@ -141,32 +155,34 @@ def build_staff_router(
     def create_staff(
         body: StaffCreateIn, claims: Claims = Depends(claims_dependency)
     ) -> dict[str, Any]:
-        authorize(claims, "manage", "identity.staff")
         return service.create_staff(
-            operator_ref=claims.sub,
+            operator_ref=_operator(claims),
             email=body.email,
             passphrase=body.passphrase,
             display_name=body.display_name,
             role=body.role,
+            operator_role=claims.role,
         )
 
     @router.get("/staff")
     def list_staff(claims: Claims = Depends(claims_dependency)) -> dict[str, Any]:
-        authorize(claims, "manage", "identity.staff")
+        _operator(claims)
         return {"staff": service.list_staff()}
 
     @router.post("/staff/{staff_ref}:suspend")
     def suspend_staff(
         staff_ref: str, claims: Claims = Depends(claims_dependency)
     ) -> dict[str, Any]:
-        authorize(claims, "manage", "identity.staff")
-        return service.suspend_staff(operator_ref=claims.sub, staff_ref=staff_ref)
+        return service.suspend_staff(
+            operator_ref=_operator(claims), staff_ref=staff_ref, operator_role=claims.role
+        )
 
     @router.post("/staff/{staff_ref}:reinstate")
     def reinstate_staff(
         staff_ref: str, claims: Claims = Depends(claims_dependency)
     ) -> dict[str, Any]:
-        authorize(claims, "manage", "identity.staff")
-        return service.reinstate_staff(operator_ref=claims.sub, staff_ref=staff_ref)
+        return service.reinstate_staff(
+            operator_ref=_operator(claims), staff_ref=staff_ref, operator_role=claims.role
+        )
 
     return router
