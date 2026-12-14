@@ -7,6 +7,7 @@ import { privacyUr } from "./privacy";
 import { notificationsUr } from "./notifications";
 import { recordsUr } from "./records";
 import { adminUr } from "./admin";
+import { transcriptReviewUr } from "./transcriptReview";
 import { progressionUr } from "./progression";
 import { offlinePackagesUr } from "./offlinePackages";
 import type { Messages } from "./types";
@@ -2024,4 +2025,5 @@ export const ur: Messages = {
   privacy: privacyUr,
   notifications: notificationsUr,
   admin: adminUr,
+  transcriptReview: transcriptReviewUr,
 };

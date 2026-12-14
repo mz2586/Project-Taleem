@@ -66,6 +66,10 @@ class AuditAction(StrEnum):
     # The kill switch was engaged or disengaged (who, and the operator's stated reason).
     KILL_SWITCH_ENGAGED = "ops.kill_switch_engaged"
     KILL_SWITCH_DISENGAGED = "ops.kill_switch_disengaged"
+    # Human review of AI Teacher evaluation transcripts (synthetic content only): an import
+    # records the bundle id and size; a review records the transcript, verdict and finding.
+    AI_EVAL_BUNDLE_IMPORTED = "ops.ai_eval_bundle_imported"
+    AI_EVAL_TRANSCRIPT_REVIEWED = "ops.ai_eval_transcript_reviewed"
 
 
 # Actions a guardian must be able to see for their own family without an operator in the loop:

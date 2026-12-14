@@ -55,6 +55,18 @@ EXEMPT_TABLES: dict[str, str] = {
         "the safeguarding on-call roster (migration 0032): staff refs and times of adult staff "
         "shifts; no learner ref or concern data"
     ),
+    "ops.ai_eval_bundle": (
+        "AI Teacher evaluation transcript bundles (migration 0036): synthetic evaluation content "
+        "only; the import refuses any bundle not marked synthetic_evaluation; no learner data"
+    ),
+    "ops.ai_eval_transcript": (
+        "model prompts and replies from evaluation runs on synthetic lessons (migration 0036); "
+        "no learner ref or learner content"
+    ),
+    "ops.ai_eval_review": (
+        "adult Studio reviewers' judgements of synthetic evaluation transcripts (migration "
+        "0036); staff refs only, no learner data"
+    ),
     "learning.ai_usage_lock": (
         "striped row locks for AI quota reservations (migration 0023): a bucket number and a "
         "counter only, never a learner ref"

@@ -231,6 +231,43 @@ def _notifications_rules() -> set[tuple[str, str, str]]:
     }
 
 
+# The Studio content reviewers whose doc-15 remit matches the AI_TEACHER_EVALUATION.md §9 transcript
+# criteria: subject_expert (faithful to the passages, no answer leak), instructional_designer (age
+# appropriateness, tone), language_editor (language quality, Urdu quality) and safety_officer
+# (child safety of the content). Deliberately excluded: a11y_specialist (no §9 criterion),
+# subject_author and curriculum_architect (they write and publish the lessons the model rephrases;
+# grading its output is a separate check), safeguarding_lead (deliberately narrow: real concerns
+# about real children, never evaluation data), and platform_admin (imports, never judges).
+TRANSCRIPT_REVIEWER_ROLES: tuple[str, ...] = (
+    "subject_expert",
+    "instructional_designer",
+    "language_editor",
+    "safety_officer",
+)
+
+
+def _ai_eval_review_rules() -> set[tuple[str, str, str]]:
+    """Human review of AI Teacher evaluation transcripts (contexts/ops; AI_TEACHER_EVALUATION §9).
+
+    Synthetic evaluation content only (the import refuses anything else); no learner data.
+
+    - ``ai_eval.transcript_bundle`` — ``import``: ``system`` and ``platform_admin``; ``read`` (the
+      list of imported bundles): the importers and the transcript reviewers.
+    - ``ai_eval.transcript`` — ``read`` and ``review`` (prompts, passages, replies, own review):
+      the transcript reviewers only.
+    - ``ai_eval.transcript_summary`` — ``read`` (aggregates and export): importers and reviewers.
+    """
+    importers = ("system", "platform_admin")
+    rules = {(r, "import", "ai_eval.transcript_bundle") for r in importers}
+    for role in (*importers, *TRANSCRIPT_REVIEWER_ROLES):
+        rules.add((role, "read", "ai_eval.transcript_bundle"))
+        rules.add((role, "read", "ai_eval.transcript_summary"))
+    for role in TRANSCRIPT_REVIEWER_ROLES:
+        rules.add((role, "read", "ai_eval.transcript"))
+        rules.add((role, "review", "ai_eval.transcript"))
+    return rules
+
+
 # Policy table: (role, action, resource) -> allow. Everything not listed is DENIED (fail closed).
 # Note: the Curriculum Studio *workflow* rules (correct stage role, no self-approval) are also
 # enforced in the domain service — the PDP is the coarse authZ gate, the domain is defence in depth.
@@ -252,6 +289,7 @@ _ALLOW: frozenset[tuple[str, str, str]] = frozenset(
         *_records_rules(),
         *_notifications_rules(),
         *_ops_console_rules(),
+        *_ai_eval_review_rules(),
     }
 )
 
