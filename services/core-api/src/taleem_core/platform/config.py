@@ -42,6 +42,7 @@ SECRET_SETTINGS: tuple[str, ...] = (
     "TALEEM_DATABASE_URL",
     "TALEEM_AI_ANTHROPIC_API_KEY",
     "TALEEM_JWT_DEV_SECRET",
+    "TALEEM_DATA_KEK",
 )
 
 
@@ -135,6 +136,17 @@ class Settings:
     jwt_audience: str = field(
         default_factory=lambda: _get("TALEEM_JWT_AUDIENCE", "taleem-core-api")
     )
+    # Envelope encryption of sensitive learner fields (auth/envelope.py, alembic 0035). The KEK
+    # wraps per-subject data keys. "local" holds a 32-byte AES-256 KEK (hex) from TALEEM_DATA_KEK /
+    # TALEEM_DATA_KEK_FILE in process memory; unset outside production => a fixed, well-known
+    # DEVELOPMENT KEK (kid dev-data-kek-1). Production refuses the development KEK and any dev- kid
+    # (_assert_production_safe). "kms" is the generic port for an injected KEK provider and fails
+    # closed without one. Which KMS holds the production KEK is the open FD-14 decision.
+    data_kek_backend: str = field(default_factory=lambda: _get("TALEEM_DATA_KEK_BACKEND", "local"))
+    data_kek_hex: str = field(
+        default_factory=lambda: _get_secret("TALEEM_DATA_KEK", ""), repr=False
+    )
+    data_kek_id: str = field(default_factory=lambda: _get("TALEEM_DATA_KEK_ID", ""))
     # Database URL for the SQL persistence adapters. Empty => in-memory SQLite (governance-safe
     # local/dev default). Production MUST set a real PostgreSQL URL (enforced in load_settings).
     database_url: str = field(
@@ -320,6 +332,43 @@ def _plaintext_default_problems(settings: Settings) -> list[str]:
     return problems
 
 
+def _data_kek_problems(settings: Settings) -> list[str]:
+    """The data KEK in production (auth/envelope.py): the development KEK is refused exactly as the
+    development signing seeds are, and the KEK must be a key of its own (key separation)."""
+    from ..auth.envelope import (
+        KEK_BACKEND_KMS,
+        KEK_BACKEND_LOCAL,
+        is_development_kek,
+        normalise_kek_backend,
+    )
+
+    backend = normalise_kek_backend(settings.data_kek_backend)
+    if backend == KEK_BACKEND_KMS:
+        return []  # the KEK never leaves the KMS; create_app fails closed without a provider
+    if backend != KEK_BACKEND_LOCAL:
+        return [f"TALEEM_DATA_KEK_BACKEND={settings.data_kek_backend!r} is not a known backend"]
+    if is_development_kek(settings.data_kek_hex, settings.data_kek_id):
+        return [
+            "TALEEM_DATA_KEK is unset, is the well-known development KEK, or TALEEM_DATA_KEK_ID "
+            "is a dev- id (learner data would be encrypted under a published key)"
+        ]
+    kek = settings.data_kek_hex.strip().lower()
+    try:
+        raw = bytes.fromhex(kek)
+    except ValueError:
+        raw = b""
+    if len(raw) != 32:
+        return ["TALEEM_DATA_KEK must be a 32-byte hex AES-256 key"]
+    seeds = {
+        settings.jwt_signing_seed_hex.strip().lower(),
+        settings.offline_signing_seed_hex.strip().lower(),
+        settings.records_signing_seed_hex.strip().lower(),
+    }
+    if kek in seeds:
+        return ["TALEEM_DATA_KEK must differ from every signing seed (key separation)"]
+    return []
+
+
 def _assert_production_safe(settings: Settings) -> None:
     """Fail closed on insecure production defaults (CTO H8)."""
     if not settings.is_production:
@@ -392,6 +441,7 @@ def _assert_production_safe(settings: Settings) -> None:
         )
     if settings.offline_signing_seed_hex == DEFAULT_OFFLINE_SIGNING_SEED:
         problems.append("TALEEM_OFFLINE_SIGNING_SEED is the built-in default (forgeable packages)")
+    problems.extend(_data_kek_problems(settings))
     if settings.ai_provider.strip().lower() == "stub":
         problems.append("TALEEM_AI_PROVIDER=stub (a scripted test gateway; never for children)")
     if settings.ai_provider.strip().lower() == "anthropic":

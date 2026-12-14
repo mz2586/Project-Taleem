@@ -15,6 +15,7 @@ from sqlalchemy import select
 
 from taleem_core.contexts.school.adapters.persistence.models import SubmissionRow
 from taleem_core.platform.contact_details import PLACEHOLDER, remove_contact_details
+from tests.sealed import plain
 from tests.test_self_paced_homework import S, _concerns, _submit, s  # noqa: F401 - fixture
 
 
@@ -71,7 +72,9 @@ def test_a_phone_number_is_not_stored_or_returned(s: S) -> None:  # noqa: F811
     assert "1234567" not in json.dumps(body)
     with s.app.state.school_session_factory() as session:
         (row,) = session.scalars(select(SubmissionRow))
-        assert "1234567" not in row.text and PLACEHOLDER in row.text
+        assert "1234567" not in row.text
+    text = plain(s.app, row, "text")
+    assert "1234567" not in text and PLACEHOLDER in text
 
 
 def test_a_resubmission_is_cleaned_too(s: S) -> None:  # noqa: F811

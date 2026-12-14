@@ -2,9 +2,14 @@
 
 Four tables, and the shape of each one encodes a rule:
 
-- ``guardian_account`` — the only table in the platform holding an adult contact address.
+- ``guardian_account`` — the only table in the platform holding an adult contact address. The
+  address and the display name are stored encrypted under the guardian's data key (alembic 0035,
+  ``auth/envelope.py``); sign-in finds the account by ``email_bidx``, a keyed HMAC of the address.
 - ``learner_account`` — a child. Note what is *absent*: no email, no phone, no date of birth, no
-  address. A display name, a grade, a locale, a PIN hash, and the guardian who is responsible.
+  address. A display name (encrypted under the learner's data key), a grade, a locale, a PIN hash,
+  and the guardian who is responsible. ``roster_key`` is a keyed HMAC of the family and the
+  normalised name, so the database enforces one name per family without holding the name.
+- ``data_key`` — per-subject data keys, wrapped by the key-encryption key (alembic 0035).
 - ``consent_record`` — append-only evidence. No ``updated_at``, no status column to flip: a change
   of mind is a new row.
 - ``audit_event`` — append-only. Same reasoning; an audit row that can be updated is not an audit.
@@ -27,15 +32,19 @@ class GuardianRow(IdentityBase):
     __tablename__ = "guardian_account"
     __table_args__ = (
         Index("ix_guardian_family_code", "family_code", unique=True),
+        Index("uq_guardian_email_bidx", "email_bidx", unique=True),
         {"schema": IDENTITY_SCHEMA},
     )
 
     guardian_ref: Mapped[str] = mapped_column(String(64), primary_key=True)
-    # Unique so a second registration for the same address is refused by the database, not only by
-    # the service — two concurrent registrations would otherwise both pass the read check.
-    email: Mapped[str] = mapped_column(String(254), nullable=False, unique=True)
+    # Ciphertext (alembic 0035): the address, sealed under the guardian's data key.
+    email: Mapped[str] = mapped_column(Text, nullable=False)
+    # Keyed HMAC of the address: the sign-in lookup. Unique so a second registration for the same
+    # address is refused by the database, not only by the service — two concurrent registrations
+    # would otherwise both pass the read check. NULL only on a row the backfill has not reached.
+    email_bidx: Mapped[str | None] = mapped_column(String(64), nullable=True)
     passphrase_hash: Mapped[str] = mapped_column(Text, nullable=False)
-    display_name: Mapped[str] = mapped_column(String(60), nullable=False)
+    display_name: Mapped[str] = mapped_column(Text, nullable=False)  # ciphertext (alembic 0035)
     family_code: Mapped[str] = mapped_column(String(16), nullable=False)
     locale: Mapped[str] = mapped_column(String(8), nullable=False, default="ur")
     status: Mapped[str] = mapped_column(String(16), nullable=False, default="active")
@@ -68,8 +77,8 @@ class LearnerRow(IdentityBase):
         ForeignKey(f"{IDENTITY_SCHEMA}.guardian_account.guardian_ref", ondelete="CASCADE"),
         nullable=False,
     )
-    display_name: Mapped[str] = mapped_column(String(60), nullable=False)
-    roster_key: Mapped[str] = mapped_column(String(60), nullable=False)
+    display_name: Mapped[str] = mapped_column(Text, nullable=False)  # ciphertext (alembic 0035)
+    roster_key: Mapped[str] = mapped_column(String(64), nullable=False)  # keyed HMAC (0035)
     pin_hash: Mapped[str] = mapped_column(Text, nullable=False)
     grade_band: Mapped[str] = mapped_column(String(16), nullable=False, default="middle")
     grade_level: Mapped[int] = mapped_column(Integer, nullable=False, default=4)
@@ -103,6 +112,28 @@ class ConsentRow(IdentityBase):
     policy_version: Mapped[str] = mapped_column(String(64), nullable=False)
     recorded_at: Mapped[float] = mapped_column(Float, nullable=False)
     evidence: Mapped[dict[str, Any]] = mapped_column(JsonType, nullable=False, default=dict)
+
+
+class DataKeyRow(IdentityBase):
+    """One subject's data key, wrapped by the key-encryption key (alembic 0035).
+
+    ``subject_ref`` is a learner's ``student_ref``, a guardian's ``guardian_ref``, an erased
+    learner's tombstone ref (retained safeguarding records), or the reserved ``~blind-index``.
+    Deleting a subject's row is the crypto-shred: every ciphertext under that key becomes
+    undecryptable. The raw key is never stored.
+    """
+
+    __tablename__ = "data_key"
+    __table_args__ = (
+        Index("uq_data_key_subject", "subject_ref", unique=True),
+        {"schema": IDENTITY_SCHEMA},
+    )
+
+    key_id: Mapped[str] = mapped_column(String(32), primary_key=True)
+    subject_ref: Mapped[str] = mapped_column(String(64), nullable=False)
+    kek_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    wrapped_key: Mapped[str] = mapped_column(Text, nullable=False)  # base64 of the KEK's output
+    created_at: Mapped[float] = mapped_column(Float, nullable=False)
 
 
 class RefreshTokenRow(IdentityBase):

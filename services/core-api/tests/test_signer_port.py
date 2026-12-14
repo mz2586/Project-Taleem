@@ -255,6 +255,7 @@ def test_rotation_overlap_publishes_both_kids_and_both_verify() -> None:
     old_public = public_key_from_jwk(old.public_jwk()).hex()
     settings = Settings(
         environment=Environment.PRODUCTION,
+        data_kek_hex="5c" * 32,  # a real (non-development) data KEK (alembic 0035)
         jwt_signing_seed_hex=OTHER_SEED.hex(),
         jwt_signing_kid="kid-new",
         jwt_verification_keys_csv=f"kid-old:{old_public}",
@@ -279,6 +280,7 @@ def test_rotation_overlap_publishes_both_kids_and_both_verify() -> None:
     retired = build_auth_context(
         Settings(
             environment=Environment.PRODUCTION,
+            data_kek_hex="5c" * 32,  # a real (non-development) data KEK (alembic 0035)
             jwt_signing_seed_hex=OTHER_SEED.hex(),
             jwt_signing_kid="kid-new",
             offline_signing_seed_hex="11" * 32,
@@ -360,6 +362,7 @@ def test_the_app_refuses_to_start_on_the_kms_backend_today() -> None:
 def _prod(**overrides: object) -> Settings:
     base: dict[str, object] = {
         "environment": Environment.PRODUCTION,
+        "data_kek_hex": "5c" * 32,  # a real (non-development) data KEK (alembic 0035)
         "jwt_signing_seed_hex": "22" * 32,
         "database_url": "postgresql+psycopg://u@h/db",
         "offline_signing_seed_hex": "11" * 32,

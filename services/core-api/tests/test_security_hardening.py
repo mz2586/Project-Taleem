@@ -53,6 +53,7 @@ def _prod_app() -> Any:
     return create_app(
         Settings(
             environment=Environment.PRODUCTION,
+            data_kek_hex="5c" * 32,  # a real (non-development) data KEK (alembic 0035)
             jwt_signing_seed_hex="22" * 32,
             jwt_signing_kid="kid-prod",
             database_url="",  # in-memory SQLite for the harness; create_app does not re-check

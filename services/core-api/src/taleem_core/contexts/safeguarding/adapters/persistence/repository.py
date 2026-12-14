@@ -1,10 +1,17 @@
-"""SQL repositories for the safeguarding schema (row <-> domain mapping lives here only)."""
+"""SQL repositories for the safeguarding schema (row <-> domain mapping lives here only).
+
+A concern's ``free_text``, a triage note's ``body`` and an evidence snapshot's ``text`` are stored
+sealed under the data key of the concern's subject (the learner; alembic 0035,
+``auth/envelope.py``) and opened here, so the service — and so the safeguarding lead's view — sees
+exactly what it saw before. Who may read them is unchanged: that is the service's and the PDP's.
+"""
 
 from __future__ import annotations
 
 from sqlalchemy import case, select
 from sqlalchemy.orm import Session
 
+from .....auth.envelope import field_cipher
 from ...domain.model import (
     AuditEntry,
     Category,
@@ -25,7 +32,22 @@ _PRIORITY_RANK = case(
 )
 
 
-def _to_domain(row: ConcernRow) -> Concern:
+CONCERN_TABLE = "safeguarding.concern"
+NOTE_TABLE = "safeguarding.concern_note"
+EVIDENCE_TABLE = "safeguarding.concern_evidence"
+
+
+def _subject_of(session: Session, concern_id: str) -> str:
+    """The learner a note or evidence snapshot is about (its concern's subject)."""
+    subject = session.scalar(
+        select(ConcernRow.subject_ref).where(ConcernRow.concern_id == concern_id)
+    )
+    if subject is None:
+        raise LookupError(concern_id)
+    return str(subject)
+
+
+def _to_domain(session: Session, row: ConcernRow) -> Concern:
     return Concern(
         concern_id=row.concern_id,
         subject_ref=row.subject_ref,
@@ -33,7 +55,13 @@ def _to_domain(row: ConcernRow) -> Concern:
         raised_by_role=RaisedBy(row.raised_by_role),
         category=Category(row.category),
         priority=Priority(row.priority),
-        free_text=row.free_text,
+        free_text=field_cipher().open_optional(
+            session,
+            table=CONCERN_TABLE,
+            column="free_text",
+            row_id=row.concern_id,
+            stored=row.free_text,
+        ),
         context_screen=row.context_screen,
         context_lesson_id=row.context_lesson_id,
         context_submission_id=row.context_submission_id,
@@ -78,7 +106,14 @@ class SqlConcernRepository:
             raised_by_role=concern.raised_by_role.value,
             category=concern.category.value,
             priority=concern.priority.value,
-            free_text=concern.free_text,
+            free_text=field_cipher().seal_optional(
+                self._s,
+                subject_ref=concern.subject_ref,
+                table=CONCERN_TABLE,
+                column="free_text",
+                row_id=concern.concern_id,
+                plaintext=concern.free_text,
+            ),
             context_screen=concern.context_screen,
             context_lesson_id=concern.context_lesson_id,
             context_submission_id=concern.context_submission_id,
@@ -89,7 +124,7 @@ class SqlConcernRepository:
 
     def get(self, concern_id: str) -> Concern | None:
         row = self._s.get(ConcernRow, concern_id)
-        return _to_domain(row) if row is not None else None
+        return _to_domain(self._s, row) if row is not None else None
 
     def save(self, concern: Concern) -> None:
         row = self._s.get(ConcernRow, concern.concern_id)
@@ -107,7 +142,7 @@ class SqlConcernRepository:
             .order_by(_PRIORITY_RANK, ConcernRow.created_at, ConcernRow.concern_id)
             .limit(limit)
         )
-        return [_to_domain(r) for r in self._s.scalars(stmt)]
+        return [_to_domain(self._s, r) for r in self._s.scalars(stmt).all()]
 
     def raised_by(self, raised_by_ref: str, limit: int) -> list[Concern]:
         stmt = (
@@ -116,7 +151,7 @@ class SqlConcernRepository:
             .order_by(ConcernRow.created_at.desc(), ConcernRow.concern_id)
             .limit(limit)
         )
-        return [_to_domain(r) for r in self._s.scalars(stmt)]
+        return [_to_domain(self._s, r) for r in self._s.scalars(stmt).all()]
 
     def system_concern_for(self, submission_id: str) -> Concern | None:
         return next(
@@ -132,8 +167,8 @@ class SqlConcernRepository:
                 ConcernRow.raised_by_role == RaisedBy.SYSTEM.value,
             )
             .order_by(ConcernRow.created_at.desc())
-        )
-        return [_to_domain(r) for r in rows]
+        ).all()
+        return [_to_domain(self._s, r) for r in rows]
 
     def open_counts(self) -> dict[Priority, list[float]]:
         stmt = select(ConcernRow.priority, ConcernRow.created_at).where(
@@ -150,12 +185,20 @@ class SqlNoteRepository:
         self._s = session
 
     def add(self, note: Note) -> None:
+        body = field_cipher().seal(
+            self._s,
+            subject_ref=_subject_of(self._s, note.concern_id),
+            table=NOTE_TABLE,
+            column="body",
+            row_id=note.note_id,
+            plaintext=note.body,
+        )
         self._s.add(
             ConcernNoteRow(
                 note_id=note.note_id,
                 concern_id=note.concern_id,
                 author_ref=note.author_ref,
-                body=note.body,
+                body=body,
                 created_at=note.created_at,
             )
         )
@@ -166,9 +209,18 @@ class SqlNoteRepository:
             .where(ConcernNoteRow.concern_id == concern_id)
             .order_by(ConcernNoteRow.created_at, ConcernNoteRow.note_id)
         )
+        cipher = field_cipher()
         return [
-            Note(r.note_id, r.concern_id, r.author_ref, r.body, r.created_at)
-            for r in self._s.scalars(stmt)
+            Note(
+                r.note_id,
+                r.concern_id,
+                r.author_ref,
+                cipher.open(
+                    self._s, table=NOTE_TABLE, column="body", row_id=r.note_id, stored=r.body
+                ),
+                r.created_at,
+            )
+            for r in self._s.scalars(stmt).all()
         ]
 
 
@@ -179,11 +231,19 @@ class SqlEvidenceRepository:
         self._s = session
 
     def add(self, evidence: ConcernEvidence) -> None:
+        text = field_cipher().seal(
+            self._s,
+            subject_ref=_subject_of(self._s, evidence.concern_id),
+            table=EVIDENCE_TABLE,
+            column="text",
+            row_id=evidence.concern_id,
+            plaintext=evidence.text,
+        )
         self._s.add(
             ConcernEvidenceRow(
                 concern_id=evidence.concern_id,
                 submission_id=evidence.submission_id,
-                text=evidence.text,
+                text=text,
                 attempt=evidence.attempt,
                 submitted_at=evidence.submitted_at,
                 item_ref=evidence.item_ref,
@@ -200,7 +260,9 @@ class SqlEvidenceRepository:
         return ConcernEvidence(
             concern_id=row.concern_id,
             submission_id=row.submission_id,
-            text=row.text,
+            text=field_cipher().open(
+                self._s, table=EVIDENCE_TABLE, column="text", row_id=row.concern_id, stored=row.text
+            ),
             attempt=row.attempt,
             submitted_at=row.submitted_at,
             item_ref=row.item_ref,

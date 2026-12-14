@@ -26,6 +26,7 @@ from taleem_core.main import create_app
 from taleem_core.platform.cohort import DEMO
 from taleem_core.platform.config import Settings
 from taleem_core.vertical_slice.fractions_lesson import OBJECTIVE_CODE
+from tests.sealed import plain
 from tests.test_school_api import (
     _ATTEST,
     _SECRET,
@@ -203,7 +204,7 @@ def test_a_new_offline_answer_to_the_same_item_is_a_resubmission(s: S) -> None:
     assert second["status"] == "applied"
     assert second["result"]["submission"]["attempt"] == 2
     (row,) = _rows(s.app, s.fam.student_ref)
-    assert row.text == "second try"
+    assert plain(s.app, row, "text") == "second try"
 
 
 # ------------------------------------------------------------------------------- conflicts
@@ -219,7 +220,7 @@ def test_a_final_mark_is_a_conflict_with_a_reason_and_keeps_the_mark(s: S) -> No
         "reason": "SUBMISSION_MARKED",
     }
     (row,) = _rows(s.app, s.fam.student_ref)
-    assert row.text == EXACT and row.outcome == "met"
+    assert plain(s.app, row, "text") == EXACT and row.outcome == "met"
 
 
 def test_an_older_offline_answer_never_overwrites_a_newer_one(s: S) -> None:
@@ -227,7 +228,7 @@ def test_an_older_offline_answer_never_overwrites_a_newer_one(s: S) -> None:
     result = _one(s, _delta(s.fam, "hw-short", "written offline earlier", attempt=1))
     assert result["status"] == "conflict" and result["reason"] == "SUBMISSION_SUPERSEDED"
     (row,) = _rows(s.app, s.fam.student_ref)
-    assert row.text == "sent online from the tablet" and row.attempt == 1
+    assert plain(s.app, row, "text") == "sent online from the tablet" and row.attempt == 1
 
 
 def test_a_lesson_that_is_not_available_is_a_conflict(s: S) -> None:

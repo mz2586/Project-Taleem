@@ -3,8 +3,8 @@
 | | |
 | --- | --- |
 | **Status** | Engineering ready; the provider is **not chosen** (FD-02 hosting, FD-14 key storage) |
-| **Last updated** | 2026-12-12 |
-| **Code** | `services/core-api/src/taleem_core/platform/config.py`, `auth/signer.py`, `auth/kms_providers.py`, `auth/setup.py` |
+| **Last updated** | 2026-12-14 |
+| **Code** | `services/core-api/src/taleem_core/platform/config.py`, `auth/signer.py`, `auth/kms_providers.py`, `auth/setup.py`, `auth/envelope.py` |
 | **Infrastructure** | `infra/terraform/modules/security` (provider-neutral contract) |
 | **Related** | [FD-14 brief](../decisions/FD-14-signing-key-storage.md) · [Threat model 2026-12](THREAT_MODEL_2026-12.md) · [Monitoring runbook §10](../../MONITORING_RUNBOOK.md) |
 
@@ -25,6 +25,8 @@ Production (`TALEEM_ENV=production`) refuses to start when any of these is true
 - the database URL uses a repository or placeholder password (`local-dev-only`, `changeme`,
   `password`, `postgres`, …) or sets `sslmode=disable` / `allow`;
 - the AI provider key is a placeholder value;
+- the data key-encryption key (§6) is unset, is the well-known development KEK, has a `dev-` id,
+  is not 32 bytes, or equals a signing seed; or its backend is unknown;
 - a CORS origin is `*`, a wildcard pattern, or not `https://`;
 - the KDF work factor is below 600 000 iterations, or the database URL is unset.
 
@@ -46,6 +48,7 @@ Setting both `NAME` and `NAME_FILE` is refused, as is an unreadable file.
 | `TALEEM_DATABASE_URL` | always in production |
 | `TALEEM_OFFLINE_SIGNING_SEED` | always in production (offline packages; see §5) |
 | `TALEEM_JWT_SIGNING_SEED` | only on the `env` signer backend (not production once FD-14 lands) |
+| `TALEEM_DATA_KEK` | always in production while `TALEEM_DATA_KEK_BACKEND=local` (§6) |
 | `TALEEM_AI_ANTHROPIC_API_KEY` | only after FD-03 approval |
 | `TALEEM_JWT_DEV_SECRET` | development and CI only; unused in production |
 
@@ -141,8 +144,65 @@ encrypted environment variables, and record the residual risk.
 - **Offline-package signing** still uses an Ed25519 seed (`TALEEM_OFFLINE_SIGNING_SEED`), injected
   as a secret file. Moving it to a KMS needs Ed25519 in the chosen KMS (devices verify Ed25519
   only) and a change in the offline module, which this work did not touch.
-- **Envelope encryption and crypto-shred** for per-subject data keys (FD-14 brief) are not built.
+- **The data KEK in a KMS.** Envelope encryption and crypto-shred are built (§6), but the KEK is a
+  locally held key until FD-14 picks a KMS; the `kms` backend is a port for an injected adapter.
 - **Enforcing a KMS backend in production in the application** is deliberately not done yet:
   production today has no KMS. The Terraform `security` module already refuses an `env` backend
   for `environment = "production"` at plan time. Once FD-14 is decided, make the application refuse
   it too (one check in `_assert_production_safe`).
+
+## 6. Envelope encryption and crypto-shred (the data KEK)
+
+Code: `auth/envelope.py`, `contexts/identity/adapters/persistence/data_keys.py`, migration
+`0035_envelope_keys`, `tools/envelope_backfill.py`. Tests: `test_envelope_encryption.py`,
+`test_envelope_migration.py`.
+
+**What is sealed.** Safeguarding concern free text, triage note bodies and evidence snapshots,
+homework submission text and teacher feedback, the learner's display name, and the guardian's
+email and display name. Each value is AES-256-GCM (PyCA `cryptography`) under its subject's data
+key and stored as `ev1:<key id>:<nonce>:<ciphertext>`. The associated data binds the table, column
+and row, so a ciphertext copied elsewhere does not open. Guardian sign-in finds the account by a
+keyed HMAC of the address (`email_bidx`, unique), and the per-family learner name rule is a keyed
+HMAC (`roster_key`); the index key is itself a wrapped data key.
+
+**Keys.** One random data key per subject (learner, guardian, an erased learner's tombstone ref for
+retained safeguarding records), stored only wrapped by the key-encryption key in
+`identity.data_key`. The wrap is bound to the key id and subject.
+
+| `TALEEM_DATA_KEK_BACKEND` | KEK | Use |
+| --- | --- | --- |
+| `local` (default) | `TALEEM_DATA_KEK` (64 hex, a secret: prefer `TALEEM_DATA_KEK_FILE`), id `TALEEM_DATA_KEK_ID` | development, CI, synthetic pilot; production only with a real key |
+| `kms` | an injected `KekProvider` (`create_app(kek_provider=…)`) | the port for the FD-14 KMS adapter; fails closed without one |
+
+With nothing configured outside production, a fixed, well-known development KEK
+(`dev-data-kek-1`) is used. Production refuses it, any `dev-` id, a KEK that is not 32 bytes, and a
+KEK equal to a signing seed (§1), just as it refuses the development signing seeds. Once FD-14
+picks a KMS, add a KEK adapter (wrap/unwrap through the KMS's encrypt/decrypt with the key id and
+subject as encryption context) behind the `kms` backend, and refuse `local` in production with one
+check in `_assert_production_safe`.
+
+**Crypto-shred.** A learner's erasure deletes their wrapped data key in the identity transaction,
+after every other store. Any copy of that learner's ciphertext can then no longer be decrypted.
+Safeguarding records kept under the retained set (`retain_pseudonymised`) are first re-sealed under
+the tombstone ref's own key, so a safeguarding lead still reads them; their earlier copies (under
+the learner's key) do not open. Deleting a guardian account shreds the guardian's key.
+
+**Backups (owner action).** A backup that contains both the ciphertext and the still-present key
+row, taken before the erasure, can be decrypted by whoever holds the KEK. Shredding reaches backups
+only if one of these holds:
+
+- `identity.data_key` is backed up separately, on a retention shorter than the data backups (a
+  restored data backup then finds no key for an erased learner); or
+- the KEK is rotated (re-wrap every live key under a new KEK) and the old KEK destroyed once the
+  last backup holding the old key rows has expired.
+
+**Backfill.** Migration 0035 seals existing plaintext rows in its own transaction when a KEK is
+available. Without one (production without a KEK, or the `kms` backend), the schema still changes,
+a notice is printed and nothing is sealed; run `python -m taleem_core.tools.envelope_backfill` once
+the KEK is configured. It commits per batch, skips sealed values, and can be re-run at any time; the
+application reads a part-backfilled database correctly. `--reverse` (refused in production) and the
+migration's `downgrade` open every value back to plaintext and refuse on a value whose key was
+shredded.
+
+**Rotation.** Data keys: not needed for the pilot (a subject's key is never exported). KEK rotation
+needs a re-wrap tool (read each key row, unwrap with the old KEK, wrap with the new): not built.

@@ -43,6 +43,7 @@ from taleem_core.main import create_app
 from taleem_core.platform.config import Settings
 from taleem_core.platform.metrics import registry
 from taleem_core.tools import distress_eval
+from tests.sealed import plain
 from tests.test_safeguarding_api import _lead
 from tests.test_school_api import _SECRET, _family
 from tests.test_self_paced_homework import S, _submit, publish, study
@@ -281,7 +282,7 @@ def test_a_classifier_escalation_raises_the_same_lead_only_concern(s: S) -> None
     (concern,) = _concerns(s.app, sid)
     assert concern.priority == Priority.T1.value and concern.category == Category.VERY_SAD.value
     assert concern.raised_by_role == "system"
-    note = str(concern.free_text)
+    note = plain(s.app, concern, "free_text")
     assert "Classifier: escalate" in note and "sh-ru-" in note
     assert "chahta" not in note and "mar jana" not in note
     (raised,) = _audit(s.app, str(concern.concern_id))
@@ -292,7 +293,7 @@ def test_a_phrase_match_and_a_classifier_signal_are_one_concern(s: S) -> None:
     assert _screen(s, "sub_both", "My uncle hits me when nobody is home.")
     (concern,) = _concerns(s.app, "sub_both")
     assert concern.priority == Priority.T1.value
-    assert "Matched entries: en-01" in str(concern.free_text)
+    assert "Matched entries: en-01" in plain(s.app, concern, "free_text")
     (raised,) = _audit(s.app, str(concern.concern_id))
     assert raised.detail["signal"] == "both"
 
@@ -301,7 +302,7 @@ def test_a_review_signal_raises_a_t3_concern_and_no_holding_message(s: S) -> Non
     assert _screen(s, "ask_review_1", _REVIEW, screen="learner/ask") is False
     (concern,) = _concerns(s.app, "ask_review_1")
     assert concern.priority == Priority.T3.value and concern.category == Category.VERY_SAD.value
-    assert "FOR REVIEW" in str(concern.free_text)
+    assert "FOR REVIEW" in plain(s.app, concern, "free_text")
     # Screening it again adds nothing and still does not hold the child.
     assert _screen(s, "ask_review_1", _REVIEW, screen="learner/ask") is False
     assert len(_concerns(s.app, "ask_review_1")) == 1

@@ -1,6 +1,10 @@
 """SQL repositories for the school schema.
 
 Every multi-tenant read filters by ``organization_id``.
+
+A submission's ``text`` (the child's own words) and ``feedback`` (the teacher's words about them)
+are stored sealed under the learner's data key (alembic 0035, ``auth/envelope.py``) and opened here,
+so the application never sees ciphertext and the database never holds the plaintext.
 """
 
 from __future__ import annotations
@@ -8,6 +12,7 @@ from __future__ import annotations
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from .....auth.envelope import field_cipher, is_sealed
 from .....platform.concurrency import ConcurrencyConflictError
 from ...domain.model import (
     Assignment,
@@ -293,7 +298,31 @@ class SqlAssignmentRepository:
         return [_assignment(r) for r in rows]
 
 
-def _submission(row: SubmissionRow) -> Submission:
+SUBMISSION_TABLE = "school.submission"
+
+
+def _open(session: Session, row: SubmissionRow, column: str, stored: str) -> str:
+    return field_cipher().open(
+        session, table=SUBMISSION_TABLE, column=column, row_id=row.submission_id, stored=stored
+    )
+
+
+def _sealed(session: Session, row: SubmissionRow, column: str, stored: str, plain: str) -> str:
+    """The stored value for ``plain``: unchanged when it already seals it, else a new ciphertext
+    under the learner's data key (a changed value, or a not-yet-backfilled plaintext row)."""
+    if stored and is_sealed(stored) and _open(session, row, column, stored) == plain:
+        return stored
+    return field_cipher().seal(
+        session,
+        subject_ref=row.student_ref,
+        table=SUBMISSION_TABLE,
+        column=column,
+        row_id=row.submission_id,
+        plaintext=plain,
+    )
+
+
+def _submission(session: Session, row: SubmissionRow) -> Submission:
     return Submission(
         submission_id=row.submission_id,
         organization_id=row.organization_id,
@@ -302,7 +331,7 @@ def _submission(row: SubmissionRow) -> Submission:
         objective_code=row.objective_code,
         item_ref=row.item_ref,
         student_ref=row.student_ref,
-        text=row.text,
+        text=_open(session, row, "text", row.text),
         status=SubmissionStatus(row.status),
         submitted_at=row.submitted_at,
         created_at=row.created_at,
@@ -310,7 +339,7 @@ def _submission(row: SubmissionRow) -> Submission:
         max_score=row.max_score,
         outcome=MarkOutcome(row.outcome) if row.outcome else None,
         score=row.score,
-        feedback=row.feedback,
+        feedback=_open(session, row, "feedback", row.feedback),
         returned_at=row.returned_at,
         marked_at=row.marked_at,
         reviewed_by=row.reviewed_by,
@@ -320,14 +349,14 @@ def _submission(row: SubmissionRow) -> Submission:
     )
 
 
-def _write(row: SubmissionRow, sub: Submission) -> None:
-    row.text = sub.text
+def _write(session: Session, row: SubmissionRow, sub: Submission) -> None:
+    row.text = _sealed(session, row, "text", row.text or "", sub.text)
     row.status = sub.status.value
     row.attempt = sub.attempt
     row.max_score = sub.max_score
     row.outcome = sub.outcome.value if sub.outcome else None
     row.score = sub.score
-    row.feedback = sub.feedback
+    row.feedback = _sealed(session, row, "feedback", row.feedback or "", sub.feedback)
     row.submitted_at = sub.submitted_at
     row.returned_at = sub.returned_at
     row.marked_at = sub.marked_at
@@ -353,7 +382,7 @@ class SqlSubmissionRepository:
             created_at=submission.created_at,
             source=submission.source.value,
         )
-        _write(row, submission)
+        _write(self._s, row, submission)
         self._s.add(row)
 
     def get(self, organization_id: str, submission_id: str) -> Submission | None:
@@ -363,11 +392,11 @@ class SqlSubmissionRepository:
                 SubmissionRow.submission_id == submission_id,
             )
         ).first()
-        return _submission(row) if row else None
+        return _submission(self._s, row) if row else None
 
     def by_id(self, submission_id: str) -> Submission | None:
         row = self._s.get(SubmissionRow, submission_id)
-        return _submission(row) if row else None
+        return _submission(self._s, row) if row else None
 
     def find(self, assignment_id: str, item_ref: str, student_ref: str) -> Submission | None:
         row = self._s.scalars(
@@ -377,7 +406,7 @@ class SqlSubmissionRepository:
                 SubmissionRow.student_ref == student_ref,
             )
         ).first()
-        return _submission(row) if row else None
+        return _submission(self._s, row) if row else None
 
     def find_self_paced(
         self, objective_code: str, item_ref: str, student_ref: str
@@ -390,7 +419,7 @@ class SqlSubmissionRepository:
                 SubmissionRow.student_ref == student_ref,
             )
         ).first()
-        return _submission(row) if row else None
+        return _submission(self._s, row) if row else None
 
     def for_student(self, student_ref: str) -> list[Submission]:
         rows = self._s.scalars(
@@ -398,7 +427,7 @@ class SqlSubmissionRepository:
             .where(SubmissionRow.student_ref == student_ref)
             .order_by(SubmissionRow.submitted_at, SubmissionRow.submission_id)
         )
-        return [_submission(r) for r in rows]
+        return [_submission(self._s, r) for r in rows]
 
     def for_class(
         self, organization_id: str, class_id: str, status: SubmissionStatus
@@ -412,7 +441,7 @@ class SqlSubmissionRepository:
             )
             .order_by(SubmissionRow.submitted_at, SubmissionRow.submission_id)
         )
-        return [_submission(r) for r in rows]
+        return [_submission(self._s, r) for r in rows]
 
     def save(self, submission: Submission) -> None:
         """Write the changed state. The row's ``version`` guards against a concurrent change: the
@@ -423,4 +452,4 @@ class SqlSubmissionRepository:
             return
         if row.version != submission.version:
             raise ConcurrencyConflictError("submission changed since it was read")
-        _write(row, submission)
+        _write(self._s, row, submission)

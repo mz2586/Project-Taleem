@@ -114,6 +114,7 @@ class TestBuildAuthContext(unittest.TestCase):
     def _prod_settings(self) -> Settings:
         return Settings(
             environment=Environment.PRODUCTION,
+            data_kek_hex="5c" * 32,  # a real (non-development) data KEK (alembic 0035)
             jwt_signing_seed_hex=SEED_A.hex(),
             jwt_signing_kid="kid-a",
             database_url="postgresql+psycopg://u@h/db",
@@ -145,6 +146,7 @@ class TestComposedAppProduction(unittest.TestCase):
     def test_jwks_endpoint_and_eddsa_auth_in_prod(self) -> None:
         settings = Settings(
             environment=Environment.PRODUCTION,
+            data_kek_hex="5c" * 32,  # a real (non-development) data KEK (alembic 0035)
             jwt_signing_seed_hex=SEED_A.hex(),
             jwt_signing_kid="kid-a",
             database_url="",  # empty => in-memory SQLite for the test harness (create_app is lazy)

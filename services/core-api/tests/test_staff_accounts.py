@@ -432,6 +432,7 @@ def test_production_refuses_a_studio_token_with_no_staff_account() -> None:
     seed = bytes(range(32, 64))
     settings = Settings(
         environment=Environment.PRODUCTION,
+        data_kek_hex="5c" * 32,  # a real (non-development) data KEK (alembic 0035)
         jwt_signing_seed_hex=seed.hex(),
         jwt_signing_kid="kid-prod",
         database_url="",

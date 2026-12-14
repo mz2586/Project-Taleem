@@ -72,9 +72,27 @@ Mechanism:
   a real run. It is idempotent. A class is blocked unless every store holding it can purge it
   (`learning_records` stays blocked: it needs the anonymise design above). It never removes an
   erasure tombstone, a live refresh token, an unpublished outbox event or an AI-usage reservation.
-- **Crypto-shredding (§3).** Not built. The core-api has no reviewed AEAD library (the
-  `cryptography` package is not a dependency), and §3 must not be hand-rolled. Adding a reviewed
-  library and choosing the KMS (FD-14) come first.
+- **Crypto-shredding (§3).** Built for the most sensitive fields; the KMS is still open (FD-14).
+  `auth/envelope.py` (PyCA `cryptography`, AES-256-GCM; nothing hand-rolled) seals, under a
+  per-subject data key, safeguarding concern free text, triage notes and evidence snapshots,
+  homework text and teacher feedback, the learner's display name, and the guardian's email and
+  display name. Data keys are stored only wrapped by a key-encryption key (KEK) in
+  `identity.data_key`. A guardian's erasure deletes the learner's data key in the identity
+  transaction, so every copy of that learner's ciphertext, including one in a backup, can no
+  longer be decrypted. Safeguarding records kept under the retained set are first re-sealed under
+  the tombstone ref's own key, so the record of a disclosure stays readable to a safeguarding lead.
+  Sign-in email and the per-family learner name are keyed HMAC blind indexes. Migration
+  `0035_envelope_keys` adds the key table and backfills existing rows (idempotent, resumable;
+  `python -m taleem_core.tools.envelope_backfill`). Tests: `test_envelope_encryption.py`,
+  `test_envelope_migration.py`.
+  Remaining: (a) the KEK is a locally held key (`TALEEM_DATA_KEK`, secret file) until FD-14 picks a
+  KMS; production refuses the development KEK. (b) Backups are shredded only if the key table is
+  backed up separately on a shorter retention than the data, or the KEK is rotated and retired
+  after the backup window ([secrets §6](SECRETS_AND_SIGNING_KEYS.md)). (c) Not yet sealed: learning
+  evidence and sitting answers (`learning` schema), report-card and academic-record snapshots
+  (which copy the display name), notification parameters (refs and codes only), and the consent
+  evidence (digests and method only; kept after erasure by policy, so it must not depend on the
+  learner's key).
 - **Privacy notices.** Versioned text in `apps/web/lib/privacy/notices/<policy_version>.json`,
   shown at `/privacy/<version>/{guardian,learner}`. Every notice is a **draft pending privacy
   counsel**. The consent form links to the version it asks about and sends it with the grant. The
@@ -84,7 +102,8 @@ Mechanism:
 
 - Confirmed numeric periods + legal basis per class (DECISION REQUIRED, legal).
 - Safeguarding retention vs. erasure-right tension (legal).
-- Backup retention window after which residual crypto-shredded ciphertext ages out.
+- Backup retention window after which residual crypto-shredded ciphertext ages out, and the
+  (shorter) retention of the separately backed-up key table.
 
 ## Change log
 
@@ -93,3 +112,4 @@ Mechanism:
 | 2026-07-19 | Initial retention & deletion schedule (Phase 1.5): per-class periods, automated partition-drop enforcement, crypto-shred erasure across backups/processors/devices. | DPO |
 | 2026-12-14 | §4 implementation status: per-market retention configuration (all unset), unscheduled dry-run-by-default purge job, draft privacy notices linked to consent; crypto-shred blocked on a reviewed AEAD library. | Engineering |
 | 2026-12-14 | Added the in-app notifications class (period not set, purge disabled; erased with the learner). | Engineering |
+| 2026-12-14 | §4: crypto-shred built (envelope encryption of safeguarding text, homework text, names and guardian email; blind indexes; backfill migration 0035). KMS for the KEK still FD-14. | Engineering |

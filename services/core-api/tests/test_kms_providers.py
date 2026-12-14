@@ -245,6 +245,7 @@ def _claims(**extra: object) -> dict[str, object]:
 def _prod(**overrides: object) -> Settings:
     base: dict[str, object] = {
         "environment": Environment.PRODUCTION,
+        "data_kek_hex": "5c" * 32,  # a real (non-development) data KEK (alembic 0035)
         "jwt_signing_seed_hex": "",
         "database_url": "postgresql+psycopg://u@h/db",
         "offline_signing_seed_hex": "11" * 32,

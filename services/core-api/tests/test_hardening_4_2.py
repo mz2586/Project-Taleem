@@ -19,6 +19,7 @@ from taleem_core.platform.metrics import registry
 def test_production_rejects_default_jwt_secret() -> None:
     s = Settings(
         environment=Environment.PRODUCTION,
+        data_kek_hex="5c" * 32,  # a real (non-development) data KEK (alembic 0035)
         jwt_dev_secret=DEFAULT_JWT_DEV_SECRET,
         database_url="postgresql+psycopg://u@h/db",
     )
@@ -29,6 +30,7 @@ def test_production_rejects_default_jwt_secret() -> None:
 def test_production_rejects_missing_database_url() -> None:
     s = Settings(
         environment=Environment.PRODUCTION,
+        data_kek_hex="5c" * 32,  # a real (non-development) data KEK (alembic 0035)
         jwt_dev_secret="a-real-secret",  # noqa: S106 (test fixture, not a real secret)
         database_url="",
     )
@@ -39,6 +41,7 @@ def test_production_rejects_missing_database_url() -> None:
 def test_production_accepts_real_config() -> None:
     s = Settings(
         environment=Environment.PRODUCTION,
+        data_kek_hex="5c" * 32,  # a real (non-development) data KEK (alembic 0035)
         jwt_dev_secret="a-real-rotated-secret",  # noqa: S106 (test fixture, not a real secret)
         jwt_signing_seed_hex="22" * 32,  # asymmetric signing seed (FD-14) — distinct from offline
         database_url="postgresql+psycopg://u@h/db",
@@ -50,6 +53,7 @@ def test_production_accepts_real_config() -> None:
 def test_production_rejects_missing_asymmetric_signing() -> None:
     s = Settings(
         environment=Environment.PRODUCTION,
+        data_kek_hex="5c" * 32,  # a real (non-development) data KEK (alembic 0035)
         jwt_dev_secret="a-real-secret",  # noqa: S106 (test fixture, not a real secret)
         database_url="postgresql+psycopg://u@h/db",
         offline_signing_seed_hex="11" * 32,

@@ -443,8 +443,9 @@ def test_teacher_progress_reads_are_batched(school: tuple[TestClient, FastAPI]) 
     assert all(r["completed"] and r["attempts_since_assigned"] == 1 for r in rows)
     # Learning reads are batched: the same three queries for one learner or four.
     assert one_learning == four_learning == 3
-    # Identity: two reads per extra learner (account + consent history), one transaction.
-    assert four_selects - one_selects <= 2 * 3
+    # Identity: three reads per extra learner (account, consent history, and the learner's
+    # wrapped data key to open the sealed display name, alembic 0035), one transaction.
+    assert four_selects - one_selects <= 3 * 3
 
     # Live consent is still per request: a withdrawal hides the learner on the next call.
     gone = families[1]

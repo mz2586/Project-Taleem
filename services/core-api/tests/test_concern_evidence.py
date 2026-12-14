@@ -20,6 +20,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
+from taleem_core.auth.envelope import field_cipher, is_sealed
 from taleem_core.contexts.privacy.adapters.safeguarding_data import SafeguardingLearnerData
 from taleem_core.contexts.privacy.domain.policy import RetainedSet
 from taleem_core.contexts.safeguarding.adapters.persistence.models import (
@@ -27,6 +28,7 @@ from taleem_core.contexts.safeguarding.adapters.persistence.models import (
     ConcernEvidenceRow,
     ConcernRow,
 )
+from taleem_core.contexts.safeguarding.adapters.persistence.repository import EVIDENCE_TABLE
 from taleem_core.contexts.safeguarding.adapters.persistence.uow import SqlSafeguardingUnitOfWork
 from taleem_core.contexts.safeguarding.application.service import NO_SNAPSHOT_NOTICE
 from taleem_core.contexts.safeguarding.domain.model import ConcernEvidence, text_digest
@@ -58,11 +60,20 @@ def s() -> S:
 
 
 def _evidence_rows(app: FastAPI) -> list[dict[str, Any]]:
+    """The stored snapshots, with ``text`` opened (it is sealed at rest, alembic 0035)."""
     with app.state.safeguarding_session_factory() as session:
-        rows = session.scalars(select(ConcernEvidenceRow).order_by(ConcernEvidenceRow.created_at))
-        return [
-            {c.name: getattr(r, c.name) for c in ConcernEvidenceRow.__table__.columns} for r in rows
-        ]
+        rows = list(
+            session.scalars(select(ConcernEvidenceRow).order_by(ConcernEvidenceRow.created_at))
+        )
+        out = []
+        for r in rows:
+            assert is_sealed(r.text), "evidence text must be sealed at rest"
+            row = {c.name: getattr(r, c.name) for c in ConcernEvidenceRow.__table__.columns}
+            row["text"] = field_cipher().open(
+                session, table=EVIDENCE_TABLE, column="text", row_id=r.concern_id, stored=r.text
+            )
+            out.append(row)
+        return out
 
 
 def _flag(s: S, text: str = _WORDS) -> tuple[str, str]:
@@ -183,10 +194,11 @@ def test_a_teacher_concern_from_a_submission_snapshots_the_answer(w: W) -> None:
         teacher_concern = session.scalars(
             select(ConcernRow).where(ConcernRow.raised_by_role == "teacher")
         ).one()
-        snaps = list(session.scalars(select(ConcernEvidenceRow)))
-    by_concern = {e.concern_id: e for e in snaps}
+        snaps = _evidence_rows(w.app)
+    by_concern = {e["concern_id"]: e for e in snaps}
     snap = by_concern[teacher_concern.concern_id]
-    assert snap.text == first and snap.attempt == 1 and snap.text_sha256 == text_digest(first)
+    assert snap["text"] == first and snap["attempt"] == 1
+    assert snap["text_sha256"] == text_digest(first)
     # The teacher returns the work; the child rewrites it. The snapshot stands.
     back = w.client.post(
         f"/v1/school/submissions/{sub}:return", json={"feedback": "Try again"}, headers=w.teacher_a

@@ -1,6 +1,7 @@
 """Identity store: learner account, consent evidence, refresh-token family, audit entries.
 
-Uses the identity context's ORM models and session factory; changes none of its code. The
+Uses the identity context's ORM models and session factory. The erasure also crypto-shreds the
+learner's data key (``identity.data_key``, alembic 0035) in the same transaction. The
 identity application treats ``consent_record`` and ``audit_event`` as append-only — an erasure is
 the one sanctioned exception, and it is itself recorded as the tombstone audit row.
 """
@@ -13,6 +14,7 @@ from typing import Any
 from sqlalchemy import delete, func, or_, select
 from sqlalchemy.orm import Session, sessionmaker
 
+from ....auth.envelope import field_cipher
 from ....platform.correlation import get_correlation_id
 from ...identity.adapters.persistence.models import (
     AuditRow,
@@ -20,6 +22,7 @@ from ...identity.adapters.persistence.models import (
     LearnerRow,
     RefreshTokenRow,
 )
+from ...identity.adapters.persistence.repository import LEARNER_TABLE
 from ...identity.domain.audit import AuditAction
 from ..application.ports import Tombstone
 from ..domain.policy import RetainedSet
@@ -41,6 +44,7 @@ class IdentityLearnerData:
             f"{_S}.consent_record",
             f"{_S}.refresh_token",
             f"{_S}.audit_event",
+            f"{_S}.data_key",
         )
 
     # -- reads ------------------------------------------------------------------------------
@@ -73,21 +77,33 @@ class IdentityLearnerData:
         return [r for r in rows if r.student_ref == ref or mentions(r.evidence, ref)]
 
     def export(self, student_ref: str) -> dict[str, Any]:
+        """Called only after the privacy service has checked the requester is this learner's
+        guardian. Encrypted fields are returned decrypted; the roster lookup digest is withheld."""
         with self._sf() as s:
             learner = s.get(LearnerRow, student_ref)
             tokens = s.scalars(
                 select(RefreshTokenRow).where(RefreshTokenRow.subject_ref == student_ref)
             ).all()
+            account: dict[str, Any] | None = None
+            if learner is not None:
+                account = row_dict(learner, exclude=("pin_hash", "roster_key"))
+                account["display_name"] = field_cipher().open(
+                    s,
+                    table=LEARNER_TABLE,
+                    column="display_name",
+                    row_id=student_ref,
+                    stored=learner.display_name,
+                )
             return {
-                "learner_account": (
-                    row_dict(learner, exclude=("pin_hash",)) if learner is not None else None
-                ),
+                "learner_account": account,
                 "consent_records": [row_dict(r) for r in self._consent_rows(s, student_ref)],
                 "refresh_tokens": [row_dict(t, exclude=("token_hash",)) for t in tokens],
                 "audit_events": [row_dict(r) for r in self._audit_rows(s, student_ref)],
                 "withheld": [
                     {"field": "learner_account.pin_hash", "reason": "credential digest"},
+                    {"field": "learner_account.roster_key", "reason": "keyed lookup digest"},
                     {"field": "refresh_token.token_hash", "reason": "credential digest"},
+                    {"field": "data_key", "reason": "key material (the wrapped data key)"},
                 ],
             }
 
@@ -105,6 +121,7 @@ class IdentityLearnerData:
                     or 0
                 ),
                 "audit_event": len(self._audit_rows(s, student_ref)),
+                "data_key": int(field_cipher().has_key(s, student_ref)),
             }
 
     def blockers(self) -> list[str]:
@@ -174,6 +191,11 @@ class IdentityLearnerData:
                 delete(RefreshTokenRow).where(RefreshTokenRow.subject_ref == student_ref)
             )
             learners = s.execute(delete(LearnerRow).where(LearnerRow.student_ref == student_ref))
+            # Crypto-shred: the learner's data key goes in this same transaction, so every copy
+            # of their ciphertext (a backup, a replica, a row another store missed) is unreadable.
+            # Every other store ran first; retained safeguarding text was re-sealed under the
+            # tombstone's key before this point (``safeguarding_data``).
+            data_keys = field_cipher().shred(s, student_ref)
             if tombstone is not None:
                 s.add(
                     AuditRow(
@@ -198,6 +220,7 @@ class IdentityLearnerData:
             "consent_record": len(consents),
             "refresh_token": affected(tokens),
             "audit_event": len(audits),
+            "data_key": data_keys,
         }
 
 

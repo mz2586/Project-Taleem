@@ -35,6 +35,7 @@ def _clear(monkeypatch: pytest.MonkeyPatch) -> None:
 def _prod(**overrides: object) -> Settings:
     base: dict[str, object] = {
         "environment": Environment.PRODUCTION,
+        "data_kek_hex": "5c" * 32,  # a real (non-development) data KEK (alembic 0035)
         "jwt_signing_seed_hex": REAL_SEED,
         "database_url": "postgresql+psycopg://taleem@db.internal/taleem?sslmode=verify-full",
         "offline_signing_seed_hex": OFFLINE_SEED,
