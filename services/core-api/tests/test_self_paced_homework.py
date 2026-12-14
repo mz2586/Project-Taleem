@@ -34,6 +34,7 @@ from taleem_core.vertical_slice.fractions_lesson import (
     OBJECTIVE_CODE,
     build_fractions_lesson,
 )
+from tests.sealed import plain
 from tests.test_homework_api import CRITERIA, GUIDANCE, SAMPLE, _rubric, _written
 from tests.test_school_api import _SECRET, Family, _class, _family, _join, _org, _teacher
 from tests.test_sync_evidence import _REVIEW_ROLES
@@ -462,7 +463,7 @@ def test_an_english_disclosure_raises_one_system_concern_and_changes_nothing(s: 
     assert concern.subject_ref == s.fam.student_ref and concern.context_submission_id == sid
     assert concern.category == "felt_unsafe" and concern.priority == "T1"
     assert concern.free_text is not None and "hits me" not in concern.free_text
-    assert "en-01" in concern.free_text
+    assert "en-01" in plain(s.app, concern, "free_text")
     # Idempotent: another matching resubmission of the same submission adds nothing.
     _submit(s, "hw-short", "I want to die")
     assert len(_concerns(s.app)) == 1

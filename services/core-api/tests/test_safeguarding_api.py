@@ -38,6 +38,7 @@ from taleem_core.platform import metrics as metrics_module
 from taleem_core.platform.config import Settings
 from taleem_core.platform.kill_switch import is_child_facing
 from taleem_core.platform.metrics import Registry
+from tests.sealed import plain
 
 from .test_privacy import _family
 
@@ -163,7 +164,7 @@ def test_input_is_bounded_and_context_is_sanitised(app: FastAPI, client: TestCli
     assert ok.status_code == 201, ok.text
     with app.state.safeguarding_session_factory() as s:
         row = s.scalars(select(ConcernRow)).one()
-    assert (row.free_text, row.context_screen, row.context_lesson_id) == (
+    assert (plain(app, row, "free_text"), row.context_screen, row.context_lesson_id) == (
         "someone was mean",
         "",  # a screen carrying a query string is dropped, never stored verbatim
         "L-1",

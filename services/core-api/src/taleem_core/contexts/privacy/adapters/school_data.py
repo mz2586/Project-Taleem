@@ -25,7 +25,9 @@ from typing import Any
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session, sessionmaker
 
+from ....auth.envelope import field_cipher
 from ...school.adapters.persistence.models import EnrolmentRow, SchoolAuditRow, SubmissionRow
+from ...school.adapters.persistence.repository import SUBMISSION_TABLE
 from ..domain.policy import RetainedSet
 from ._rows import affected, row_dict
 
@@ -35,6 +37,22 @@ WITHHELD_NOTICE = (
     "Homework answers referenced by a safeguarding record are withheld from a guardian's export "
     "(safeguarding exemption; PENDING M-Gov)."
 )
+
+
+def _decrypted(session: Session, row: SubmissionRow) -> dict[str, Any]:
+    """A submission for the guardian's export, its sealed text and feedback opened (alembic 0035).
+    Called only after the privacy service has checked the requester is the learner's guardian."""
+    out = row_dict(row, exclude=("version",))
+    cipher = field_cipher()
+    for column in ("text", "feedback"):
+        out[column] = cipher.open(
+            session,
+            table=SUBMISSION_TABLE,
+            column=column,
+            row_id=row.submission_id,
+            stored=getattr(row, column),
+        )
+    return out
 
 
 class SchoolLearnerData:
@@ -80,7 +98,7 @@ class SchoolLearnerData:
             ]
             return {
                 "enrolments": [row_dict(r) for r in rows],
-                "submissions": [row_dict(r, exclude=("version",)) for r in submissions],
+                "submissions": [_decrypted(s, r) for r in submissions],
                 "enrolment_audit": [row_dict(r) for r in audit],
                 "withheld": [WITHHELD_NOTICE],
             }

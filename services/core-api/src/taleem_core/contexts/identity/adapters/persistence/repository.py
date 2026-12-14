@@ -5,6 +5,11 @@ domain objects stay free of SQLAlchemy and a change of storage does not ripple u
 
 The consent and audit repositories implement only ``append`` and reads. There is no code path here
 that issues an UPDATE or DELETE against either table.
+
+Encryption at rest (alembic 0035, ``auth/envelope.py``): a guardian's email and display name are
+sealed under the guardian's data key, a learner's display name under the learner's. Sign-in finds a
+guardian by ``email_bidx`` (a keyed HMAC of the address) and the per-family name uniqueness is a
+keyed HMAC in ``roster_key``. A row the backfill has not reached yet still reads and is found.
 """
 
 from __future__ import annotations
@@ -12,6 +17,7 @@ from __future__ import annotations
 from sqlalchemy import and_, delete, or_, select
 from sqlalchemy.orm import Session
 
+from .....auth.envelope import FieldCipher, field_cipher, is_sealed
 from ...domain.accounts import AccountStatus, GuardianAccount, LearnerAccount, roster_key
 from ...domain.audit import AuditAction, AuditEvent
 from ...domain.consent import ConsentAction, ConsentEvidence, ConsentRecord, ConsentScope
@@ -28,15 +34,75 @@ from .models import (
     StaffRow,
 )
 
+# ------------------------------------------------------------------------------- encryption
+
+GUARDIAN_TABLE = "identity.guardian_account"
+LEARNER_TABLE = "identity.learner_account"
+EMAIL_INDEX = "guardian.email"
+ROSTER_INDEX = "learner.roster"
+
+
+def roster_index(cipher: FieldCipher, session: Session, guardian_ref: str, name: str) -> str:
+    """The stored ``roster_key``: a keyed HMAC of the family and the normalised name (the family is
+    included so equal names in two families do not produce equal digests)."""
+    digest = cipher.blind_index(session, ROSTER_INDEX, f"{guardian_ref}|{roster_key(name)}")
+    if digest is None:  # pragma: no cover - create=True always yields a digest
+        raise RuntimeError("no blind-index key")
+    return digest
+
+
+def email_index(
+    cipher: FieldCipher, session: Session, email: str, *, create: bool = True
+) -> str | None:
+    return cipher.blind_index(session, EMAIL_INDEX, email, create=create)
+
+
+def _resealed(
+    cipher: FieldCipher,
+    session: Session,
+    stored: str,
+    plaintext: str,
+    *,
+    subject_ref: str,
+    table: str,
+    column: str,
+    row_id: str,
+) -> str:
+    """``stored`` when it already seals ``plaintext``; a fresh ciphertext otherwise (a changed
+    value, or a legacy plaintext row). Avoids rewriting every column on every save."""
+    if is_sealed(stored) and (
+        cipher.open(session, table=table, column=column, row_id=row_id, stored=stored) == plaintext
+    ):
+        return stored
+    return cipher.seal(
+        session,
+        subject_ref=subject_ref,
+        table=table,
+        column=column,
+        row_id=row_id,
+        plaintext=plaintext,
+    )
+
+
 # ------------------------------------------------------------------------------------- mapping
 
 
-def _to_guardian(row: GuardianRow) -> GuardianAccount:
+def _to_guardian(session: Session, row: GuardianRow) -> GuardianAccount:
+    cipher = field_cipher()
+    ref = row.guardian_ref
     return GuardianAccount(
         guardian_ref=row.guardian_ref,
-        email=row.email,
+        email=cipher.open(
+            session, table=GUARDIAN_TABLE, column="email", row_id=ref, stored=row.email
+        ),
         passphrase_hash=row.passphrase_hash,
-        display_name=row.display_name,
+        display_name=cipher.open(
+            session,
+            table=GUARDIAN_TABLE,
+            column="display_name",
+            row_id=ref,
+            stored=row.display_name,
+        ),
         family_code=row.family_code,
         locale=row.locale,
         status=AccountStatus(row.status),
@@ -48,11 +114,17 @@ def _to_guardian(row: GuardianRow) -> GuardianAccount:
     )
 
 
-def _to_learner(row: LearnerRow) -> LearnerAccount:
+def _to_learner(session: Session, row: LearnerRow) -> LearnerAccount:
     return LearnerAccount(
         student_ref=row.student_ref,
         guardian_ref=row.guardian_ref,
-        display_name=row.display_name,
+        display_name=field_cipher().open(
+            session,
+            table=LEARNER_TABLE,
+            column="display_name",
+            row_id=row.student_ref,
+            stored=row.display_name,
+        ),
         pin_hash=row.pin_hash,
         grade_band=row.grade_band,
         grade_level=row.grade_level,
@@ -123,13 +195,24 @@ class SqlGuardianRepository:
     def __init__(self, session: Session) -> None:
         self._session = session
 
+    def _seal(self, account: GuardianAccount, column: str, plaintext: str) -> str:
+        return field_cipher().seal(
+            self._session,
+            subject_ref=account.guardian_ref,
+            table=GUARDIAN_TABLE,
+            column=column,
+            row_id=account.guardian_ref,
+            plaintext=plaintext,
+        )
+
     def add(self, account: GuardianAccount) -> None:
         self._session.add(
             GuardianRow(
                 guardian_ref=account.guardian_ref,
-                email=account.email,
+                email=self._seal(account, "email", account.email),
+                email_bidx=email_index(field_cipher(), self._session, account.email),
                 passphrase_hash=account.passphrase_hash,
-                display_name=account.display_name,
+                display_name=self._seal(account, "display_name", account.display_name),
                 family_code=account.family_code,
                 locale=account.locale,
                 status=account.status.value,
@@ -142,28 +225,54 @@ class SqlGuardianRepository:
 
     def get(self, guardian_ref: str) -> GuardianAccount | None:
         row = self._session.get(GuardianRow, guardian_ref)
-        return _to_guardian(row) if row else None
+        return _to_guardian(self._session, row) if row else None
 
     def by_email(self, email: str) -> GuardianAccount | None:
-        row = self._session.scalars(
-            select(GuardianRow).where(GuardianRow.email == email)
-        ).one_or_none()
-        return _to_guardian(row) if row else None
+        # The keyed index; or, for a row the backfill has not reached, the legacy plaintext column
+        # (a ciphertext never equals an address, so the two cannot both match one account).
+        legacy = and_(GuardianRow.email_bidx.is_(None), GuardianRow.email == email)
+        digest = email_index(field_cipher(), self._session, email, create=False)
+        where = or_(GuardianRow.email_bidx == digest, legacy) if digest else legacy
+        row = self._session.scalars(select(GuardianRow).where(where)).first()
+        return _to_guardian(self._session, row) if row else None
 
     def by_family_code(self, family_code: str) -> GuardianAccount | None:
         row = self._session.scalars(
             select(GuardianRow).where(GuardianRow.family_code == family_code)
         ).one_or_none()
-        return _to_guardian(row) if row else None
+        return _to_guardian(self._session, row) if row else None
 
     def save(self, account: GuardianAccount) -> None:
         row = self._session.get(GuardianRow, account.guardian_ref)
         if row is None:
             self.add(account)
             return
-        row.email = account.email
+        cipher = field_cipher()
+        ref = account.guardian_ref
+        email = _resealed(
+            cipher,
+            self._session,
+            row.email,
+            account.email,
+            subject_ref=ref,
+            table=GUARDIAN_TABLE,
+            column="email",
+            row_id=ref,
+        )
+        if email != row.email or row.email_bidx is None:
+            row.email = email
+            row.email_bidx = email_index(cipher, self._session, account.email)
         row.passphrase_hash = account.passphrase_hash
-        row.display_name = account.display_name
+        row.display_name = _resealed(
+            cipher,
+            self._session,
+            row.display_name,
+            account.display_name,
+            subject_ref=ref,
+            table=GUARDIAN_TABLE,
+            column="display_name",
+            row_id=ref,
+        )
         row.family_code = account.family_code
         row.locale = account.locale
         row.status = account.status.value
@@ -193,9 +302,11 @@ class SqlGuardianRepository:
     def in_cohort(self, cohort: str) -> list[GuardianAccount]:
         """Every guardian of ``cohort`` (the demo seeder's ``--erase``)."""
         rows = self._session.scalars(
-            select(GuardianRow).where(GuardianRow.cohort == cohort).order_by(GuardianRow.email)
+            select(GuardianRow)
+            .where(GuardianRow.cohort == cohort)
+            .order_by(GuardianRow.created_at, GuardianRow.guardian_ref)
         ).all()
-        return [_to_guardian(row) for row in rows]
+        return [_to_guardian(self._session, row) for row in rows]
 
     def delete(self, guardian_ref: str) -> bool:
         """Remove a guardian account that has no learners left (``--erase``, after each learner
@@ -213,6 +324,8 @@ class SqlGuardianRepository:
             delete(RecoveryCodeRow).where(RecoveryCodeRow.guardian_ref == guardian_ref)
         )
         self._session.delete(row)
+        # Crypto-shred the guardian's data key with the account (same transaction).
+        field_cipher().shred(self._session, guardian_ref)
         return True
 
 
@@ -221,12 +334,22 @@ class SqlLearnerRepository:
         self._session = session
 
     def add(self, account: LearnerAccount) -> None:
+        cipher = field_cipher()
         self._session.add(
             LearnerRow(
                 student_ref=account.student_ref,
                 guardian_ref=account.guardian_ref,
-                display_name=account.display_name,
-                roster_key=account.roster_key,
+                display_name=cipher.seal(
+                    self._session,
+                    subject_ref=account.student_ref,
+                    table=LEARNER_TABLE,
+                    column="display_name",
+                    row_id=account.student_ref,
+                    plaintext=account.display_name,
+                ),
+                roster_key=roster_index(
+                    cipher, self._session, account.guardian_ref, account.display_name
+                ),
                 pin_hash=account.pin_hash,
                 grade_band=account.grade_band,
                 grade_level=account.grade_level,
@@ -241,7 +364,7 @@ class SqlLearnerRepository:
 
     def get(self, student_ref: str) -> LearnerAccount | None:
         row = self._session.get(LearnerRow, student_ref)
-        return _to_learner(row) if row else None
+        return _to_learner(self._session, row) if row else None
 
     def for_guardian(self, guardian_ref: str) -> list[LearnerAccount]:
         rows = self._session.scalars(
@@ -249,15 +372,25 @@ class SqlLearnerRepository:
             .where(LearnerRow.guardian_ref == guardian_ref)
             .order_by(LearnerRow.created_at, LearnerRow.student_ref)
         ).all()
-        return [_to_learner(row) for row in rows]
+        return [_to_learner(self._session, row) for row in rows]
 
     def save(self, account: LearnerAccount) -> None:
         row = self._session.get(LearnerRow, account.student_ref)
         if row is None:
             self.add(account)
             return
-        row.display_name = account.display_name
-        row.roster_key = roster_key(account.display_name)
+        cipher = field_cipher()
+        row.display_name = _resealed(
+            cipher,
+            self._session,
+            row.display_name,
+            account.display_name,
+            subject_ref=account.student_ref,
+            table=LEARNER_TABLE,
+            column="display_name",
+            row_id=account.student_ref,
+        )
+        row.roster_key = roster_index(cipher, self._session, row.guardian_ref, account.display_name)
         row.pin_hash = account.pin_hash
         row.grade_band = account.grade_band
         row.grade_level = account.grade_level

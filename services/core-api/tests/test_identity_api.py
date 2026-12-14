@@ -665,6 +665,7 @@ def test_production_refuses_to_boot_with_a_weak_password_work_factor() -> None:
 
     weak = Settings(
         environment=Environment.PRODUCTION,
+        data_kek_hex="5c" * 32,  # a real (non-development) data KEK (alembic 0035)
         jwt_signing_seed_hex="11" * 32,
         database_url="postgresql+psycopg://x/y",
         offline_signing_seed_hex="22" * 32,
@@ -676,6 +677,7 @@ def test_production_refuses_to_boot_with_a_weak_password_work_factor() -> None:
 
     strong = Settings(
         environment=Environment.PRODUCTION,
+        data_kek_hex="5c" * 32,  # a real (non-development) data KEK (alembic 0035)
         jwt_signing_seed_hex="11" * 32,
         database_url="postgresql+psycopg://x/y",
         offline_signing_seed_hex="22" * 32,

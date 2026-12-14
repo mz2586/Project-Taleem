@@ -5,7 +5,7 @@
 | **Document ID** | 51a (refresh of [51 Threat Model](51-threat-model.md), 2026-07-19) |
 | **Owner** | Security lead (role unfilled; founder until appointed) |
 | **Status** | Engineering draft for review by the independent assessor (Part B) — not approved |
-| **Last updated** | 2026-12-12 |
+| **Last updated** | 2026-12-14 |
 | **Related** | [13 Security](13-security-model.md) · [14 Privacy](14-privacy-model.md) · [15 Child Safety](15-child-safety-framework.md) · [Secrets and signing keys](SECRETS_AND_SIGNING_KEYS.md) · [FD-14](../decisions/FD-14-signing-key-storage.md) · [FD-03](../decisions/FD-03-ai-provider-residency.md) · [Offline security review](../../OFFLINE_SECURITY_REVIEW.md) · [Incident response](../../INCIDENT_RESPONSE.md) |
 
 ## Why a refresh
@@ -137,12 +137,23 @@ Signing records would reuse the signer port (a separate KMS key per purpose, per
 | PLT-7 | Infrastructure drift or an unsafe production configuration | Terraform `security` module refuses an `env` signer in production at plan time; provider modules wait for FD-02 | partial |
 | PLT-8 | Denial of service | Request bounds, rate limits on public routes, kill switch | partial: edge DDoS protection depends on FD-02 |
 
+### 3.9 T-DATA — learner data at rest
+
+| ID | Threat | Control and evidence | Status |
+| --- | --- | --- | --- |
+| DATA-1 | A database dump, replica or backup exposes children's words, names or guardian addresses | Envelope encryption (AES-256-GCM, PyCA `cryptography`) of safeguarding free text, triage notes and evidence snapshots, homework text and feedback, learner and guardian display names and guardian email, under per-subject data keys wrapped by a KEK (`auth/envelope.py`, alembic 0035, `test_envelope_encryption.py`, `test_envelope_migration.py`) | partial: the KEK is a local key until FD-14 picks a KMS; a reader holding both the database and the KEK reads everything |
+| DATA-2 | A ciphertext is moved onto another child's row or column | Associated data binds table, column and row; a wrapped data key is bound to its key id and subject | controlled |
+| DATA-3 | Erased learner data survives in backups | Crypto-shred: erasure deletes the learner's wrapped data key in the identity transaction; retained safeguarding records are re-sealed under the tombstone's key first | partial: effective for backups only if `identity.data_key` is backed up separately with a shorter retention, or the KEK is rotated and retired ([secrets §6](SECRETS_AND_SIGNING_KEYS.md)); **owner** |
+| DATA-4 | Lookup columns leak the values they index | Guardian sign-in email and the per-family learner name are keyed HMAC blind indexes, not plaintext | partial: equality is still visible to a database reader (same address, same digest) |
+| DATA-5 | Production encrypts under a published key | Production refuses the development KEK, a `dev-` KEK id, a KEK equal to a signing seed, and a `kms` backend with no provider (`_assert_production_safe`, `build_kek_provider`) | controlled |
+
 ## 4. Release conditions — what is closed and what is not
 
 | Condition | Engineering | Remaining owner / external action |
 | --- | --- | --- |
 | KMS/HSM-held signing keys (FD-14, Blocker #16) | AWS KMS and Cloud KMS adapters, ES256 + EdDSA, JWKS rotation, fail-closed boot, Terraform contract | Choose provider and region (FD-02, FD-14); create keys; grant the workload identity; move offline signing |
 | Secret management | `NAME_FILE` injection, production refusal of defaults, per-provider recipe | Choose the secret store with the host; provision secrets |
+| Encryption at rest and crypto-shred (doc 57 §3) | Envelope encryption of the sensitive learner fields, blind indexes, crypto-shred on erasure, backfill and reversible migration | Choose the KMS for the KEK (FD-14); provision `TALEEM_DATA_KEK` until then; separate backup retention for `identity.data_key` |
 | Security headers, CORS, error disclosure | Tested on every route and status class | none |
 | Rate limiting on auth | Tested on every credential route; shared store on PostgreSQL | Configure the edge client-address header on the chosen host |
 | Dependency audit | `make audit`, `make security`, CI workflow | Container image scanning once an image registry exists |
@@ -238,3 +249,4 @@ cannot start until FD-02 and FD-14 are decided and the environment exists.
 | Date | Change |
 | --- | --- |
 | 2026-12-12 | Created: whole-school refresh of doc 51; KMS signer, secrets, hardening tests and auth alerts mapped; assessment brief (requirements only). |
+| 2026-12-14 | Added §3.9 T-DATA (envelope encryption at rest, crypto-shred, blind indexes, production KEK refusal) and its release condition. |

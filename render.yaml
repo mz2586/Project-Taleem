@@ -50,6 +50,13 @@ services:
         sync: false
       - key: TALEEM_OFFLINE_SIGNING_KEY_ID
         value: prod-ed25519-1
+      # Data key-encryption key for envelope encryption at rest (alembic 0035). MUST be 32-byte hex
+      # (openssl rand -hex 32), distinct from every signing seed; production refuses to boot without
+      # it. sync:false ⇒ set once in the Render UI. Losing it makes all sealed learner data unreadable.
+      - key: TALEEM_DATA_KEK
+        sync: false
+      - key: TALEEM_DATA_KEK_ID
+        value: prod-data-kek-1
       # The web service's hostname (no scheme); the start command prepends https:// for CORS.
       - key: WEB_HOST
         fromService:

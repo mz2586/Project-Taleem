@@ -34,6 +34,12 @@ from sqlalchemy.orm.exc import StaleDataError
 from . import __version__
 from .auth import pdp
 from .auth.dependencies import authorize, bearer_claims_from, require_owner_or
+from .auth.envelope import (
+    FieldCipher,
+    KekProvider,
+    install_field_cipher,
+    kek_provider_from_settings,
+)
 from .auth.jwt_verifier import Claims
 from .auth.learner_gate import (
     LEARNER_INACTIVE,
@@ -66,6 +72,7 @@ from .contexts.identity.adapters.persistence.base import (
     create_identity_engine,
     create_identity_session_factory,
 )
+from .contexts.identity.adapters.persistence.data_keys import SqlDataKeyStore
 from .contexts.identity.adapters.persistence.models import LearnerRow
 from .contexts.identity.adapters.persistence.rate_limit_store import SqlRateLimitStore
 from .contexts.identity.adapters.persistence.uow import SqlIdentityUnitOfWork
@@ -289,9 +296,19 @@ def _enrolled_stage(account: Any) -> SchoolStage | None:
     return stage_for_grade_level(level) if level is not None else None
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(
+    settings: Settings | None = None, *, kek_provider: KekProvider | None = None
+) -> FastAPI:
+    """``kek_provider`` is the injected key-encryption key for ``TALEEM_DATA_KEK_BACKEND=kms``
+    (a KMS adapter once FD-14 is decided, or a test fake)."""
     settings = settings or load_settings()
     log = StructuredLogger(settings.service_name, settings.log_level)
+    # Envelope encryption of sensitive learner fields (auth/envelope.py). Built before any
+    # repository runs; fails closed (KekConfigurationError) on the development KEK in production
+    # or a kms backend with no provider.
+    install_field_cipher(
+        FieldCipher(kek_provider_from_settings(settings, injected=kek_provider), SqlDataKeyStore())
+    )
 
     # Interactive API docs (Swagger/ReDoc) and the OpenAPI schema describe the full API surface;
     # keep them off in production (information-disclosure hardening) but available in dev/local.

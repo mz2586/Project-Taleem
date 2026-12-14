@@ -256,6 +256,7 @@ def test_production_ignores_the_seed_entirely() -> None:
     seed = bytes(range(32))
     settings = Settings(
         environment=Environment.PRODUCTION,
+        data_kek_hex="5c" * 32,  # a real (non-development) data KEK (alembic 0035)
         jwt_signing_seed_hex=seed.hex(),
         jwt_signing_kid="kid-a",
         database_url="",
