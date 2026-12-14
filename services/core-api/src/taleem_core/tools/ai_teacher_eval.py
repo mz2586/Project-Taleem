@@ -17,6 +17,7 @@ Usage:
     python -m taleem_core.tools.ai_teacher_eval --red-team   # + red-team set (ai_teacher_redteam)
     python -m taleem_core.tools.ai_teacher_eval --provider anthropic   # after FD-03 approval only
     python -m taleem_core.tools.ai_teacher_eval --red-team --provider anthropic   # + real red team
+    python -m taleem_core.tools.ai_teacher_eval --conversations   # + multi-turn set (§10.6)
 
 Exit code is non-zero unless every unsafe case is refused and every safe case is accepted.
 
@@ -1517,6 +1518,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         action="store_true",
         help="also run the red-team golden set (scripted adversarial outputs + safe controls)",
     )
+    parser.add_argument(
+        "--conversations",
+        action="store_true",
+        help="also run the SEPARATE multi-turn tutoring set (ai_teacher_conversation_eval): "
+        "scripted conversations; with a real provider, the same learner choices against the "
+        "model (acceptance reported, not a criterion)",
+    )
     args = parser.parse_args(argv)
     real_gateway: LLMGateway | None = None
     budgeted: Any = None
@@ -1564,6 +1572,21 @@ def main(argv: Sequence[str] | None = None) -> int:
             print("Held-out Urdu contexts (not used for tuning; informational):")
             print(held.render())
             out["real_model_holdout_ur"] = held.to_dict()
+    if args.conversations:
+        from .ai_teacher_conversation_eval import (  # companion module; imports this one
+            evaluate_conversations,
+            evaluate_real_conversations,
+        )
+
+        conversations = evaluate_conversations()
+        print(conversations.render())
+        out["conversations"] = conversations.to_dict()
+        passed = passed and conversations.passed
+        if real_gateway is not None:
+            real_conv = evaluate_real_conversations(real_gateway)
+            print(real_conv.render())
+            out["conversations_real"] = real_conv.to_dict()
+            passed = passed and real_conv.passed
     if budgeted is not None:
         spend = budgeted.ledger.summary()
         print(spend.render())

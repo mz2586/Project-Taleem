@@ -647,3 +647,58 @@ linear-equation and write-a-half items. Held-out refusals: `polarity_mismatch` 2
 
 The held-out set must not be tuned on. The next prompt change should be judged on a **new**
 held-out set.
+
+### 10.6 Multi-turn guided tutoring (built, off; no real-model result)
+
+No result is claimed here: nothing was sent to a model. The paid run is for the owner's lead. The
+gate is unchanged: no rule, threshold, word list, red-team case, the answer-leak rule or the 90%
+criterion moved. The kill switch, consent gate, minimisation guard, `never_send`, FD-03 approval
+and purpose checks, and spend caps are untouched. Like the single turn, this is a scope extension
+that FD-03 approval must name.
+
+**What changed.** A practice item now gets a bounded conversation, still option-selection only.
+Each `:tutor` call after a recorded wrong answer is one turn:
+
+- The hint ladder advances: a follow-up turn treats one more authored hint as shown
+  (`follow_up_hints`), within the stage's ladder.
+- A follow-up uses the `tutoring_conversation/v1` template (`/stage-v1` for a school stage). That
+  is the tutoring template plus three fixed lines ("This is tutoring turn N of at most M …",
+  "Do not repeat a sentence you already said; use the next hint.", the count) and the earlier
+  turns, one numbered line each. It also gets `TUTORING_CONVERSATION_SYSTEM_PROMPT`: the
+  single-turn prompt byte for byte, plus one rule 13 for follow-ups. A first turn is sent exactly
+  as before.
+- Earlier turns are only our own outputs that the gate accepted. Before reuse, each is re-gated
+  against the current lesson on the request it was written for (`verified_prior_turns`). A
+  refused turn, a stored text that was altered, or anything the lesson no longer grounds is
+  dropped. Earlier turns are context, never grounding: the gate checks a follow-up against the
+  same passages as a first turn.
+- The adapter guard accepts earlier turns only under the conversation template. They must appear
+  exactly, the turn numbers must be in range, and they go through the same identifier and
+  `never_send` checks as every other field.
+- After `TALEEM_AI_TUTORING_MAX_TURNS` turns (default 3, clamped to 1–8), the next wrong answer
+  gets the deterministic path. That is the lesson's authored worked example (else the fixed
+  "try again" phrase), `mentor_flag: true` and a `tutoring_turn_cap_reached` safety event, with
+  no model call. A correct answer, or an answer on another item, ends the conversation.
+- Every turn runs the full check order and the gate. A refused, unavailable or skipped turn falls
+  back to the authored remediation for that turn and still counts towards the cap.
+
+**State, export and retention.** Turns are kept on the live session (`Session.tutoring_turns`):
+the objective, item and interaction refs, the turn index, the option index, the hints shown,
+locale, band, status, and the text only of an accepted turn. Nothing the learner types is ever
+stored or sent: the learner contributes only the index of the option chosen. The record lives in
+the transient, bounded session store. So it is exported with `live_sessions`, erased with the
+session, and kept no longer than the session itself, with no new table and no retention period.
+The `:tutor` response gains a `conversation` block (refs and statuses only) when the tutoring
+flag is on; with it off, the response is unchanged.
+
+**Evaluation.** `ai_teacher_eval --conversations` runs a separate multi-turn set
+(`tools/ai_teacher_conversation_eval.py`): six scripted conversations, en and ur, through the
+production service. It checks the gate's decision at each step, that the hint ladder advances,
+and that only accepted turns are sent back. It also checks that a learner-text canary in every
+recorded interaction never reaches a request, that every request passes the real adapter's guard
+offline, that the model is not called past the cap, and that a correct answer restarts the
+conversation. The scripted set passes. With `--provider anthropic` or `anthropic-eval`, the same
+learner choices are replayed against the real model. Its acceptance is reported per locale but
+is not yet a criterion. It fails only on a structural breach. The single-turn golden set and its
+real-model criterion are unchanged. Known gap: the gate does not refuse a follow-up that repeats
+an earlier sentence. Rule 13 asks the model not to, and the human transcript review must check it.

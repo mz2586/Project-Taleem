@@ -140,6 +140,10 @@ class SessionService:
         """Public session lookup (avoids adapters reaching into the private repository)."""
         return self._sessions.get(session_id)
 
+    def save_session(self, session: Session) -> None:
+        """Public save for a session another service changed (the tutoring conversation)."""
+        self._sessions.save(session)
+
     def start(self, student_ref: str, correlation_id: str = "") -> Session:
         now = self._now()
         # Thread the request correlation id into the saga (CTO H9) when the caller didn't pass one.

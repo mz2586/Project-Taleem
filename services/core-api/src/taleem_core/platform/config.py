@@ -248,6 +248,11 @@ class Settings:
     ai_platform_daily_cost_micros: int = field(
         default_factory=lambda: _get_int("TALEEM_AI_PLATFORM_DAILY_COST_MICROS", 0)
     )
+    # Tutoring turns one practice item may get in a row before the deterministic authored path
+    # (worked example + mentor flag) takes over; clamped to 1..8 by the service (fail closed).
+    ai_tutoring_max_turns: int = field(
+        default_factory=lambda: _get_int("TALEEM_AI_TUTORING_MAX_TURNS", 3)
+    )
     # Safeguarding "acknowledge within" thresholds, JSON {"T1": seconds, ...}. UNSET by default and
     # deliberately so: the SLA is an owner decision (FD-06); no number is invented here.
     safeguarding_ack_sla_json: str = field(

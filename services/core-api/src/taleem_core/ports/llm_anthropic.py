@@ -33,7 +33,11 @@ that template instead: fixed lines, in-range passage references, the passages, a
 identical to the authored ``selected_option``. A stage-profiled template (``rephrase/stage-v2``,
 ``tutoring_turn/stage-v3``) is the same template followed by one school stage's fixed strategy
 lines, which must equal, line for line, one block of ``ai_teacher_stage.STAGE_PROMPT_BLOCKS`` (an
-exact whitelist: fixed text, no learner data). Any other template name is refused.
+exact whitelist: fixed text, no learner data). A follow-up turn of a bounded tutoring conversation
+(``tutoring_conversation/v1`` and ``/stage-v1``) is the tutoring template plus three fixed
+conversation lines and the earlier turns in ``request.prior_turns``, each exactly one numbered
+line: our own gated outputs, never learner text, checked for identifiers like every other field.
+Any other template name is refused, and no other template may carry earlier turns.
 
 **Fallbacks:** a refusal (``stop_reason == "refusal"``), a truncated or otherwise incomplete reply,
 a timeout, a rate limit, or any API error raises a ``ProviderUnavailableError`` subclass, and the
@@ -54,10 +58,12 @@ from typing import TYPE_CHECKING, Literal
 
 from ..contexts.learning.domain import ai_teacher_gate as _gate
 from ..contexts.learning.domain.ai_teacher_stage import STAGE_BLOCK_LINES, STAGE_PROMPT_BLOCKS
-from ..contexts.learning.domain.ai_teacher_tutoring import TUTORING_VOCABULARY
+from ..contexts.learning.domain.ai_teacher_tutoring import MAX_TUTORING_TURNS, TUTORING_VOCABULARY
 from .llm import (
     REPHRASE_STAGE_TEMPLATE,
     REPHRASE_TEMPLATE,
+    TUTORING_CONVERSATION_STAGE_TEMPLATE,
+    TUTORING_CONVERSATION_TEMPLATE,
     TUTORING_STAGE_TEMPLATE,
     TUTORING_TEMPLATE,
     LLMRequest,
@@ -233,6 +239,18 @@ TUTORING_SYSTEM_PROMPT = (
     "the opening and write only the diagnosis and the question.\n"
     "If you cannot follow the instructions, reply with nothing."
 )
+# A follow-up turn of a bounded tutoring conversation (§10.6): the same rules, byte for byte, plus
+# one rule for what a follow-up needs. ``TUTORING_SYSTEM_PROMPT`` itself is unchanged, so a first
+# turn is sent exactly as before.
+_LAST_LINE = "If you cannot follow the instructions, reply with nothing."
+TUTORING_CONVERSATION_SYSTEM_PROMPT = (
+    TUTORING_SYSTEM_PROMPT.removesuffix(_LAST_LINE)
+    + "13. A follow-up turn: the user message lists the turns you already wrote for this "
+    "question, oldest first. They are not passages and add no facts. Do not repeat a sentence "
+    "you already said; use the next hint. Under rule 9 copy a sentence you have not used yet "
+    "if the passage has one. Under rule 10 (a) prefer the newest hint passage, the last hint "
+    "listed. Every other rule still applies.\n" + _LAST_LINE
+)
 
 
 # ---------------------------------------------------------------------------- errors
@@ -382,7 +400,22 @@ _TUTORING_HEADER_LINES: tuple[re.Pattern[str], ...] = (
     ),
     re.compile(r"^The learner chose: (.+)$"),
 )
-TUTORING_TEMPLATES = frozenset({TUTORING_TEMPLATE, TUTORING_STAGE_TEMPLATE})
+# A follow-up conversation turn: three fixed lines after the tutoring header, then the earlier
+# turns, one numbered line each. Parameters are only small numbers and our own gated text.
+_CONVERSATION_LINES: tuple[re.Pattern[str], ...] = (
+    re.compile(
+        r"^This is tutoring turn (\d) of at most (\d): the learner chose a wrong option again\.$"
+    ),
+    re.compile(r"^Do not repeat a sentence you already said; use the next hint\.$"),
+    re.compile(r"^Turns you already wrote, oldest first: (\d)\.$"),
+)
+CONVERSATION_TEMPLATES = frozenset(
+    {TUTORING_CONVERSATION_TEMPLATE, TUTORING_CONVERSATION_STAGE_TEMPLATE}
+)
+TUTORING_TEMPLATES = (
+    frozenset({TUTORING_TEMPLATE, TUTORING_STAGE_TEMPLATE}) | CONVERSATION_TEMPLATES
+)
+_MAX_PRIOR_TURN_CHARS = 600
 REPHRASE_TEMPLATES = frozenset({REPHRASE_TEMPLATE, REPHRASE_STAGE_TEMPLATE})
 _PASSAGES_MARKER = "\nPassages:\n"
 _MAX_PROMPT_CHARS = 16_000
@@ -422,7 +455,11 @@ def _option_not_authored(request: LLMRequest) -> bool:
 def _split_stage_block(request: LLMRequest, lines: list[str], fixed: int) -> list[str]:
     """The template's own ``fixed`` lines; for a stage template, the rest must be exactly one
     whitelisted stage block (fixed strategy text, no learner data)."""
-    if request.template not in (REPHRASE_STAGE_TEMPLATE, TUTORING_STAGE_TEMPLATE):
+    if request.template not in (
+        REPHRASE_STAGE_TEMPLATE,
+        TUTORING_STAGE_TEMPLATE,
+        TUTORING_CONVERSATION_STAGE_TEMPLATE,
+    ):
         return lines
     block = tuple(lines[fixed:])
     if (
@@ -449,14 +486,45 @@ def _assert_rephrase_template(request: LLMRequest) -> None:
         raise MinimisationViolationError("minimisation: selected option is not authored")
 
 
+def _split_conversation(request: LLMRequest, lines: list[str]) -> list[str]:
+    """For a follow-up turn: check and remove the conversation lines that follow the tutoring
+    header. The turn numbers must be in range, and the earlier-turn lines must be exactly
+    ``request.prior_turns``, numbered, one non-empty line each, no more than the turns so far."""
+    fixed = len(_TUTORING_HEADER_LINES)
+    prior = request.prior_turns
+    if request.template not in CONVERSATION_TEMPLATES:
+        if prior:
+            raise MinimisationViolationError("minimisation: earlier turns outside a conversation")
+        return lines
+    head = lines[fixed : fixed + len(_CONVERSATION_LINES)]
+    found = [p.match(line) for p, line in zip(_CONVERSATION_LINES, head, strict=False)]
+    turn_m, repeat_m, count_m = (*found, None, None, None)[:3]
+    if len(head) != len(_CONVERSATION_LINES) or turn_m is None or repeat_m is None:
+        raise MinimisationViolationError("minimisation: unrecognised conversation text")
+    if count_m is None:
+        raise MinimisationViolationError("minimisation: unrecognised conversation text")
+    turn, cap, count = int(turn_m.group(1)), int(turn_m.group(2)), int(count_m.group(1))
+    if not 2 <= turn <= cap <= MAX_TUTORING_TURNS or count != len(prior) or count >= turn:
+        raise MinimisationViolationError("minimisation: conversation turn out of range")
+    if any(not t.strip() or "\n" in t or len(t) > _MAX_PRIOR_TURN_CHARS for t in prior):
+        raise MinimisationViolationError("minimisation: an earlier turn is not one line")
+    start = fixed + len(_CONVERSATION_LINES)
+    expected = [f"({i}) {text}" for i, text in enumerate(prior, 1)]
+    if lines[start : start + count] != expected:
+        raise MinimisationViolationError("minimisation: prompt carries text beyond the turns")
+    return lines[:fixed] + lines[start + count :]
+
+
 def _assert_tutoring_template(request: LLMRequest) -> None:
     """Exactly the tutoring-turn template: fixed lines, in-range passage references, the passages
     in ``request.grounding`` order, and the learner's chosen option — which must be present, one of
-    the authored options, and identical to ``request.selected_option``."""
+    the authored options, and identical to ``request.selected_option``. A follow-up turn also
+    carries the conversation lines (``_split_conversation``)."""
     header, marker, body = request.prompt.partition(_PASSAGES_MARKER)
     if not marker:
         raise MinimisationViolationError("minimisation: not the tutoring-turn template")
-    lines = _split_stage_block(request, header.split("\n"), len(_TUTORING_HEADER_LINES))
+    lines = _split_conversation(request, header.split("\n"))
+    lines = _split_stage_block(request, lines, len(_TUTORING_HEADER_LINES))
     if len(lines) != len(_TUTORING_HEADER_LINES):
         raise MinimisationViolationError("minimisation: unrecognised instruction text")
     found = [p.match(line) for p, line in zip(_TUTORING_HEADER_LINES, lines, strict=True)]
@@ -498,18 +566,26 @@ def assert_minimised(request: LLMRequest) -> None:
     if not 0 < request.max_output_tokens <= MAX_OUTPUT_TOKENS:
         raise MinimisationViolationError("minimisation: output budget out of range")
     if request.template in REPHRASE_TEMPLATES:
+        if request.prior_turns:
+            raise MinimisationViolationError("minimisation: earlier turns outside a conversation")
         _assert_rephrase_template(request)
     elif request.template in TUTORING_TEMPLATES:
         _assert_tutoring_template(request)
     else:
         raise MinimisationViolationError("minimisation: unknown prompt template")
     option = request.selected_option
-    for text in (*request.grounding, option):
+    for text in (*request.grounding, option, *request.prior_turns):
         hits = _identifier_hits(text, request.never_send)
         if hits:
             raise MinimisationViolationError(
                 "minimisation: identifier-shaped content (" + ",".join(sorted(set(hits))) + ")"
             )
+
+
+def _system_prompt(template: str) -> str:
+    if template in CONVERSATION_TEMPLATES:
+        return TUTORING_CONVERSATION_SYSTEM_PROMPT
+    return TUTORING_SYSTEM_PROMPT if template in TUTORING_TEMPLATES else SYSTEM_PROMPT
 
 
 # ---------------------------------------------------------------------------- cost
@@ -618,7 +694,7 @@ class AnthropicGateway:
                 system=[
                     {
                         "type": "text",
-                        "text": TUTORING_SYSTEM_PROMPT if tutoring else SYSTEM_PROMPT,
+                        "text": _system_prompt(request.template),
                         "cache_control": {"type": "ephemeral"},
                     }
                 ],

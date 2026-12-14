@@ -42,6 +42,10 @@ TUTORING_TEMPLATE = "tutoring_turn/v1"  # == ai_teacher_tutoring.TUTORING_TEMPLA
 # The same two templates followed by one school stage's fixed strategy lines (ai_teacher_stage).
 REPHRASE_STAGE_TEMPLATE = "rephrase/stage-v2"  # == REPHRASE_STAGE_TEMPLATE_VERSION
 TUTORING_STAGE_TEMPLATE = "tutoring_turn/stage-v3"  # == TUTORING_STAGE_TEMPLATE_VERSION
+# A FOLLOW-UP tutoring turn in a bounded conversation (AI_TEACHER_EVALUATION.md §10.6): the
+# tutoring template plus fixed conversation lines and the earlier turns WE wrote (gated output).
+TUTORING_CONVERSATION_TEMPLATE = "tutoring_conversation/v1"  # == ai_teacher_tutoring constant
+TUTORING_CONVERSATION_STAGE_TEMPLATE = "tutoring_conversation/stage-v1"  # == ai_teacher_stage
 
 
 @dataclass(frozen=True)
@@ -61,6 +65,10 @@ class LLMRequest:
     never_send: tuple[str, ...] = ()
     # Which grounded template ``prompt`` is (``REPHRASE_TEMPLATE`` or ``TUTORING_TEMPLATE``).
     template: str = REPHRASE_TEMPLATE
+    # A follow-up tutoring turn only: the earlier turns of this conversation, oldest first. Each is
+    # OUR OWN output that the tutoring gate accepted (never learner text); a real adapter's guard
+    # checks they appear in the prompt exactly, and only under a conversation template.
+    prior_turns: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
