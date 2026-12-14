@@ -225,6 +225,18 @@ def test_distress_adjacent_text_never_reaches_a_model() -> None:
     assert classifier.seen == ["sad words"] and gateway.calls == 0
 
 
+class _BrokenClassifier:
+    def is_clear(self, text: str) -> bool:
+        raise RuntimeError("classifier unavailable")
+
+
+def test_a_classifier_error_fails_closed_and_never_reaches_a_model() -> None:
+    marker, gateway = _marker(distress_classifier=_BrokenClassifier())
+    assert marker.enabled()
+    assert marker.propose(prompt="Explain", rubric=RUBRIC, text="my answer") is None
+    assert gateway.calls == 0
+
+
 def test_with_every_gate_open_a_stub_gateway_gives_a_bounded_proposal() -> None:
     marker, gateway = _marker()
     proposal = marker.propose(prompt="Explain", rubric=RUBRIC, text="halves are equal")

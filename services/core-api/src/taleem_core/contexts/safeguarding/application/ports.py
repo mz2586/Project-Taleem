@@ -85,9 +85,9 @@ class DistressClassifier(Protocol):
     (``domain/distress_baseline.py``); a trained in-process model can replace it behind this port
     as long as it returns the same ``DistressResult`` (evidence by reference, never text).
 
-    ``classify`` may raise: the service treats any failure as "no classifier signal", records a
-    text-free failure metric, and still runs the phrase list (fail-open for the child, fail-safe
-    for the screen)."""
+    ``classify`` may raise: the service records a text-free failure metric, still runs the phrase
+    list, and FAILS CLOSED: a text the phrase list did not match is raised as a ``review`` concern
+    (T3) for the lead to read, never silently passed. Nothing the child sees changes."""
 
     name: str
 

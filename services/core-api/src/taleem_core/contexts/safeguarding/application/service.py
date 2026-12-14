@@ -22,7 +22,10 @@ Visibility rules (each is enforced here, against the token subject, and pinned b
 6. **The system** (the disclosure screen) raises a concern only from a phrase-list match or a
    distress-classifier signal (``escalate`` at the category's tier, ``review`` at T3) on a
    submitted answer or typed question, about that learner, naming the submission — at most one
-   open per submission. It is invisible to every guardian and teacher; only the lead sees it.
+   open per submission. If the classifier cannot run on a text the phrase list did not match, the
+   screen fails CLOSED: a ``review`` concern (T3) puts the unscreened text in front of the lead,
+   so a classifier fault never silently passes a disclosure. It is invisible to every guardian
+   and teacher; only the lead sees it.
 
 7. **The flagged work** behind a concern that names a homework submission (the child's text, the
    item prompt, the lesson title and the phrase-list entries it matches) is read only by a
@@ -127,18 +130,29 @@ def _ids(ids: list[str], limit: int = 120) -> str:
     return out if len(out) <= limit else out[: limit - 3].rsplit(",", 1)[0] + ", …"
 
 
+# The category of the review concern raised when the classifier cannot run (fail closed): the
+# T1 distress category, held at the review tier until a person reads the text.
+FAILURE_CATEGORY = Category.VERY_SAD
+
+
 @dataclass(frozen=True)
 class _ScreenSignal:
     """The union of the phrase list and the distress classifier for one text (refs only)."""
 
     level: Decision
     category: Category
-    source: str  # "phrase" | "classifier" | "both" | "none" (a bounded metric label)
+    # "phrase" | "classifier" | "both" | "classifier_failed" | "none" (a bounded metric label)
+    source: str
     phrase_ids: tuple[str, ...]
     result: DistressResult | None
+    classifier_failed: bool = False
 
     @staticmethod
     def of(matched: tuple[Phrase, ...], result: DistressResult | None) -> _ScreenSignal:
+        """The union of both signals. ``result is None`` means the classifier FAILED on this
+        text: with a phrase match the concern is raised as usual; without one, the screen fails
+        closed and raises a review concern for a person to read the unscreened text."""
+        failed = result is None
         decision = result.decision if result is not None else Decision.NONE
         phrase_ids = tuple(p.phrase_id for p in matched)
         if matched or decision is Decision.ESCALATE:
@@ -150,10 +164,17 @@ class _ScreenSignal:
                 source = "both"
             else:
                 source = "phrase" if matched else "classifier"
-            return _ScreenSignal(Decision.ESCALATE, category, source, phrase_ids, result)
+            return _ScreenSignal(Decision.ESCALATE, category, source, phrase_ids, result, failed)
         if result is not None and decision is Decision.REVIEW:
             category = strongest_concern_category(result.categories)
             return _ScreenSignal(Decision.REVIEW, category, "classifier", (), result)
+        if failed:
+            # Filed under the most urgent classifier concern category, below its tier, so it is
+            # a true screen-review concern: a later escalating text on the same submission
+            # raises it to T1 (``_raise_review_to_escalation``) instead of being blocked by it.
+            return _ScreenSignal(
+                Decision.REVIEW, FAILURE_CATEGORY, "classifier_failed", (), None, True
+            )
         return _ScreenSignal(Decision.NONE, Category.OTHER, "none", (), result)
 
     def note(self, screen: str, submission_id: str) -> str:
@@ -164,7 +185,13 @@ class _ScreenSignal:
             else ("homework", "homework submission")
         )
         parts: list[str] = []
-        if self.level is Decision.REVIEW:
+        if self.level is Decision.REVIEW and self.classifier_failed:
+            parts.append(
+                f"Raised FOR REVIEW (lower priority, {REVIEW_PRIORITY.value}) because the {label} "
+                "screen's distress classifier could not run on this text and no phrase-list entry "
+                "matched: the text has NOT been screened by the classifier. Please read it."
+            )
+        elif self.level is Decision.REVIEW:
             parts.append(
                 f"Raised FOR REVIEW (lower priority, {REVIEW_PRIORITY.value}) by the {label} "
                 "screen's baseline distress classifier (engineering lexicon, pending M-Safe "
@@ -177,6 +204,8 @@ class _ScreenSignal:
             )
         if self.phrase_ids:
             parts.append(f"Matched entries: {_ids(list(self.phrase_ids))}.")
+        if self.classifier_failed and self.level is Decision.ESCALATE:
+            parts.append("The distress classifier could not run on this text.")
         res = self.result
         if res is not None and res.decision is not Decision.NONE:
             top = ", ".join(f"{c.value} {res.scores[c]:.2f}" for c in res.categories[:3])
@@ -363,8 +392,10 @@ class SafeguardingService:
 
         - the **phrase list** (exact phrases): a match is an ``escalate`` signal;
         - the **distress classifier** (``DistressClassifier``; the lexicon baseline today): its
-          ``escalate`` or ``review`` decision. A classifier failure is counted and treated as no
-          classifier signal: the phrase list has already run, and nothing reaches the child.
+          ``escalate`` or ``review`` decision. A classifier failure is counted and FAILS CLOSED:
+          with a phrase match the concern is raised as usual; without one, a ``review`` concern
+          (T3, ``FAILURE_CATEGORY``) asks the lead to read the unscreened text. Nothing the child
+          sees changes either way.
 
         ``escalate`` raises ONE concern (``source = system``) about the learner that references
         the submission, at its category's tier (the most urgent of the phrase-list and classifier
@@ -446,8 +477,9 @@ class SafeguardingService:
         return not review
 
     def _classify(self, text: str, screen: str) -> DistressResult | None:
-        """Run the distress classifier. Never raises: a failure is counted (text-free) and the
-        screen carries on with the phrase list alone (fail-open for the child)."""
+        """Run the distress classifier. Never raises: a failure is counted (text-free) and
+        returns None, which ``_ScreenSignal.of`` turns into a concern for a person (fail closed
+        for safeguarding, fail open for the child: nothing is blocked)."""
         label = _metric_screen(screen)
         try:
             result = self._classifier.classify(text)
