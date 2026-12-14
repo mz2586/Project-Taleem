@@ -375,6 +375,72 @@ def test_request_shape_caching_residency_and_opaque_id(lesson: LessonView) -> No
     assert _STUDENT not in json.dumps(transport.bodies)
     assert str(transport.headers[0].get("host")) == "api.anthropic.com"
     assert [s.request_id for s in gateway.sent] == ids
+    assert body["system"] == [
+        {"type": "text", "text": la.SYSTEM_PROMPT, "cache_control": {"type": "ephemeral"}}
+    ]
+    assert transport.bodies[1]["system"] == body["system"]  # byte-identical cached prefix
+
+
+# ---------------------------------------------------------------- system prompts (§10.1)
+# The system prompts state the gate's own constraints (derived from its constants) so fewer real
+# outputs are refused. They ask; the gate still checks every output, unchanged.
+
+
+def _rule_text(prompt: str) -> str:
+    return prompt.casefold()
+
+
+@pytest.mark.parametrize("prompt", [la.SYSTEM_PROMPT, la.TUTORING_SYSTEM_PROMPT])
+def test_system_prompts_state_the_gate_constraints(prompt: str) -> None:
+    text = _rule_text(prompt)
+    # recombined_clause / sentence_too_long: one passage sentence per sentence, no joining.
+    assert "each sentence you write rephrases exactly one passage sentence" in text
+    assert "never join two passage sentences" in text
+    # misplaced_number / ungrounded_number: every number word the gate reads is named.
+    assert "never put a number into a sentence whose passage sentence has no number" in text
+    for word in gate._NUMBER_WORDS:
+        assert word in prompt, word
+    # polarity_mismatch: every negation and comparison word the gate reads is named.
+    for word in gate._NEGATORS | gate._MORE_WORDS | gate._LESS_WORDS:
+        assert word in prompt, word
+    # ungrounded_claim: every claim word.
+    for word in gate._CLAIM_WORDS:
+        assert word in prompt, word
+    # ungrounded_content: only the gate's fact-free connectives are offered, never conjunctions.
+    offered = prompt.split("small linking words such as: ")[1].split(".\n")[0].split(", ")
+    assert offered and set(offered) <= gate._PEDAGOGY_ALLOW | la.TUTORING_VOCABULARY
+    assert not set(offered) & gate._CONJUNCTIONS
+    # Length: limits are machine-counted and a comma never ends a sentence.
+    assert "hard maximums, counted by machine" in text
+    assert "commas, colons and 'and'" in text
+    # Format.
+    assert "no title or heading line" in text and "no links" in text
+    assert "{allowed}" not in prompt and "\n\n" not in prompt
+
+
+def test_tutoring_system_prompt_states_the_turn_rules() -> None:
+    text = _rule_text(la.TUTORING_SYSTEM_PROMPT)
+    assert "exactly one question mark (? or ؟), at its very end" in text  # tutor_question_*
+    assert "never praise the chosen option" in text  # praised_wrong_answer
+    assert "never state, spell out or point to the correct option" in text  # answer_leak
+    assert "under the total word limit" in text  # tutor_too_long
+    offered = la.TUTORING_SYSTEM_PROMPT.split("small linking words such as: ")[1]
+    offered_words = set(offered.split(".\n")[0].split(", "))
+    assert not offered_words & {"good", "great", "well", "done"}  # praise phrase parts
+
+
+def test_system_prompts_are_fixed_text_and_derived_lists_are_sorted() -> None:
+    # Byte-stable across processes (frozenset order varies with hash seeds): lists are sorted.
+    for prompt in (la.SYSTEM_PROMPT, la.TUTORING_SYSTEM_PROMPT):
+        claims = prompt.split("unless the passages use the same word: ")[1].split(".\n")[0]
+        assert claims.split(", ") == sorted(gate._CLAIM_WORDS)
+    # The user message still carries the per-band numeric limits, rendered from the gate's band.
+    for band_key, band in gate.AGE_BANDS.items():
+        prompt = gate.GroundedPrompt("L", "O", "en", band_key, (gate.GroundingPassage("f", "x"),))
+        assert (
+            f"At most {band.max_words} words; at most {band.max_sentence_words} words per sentence."
+            in prompt.render()
+        )
 
 
 def test_base_url_cannot_be_redirected_by_the_environment(

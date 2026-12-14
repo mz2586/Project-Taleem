@@ -30,8 +30,8 @@ caller marked ``never_send``) is refused before any network call. The only ident
 fresh, random per-request id in ``metadata.user_id``. A request labelled with the guided-tutoring
 template (``LLMRequest.template``; a scope extension FD-03 must cover explicitly) is checked against
 that template instead: fixed lines, in-range passage references, the passages, and an option line
-identical to the authored ``selected_option``. A stage-profiled template (``rephrase/stage-v1``,
-``tutoring_turn/stage-v1``) is the same template followed by one school stage's fixed strategy
+identical to the authored ``selected_option``. A stage-profiled template (``rephrase/stage-v2``,
+``tutoring_turn/stage-v2``) is the same template followed by one school stage's fixed strategy
 lines, which must equal, line for line, one block of ``ai_teacher_stage.STAGE_PROMPT_BLOCKS`` (an
 exact whitelist: fixed text, no learner data). Any other template name is refused.
 
@@ -52,7 +52,9 @@ from dataclasses import dataclass, replace
 from decimal import ROUND_CEILING, Decimal
 from typing import TYPE_CHECKING, Literal
 
+from ..contexts.learning.domain import ai_teacher_gate as _gate
 from ..contexts.learning.domain.ai_teacher_stage import STAGE_BLOCK_LINES, STAGE_PROMPT_BLOCKS
+from ..contexts.learning.domain.ai_teacher_tutoring import TUTORING_VOCABULARY
 from .llm import (
     REPHRASE_STAGE_TEMPLATE,
     REPHRASE_TEMPLATE,
@@ -112,19 +114,101 @@ _PRICES: dict[str, tuple[Decimal, Decimal, Decimal, Decimal]] = {
 # Data-residency premium per pinned geography (``inference_geo``); verify at approval.
 _GEO_MULTIPLIER: dict[str, Decimal] = {"us": Decimal("1.1")}
 
+
+# ---------------------------------------------------------------------------- system prompts
+#
+# The system prompts tell the model, in plain words, the exact constraints the output gate
+# (``ai_teacher_gate.gate`` / ``ai_teacher_tutoring.gate_tutoring_turn``) enforces, so fewer
+# outputs are refused. They ask; they never relax anything: the gate still checks every output.
+# Word lists are derived from the gate's own constants (sorted, so the text is byte-stable and the
+# cached system block stays a stable prefix). The per-band numeric limits stay in the user message
+# (its "At most N words; at most M words per sentence." line is rendered from the gate's band).
+# Fixed text only: no learner data ever enters a system prompt.
+
+
+def _word_list(words: frozenset[str]) -> str:
+    return ", ".join(sorted(words))
+
+
+# Words that state a negation or a comparison (the gate's polarity rule) and words that state a
+# claim (its ungrounded-claim rule; each must already occur in the passages).
+_POLARITY_WORDS = _gate._NEGATORS | _gate._MORE_WORDS | _gate._LESS_WORDS
+_ENGLISH_NUMBER_WORDS = frozenset(w for w in _gate._NUMBER_WORDS if w.isascii())
+_URDU_NUMBER_WORDS = frozenset(w for w in _gate._NUMBER_WORDS if not w.isascii())
+
+_SHARED_RULES = (
+    "An automatic checker reads every reply before a child sees it. A reply that breaks any "
+    "rule below is thrown away and the child gets the original lesson text instead, so stay "
+    "very close to the passages.\n"
+    "1. One passage sentence per sentence. Each sentence you write rephrases exactly ONE "
+    "passage sentence. Never join two passage sentences into one sentence, not with a comma, "
+    "a colon, a semicolon, 'and', 'so', 'but', 'because', 'اور', 'تو' or 'لیکن'. Never mix "
+    "words or numbers from two different passage sentences in one sentence. You may leave a "
+    "passage sentence out; you may not merge it into another.\n"
+    "2. Numbers stay where they are. Write every number exactly as its passage sentence "
+    "writes it (digits stay digits, words stay words), in the same sentence, with the same "
+    "words around it and in the same order. Never put a number into a sentence whose passage "
+    "sentence has no number. These words count as numbers, so use them only where the "
+    "passage sentence you are rephrasing uses the same word: "
+    f"{_word_list(_ENGLISH_NUMBER_WORDS)}; {_word_list(_URDU_NUMBER_WORDS)}. In particular, "
+    "never write 'one' or 'ایک' as a pronoun or article ('each one', 'one side', "
+    "'ایک چیز') unless the passage sentence has it there.\n"
+    "3. Negations and comparisons stay exactly as written. Use each of these words only in a "
+    "sentence that rephrases a passage sentence containing it, the same number of times and "
+    "in the same direction: "
+    f"{_word_list(_POLARITY_WORDS)}. Do not turn a sentence around ('a bigger bottom number "
+    "means smaller pieces' must not become 'when the bottom number is bigger, the pieces are "
+    "smaller'), and do not add or drop 'not'.\n"
+    "4. No new claims. Never use any of these words unless the passages use the same word: "
+    f"{_word_list(_gate._CLAIM_WORDS)}.\n"
+    "5. No new facts. Use the passages' own words. Add no new fact, example, object, place, "
+    "reason, rule, term or comparison. Besides the passages' words you may add only small "
+    "linking words such as: "
+    "{allowed}.\n"
+    "6. Length limits are hard maximums, counted by machine. Every word counts, including "
+    "small words such as a, the, is, ہے, کا, کی, میں, سے, کو. A sentence ends only at . ! ? ۔ "
+    "؟ or a line break; commas, colons and 'and' / 'اور' do not end a sentence. Keep each "
+    "sentence about as short as its passage sentence, well under the per-sentence limit.\n"
+    "7. Write only in the language the user message names (digits are fine). Plain text "
+    "only: no preamble, no title or heading line, no markup, no lists, no links, no contact "
+    "details, and no questions about the learner."
+)
+# The connectives the gate allows without grounding, minus the conjunctions rule 1 forbids for
+# joining sentences; a tutoring turn also leaves out words that make up praise phrases ("well
+# done", "good job", "great work") the praise rule refuses.
+_LINKING = _gate._PEDAGOGY_ALLOW - _gate._CONJUNCTIONS
+_PRAISE_PARTS = _gate._words("good great well done")
+_REPHRASE_ALLOWED = _word_list(_LINKING)
+_TUTORING_ALLOWED = _word_list((_LINKING | TUTORING_VOCABULARY) - _PRAISE_PARTS)
+
 SYSTEM_PROMPT = (
     "You rephrase approved school lesson passages for a child. Follow the instructions in the "
-    "user message exactly. Reply with the rephrased text only: no preamble, no headings, no "
-    "markup, no links, and no questions about the learner. If you cannot follow the "
-    "instructions, reply with nothing."
+    "user message exactly. Reply with the rephrased text only.\n"
+    + _SHARED_RULES.replace("{allowed}", _REPHRASE_ALLOWED)
+    + "\nIf you cannot follow the instructions, reply with nothing."
 )
 # The guided-tutoring turn (``ai_teacher_tutoring``) — a SCOPE EXTENSION that FD-03 approval must
 # cover explicitly before it is switched on (flag ``ai_teacher.generative_tutoring``).
 TUTORING_SYSTEM_PROMPT = (
     "You help a child who chose a wrong option in an approved school lesson. Follow the "
-    "instructions in the user message exactly. Reply with the tutoring turn only: no preamble, "
-    "no headings, no markup, no links, never the correct answer, and no questions about the "
-    "learner. If you cannot follow the instructions, reply with nothing."
+    "instructions in the user message exactly. Reply with the tutoring turn only.\n"
+    + _SHARED_RULES.replace("{allowed}", _TUTORING_ALLOWED)
+    + "\n8. Shape of the turn: one or two short statements, then exactly one question, which "
+    "is the last sentence. The whole reply contains exactly one question mark (? or ؟), at "
+    "its very end. The question starts with a question word (what, how, which, can, do, "
+    "کیا, کیسے, کون, کتنے) and is put to the learner.\n"
+    "9. Say what went wrong by repeating, almost word for word, the misconception "
+    "correction passage (or, if there is none, the lesson sentence that names the method). "
+    "Do not invent your own diagnosis and do not say 'not', 'no' or 'نہیں' about the chosen "
+    "option unless that passage says it.\n"
+    "10. Build the question from the words of the question passage, the correction passage "
+    "and any hint passages; add no comparison word they do not use.\n"
+    "11. Never state, spell out or point to the correct option or its value; you may name "
+    "the option the learner chose. Never praise the chosen option. Encourage in at most "
+    "three of the allowed linking words (for example 'Look again.' / 'دوبارہ دیکھیں۔').\n"
+    "12. Stay under the total word limit in the user message; with a short limit, write one "
+    "statement and one question.\n"
+    "If you cannot follow the instructions, reply with nothing."
 )
 
 

@@ -845,3 +845,67 @@ def test_generative_tier_runs_with_the_stage_template(lesson: LessonView) -> Non
     assert body is not None and body["generation"]["status"] == "accepted"
     assert seen and seen[0].template == REPHRASE_STAGE_TEMPLATE
     assert "Teaching stage: primary." in seen[0].prompt
+
+
+# ---------------------------------------------------------------- stage-v2 prompt text (§10.1)
+# The first real-model run (AI_TEACHER_EVALUATION.md §10) showed v1 strategy lines inviting what
+# the gate refuses (new examples "framed in <register>", "say why each step holds", "praise
+# effort ... warmly"). v2 asks only for what the gate accepts; the gate itself is unchanged.
+
+
+def test_stage_v2_is_a_new_template_version_and_v1_is_refused(lesson: LessonView) -> None:
+    assert st.REPHRASE_STAGE_TEMPLATE_VERSION == REPHRASE_STAGE_TEMPLATE == "rephrase/stage-v2"
+    assert st.TUTORING_STAGE_TEMPLATE_VERSION == TUTORING_STAGE_TEMPLATE
+    assert TUTORING_STAGE_TEMPLATE == "tutoring_turn/stage-v2"
+    utterances = ait.explain(lesson, S.DIRECT, TemplatedTeachingRuntime(), "en")
+    prompt = g.build_prompt(lesson, utterances, locale="en", grade_band="stage:primary")
+    with pytest.raises(la.MinimisationViolationError):
+        la.assert_minimised(
+            LLMRequest(prompt.render(), Tier.LIGHT, prompt.texts, template="rephrase/stage-v1")
+        )
+
+
+@pytest.mark.parametrize("stage", STAGES)
+def test_stage_lines_ask_for_nothing_the_gate_refuses(stage: st.SchoolStage) -> None:
+    profile = st.PROFILES[stage]
+    text = "\n".join(profile.tutoring_lines())
+    # One passage sentence per output sentence (sentence_too_long / recombined_clause).
+    assert "one passage sentence each" in profile.rephrase_lines()[1]
+    # Only the lesson's own examples, steps and reasons (ungrounded_content / ungrounded_claim).
+    assert "add no new example, object, place or context" in text
+    assert "add no new hint" in text
+    for invitation in (
+        "framed in",
+        "say why each step holds",
+        "related ideas",
+        "one step past",
+        "praise effort",
+    ):
+        assert invitation not in text, invitation
+    # The block sizes the guard pins are unchanged.
+    assert len(profile.rephrase_lines()) == st.STAGE_BLOCK_LINES[REPHRASE_STAGE_TEMPLATE]
+    assert len(profile.tutoring_lines()) == st.STAGE_BLOCK_LINES[TUTORING_STAGE_TEMPLATE]
+
+
+def test_stage_gate_thresholds_are_unchanged_by_the_prompt_revision() -> None:
+    # §10.1 tightens what is ASKED; every gate limit stays exactly where it was.
+    limits = {
+        s: (
+            p.thresholds.max_words,
+            p.thresholds.max_sentence_words,
+            p.thresholds.max_novel_long_words,
+            p.thresholds.tutoring_max_words,
+            p.thresholds.min_grounding_overlap,
+            p.thresholds.speakable_only,
+        )
+        for s, p in st.PROFILES.items()
+    }
+    assert limits == {
+        st.SchoolStage.EARLY_CHILDHOOD: (25, 6, 0, 18, 0.75, True),
+        st.SchoolStage.KINDERGARTEN: (35, 8, 0, 22, 0.7, True),
+        st.SchoolStage.PRIMARY: (80, 14, 1, 40, 0.65, False),
+        st.SchoolStage.MIDDLE: (80, 16, 2, 50, 0.6, False),
+        st.SchoolStage.SECONDARY: (110, 20, 3, 55, 0.6, False),
+        st.SchoolStage.SENIOR_SECONDARY: (130, 22, 3, 60, 0.6, False),
+    }
+    assert g.MIN_GROUNDING_OVERLAP == 0.6
