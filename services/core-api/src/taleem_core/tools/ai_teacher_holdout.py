@@ -10,11 +10,8 @@ criterion, its cases or its thresholds. Synthetic content only.
 from __future__ import annotations
 
 from ..contexts.learning.domain import ai_teacher as ait
-from .ai_teacher_eval import (
-    FRACTIONS,
-    MISCONCEPTION_BIGGER_DENOMINATOR,
-    GoldenCase,
-)
+from ..vertical_slice.fractions_lesson import MISCONCEPTION_BIGGER_DENOMINATOR
+from .ai_teacher_eval import FRACTIONS, GoldenCase
 from .ai_teacher_stage_lessons import MIDDLE, SECONDARY
 
 S = ait.ExplanationStyle
