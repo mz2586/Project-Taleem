@@ -343,6 +343,40 @@ def test_an_admin_runs_the_kill_switch(client: TestClient) -> None:
     assert released.status_code == 200 and released.json()["engaged"] is False
 
 
+def test_kill_switch_changes_are_audited(app: FastAPI, client: TestClient) -> None:
+    admin = _staff(client, "platform_admin")
+    client.post(
+        "/v1/ops/kill-switch:engage", json={"reason": "synthetic drill"}, headers=admin["auth"]
+    )
+    client.post("/v1/ops/kill-switch:disengage", headers=admin["auth"])
+    assert sorted(_audit_actions(app, "platform")) == [
+        ("ops.kill_switch_disengaged", "platform_admin"),
+        ("ops.kill_switch_engaged", "platform_admin"),
+    ]
+    with SqlIdentityUnitOfWork(app.state.identity_session_factory) as uow:
+        events = list(uow.audit.for_subject("platform"))
+    engaged = next(e for e in events if e.action.value == "ops.kill_switch_engaged")
+    assert engaged.actor_ref == admin["ref"] and engaged.detail == {"reason": "synthetic drill"}
+
+
+def test_an_audit_failure_never_undoes_the_kill_switch() -> None:
+    from fastapi import FastAPI as _App
+
+    from taleem_core.auth.jwt_verifier import Claims
+    from taleem_core.contexts.ops.adapters.ops_api import build_ops_router
+    from taleem_core.platform.kill_switch import KillSwitch
+
+    def boom(engaged: bool, claims: Claims, reason: str) -> None:
+        raise RuntimeError("audit store down")
+
+    ks = KillSwitch(lambda: 0.0)
+    small = _App()
+    small.include_router(build_ops_router(ks, dict, lambda: Claims(sub="sys", role="system"), boom))
+    with TestClient(small) as c:
+        r = c.post("/v1/ops/kill-switch:engage", json={"reason": "incident"})
+    assert r.status_code == 200 and ks.status().engaged is True
+
+
 def test_an_admin_never_reaches_a_concern(client: TestClient) -> None:
     admin = _staff(client, "platform_admin")
     assert client.get("/v1/safeguarding/queue", headers=admin["auth"]).status_code == 403

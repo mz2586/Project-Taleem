@@ -63,6 +63,9 @@ class AuditAction(StrEnum):
     OPS_AUDIT_VIEWED = "ops.audit_viewed"
     ON_CALL_SHIFT_ADDED = "ops.on_call_shift_added"
     ON_CALL_SHIFT_CANCELLED = "ops.on_call_shift_cancelled"
+    # The kill switch was engaged or disengaged (who, and the operator's stated reason).
+    KILL_SWITCH_ENGAGED = "ops.kill_switch_engaged"
+    KILL_SWITCH_DISENGAGED = "ops.kill_switch_disengaged"
 
 
 # Actions a guardian must be able to see for their own family without an operator in the loop:

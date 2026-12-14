@@ -1460,7 +1460,7 @@ components:
             `learner.sign_in_denied_no_consent`, `learner.locked`, `learner.pin_reset`,
             `guardian.recovery_codes_generated`, `guardian.recovered`,
             `guardian.recovery_failed`, `guardian.recovery_locked`; operations console
-            entries `ops.audit_viewed`, `ops.on_call_shift_added`, `ops.on_call_shift_cancelled`.
+            entries `ops.audit_viewed`, `ops.on_call_shift_added`, `ops.on_call_shift_cancelled`, `ops.kill_switch_engaged`, `ops.kill_switch_disengaged`.
         actor_ref: { type: string }
         actor_role: { type: string }
         subject_ref: { type: string }

@@ -1354,10 +1354,21 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             },
         }
 
+    def _kill_switch_audit(engaged: bool, claims: Claims, reason: str) -> None:
+        audit_review.record(  # bound below, before the app serves a request
+            action=(
+                AuditAction.KILL_SWITCH_ENGAGED if engaged else AuditAction.KILL_SWITCH_DISENGAGED
+            ),
+            actor_ref=claims.sub,
+            actor_role=claims.role,
+            subject_ref="platform",
+            detail={"reason": reason} if engaged else {},
+        )
+
     # The platform_admin staff role reaches the kill switch too, so the ops routes sit behind the
     # live staff-account gate (other roles pass through it untouched; the PDP decides).
     app.include_router(
-        build_ops_router(kill_switch, ops_status, claims_dependency),
+        build_ops_router(kill_switch, ops_status, claims_dependency, _kill_switch_audit),
         dependencies=staff_permitted,
     )
 
