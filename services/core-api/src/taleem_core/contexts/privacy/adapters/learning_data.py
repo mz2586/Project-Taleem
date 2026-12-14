@@ -205,6 +205,39 @@ class LearningLearnerData:
                 )
             return count
 
+    # -- retention purge (privacy/application/retention_job.py) ------------------------------
+
+    def purgeable_classes(self) -> tuple[str, ...]:
+        # ``learning_records`` is deliberately absent: evidence is append-only and mastery is
+        # derived from it, so an age-based purge needs a decided anonymise/partition design (doc 57
+        # §1 "then anonymise"), not a bulk DELETE. Its purge stays blocked.
+        return ("learning_events", "ai_usage")
+
+    def purge_older_than(
+        self, data_class: str, cutoff: float, *, now: float, dry_run: bool
+    ) -> dict[str, int]:
+        """Outbox events past the period **that have been published** (an unpublished event is
+        still owed to its consumers); AI usage rows past the period **that are settled** (a
+        reservation is an in-flight budget hold)."""
+        if data_class == "learning_events":
+            model: Any = LearningOutboxRow
+            where = (LearningOutboxRow.occurred_at < cutoff) & (
+                LearningOutboxRow.published_at.is_not(None)
+            )
+            table = "learning_outbox"
+        elif data_class == "ai_usage":
+            model = AIUsageRow
+            where = (AIUsageRow.recorded_at < cutoff) & (AIUsageRow.state == "settled")
+            table = "ai_usage_ledger"
+        else:
+            return {}
+        with self._sf() as s, s.begin():
+            if dry_run:
+                n = int(s.scalar(select(func.count()).select_from(model).where(where)) or 0)
+            else:
+                n = affected(s.execute(delete(model).where(where)))
+        return {table: n}
+
     def blockers(self) -> list[str]:
         with self._sf() as s:
             if s.get_bind().dialect.name != "postgresql":

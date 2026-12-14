@@ -245,6 +245,32 @@ def test_unknown_consent_scope_is_rejected_not_ignored(client: TestClient) -> No
     assert response.json()["code"] == "UNKNOWN_CONSENT_SCOPE"
 
 
+def test_consent_names_the_notice_version_shown(client: TestClient) -> None:
+    """A client that sends the notice version it showed is refused if that version is stale, and
+    nothing is recorded; the current version is accepted and recorded."""
+    registration = _register(client)
+    auth = _bearer(registration["session"])
+    learner = _enrol(client, auth)
+    ref = learner["student_ref"]
+    current = client.get("/v1/identity/policy").json()["policy_version"]
+    stale = client.post(
+        "/v1/identity/consents",
+        json={"studentRef": ref, "scopes": ["learning_data"], "policyVersion": "2000-01-old"},
+        headers=auth,
+    )
+    assert stale.status_code == 409
+    assert stale.json()["code"] == "POLICY_VERSION_CHANGED"
+    assert client.get(f"/v1/identity/consents/{ref}", headers=auth).json()["history"] == []
+    ok = client.post(
+        "/v1/identity/consents",
+        json={"studentRef": ref, "scopes": ["learning_data"], "policyVersion": current},
+        headers=auth,
+    )
+    assert ok.status_code == 200, ok.text
+    history = client.get(f"/v1/identity/consents/{ref}", headers=auth).json()["history"]
+    assert [entry["policy_version"] for entry in history] == [current]
+
+
 def test_policy_endpoint_advertises_the_scope_vocabulary(client: TestClient) -> None:
     body = client.get("/v1/identity/policy").json()
     keys = {scope["key"] for scope in body["scopes"]}

@@ -58,6 +58,27 @@ Mechanism:
 - LLM-provider copies are prevented by **zero-retention inference** ([24](../05-education/24-ai-teacher-specification.md), DECISION REQUIRED),
   not erased after the fact.
 
+## 4. Implementation status (2026-12)
+
+- **Retention configuration.** `TALEEM_RETENTION_PERIODS` takes either a flat
+  `{class: seconds}` object or `{"default": {...}, "markets": {"<pack id>": {...}}}`
+  (`privacy/domain/policy.py`). Every default is **unset**: no period has been invented. All
+  values are pending counsel sign-off (FD-05) and M-Gov approval. Rows do not record a market, so
+  the purge applies the longest period over the default and every market. If any of them is
+  unset, that class is not purged.
+- **Purge job.** `privacy/application/retention_job.py` (`PrivacyService.retention_purge`) is not
+  scheduled. It is a dry run unless `TALEEM_RETENTION_PURGE_ENABLED=true` and the caller asks for
+  a real run. It is idempotent. A class is blocked unless every store holding it can purge it
+  (`learning_records` stays blocked: it needs the anonymise design above). It never removes an
+  erasure tombstone, a live refresh token, an unpublished outbox event or an AI-usage reservation.
+- **Crypto-shredding (§3).** Not built. The core-api has no reviewed AEAD library (the
+  `cryptography` package is not a dependency), and §3 must not be hand-rolled. Adding a reviewed
+  library and choosing the KMS (FD-14) come first.
+- **Privacy notices.** Versioned text in `apps/web/lib/privacy/notices/<policy_version>.json`,
+  shown at `/privacy/<version>/{guardian,learner}`. Every notice is a **draft pending privacy
+  counsel**. The consent form links to the version it asks about and sends it with the grant. The
+  server refuses a stale version (409 `POLICY_VERSION_CHANGED`).
+
 ## Open questions
 
 - Confirmed numeric periods + legal basis per class (DECISION REQUIRED, legal).
@@ -69,3 +90,4 @@ Mechanism:
 | Date | Change | Author |
 |---|---|---|
 | 2026-07-19 | Initial retention & deletion schedule (Phase 1.5): per-class periods, automated partition-drop enforcement, crypto-shred erasure across backups/processors/devices. | DPO |
+| 2026-12-14 | §4 implementation status: per-market retention configuration (all unset), unscheduled dry-run-by-default purge job, draft privacy notices linked to consent; crypto-shred blocked on a reviewed AEAD library. | Engineering |

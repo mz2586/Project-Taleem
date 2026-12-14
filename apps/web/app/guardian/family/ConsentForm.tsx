@@ -12,6 +12,7 @@
 // - any withdrawal stops at a confirmation that says what will happen ("your child will be signed
 //   out"); focus moves to it, Escape or "No, go back" returns focus to the button that opened it;
 // - errors are role="alert", confirmations role="status" (polite).
+import Link from "next/link";
 import { useEffect, useId, useMemo, useReducer, useRef, useState } from "react";
 
 import { ReadAloud } from "@/components/student/ReadAloud";
@@ -32,6 +33,7 @@ import {
 } from "@/lib/guardian/consent";
 import { identityErrorKey } from "@/lib/guardian/errors";
 import { useLocale } from "@/lib/i18n/useLocale";
+import { consentNotice } from "@/lib/privacy/notices";
 import type { ConsentScope, Learner, PolicyDescriptor } from "@/lib/session/types";
 
 function ScopeRow({
@@ -171,6 +173,8 @@ export function ConsentForm({
   const { t } = useLocale();
   const idPrefix = useId();
   const vm = useMemo(() => consentViewModel(policy, learner.consent), [policy, learner.consent]);
+  // The privacy notice for the version the server will record: linked, and named in the grant.
+  const privacyNotice = useMemo(() => consentNotice(policy?.policy_version), [policy]);
   const [selected, setSelected] = useState<Set<ConsentScope>>(() => new Set(vm.initialSelection));
   const [flow, dispatch] = useReducer(consentFlow, IDLE);
   const [notice, setNotice] = useState("");
@@ -196,7 +200,12 @@ export function ConsentForm({
           await familyApi.withdrawConsent({ studentRef: learner.student_ref, scopes: change.withdraw, attestation });
         }
         if (change.grant) {
-          await familyApi.grantConsent({ studentRef: learner.student_ref, scopes: change.grant, attestation });
+          await familyApi.grantConsent({
+            studentRef: learner.student_ref,
+            scopes: change.grant,
+            attestation,
+            ...(privacyNotice.kind === "shown" ? { policyVersion: privacyNotice.version } : {}),
+          });
         }
         if (cancelled) return;
         dispatch({ type: "succeeded" });
@@ -251,6 +260,13 @@ export function ConsentForm({
       {vm.status === "policy-changed" ? <FormNotice message={t("guardian.consent.policyChanged")} /> : null}
       {vm.unexplained.length > 0 ? <FormError message={t("guardian.consent.unexplained")} /> : null}
       <p style={{ margin: 0 }}>{t("guardian.consent.intro")}</p>
+      {privacyNotice.kind === "shown" ? (
+        <p style={{ margin: 0 }}>
+          {t("privacy.consentNotice", { version: privacyNotice.version })}{" "}
+          <Link href={privacyNotice.href}>{t("privacy.readGuardian", { version: privacyNotice.version })}</Link>
+        </p>
+      ) : null}
+      {privacyNotice.kind === "missing" ? <FormError message={t("privacy.consentNoticeMissing")} /> : null}
 
       <form
         onSubmit={(e) => {
@@ -292,7 +308,7 @@ export function ConsentForm({
         </div>
 
         <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-2)" }}>
-          <Button type="submit" variant="brand" label={submitLabel} loading={busy} disabled={locked || !vm.canGrant} />
+          <Button type="submit" variant="brand" label={submitLabel} loading={busy} disabled={locked || !vm.canGrant || privacyNotice.kind === "missing"} />
           {anyGranted ? (
             <Button
               type="button"

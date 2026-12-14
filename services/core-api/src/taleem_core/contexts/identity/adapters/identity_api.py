@@ -102,6 +102,9 @@ class ConsentIn(BaseModel):
     student_ref: str = Field(alias="studentRef", min_length=1, max_length=64)
     scopes: list[str] = Field(default_factory=list, max_length=8)
     attestation: str = Field(default="", max_length=500)
+    # The privacy-notice version the guardian was shown. Optional for older clients; when present it
+    # must be the current version, so a consent is never recorded against a notice nobody saw.
+    policy_version: str | None = Field(default=None, alias="policyVersion", max_length=64)
 
 
 class ConsentWithdrawIn(BaseModel):
@@ -375,6 +378,14 @@ def build_identity_router(
         body: ConsentIn, request: Request, claims: Claims = Depends(claims_dependency)
     ) -> dict[str, Any]:
         authorize(claims, "manage", "identity.consent")
+        if body.policy_version is not None and body.policy_version != CURRENT_POLICY_VERSION:
+            raise Problem(
+                409,
+                "POLICY_VERSION_CHANGED",
+                "The privacy notice has changed",
+                f"consent was given for notice {body.policy_version!r}; the current notice is "
+                f"{CURRENT_POLICY_VERSION!r}. Show the current notice and ask again.",
+            )
         return service.grant_consent(
             guardian_ref=_guardian_ref(claims),
             student_ref=body.student_ref,

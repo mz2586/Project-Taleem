@@ -98,6 +98,21 @@ class AiUsageLearnerData:
             return None
         return sum(1 for r in self._ledger.records if getattr(r, "recorded_at", 0.0) < cutoff)
 
+    def purgeable_classes(self) -> tuple[str, ...]:
+        return ("ai_usage",)
+
+    def purge_older_than(
+        self, data_class: str, cutoff: float, *, now: float, dry_run: bool
+    ) -> dict[str, int]:
+        if data_class != "ai_usage" or self._ledger is None:
+            return {}
+        old = [r for r in self._ledger.records if getattr(r, "recorded_at", 0.0) < cutoff]
+        if not dry_run and old:
+            self._ledger.records[:] = [
+                r for r in self._ledger.records if getattr(r, "recorded_at", 0.0) >= cutoff
+            ]
+        return {"usage_records": len(old)}
+
     def erase(self, student_ref: str, retained: RetainedSet) -> dict[str, int]:
         if self._ledger is None:
             return {"usage_records": 0}

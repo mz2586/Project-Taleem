@@ -1,0 +1,227 @@
+{
+  "version": "2026-09-consent-v1",
+  "status": "draft",
+  "statusNote": "DRAFT — pending privacy counsel. Not final legal text. No compliance with any law is claimed. Urdu wording also needs native-speaker review. Retention periods are not set (pending counsel sign-off, FD-05).",
+  "audiences": {
+    "guardian": {
+      "en": {
+        "title": "Privacy notice for parents and guardians",
+        "sections": [
+          {
+            "heading": "Who this is for",
+            "paragraphs": [
+              "Taleem is a learning app for children. You, the parent or guardian, decide what it may do for your child."
+            ]
+          },
+          {
+            "heading": "What Taleem keeps",
+            "paragraphs": [
+              "Your account: your email, a name you choose, and your passphrase, stored only in a form that cannot be turned back into the passphrase.",
+              "Your child: a name you choose, their grade, and their PIN, stored only in a form that cannot be turned back into the PIN.",
+              "The learning record: lessons, answers and progress."
+            ]
+          },
+          {
+            "heading": "Your choices",
+            "paragraphs": [
+              "The learning record is needed to learn. AI teacher help, listening to lessons, and sharing progress with a teacher are your choice, and stay off until you turn them on.",
+              "You can change your mind at any time. Taking back all permission signs your child out."
+            ]
+          },
+          {
+            "heading": "When you agree",
+            "paragraphs": [
+              "Taleem keeps a record of your decision: which permissions, which version of this notice, when, and the sentence you agreed to.",
+              "Your device's network address and browser details are kept only in a scrambled (hashed) form."
+            ]
+          },
+          {
+            "heading": "AI teacher help",
+            "paragraphs": [
+              "If you allow it, a computer teacher explains lessons and gives hints from approved lessons. It is not a person.",
+              "Taleem counts how often it is used for your child, to keep use and cost in check."
+            ]
+          },
+          {
+            "heading": "If your child asks for help",
+            "paragraphs": [
+              "What your child sends with \"Tell a grown-up\" is read by trained people.",
+              "Whether these reports are kept after you ask to erase your child's data is still being decided. Today's setting keeps them, separated from your child's account."
+            ]
+          },
+          {
+            "heading": "Seeing and erasing your child's data",
+            "paragraphs": [
+              "You can ask for a copy of everything Taleem holds about your child.",
+              "You can ask for it to be erased. This takes two steps and cannot be undone.",
+              "After an erasure only a minimal record stays: your permission decisions and the fact that the data was erased, without your child's reference."
+            ]
+          },
+          {
+            "heading": "How long data is kept",
+            "paragraphs": [
+              "Retention periods have not been set yet. Until they are approved, nothing is deleted automatically; data is removed when you ask for an erasure."
+            ]
+          },
+          {
+            "heading": "This is a draft",
+            "paragraphs": [
+              "This notice is not final. If you have questions, talk to your school or the Taleem team."
+            ]
+          }
+        ]
+      },
+      "ur": {
+        "title": "والدین اور سرپرستوں کے لیے رازداری کا نوٹس",
+        "sections": [
+          {
+            "heading": "یہ کس کے لیے ہے",
+            "paragraphs": [
+              "تعلیم بچوں کے لیے سیکھنے کی ایپ ہے۔ آپ، والدین یا سرپرست، فیصلہ کرتے ہیں کہ یہ آپ کے بچے کے لیے کیا کر سکتی ہے۔"
+            ]
+          },
+          {
+            "heading": "تعلیم کیا محفوظ رکھتی ہے",
+            "paragraphs": [
+              "آپ کا اکاؤنٹ: آپ کی ای میل، آپ کا چنا ہوا نام، اور آپ کا پاس فریز، جو صرف ایسی شکل میں رکھا جاتا ہے جسے واپس پاس فریز میں نہیں بدلا جا سکتا۔",
+              "آپ کا بچہ: آپ کا چنا ہوا نام، جماعت، اور پن، جو صرف ایسی شکل میں رکھا جاتا ہے جسے واپس پن میں نہیں بدلا جا سکتا۔",
+              "سیکھنے کا ریکارڈ: اسباق، جوابات اور پیش رفت۔"
+            ]
+          },
+          {
+            "heading": "آپ کے انتخاب",
+            "paragraphs": [
+              "سیکھنے کا ریکارڈ پڑھائی کے لیے ضروری ہے۔ اے آئی استاد کی مدد، اسباق سننا، اور استاد کے ساتھ پیش رفت شیئر کرنا آپ کی مرضی ہے، اور جب تک آپ انہیں آن نہ کریں یہ بند رہتے ہیں۔",
+              "آپ کسی بھی وقت اپنا فیصلہ بدل سکتے ہیں۔ تمام اجازتیں واپس لینے سے آپ کا بچہ سائن آؤٹ ہو جاتا ہے۔"
+            ]
+          },
+          {
+            "heading": "جب آپ اجازت دیتے ہیں",
+            "paragraphs": [
+              "تعلیم آپ کے فیصلے کا ریکارڈ رکھتی ہے: کون سی اجازتیں، اس نوٹس کا کون سا ورژن، کب، اور وہ جملہ جس سے آپ نے اتفاق کیا۔",
+              "آپ کے آلے کا نیٹ ورک پتہ اور براؤزر کی تفصیل صرف بدلی ہوئی (ہیش) شکل میں رکھی جاتی ہے۔"
+            ]
+          },
+          {
+            "heading": "اے آئی استاد کی مدد",
+            "paragraphs": [
+              "اگر آپ اجازت دیں تو ایک کمپیوٹر استاد منظور شدہ اسباق سے وضاحت اور اشارے دیتا ہے۔ یہ انسان نہیں ہے۔",
+              "تعلیم گنتی رکھتی ہے کہ آپ کے بچے کے لیے یہ کتنی بار استعمال ہوا، تاکہ استعمال اور لاگت قابو میں رہے۔"
+            ]
+          },
+          {
+            "heading": "اگر آپ کا بچہ مدد مانگے",
+            "paragraphs": [
+              "آپ کا بچہ \"کسی بڑے کو بتائیں\" سے جو بھیجتا ہے، اسے تربیت یافتہ لوگ پڑھتے ہیں۔",
+              "اگر آپ بچے کا ڈیٹا مٹانے کو کہیں تو یہ ابھی طے ہو رہا ہے کہ ایسی رپورٹیں رکھی جائیں یا نہیں۔ موجودہ ترتیب میں انہیں آپ کے بچے کے اکاؤنٹ سے الگ کر کے رکھا جاتا ہے۔"
+            ]
+          },
+          {
+            "heading": "اپنے بچے کا ڈیٹا دیکھنا اور مٹانا",
+            "paragraphs": [
+              "آپ اپنے بچے کے بارے میں تعلیم کے پاس موجود ہر چیز کی نقل مانگ سکتے ہیں۔",
+              "آپ اسے مٹانے کی درخواست کر سکتے ہیں۔ اس کے دو مرحلے ہیں اور اسے واپس نہیں کیا جا سکتا۔",
+              "مٹانے کے بعد صرف کم سے کم ریکارڈ باقی رہتا ہے: آپ کے اجازت کے فیصلے اور یہ کہ ڈیٹا مٹایا گیا، آپ کے بچے کی شناخت کے بغیر۔"
+            ]
+          },
+          {
+            "heading": "ڈیٹا کتنی دیر رکھا جاتا ہے",
+            "paragraphs": [
+              "رکھنے کی مدت ابھی طے نہیں ہوئی۔ منظوری تک کچھ بھی خود بخود نہیں مٹایا جاتا؛ ڈیٹا تب مٹتا ہے جب آپ اسے مٹانے کی درخواست کریں۔"
+            ]
+          },
+          {
+            "heading": "یہ مسودہ ہے",
+            "paragraphs": [
+              "یہ نوٹس ابھی حتمی نہیں ہے۔ سوالات ہوں تو اپنے اسکول یا تعلیم کی ٹیم سے بات کریں۔"
+            ]
+          }
+        ]
+      }
+    },
+    "learner": {
+      "en": {
+        "title": "About your information",
+        "sections": [
+          {
+            "heading": "What Taleem saves",
+            "paragraphs": [
+              "Taleem saves your lessons, answers and progress, so it can help you learn."
+            ]
+          },
+          {
+            "heading": "Who decides",
+            "paragraphs": [
+              "Your parent or guardian chose what Taleem can do. They can change it."
+            ]
+          },
+          {
+            "heading": "Your PIN",
+            "paragraphs": [
+              "Your PIN is a secret. Do not share it with friends."
+            ]
+          },
+          {
+            "heading": "The AI teacher",
+            "paragraphs": [
+              "If you use the AI teacher, it is a computer, not a person."
+            ]
+          },
+          {
+            "heading": "If something worries you",
+            "paragraphs": [
+              "Use \"Tell a grown-up\". A trained person will read it."
+            ]
+          },
+          {
+            "heading": "Seeing or deleting",
+            "paragraphs": [
+              "Your parent can ask to see, or delete, what Taleem saved about you."
+            ]
+          }
+        ]
+      },
+      "ur": {
+        "title": "آپ کی معلومات کے بارے میں",
+        "sections": [
+          {
+            "heading": "تعلیم کیا محفوظ کرتی ہے",
+            "paragraphs": [
+              "تعلیم آپ کے اسباق، جوابات اور پیش رفت محفوظ کرتی ہے، تاکہ آپ کو سیکھنے میں مدد دے سکے۔"
+            ]
+          },
+          {
+            "heading": "فیصلہ کون کرتا ہے",
+            "paragraphs": [
+              "آپ کے والدین یا سرپرست نے چنا ہے کہ تعلیم کیا کر سکتی ہے۔ وہ اسے بدل سکتے ہیں۔"
+            ]
+          },
+          {
+            "heading": "آپ کا پن",
+            "paragraphs": [
+              "آپ کا پن ایک راز ہے۔ اسے دوستوں کو نہ بتائیں۔"
+            ]
+          },
+          {
+            "heading": "اے آئی استاد",
+            "paragraphs": [
+              "اگر آپ اے آئی استاد استعمال کریں تو یاد رکھیں: یہ کمپیوٹر ہے، انسان نہیں۔"
+            ]
+          },
+          {
+            "heading": "اگر کوئی بات پریشان کرے",
+            "paragraphs": [
+              "\"کسی بڑے کو بتائیں\" استعمال کریں۔ ایک تربیت یافتہ شخص اسے پڑھے گا۔"
+            ]
+          },
+          {
+            "heading": "دیکھنا یا مٹانا",
+            "paragraphs": [
+              "آپ کے والدین یہ دیکھنے یا مٹانے کو کہہ سکتے ہیں کہ تعلیم نے آپ کے بارے میں کیا محفوظ کیا ہے۔"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

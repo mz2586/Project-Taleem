@@ -718,6 +718,13 @@ paths:
           content:
             application/problem+json:
               schema: { $ref: "#/components/schemas/Problem" }
+        "409":
+          description: >-
+            `POLICY_VERSION_CHANGED`: the `policyVersion` sent is not the current privacy-notice
+            version; nothing was recorded
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
         "422":
           description: Unknown scope, or the required `learning_data` scope was omitted
           content:
@@ -1363,6 +1370,13 @@ components:
           type: string
           maxLength: 500
           description: The exact sentence the guardian affirmed, stored verbatim as evidence.
+        policyVersion:
+          type: string
+          maxLength: 64
+          description: >-
+            The privacy-notice version the guardian was shown (from `GET /v1/identity/policy`).
+            Optional; when sent it must equal the current version, else 409 `POLICY_VERSION_CHANGED`
+            and nothing is recorded.
     ConsentWithdrawal:
       type: object
       required: [studentRef]

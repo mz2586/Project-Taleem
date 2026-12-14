@@ -51,6 +51,25 @@ class LearnerDataPort(Protocol):
 
 
 @runtime_checkable
+class RetentionPurgePort(Protocol):
+    """Optional: a store that can delete rows of a retention class past their period.
+
+    A store that *counts* rows of a class (``count_older_than`` is not ``None``) but does not list
+    the class in ``purgeable_classes`` blocks that class's purge everywhere: a purge is all-stores
+    or nothing, never partial.
+    """
+
+    def purgeable_classes(self) -> tuple[str, ...]: ...
+
+    def purge_older_than(
+        self, data_class: str, cutoff: float, *, now: float, dry_run: bool
+    ) -> dict[str, int]:
+        """Rows (per table) deleted — or, with ``dry_run``, that would be — for ``data_class``
+        older than ``cutoff``. Idempotent: a second run with the same cutoff deletes nothing."""
+        ...
+
+
+@runtime_checkable
 class IdentityDataPort(LearnerDataPort, Protocol):
     """The identity store additionally answers ownership and keeps the tombstone (atomically with
     the deletion of the learner account)."""

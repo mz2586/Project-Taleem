@@ -16,8 +16,11 @@ The defaults encode the most conservative engineering position, not a legal opin
   to the tombstone ref (no ``student_ref`` survives), and the erasure receipt says so. ``erase``
   deletes them with everything else. Either way the choice is stated, never silent.
 - **Retention schedule.** Every data class starts as "period not set" ⇒ automated purge disabled.
-  No period is invented; a period exists only when an operator configures one, and even then this
-  phase only produces a dry-run report.
+  No period is invented; a period exists only when an operator configures one. Periods can be set
+  per data class and overridden per market / curriculum pack; the purge job
+  (``application/retention_job.py``) is dry-run by default and deletes only when an operator both
+  enables it (``TALEEM_RETENTION_PURGE_ENABLED``) and asks for a non-dry run. Defaults are pending
+  counsel sign-off (FD-05) and M-Gov approval (doc 57).
 """
 
 from __future__ import annotations
@@ -29,6 +32,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 
 APPROVAL_STATUS = "PENDING M-Gov approval (DPO + counsel; doc 57 DECISION REQUIRED)"
+RETENTION_APPROVAL = f"{APPROVAL_STATUS}; pending counsel sign-off (FD-05)"
 
 # Consent-record fields that *may* be retained in a tombstone (anything else is never kept).
 CONSENT_FIELDS: tuple[str, ...] = (
@@ -147,28 +151,87 @@ class RetainedSet:
         }
 
 
+Periods = Mapping[str, float | None]
+
+
+def _check_periods(periods: Periods, where: str) -> None:
+    unknown = sorted(set(periods) - set(RETENTION_CLASSES))
+    if unknown:
+        raise PolicyError(f"unknown retention classes{where}: {unknown}")
+    for cls, period in periods.items():
+        if period is not None and period <= 0:
+            raise PolicyError(f"retention period for {cls}{where} must be positive or unset")
+
+
+def _periods_from(data: object, where: str) -> dict[str, float | None]:
+    if not isinstance(data, dict):
+        raise PolicyError(f"retention periods{where} must be a JSON object of class -> seconds")
+    out: dict[str, float | None] = {}
+    for key, value in data.items():
+        if value is not None and (isinstance(value, bool) or not isinstance(value, (int, float))):
+            raise PolicyError(f"retention period for {key}{where} must be a number or null")
+        out[str(key)] = None if value is None else float(value)
+    return out
+
+
 @dataclass(frozen=True)
 class RetentionPolicy:
-    """Per data class retention period in seconds. ``None`` = not set ⇒ purge disabled."""
+    """Per data class retention period in seconds. ``None`` = not set ⇒ purge disabled.
 
-    periods: Mapping[str, float | None] = field(
-        default_factory=lambda: dict.fromkeys(RETENTION_CLASSES)
-    )
-    approval: str = APPROVAL_STATUS
+    ``markets`` overrides the default per market / curriculum pack id (e.g. ``PK-NCP``). An
+    override lists only the classes it changes; an explicit ``null`` there means "not set for this
+    market", which (see :meth:`purge_period`) also stops the class being purged anywhere while the
+    stores cannot tell which market a row belongs to.
+    """
+
+    periods: Periods = field(default_factory=lambda: dict.fromkeys(RETENTION_CLASSES))
+    markets: Mapping[str, Periods] = field(default_factory=dict)
+    approval: str = RETENTION_APPROVAL
 
     def __post_init__(self) -> None:
-        unknown = sorted(set(self.periods) - set(RETENTION_CLASSES))
-        if unknown:
-            raise PolicyError(f"unknown retention classes: {unknown}")
-        for cls, period in self.periods.items():
-            if period is not None and period <= 0:
-                raise PolicyError(f"retention period for {cls} must be positive or unset")
+        _check_periods(self.periods, "")
+        for market, overrides in self.markets.items():
+            if not market.strip() or len(market) > 64:
+                raise PolicyError(f"market id {market!r} must be 1-64 characters")
+            _check_periods(overrides, f" (market {market})")
 
-    def period(self, data_class: str) -> float | None:
+    def period(self, data_class: str, market: str | None = None) -> float | None:
+        """The configured period for ``data_class`` in ``market`` (default when not overridden)."""
+        if market is not None:
+            overrides = self.markets.get(market, {})
+            if data_class in overrides:
+                return overrides[data_class]
         return self.periods.get(data_class)
+
+    def purge_period(self, data_class: str) -> float | None:
+        """The period the purge job may apply to rows **not attributed to a market**.
+
+        No store records a row's market today, so a purge must satisfy every market at once: the
+        longest configured period wins, and if the default or any market leaves the class unset the
+        class is not purged at all. Shorter market periods are never applied early to other markets.
+        """
+        candidates = [self.period(data_class)] + [
+            self.period(data_class, m) for m in sorted(self.markets)
+        ]
+        configured = [p for p in candidates if p is not None]
+        if len(configured) != len(candidates):
+            return None
+        return max(configured)
+
+    def describe(self) -> dict[str, object]:
+        return {
+            "approval": self.approval,
+            "periods_seconds": {c: self.period(c) for c in RETENTION_CLASSES},
+            "markets": {
+                m: {c: self.period(c, m) for c in RETENTION_CLASSES} for m in sorted(self.markets)
+            },
+            "purge_periods_seconds": {c: self.purge_period(c) for c in RETENTION_CLASSES},
+        }
 
     @classmethod
     def from_json(cls, raw: str) -> RetentionPolicy:
+        """Either a flat ``{class: seconds}`` object, or
+        ``{"default": {class: seconds}, "markets": {market: {class: seconds}}}``."""
         if not raw.strip():
             return cls()
         try:
@@ -178,10 +241,17 @@ class RetentionPolicy:
         if not isinstance(data, dict):
             raise PolicyError("retention policy must be a JSON object of class -> seconds")
         periods: dict[str, float | None] = dict.fromkeys(RETENTION_CLASSES)
-        for key, value in data.items():
-            if value is not None and not isinstance(value, (int, float)):
-                raise PolicyError(f"retention period for {key} must be a number or null")
-            periods[str(key)] = None if value is None else float(value)
+        if set(data) & {"default", "markets"}:
+            extra = sorted(set(data) - {"default", "markets"})
+            if extra:
+                raise PolicyError(f"unexpected retention policy keys: {extra}")
+            periods.update(_periods_from(data.get("default", {}), " (default)"))
+            raw_markets = data.get("markets", {})
+            if not isinstance(raw_markets, dict):
+                raise PolicyError("retention 'markets' must be a JSON object of market -> periods")
+            markets = {str(m): _periods_from(v, f" (market {m})") for m, v in raw_markets.items()}
+            return cls(periods=periods, markets=markets)
+        periods.update(_periods_from(data, ""))
         return cls(periods=periods)
 
 
@@ -191,6 +261,9 @@ class PrivacyConfig:
     retention: RetentionPolicy = field(default_factory=RetentionPolicy)
     confirmation_key: bytes = b""
     confirmation_ttl_s: float = 900.0  # how long a step-1 erasure request may be confirmed
+    # The retention purge job deletes nothing unless this is on AND the caller asks for a non-dry
+    # run. Off by default in every environment; nothing schedules the job automatically.
+    purge_enabled: bool = False
 
     @property
     def erasure_enabled(self) -> bool:
@@ -232,4 +305,5 @@ class PrivacyConfig:
             retention=RetentionPolicy.from_json(env.get("TALEEM_RETENTION_PERIODS", "")),
             confirmation_key=key,
             confirmation_ttl_s=ttl,
+            purge_enabled=env.get("TALEEM_RETENTION_PURGE_ENABLED", "").strip().lower() == "true",
         )

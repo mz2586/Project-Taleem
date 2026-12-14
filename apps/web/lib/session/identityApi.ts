@@ -93,6 +93,8 @@ export function createGuardianIdentityApi(getToken: TokenProvider) {
       studentRef: string;
       scopes: ConsentScope[];
       attestation: string;
+      /** The privacy-notice version shown to the guardian; the server refuses a stale one (409). */
+      policyVersion?: string;
     }) => client.post<ConsentState>("/v1/identity/consents", body),
 
     withdrawConsent: (body: {

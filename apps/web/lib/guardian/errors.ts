@@ -73,9 +73,15 @@ export function identityErrorKey(error: unknown, action: IdentityAction): Messag
       if (error.status === 401) return "auth.errors.signedOut";
       if (error.status === 403) return "auth.errors.notGuardian";
       break;
+    case "consent":
+      // The notice shown is no longer the current one: the guardian must read the new one first.
+      if (error.problem.code === "POLICY_VERSION_CHANGED") return "guardian.consent.policyChanged";
+      if (error.status === 401) return "auth.errors.signedOut";
+      if (error.status === 404) return "auth.errors.learnerNotFound";
+      if (error.status === 403) return "auth.errors.notGuardian";
+      break;
     case "enrol":
     case "pin-reset":
-    case "consent":
     case "load":
       if (error.status === 401) return "auth.errors.signedOut";
       if (error.status === 404) return "auth.errors.learnerNotFound";

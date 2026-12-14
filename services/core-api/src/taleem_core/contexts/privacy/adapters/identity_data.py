@@ -120,6 +120,35 @@ class IdentityLearnerData:
         with self._sf() as s:
             return int(s.scalar(select(func.count()).where(column < cutoff)) or 0)
 
+    # -- retention purge (privacy/application/retention_job.py) ------------------------------
+
+    def purgeable_classes(self) -> tuple[str, ...]:
+        return ("security_audit", "session_credentials")
+
+    def purge_older_than(
+        self, data_class: str, cutoff: float, *, now: float, dry_run: bool
+    ) -> dict[str, int]:
+        """Audit rows past the period, except erasure tombstones (retained-set evidence, kept for
+        as long as the retained-set policy says, not by the audit period); refresh tokens past the
+        period **and already expired** (a live token is never purged; an expired one can no
+        longer be replayed, so removing it costs no theft detection)."""
+        if data_class == "security_audit":
+            model: Any = AuditRow
+            where = (AuditRow.at < cutoff) & (AuditRow.action != TOMBSTONE_ACTION)
+            table = "audit_event"
+        elif data_class == "session_credentials":
+            model = RefreshTokenRow
+            where = (RefreshTokenRow.issued_at < cutoff) & (RefreshTokenRow.expires_at < now)
+            table = "refresh_token"
+        else:
+            return {}
+        with self._sf() as s, s.begin():
+            if dry_run:
+                n = int(s.scalar(select(func.count()).select_from(model).where(where)) or 0)
+            else:
+                n = affected(s.execute(delete(model).where(where)))
+        return {table: n}
+
     # -- erasure ----------------------------------------------------------------------------
 
     def erase(self, student_ref: str, retained: RetainedSet) -> dict[str, int]:

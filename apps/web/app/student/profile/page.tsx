@@ -2,6 +2,7 @@
 // Profile — the learner's own view: mastery map (state via label+shape, never colour-only), a
 // plain-language summary, and the app-language choice for this device. IDOR-guarded server-side: a
 // learner sees only their own data.
+import Link from "next/link";
 import { useCallback, useEffect, useId, useState } from "react";
 
 import { AppShell } from "@/components/student/AppShell";
@@ -9,6 +10,7 @@ import { LoadFailure } from "@/components/student/LoadFailure";
 import { Card, EmptyState, Skeleton, StateBadge } from "@/components/student/ui";
 import { LOCALE_META, SUPPORTED_LOCALES, isSupportedLocale } from "@/lib/i18n/config";
 import { useLocale } from "@/lib/i18n/useLocale";
+import { LATEST_NOTICE_VERSION, noticeHref } from "@/lib/privacy/notices";
 import { useLearner } from "@/lib/session/useLearner";
 import { learningApi } from "@/lib/student/api";
 import {
@@ -87,6 +89,10 @@ export default function ProfilePage() {
           ))}
         </select>
       </section>
+
+      <p style={{ margin: 0 }}>
+        <Link href={noticeHref(LATEST_NOTICE_VERSION, "learner")}>{t("privacy.readLearner")}</Link>
+      </p>
 
       <div aria-live="polite" style={{ display: "grid", gap: "var(--space-4)" }}>
         {status === "loading" ? <Skeleton lines={5} label={t("common.loading")} /> : null}

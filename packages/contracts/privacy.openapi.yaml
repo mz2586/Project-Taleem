@@ -205,6 +205,23 @@ components:
               type: object
               description: Data class -> seconds; null means not set (purge disabled).
               additionalProperties: { type: [number, "null"] }
+            markets:
+              type: object
+              description: >-
+                Market / curriculum-pack id -> (data class -> seconds), the effective period for
+                that market (its override, else the default).
+              additionalProperties:
+                type: object
+                additionalProperties: { type: [number, "null"] }
+            purge_periods_seconds:
+              type: object
+              description: >-
+                The period the (unscheduled, dry-run-by-default) purge job would apply: the longest
+                over the default and every market; null if any of them is unset.
+              additionalProperties: { type: [number, "null"] }
+            purge_enabled:
+              type: boolean
+              description: TALEEM_RETENTION_PURGE_ENABLED; false by default.
         erasure_enabled: { type: boolean }
         confirmation_ttl_seconds: { type: number }
     ExportBundle:

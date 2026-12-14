@@ -20,6 +20,7 @@ from ....platform.errors import Problem, not_found
 from ..domain import erasure
 from ..domain.policy import RETENTION_CLASSES, PrivacyConfig
 from .ports import IdentityDataPort, LearnerDataPort, Tombstone
+from .retention_job import run_retention_purge
 
 EXPORT_FORMAT = "taleem.learner-export/1"
 
@@ -185,7 +186,7 @@ class PrivacyService:
         now = self._now()
         rows: list[dict[str, Any]] = []
         for data_class, description in RETENTION_CLASSES.items():
-            period = self._config.retention.period(data_class)
+            period = self._config.retention.purge_period(data_class)
             if period is None:
                 rows.append(
                     {
@@ -216,12 +217,17 @@ class PrivacyService:
             "classes": rows,
         }
 
+    def retention_purge(self, *, dry_run: bool = True) -> dict[str, Any]:
+        """The retention purge job over every store (see ``retention_job``). Dry-run by default;
+        deletes only when ``TALEEM_RETENTION_PURGE_ENABLED`` is on and ``dry_run`` is False."""
+        return run_retention_purge(self.ports, self._config, now=self._now(), dry_run=dry_run)
+
     def policy(self) -> dict[str, Any]:
         return {
             "retained_after_erasure": self._config.retained.describe(),
             "retention": {
-                "approval": self._config.retention.approval,
-                "periods_seconds": {c: self._config.retention.period(c) for c in RETENTION_CLASSES},
+                **self._config.retention.describe(),
+                "purge_enabled": self._config.purge_enabled,
             },
             "erasure_enabled": self._config.erasure_enabled and not self.blockers(),
             "erasure_blockers": self.blockers(),

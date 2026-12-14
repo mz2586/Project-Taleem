@@ -25,6 +25,12 @@ describe("identityErrorKey", () => {
     expect(identityErrorKey(new ApiError(503, { code: "SERVICE_HALTED" }), "roster")).toBe("auth.errors.paused");
   });
 
+  it("asks the guardian to read the new notice when the one they saw is stale", () => {
+    expect(identityErrorKey(new ApiError(409, { code: "POLICY_VERSION_CHANGED" }), "consent")).toBe("guardian.consent.policyChanged");
+    expect(identityErrorKey(new ApiError(404, {}), "consent")).toBe("auth.errors.learnerNotFound");
+    expect(identityErrorKey(new ApiError(401, {}), "consent")).toBe("auth.errors.signedOut");
+  });
+
   it("maps the server's English validation details to the guardian's language", () => {
     expect(identityErrorKey(v("a learner with this name already exists in your family"), "enrol")).toBe("auth.errors.duplicateName");
     expect(identityErrorKey(v("a guardian may enrol at most 12 learners"), "enrol")).toBe("auth.errors.familyFull");
