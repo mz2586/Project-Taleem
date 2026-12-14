@@ -171,7 +171,9 @@ def test_tutoring_system_prompt_asks_for_the_v3_turn_shape() -> None:
     assert "Never pick a sentence that states a result or compares the options" in text
     assert "it is not written in the language of the reply" in text
     assert "(a) A hint passage that is a question, copied word for word." in text
-    assert "when it has no number or it names the option the learner chose" in text
+    assert "when it has no number and no number word" in text
+    assert "'three' and 'تین' are numbers" in text
+    assert "If none of (a), (b) or (c) fits, use (b)" in text
     assert "Never write a number or number word from the question passage" in text
     # No free encouragement is offered, and "again" is not offered as a linking word.
     assert "Look again" not in text and "دوبارہ دیکھیں" not in text

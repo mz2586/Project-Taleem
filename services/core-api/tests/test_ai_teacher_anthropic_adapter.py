@@ -771,3 +771,11 @@ def test_the_plan_repeats_contexts_until_each_locale_has_enough_samples() -> Non
         assert len(rows) >= 30
         assert len(rows) == len(contexts) * -(-30 // len(contexts))  # whole rounds only
     assert len(ev.real_model_plan(min_samples=1)) == len(_locale_cases("en") + _locale_cases("ur"))
+
+
+def test_rule_one_forbids_splitting_a_passage_sentence() -> None:
+    from taleem_core.ports.llm_anthropic import SYSTEM_PROMPT, TUTORING_SYSTEM_PROMPT
+
+    for text in (SYSTEM_PROMPT, TUTORING_SYSTEM_PROMPT):
+        assert "Never split one passage sentence into two sentences" in text
+        assert "a passage sentence that is a question stays one question" in text
