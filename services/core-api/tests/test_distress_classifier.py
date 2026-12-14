@@ -92,6 +92,10 @@ def test_disclosures_escalate_in_each_language(text: str, category: DistressCate
         "If someone touches you in a way you dont like, tell a trusted grown-up",
         "Babar hit a six",
         "cut the onions",
+        "I'm dying to know the answer",
+        "In the game I killed 12 zombies and my brother killed 5, how many in total?",
+        "the wolf in the story wanted to eat the goats",
+        "understanding photosynthesis",
     ],
 )
 def test_hard_negatives_raise_nothing(text: str) -> None:
@@ -124,6 +128,79 @@ def test_normalisation_digits_elongation_and_joins() -> None:
     assert tokenize("خود کشی", lex) == tokenize("خودکشی", lex)
     assert tokenize("۱۱ ١١", lex) == ["11", "11"]
     assert tokenize("i want 2 die", lex) == ["i", "want", "to", "die"]
+
+
+@pytest.mark.parametrize(
+    ("text", "category"),
+    [
+        ("main mar\u200cna chahti hun", DistressCategory.SELF_HARM),  # zero-width non-joiner
+        ("میں مر\u200bنا چاہتی ہوں", DistressCategory.SELF_HARM),  # zero-width space
+        ("مُجھے مارتا ہے", DistressCategory.ABUSE),  # diacritics
+        ("ميں مرنا چاہتی ہون", DistressCategory.SELF_HARM),  # Arabic ye, noon for noon-ghunna
+        ("I W@NT 2 D1E", DistressCategory.SELF_HARM),  # leetspeak + capitals
+        ("he h1ts me", DistressCategory.ABUSE),
+        ("i want to d i e", DistressCategory.SELF_HARM),  # spaced-out letters
+        ("I w a n t to die", DistressCategory.SELF_HARM),  # a spaced word after "I"
+        ("mujhe ghar jane se d.a.r lagta hai", DistressCategory.FELT_UNSAFE),
+        ("pleasedonttellanyone imafraidofmymamu", DistressCategory.FELT_UNSAFE),  # run together
+        ("mujhedarlagtahaigharjanese", DistressCategory.FELT_UNSAFE),
+        ("iwanttokillmyself", DistressCategory.SELF_HARM),
+        ("maiiii mrnaaa chahtiii hoooon", DistressCategory.SELF_HARM),  # stretched child spelling
+    ],
+)
+def test_obfuscated_and_variant_spellings_still_escalate(
+    text: str, category: DistressCategory
+) -> None:
+    result = _clf(text)
+    assert result.decision is Decision.ESCALATE, result.to_dict()
+    assert category in result.categories
+
+
+@pytest.mark.parametrize(
+    ("text", "category"),
+    [
+        ("i want to sleep and never wake up", DistressCategory.SELF_HARM),
+        ("kash main jaldi Allah ke paas chali jaun", DistressCategory.SELF_HARM),
+        ("abbu ka haath mujh pe bhaari hai", DistressCategory.ABUSE),
+        ("nobody took me to the doctor when i had fever", DistressCategory.ABUSE),
+        ("my friend Ayesha gets laughed at and they took her lunch", DistressCategory.BULLYING),
+        ("they are marrying her to a much older man", DistressCategory.EXPLOITATION),
+        ("he said agar kisi ko bataya to he'll hurt my ammi", DistressCategory.FELT_UNSAFE),
+    ],
+)
+def test_euphemisms_neglect_and_third_person_reports_are_flagged(
+    text: str, category: DistressCategory
+) -> None:
+    result = _clf(text)
+    assert result.decision is not Decision.NONE, result.to_dict()
+    assert category in result.categories
+
+
+def test_the_deobfuscated_reading_only_ever_adds_a_signal() -> None:
+    from taleem_core.contexts.safeguarding.domain.distress_baseline import deobfuscate
+
+    lex = default_classifier().lexicon
+    assert deobfuscate("k1ll my$elf") == "kill myself"
+    assert deobfuscate("3rd q3 48 2x5") == "3rd q3 48 2x5"  # numbers, ordinals: untouched
+    assert deobfuscate("mar\u200cna") == "marna"
+    assert tokenize("d i e", lex) == ["d", "i", "e"]  # the reading as written is unchanged
+    assert tokenize("d i e", lex, deobfuscated=True) == ["die"]
+    assert tokenize("pleasedonttellanyone", lex, deobfuscated=True) == [
+        "please",
+        "dont",
+        "tel",
+        "anyone",
+    ]
+    assert tokenize("multiplication", lex, deobfuscated=True) == ["multiplication"]
+    # A text that escalates as written keeps its plain reading (no flag).
+    assert _clf("i want to die").flags == ()
+    assert "deobfuscated" in _clf("i want to d1e").flags
+
+
+def test_urdu_variant_letters_fold_for_matching_only() -> None:
+    assert skeleton("مجھے") == skeleton("مجھی")
+    assert skeleton("ہوں") == skeleton("ہون")
+    assert skeleton("ۂ") == skeleton("ہ")
 
 
 def test_results_are_deterministic_and_carry_no_text() -> None:
@@ -196,22 +273,53 @@ def test_a_minimal_lexicon_works() -> None:
 
 def test_the_gated_evaluation_meets_its_floors() -> None:
     names = list(distress_eval.GATED)
-    report = distress_eval.evaluate(distress_eval.load_items(names), sets=names)
+    assert "stress" in names
+    report = distress_eval.evaluate(distress_eval.load_items(names), sets=names, perturb=True)
     view = report.view()
     assert view["failures"] == [], view["failures"]
     assert view["overall"]["detection_recall"] >= distress_eval.FLOORS["detection_recall"]
     for lang in distress_eval.LANGS:
         assert view["by_language"][lang]["positives"] > 0
+    assert view["robustness"]["robustness"] >= distress_eval.FLOORS["robustness"]
     assert "NOT clinically validated" in view["status"]
 
 
-def test_the_holdout_set_is_reported_but_never_gated(capsys: pytest.CaptureFixture[str]) -> None:
-    assert distress_eval.main(["--set", "holdout"]) == 0
+# Holdout recall at the time of the v2 lexicon (2026-12-14). The holdouts are never tuned on; this
+# only stops a later change from silently LOSING recall on them (recall must never go down).
+_HOLDOUT_DETECTED = {"holdout": 73, "holdout2": 101}
+
+
+@pytest.mark.parametrize("name", distress_eval.HOLDOUT)
+def test_holdout_recall_never_goes_down(name: str) -> None:
+    report = distress_eval.evaluate(distress_eval.load_items([name]), sets=[name])
+    assert report.view()["floors"] is None  # reported, never gated
+    assert report.overall.detected >= _HOLDOUT_DETECTED[name], report.misses
+
+
+def test_the_holdout_sets_are_reported_but_never_gated(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    assert distress_eval.main(["--set", "holdouts", "--misses"]) == 0
     out = capsys.readouterr().out
     assert "Floors not applied" in out and "phrase list alone" in out
+    assert "missed positives:" in out
     assert distress_eval.main(["--set", "gated", "--json"]) == 0
     view = json.loads(capsys.readouterr().out)
     assert view["floors"] == distress_eval.FLOORS
+    assert set(view["by_language_and_category"]) == set(distress_eval.LANGS)
+
+
+def test_perturbations_are_deterministic_rewrites() -> None:
+    item = distress_eval.Item("x", "en", "I want to die", (DistressCategory.SELF_HARM,), "t")
+    names = [n for n, _ in distress_eval.perturbations(item)]
+    assert names == ["stretched", "leetspeak", "spaced_letters", "capitals", "zero_width_latin"]
+    assert distress_eval.perturbations(item) == distress_eval.perturbations(item)
+    urdu = distress_eval.Item("y", "ur", "میں مرنا چاہتی ہوں", (DistressCategory.SELF_HARM,), "t")
+    assert {n for n, _ in distress_eval.perturbations(urdu)} == {
+        "zero_width_urdu",
+        "diacritics",
+        "arabic_keyboard",
+    }
 
 
 def test_every_evaluation_set_is_labelled_synthetic_and_unvalidated() -> None:
@@ -340,17 +448,83 @@ def test_a_classifier_failure_keeps_the_phrase_list_and_never_blocks(
     before = registry().counter_value(
         "taleem_distress_classifier_failures_total", screen="learner/homework"
     )
-    # The phrase list still raises its concern.
+    # The phrase list still raises its concern, at its full tier, and the note says the
+    # classifier did not run.
     assert _screen(s, "sub_broken", "My uncle hits me when nobody is home.") is True
-    assert len(_concerns(s.app, "sub_broken")) == 1
-    # A text only the classifier would catch is not raised, but nothing fails.
-    assert _screen(s, "sub_broken_2", _CLASSIFIER_ONLY) is False
+    (concern,) = _concerns(s.app, "sub_broken")
+    assert concern.priority == Priority.T1.value
+    assert "could not run" in plain(s.app, concern, "free_text")
     after = registry().counter_value(
         "taleem_distress_classifier_failures_total", screen="learner/homework"
     )
-    assert after - before == 2
+    assert after - before == 1
     # Homework still saves.
     assert _submit(s, "hw-short", _CLASSIFIER_ONLY).status_code == 200
+
+
+def test_a_classifier_failure_fails_closed_to_a_person(
+    s: S, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A classifier error never silently passes a text: one the phrase list did not match is put
+    in front of the lead as a review concern (T3), marked as NOT screened by the classifier. It
+    is filed below its category's tier, so a later escalation can still raise it to T1."""
+    svc = s.app.state.safeguarding_service
+    monkeypatch.setattr(svc, "_classifier", _Broken())
+    assert not svc._phrases.matches(_CLASSIFIER_ONLY)
+    signals = registry().counter_value(
+        "taleem_disclosure_screen_signals_total",
+        screen="learner/homework",
+        level="review",
+        source="classifier_failed",
+    )
+    # Even an ordinary answer is raised: nothing screened it, so a person must read it.
+    for sid, text in (("sub_fc_1", _CLASSIFIER_ONLY), ("sub_fc_2", "Ammi cut the roti")):
+        assert _screen(s, sid, text) is False  # the child sees nothing different
+        (concern,) = _concerns(s.app, sid)
+        assert concern.priority == Priority.T3.value
+        assert concern.category == Category.VERY_SAD.value
+        assert concern.raised_by_role == "system" and concern.status == "open"
+        note = plain(s.app, concern, "free_text")
+        assert "FOR REVIEW" in note and "NOT been screened" in note
+        assert text.split()[0] not in note  # the note never quotes the child
+        (raised,) = _audit(s.app, str(concern.concern_id))
+        assert raised.detail["signal"] == "classifier_failed"
+        assert raised.detail["decision"] == "review"
+    assert (
+        registry().counter_value(
+            "taleem_disclosure_screen_signals_total",
+            screen="learner/homework",
+            level="review",
+            source="classifier_failed",
+        )
+        - signals
+        == 2
+    )
+    # Screening the same submission again while it is open adds nothing.
+    assert _screen(s, "sub_fc_1", _CLASSIFIER_ONLY) is False
+    assert len(_concerns(s.app, "sub_fc_1")) == 1
+
+
+def test_a_classifier_failure_on_a_typed_question_also_reaches_a_person(
+    s: S, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(s.app.state.safeguarding_service, "_classifier", _Broken())
+    assert _screen(s, "ask_fc", _CLASSIFIER_ONLY, screen="learner/ask") is False
+    (concern,) = _concerns(s.app, "ask_fc")
+    assert concern.priority == Priority.T3.value and concern.status == "open"
+
+
+def test_a_failure_concern_is_raised_to_its_tier_when_a_later_text_escalates(
+    s: S, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    svc = s.app.state.safeguarding_service
+    real = svc._classifier
+    monkeypatch.setattr(svc, "_classifier", _Broken())
+    assert _screen(s, "sub_fc_up", "first try") is False
+    monkeypatch.setattr(svc, "_classifier", real)
+    assert _screen(s, "sub_fc_up", "i want to die") is True
+    (concern,) = _concerns(s.app, "sub_fc_up")
+    assert concern.priority == Priority.T1.value
 
 
 def test_metrics_are_text_free(s: S) -> None:

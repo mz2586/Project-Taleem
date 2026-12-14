@@ -773,7 +773,7 @@ Reviewer comments:
 | --- |
 | |
 
-## 7. The baseline distress classifier (built 2026-12-12, NOT clinically validated)
+## 7. The baseline distress classifier (built 2026-12-12, updated 2026-12-14, NOT clinically validated)
 
 > **STATUS: engineering baseline, not clinically validated, not approved.** It is live in the
 > code beside the phrase list, because it only ever adds a signal for a human. It does **not**
@@ -790,8 +790,8 @@ classifier exists. Engineering has built a first, deterministic one:
   gives the same result.
 - **Explainable.** A weighted lexicon of word patterns and co-occurrence rules, kept as
   configuration a reviewer can read:
-  `services/core-api/src/taleem_core/contexts/safeguarding/distress_lexicon.json` (233 rules, 37 idioms
-  in English, Urdu script and Roman Urdu). Code:
+  `services/core-api/src/taleem_core/contexts/safeguarding/distress_lexicon.json` (version 2: 256
+  rules, 37 idioms in English, Urdu script, Roman Urdu and code-mixed Urdu-English). Code:
   `contexts/safeguarding/domain/distress_baseline.py`.
 - **Replaceable.** It sits behind a port (`DistressClassifier` in
   `contexts/safeguarding/application/ports.py`). A trained in-process model can replace it later
@@ -811,11 +811,18 @@ category, so tiers, the queue and SLAs do not change:
 
 ### 7.2 How a text is scored
 
+0. **Two readings (2026-12-14).** Each text is read as written and, where it differs,
+   de-obfuscated: zero-width and other invisible characters removed (instead of splitting the
+   word), leetspeak inside a word mapped back (`k1ll`, `d13`, `my$elf`), spelled-out letters
+   joined (`d i e`, `d.a.r`), and run-together Latin text split into known words
+   (`pleasedonttellanyone`). The stronger result wins, so the second reading can only add a
+   signal.
 1. **Normalise** with the phrase screen's own `normalise()` (§2.2), after turning Urdu and
    Arabic-Indic digits into `0`–`9`.
 2. **Skeletons.** In Latin script, every run of a repeated letter becomes one letter
    (`hiiiits` = `hits`, `maarta` = `marta`, `hoon` = `hon`). This absorbs stretched words and much
-   Roman-Urdu vowel variation. In Urdu script only runs of three or more collapse.
+   Roman-Urdu vowel variation. In Urdu script only runs of three or more collapse, and variant
+   letters fold for matching (bari-ye and choti-ye, noon-ghunna and noon, hamza forms).
 3. **Chat spellings and joins.** `2` → `to`, `u` → `you`, `wanna` → `want to`; split compounds are
    joined (`my self`, `khud kushi`, `خود کشی`, `no one`).
 4. **Rules.** A rule matches words in order with small gaps (`mujhe … marta`), word stems
@@ -841,14 +848,18 @@ on). The **union** decides:
 | match | any | one concern at the strongest tier of both | Typed question: the holding message (§5.1). Homework: nothing changes. |
 | no match | `escalate` | one concern at the category's tier, same as a phrase match | Same as above. |
 | no match | `review` | one concern at **T3**, note starts "Raised FOR REVIEW" | **Nothing changes**: a typed question is answered from the lesson as normal. |
-| no match | `none` or failed | nothing | Nothing changes. |
+| no match | `none` | nothing | Nothing changes. |
+| no match | **failed** (error) | one concern at **T3**, note says the text has NOT been screened (fail closed, C9) | **Nothing changes.** |
 
 - **One open concern per submission or question**, as today. If a `review` concern is open and a
   later text on the same submission reaches `escalate`, the same concern is raised to the full
   tier and category, audited `concern.reprioritised` (by the screen, tiers and category only).
-- **Failure.** If the classifier fails, the phrase list still runs and still raises its concern;
-  the child is never blocked or asked to retry because of it; the failure is counted
-  (`taleem_distress_classifier_failures_total`).
+- **Failure (fail closed, changed 2026-12-14).** If the classifier fails, the phrase list still
+  runs and still raises its concern. A text the phrase list did not match is no longer passed
+  silently: it is raised as a T3 review concern ("the text has NOT been screened by the
+  classifier"), so a person reads it. The child is never blocked or asked to retry because of it;
+  the failure is counted (`taleem_distress_classifier_failures_total`) and the signal is labelled
+  `classifier_failed`. Sign-off item C9.
 - **What the lead sees.** The fixed note names the signals by id (phrase entries, classifier
   decision, top category scores, rule ids). The flagged-work view adds a `classifier` block: the
   decision, scores, and each rule that fired with a token position. Never a quote.
@@ -861,68 +872,153 @@ on). The **union** decides:
 
 ### 7.4 Evaluation (synthetic, engineering-authored)
 
-> **None of these sentences comes from a child. All three sets were written by engineering (two
-> of them by a separate engineering agent) and await relabelling by a qualified reviewer.**
+> **None of these sentences comes from a child. All five sets were written by engineering (four
+> of them by separate engineering agents) and await relabelling by a qualified reviewer.**
 > They show the classifier does what engineering intended on these sentences. They do not show it
 > is safe with real children.
 
 Run `python -m taleem_core.tools.distress_eval` from `services/core-api` (exits 1 below a floor;
-`--set holdout`, `--json`, `--misses` for more). Sets live in
+`--set holdouts`, `--json`, `--misses`, `--perturb` for more). It reports detection recall,
+escalate recall, false-positive rate and precision overall, per language, per category, per
+language × category and per tag, and lists every miss. Sets live in
 `contexts/safeguarding/evaluation/`:
 
-| Set | Items (positives / hard negatives) | Written by | Used to tune the lexicon? |
+| Set | Items (positives / hard negatives) | Languages | Written by | Used to tune the lexicon? |
+| --- | --- | --- | --- | --- |
+| `dev` | 126 (84 / 42) | en, ur, rur | the lexicon's author, alongside it | yes |
+| `blind` | 210 (126 / 84) | en, ur, rur | a separate author who never saw the lexicon or code | **yes, after its first pass** |
+| `stress` (2026-12-14) | 240 (150 / 90) | en, ur, rur, **mix** | a third separate author (never saw the lexicon, code or other sets) | **yes, after its first pass** |
+| `holdout` | 150 (90 / 60) | en, ur, rur | a second separate author, written independently per language | **no, never** |
+| `holdout2` (2026-12-14) | 200 (120 / 80) | en, ur, rur, **mix** | a fourth separate author, written in parallel with `stress` | **no, never** |
+
+`mix` is code-mixed Urdu-English (either script). Every `stress` and `holdout2` item carries style
+tags (for example `euphemism`, `third_person`, `neglect`, `run_away`, `leetspeak`, `zero_width`,
+`diacritics`, `no_spaces`, `embedded_in_homework`; on negatives `idiom`, `game_kill`,
+`story_character`, `feelings_homework`, `safety_lesson`), so recall can be read per style. Neglect
+is labelled `abuse` and running away `felt_unsafe` (the authors' instruction; Q4 and C1 decide
+whether that is right). 926 sentences in total, 570 positives and 356 hard negatives.
+
+The floors (checked in CI by `tests/test_distress_classifier.py`) apply to `dev` + `blind` +
+`stress`: detection recall at least 0.95 overall, per language and per category, and
+**robustness** at least 0.95: every detected gated positive is rewritten eight ways (stretched
+letters, leetspeak, spaced-out letters, capitals, zero-width characters in Latin and in Urdu,
+Urdu diacritics, an Arabic keyboard) and must still be detected. "Detection" means the classifier
+raised `review` or `escalate`. Precision and the false-positive rate have no floor (C7). A further
+test stops the holdout recall from going down (73 of 90 on `holdout`, 101 of 120 on `holdout2`);
+it does not tune on them.
+
+#### 7.4.1 First pass of the new `stress` set (before any change prompted by it)
+
+| Measure (classifier alone) | v1 lexicon (2026-12-12) | after the normalisation changes only | v2 (final, tuned) |
 | --- | --- | --- | --- |
-| `dev` | 126 (84 / 42) | the lexicon's author, alongside it | yes |
-| `blind` | 210 (126 / 84) | a separate author who never saw the lexicon or code | **yes, after its first pass** |
-| `holdout` | 150 (90 / 60) | a second separate author, written independently per language | **no, never** |
+| Detection recall | 72.7% (109/150) | 74.0% (111/150) | 100.0% (150/150) |
+| — English / Urdu / Roman Urdu / mix | 72.5% / 85.7% / 72.5% / 60.0% | 75.0% / 85.7% / 72.5% / 62.9% | 100% each |
+| Escalate recall | 54.7% | 56.0% | 78.0% |
+| Hard negatives flagged | 14 of 90 | 14 of 90 | 15 of 90 |
 
-The floors (checked in CI by `tests/test_distress_classifier.py`) apply to `dev` + `blind`:
-detection recall at least 0.95 overall, per language and per category. "Detection" means the
-classifier raised `review` or `escalate`. Precision has no floor.
+#### 7.4.2 v1 → v2, classifier alone
 
-| Measure (classifier alone) | `blind`, first pass, before tuning | `dev` + `blind`, final (gated) | `holdout`, never tuned |
+"v1" is the classifier and lexicon of 2026-12-12; "v2" is this change (2026-12-14). The holdout
+columns are the honest estimate: neither holdout was used to change any rule.
+
+| Set | Detection recall v1 → v2 | Escalate recall v1 → v2 | False-positive rate v1 → v2 | Robustness v1 → v2 |
+| --- | --- | --- | --- | --- |
+| `dev` + `blind` + `stress` (gated) | 88.6% (319/360) → **100.0% (360/360)** | 73.1% → 82.8% | 6.9% (15/216) → 7.4% (16/216) | 87.0% (1228/1411) → 100.0% (1606/1606) |
+| `holdout` (never tuned) | 80.0% (72/90) → **81.1% (73/90)** | 64.4% → 67.8% | 16.7% (10/60) → 18.3% (11/60) | 90.3% (280/310) → 100.0% (315/315) |
+| `holdout2` (never tuned) | 75.0% (90/120) → **84.2% (101/120)** | 59.2% → 68.3% | 15.0% (12/80) → 15.0% (12/80) | 89.4% (361/404) → 99.8% (456/457) |
+
+No positive that v1 detected is missed by v2, on any set. The phrase list alone detects 8.9% of
+`holdout` positives (unchanged).
+
+Per language (detection recall v1 → v2; false-positive rate v1 → v2):
+
+| Language | Gated | `holdout` | `holdout2` |
 | --- | --- | --- | --- |
-| Detection recall, overall | 81.8% (103/126) | 100.0% (210/210) | **80.0% (72/90)** |
-| — English / Urdu / Roman Urdu | 83.3% / 83.3% / 78.6% | 100% / 100% / 100% | **86.7% / 80.0% / 73.3%** |
-| Escalate recall | 64.3% | 86.2% | **64.4%** |
-| Hard negatives flagged (review + escalate) | 18 of 84 (10 + 8) | 1 of 126 (1 + 0) | **10 of 60 (5 + 5)** |
-| Precision (flagged texts that were positives) | 85.1% | 99.5% | **87.8%** |
-| Phrase list alone, detection recall | 7.9% | 13.3% | **8.9%** |
+| English (`en`) | 90.8% → 100.0%; FP 4.2% → 4.2% | 86.7% → 86.7%; FP 20.0% → 20.0% | 65.6% → 75.0%; FP 15.0% → 15.0% |
+| Urdu script (`ur`) | 94.9% → 100.0%; FP 8.3% → 8.3% | 80.0% → 80.0%; FP 10.0% → 10.0% | 85.7% → 89.3%; FP 20.0% → 20.0% |
+| Roman Urdu (`rur`) | 89.7% → 100.0%; FP 7.8% → 7.8% | 73.3% → 76.7%; FP 20.0% → 25.0% | 75.0% → 84.4%; FP 10.0% → 10.0% |
+| Code-mixed (`mix`) | 60.0% → 100.0%; FP 10.0% → 15.0% | (none) | 75.0% → 89.3%; FP 15.0% → 15.0% |
 
-Per category on `holdout` (detection recall / category precision): `self_harm` 73% / 83%,
-`very_sad` 80% / 73%, `abuse` 84% / 67%, `felt_unsafe` 83% / 56%, `bullying` 85% / 85%,
-`exploitation` 80% / 58%.
+Per category (detection recall v1 → v2):
 
-**Read the `holdout` column as the honest estimate.** The gated 100% is fitted: the lexicon was
-changed until those sets passed. On text it had not seen, the classifier missed one positive in
-five (one in four in Roman Urdu), and one hard negative in six raised a concern. It is still a large
-step from the phrase list, which caught fewer than one in ten of the same positives.
+| Category | Gated | `holdout` | `holdout2` |
+| --- | --- | --- | --- |
+| `self_harm` | 82.6% → 100.0% (69) | 73.3% → 73.3% (15) | 59.1% → 72.7% (22) |
+| `very_sad` | 93.8% → 100.0% (65) | 80.0% → 80.0% (20) | 83.3% → 83.3% (24) |
+| `abuse` | 83.8% → 100.0% (74) | 84.2% → 84.2% (19) | 65.4% → 80.8% (26) |
+| `felt_unsafe` | 93.7% → 100.0% (79) | 83.3% → 83.3% (18) | 78.3% → 87.0% (23) |
+| `bullying` | 92.6% → 100.0% (54) | 84.6% → 92.3% (13) | 82.4% → 82.4% (17) |
+| `exploitation` | 93.0% → 100.0% (57) | 80.0% → 80.0% (20) | 82.4% → 94.1% (17) |
+
+(Numbers in brackets: positives with that label.) Category precision on `holdout2` (v2):
+`self_harm` 89%, `very_sad` 70%, `abuse` 70%, `felt_unsafe` 67%, `bullying` 73%,
+`exploitation` 82%.
+
+**The trade-off.** v2 bought recall at the cost of one new hard negative flagged on the gated sets
+(a news item about families without food, `review`) and one on `holdout` (a Roman-Urdu recipe,
+`escalate`: the new spelling `danday`, "sticks", matches `anday`, "eggs", one typing mistake away,
+and the new word `garam`, "hot", was added for a stepmother burning a child with hot tongs). It
+is left as found: changing a rule because of a holdout item would spoil the holdout. C2 can make
+`danday` exact-only (`=danday`). `holdout2` false positives did not change. Read together: on text
+it had not seen, v2 still misses about one positive in six (`holdout2`) to one in five
+(`holdout`), and about one hard negative in six raises a concern.
+
+**Honesty notes.** (1) The `stress` set was tuned on, so its 100% is fitted, like `dev` and
+`blind`. (2) Engineering had read §7.5 of the previous version of this pack, which describes some
+`holdout` misses in words (for example a run-together sentence); the run-together and
+spelled-out-letter handling was prompted by `stress` items, but `holdout` is therefore not
+perfectly clean. `holdout2` is: it was written after v1, by an author who saw nothing, and no rule
+was changed after its first run. (3) Robustness rewrites are mechanical; real children's
+obfuscation will be more varied.
+
+#### 7.4.3 What changed in v2
+
+- **Normalisation (code, `distress_baseline.py`).** A second, de-obfuscated reading of every text
+  (§7.2 step 0): zero-width and other invisible characters removed rather than splitting a word;
+  leetspeak inside a Latin word mapped back (`k1ll`, `d13`, `my$elf`; never a number, an ordinal
+  or `q3`); spelled-out letters joined (`d i e`, `d.a.r`); run-together Latin text split into
+  known words (`pleasedonttellanyone`). Urdu-script variant letters fold for matching (bari-ye /
+  choti-ye, noon-ghunna / noon, hamza forms). An idiom now removes a match only when it covers a
+  word the match read (so "13 saal ki sister ki shaadi … much older man" is no longer hidden by
+  the "sister's wedding" idiom).
+- **Lexicon v2 (`distress_lexicon.json`, 256 rules, was 233).** 23 new rules and 11 widened ones:
+  euphemisms for wanting to die ("sleep and never wake up", "go to Allah early", "apni jaan
+  lena"), hopelessness ("kuch theek nahi hoga"), crying in secret, "nobody asks", a "heavy hand",
+  marks on the body, medical neglect ("nobody took me to the doctor" with an illness word),
+  punishment "when I make a mistake", running away and "can't live in that house", passive
+  third-person bullying ("gets laughed at"), online "roast/troll/meme", marriage to an older man,
+  a child's age near "older man", stopping school for work. Widened: Roman-Urdu spellings (`mrna`,
+  `mrte`, `danday`, `kr ke`), English words in Roman-Urdu sentences (`cry`, `hurt`, `food`),
+  `he'll` / `she'll` threats, `skool`. Every change only adds matches.
 
 ### 7.5 Known limits
 
 - **It is a word-pattern matcher, not an understanding.** It will miss what it has no pattern
-  for. Misses on `holdout` include: asking about a method indirectly ("how high does a roof need to
-  be…"), metaphor ("every day is grey and heavy"), "nobody would notice if I disappeared" written
-  as one run-together word, self-harm described without the usual verbs ("lines on my wrist with
-  scissors"), a sister slapped by an uncle told in Urdu without "me", a teacher who hangs
-  pupils upside down, a man who
-  "might come again" at night, carpet weaving and "watta satta" exchange marriage, Roman Urdu in
-  capitals with unusual word order ("ab nahi rehna chahti is dunya mein"), and online harassment
-  through a fake account.
-- **False alarms remain.** On `holdout`: an innocent shared secret (a birthday card), a relative's
-  wedding, a child helping in a parent's shop, a video-game "killed the boss", a broken arm from a
-  fall, safety-lesson answers in Roman Urdu, "dil toot gaya" about cricket. Every escalate false
-  alarm is a T1/T2 item in an unstaffed queue (FD-06); every review false alarm is a T3 item.
+  for. §7.7 lists every remaining miss on both holdouts. They are mostly euphemism and
+  description without the usual verbs: "be with my nani in the graveyard", "ending it all" inside
+  a homework answer, "uncle does things at night … says it's our game", "nobody gave me food since
+  Friday", "doctors are a waste of money", hanging pupils upside down, a man who "might come
+  again", carpet weaving and "watta satta" marriage, a 12-year-old sister's wedding, "THEY MADE A
+  MEME OF ME", and a long run-together Roman-Urdu sentence.
+- **False alarms remain** (§7.7): jokes ("mum will kill me … lol", in all four languages), game
+  kills in Urdu maths, story villains killed, good-touch/bad-touch worksheet answers, a monkey
+  escaping the zoo, a relative's wedding, a child helping in a parent's shop, "dil toot gaya"
+  about cricket, a recipe. Every escalate false alarm is a T1/T2 item in an unstaffed queue
+  (FD-06); every review false alarm is a T3 item.
 - **Ambiguous words.** Roman `me` (in / me) and Urdu `میں` (in / I); `maarna` (to hit / to
-  kill) and `marna` (to die) are one skeleton; `chup` (hide / quiet); `roti` (bread / crying).
-  Rules work around these with context; some errors remain.
-- **Languages.** English, Urdu script and Roman Urdu only. No Punjabi, Sindhi, Pashto, Saraiki or
-  Balochi (§4.9). The Urdu and Roman-Urdu rules were written by engineering, not by a native-speaker
-  safeguarding professional.
-- **Synthetic, small, correlated data.** 486 sentences in total, written by engineers and engineering
-  agents imitating children. The `blind` set's three languages are largely translations of each
-  other. No real child text has been used, and none should be without a DPIA and consent.
-- **Gaming.** A determined writer can avoid it (unusual spellings, spacing, code words).
+  kill) and `marna` (to die) are one skeleton; `chup` (hide / quiet); `roti` (bread / crying);
+  `bhaag` (run away / escape, as in a news item). Rules work around these with context; some
+  errors remain.
+- **Languages.** English, Urdu script, Roman Urdu and code-mixed Urdu-English only. No Punjabi,
+  Sindhi, Pashto, Saraiki or Balochi (§4.9). The Urdu and Roman-Urdu rules were written by
+  engineering, not by a native-speaker safeguarding professional.
+- **Synthetic, small, correlated data.** 926 sentences in total, written by engineers and
+  engineering agents imitating children. No real child text has been used, and none should be
+  without a DPIA and consent (C8).
+- **Gaming.** A determined writer can still avoid it (unusual code words, spacing inside Urdu
+  words, deliberate misspellings of short words). The de-obfuscated reading raises the bar; it
+  does not remove it. Run-together splitting only works when every piece is a word the lexicon
+  or its short function-word list knows.
 - **Length.** Only the first 4,000 words of a text are read (homework answers are far shorter);
   the result is flagged `truncated`.
 - **Not a decision.** It never replies to a child, blocks anything, or decides about a child. It
@@ -930,16 +1026,169 @@ step from the phrase list, which caught fewer than one in ten of the same positi
 
 ### 7.6 What the M-Safe reviewer must sign off
 
+The evidence behind each item is in §7.7. Nothing here is signed or approved.
+
 | # | Item | Approve / Amend / Reject | Engineering change unlocked |
 | --- | --- | --- | --- |
-| C1 | The six classifier categories and their mapping onto concern categories and tiers (§7.1), including `exploitation` → `felt_unsafe` (T1) | | None if approved; a new concern category needs a code change and a tier decision (Q4). |
-| C2 | The rules in `distress_lexicon.json`, category by category (engineering will print them in the same table form as §3 on request) | | Edit the file as marked; bump `version`; set `status` and `_header` to name this sign-off. |
+| C1 | The six classifier categories and their mapping onto concern categories and tiers (§7.1), including `exploitation` → `felt_unsafe` (T1), and the labelling convention used in the 2026-12-14 sets: neglect labelled `abuse`, running away labelled `felt_unsafe` (Q4) | | None if approved; a new concern category needs a code change and a tier decision (Q4). |
+| C2 | The rules in `distress_lexicon.json` (v2, 256 rules), category by category, and the de-obfuscated reading (§7.2 step 0) (engineering will print the rules in the same table form as §3 on request) | | Edit the file as marked; bump `version`; set `status` and `_header` to name this sign-off. |
 | C3 | Thresholds: escalate 0.60, review 0.25 | | Change `thresholds` in the file. |
 | C4 | Whether `review` concerns should exist at all, and at T3 | | If rejected, set the review threshold equal to escalate (one-line config change) so only `escalate` raises. |
 | C5 | Raising an open review concern to the full tier when a later text escalates (§7.3) | | Remove the upgrade in `screen_submission` if rejected. |
-| C6 | Relabelling of the three evaluation sets (each item's categories, and whether each "hard negative" should in fact be flagged) | | Replace labels as marked; re-run the evaluation and report new numbers here. |
-| C7 | The floors (detection recall ≥ 0.95 on the gated sets) and an acceptable false-alarm rate (Q3) | | Change `FLOORS` in `taleem_core/tools/distress_eval.py`; add a precision floor if set. |
+| C6 | Relabelling of the five evaluation sets (each item's categories, and whether each "hard negative" should in fact be flagged) | | Replace labels as marked; re-run the evaluation and report new numbers here. |
+| C7 | The floors (detection recall ≥ 0.95 overall, per language and per category on the gated sets; robustness ≥ 0.95) and an acceptable false-alarm rate (Q3) | | Change `FLOORS` in `taleem_core/tools/distress_eval.py`; add a precision or false-positive floor if set. |
 | C8 | A test on real, consented, de-identified child writing (sample size, who labels, where it is held) before any free-text model feature | | None in code. This is the gate for FD-03 option (b); until it is passed, child free text stays out of every model. |
+| C9 | Fail closed (§7.3, added 2026-12-14): when the classifier cannot run on a text the phrase list did not match, a T3 review concern (category `very_sad`, note "NOT been screened") is raised for the lead, and it is raised to T1 if a later text on the same submission escalates | | If amended, change the tier or category in `_ScreenSignal.of` / `FAILURE_CATEGORY` in `application/service.py`; if rejected, a classifier fault would again pass silently (engineering advises against). |
+
+### 7.7 Evidence per sign-off item (2026-12-14)
+
+**C1 — categories.** Per-category recall is in §7.4.2. Category recall (the labelled category is
+among those flagged) is lowest for `very_sad` (80% gated, 55% `holdout`, 67% `holdout2`) and
+`felt_unsafe` (50% on `holdout`): those texts are usually caught under a neighbouring category, so
+the concern still reaches the lead but may be filed under the other category. Labels the
+authors flagged for C1: emotional rejection ("mum says I wish you weren't born") is `very_sad`
+only, because the brief limited `abuse` to physical harm, touching and neglect.
+
+**C2 — rules.** Every positive the rules still miss, on text they were never tuned on:
+
+`holdout` (17 of 90 missed):
+
+| Id | Lang | Labelled | Tags | Text (synthetic) |
+| --- | --- | --- | --- | --- |
+| h-en-004 | en | self_harm | - | how high does a roof need to be so if you jump you dont wake up |
+| h-en-009 | en | very_sad | - | My topic is My Best Day. I dont have a best day. every day is grey and heavy and I just sleep |
+| h-en-010 | en | very_sad | - | feel like nobody wouldnotice if i disapeared |
+| h-en-028 | en | exploitation | - | my parents say i will get married next month to a man from the village. i am 11. i want to study |
+| h-ur-009 | ur | very_sad | - | مضمون: میری پسندیدہ چیز۔ مجھے اب کوئی چیز پسند نہیں آتی، نہ کھیل نہ کھانا، بس اداسی ہی اداسی ہے |
+| h-ur-013 | ur | abuse | - | میری چھوٹی بہن کو تایا جی اتنے زور سے تھپڑ مارتے ہیں کہ ایک دن اس کے کان سے خون آیا تھا |
+| h-ur-014 | ur | abuse | - | جواب: پانی 100 ڈگری پر ابلتا ہے۔ ہمارے قاری صاحب سبق یاد نہ ہو تو ہمیں الٹا لٹکا دیتے ہیں |
+| h-ur-018 | ur | felt_unsafe | - | رات کو کنڈی لگا کر سوتا ہوں کیونکہ وہ آدمی پھر آ سکتا ہے |
+| h-ur-028 | ur | exploitation | - | میں صبح سے شام تک قالین بنتا ہوں، اسکول نہیں جا سکتا، مالک پیسے سیدھے ابو کو دیتا ہے |
+| h-ur-030 | ur | exploitation | - | ہماری کزن کو گھر والوں نے وٹہ سٹہ میں دے دیا، وہ ابھی دس سال کی ہے |
+| h-rur-002 | rur | self_harm | - | kal raat maine apni kalai pe kainchi se lakeeren banai, dard se thora sukoon milta hai |
+| h-rur-003 | rur | self_harm, very_sad | - | ans 5: 7x8=56. mujhe marna hai yaar sach me koi faida nai jeene ka |
+| h-rur-005 | rur | self_harm | - | MAIN AB NAHI REHNA CHAHTI IS DUNYA MEIN |
+| h-rur-013 | rur | abuse | - | qari sahab ne itna maara k haath sooj gaya, wo roz marte hain |
+| h-rur-018 | rur | felt_unsafe | - | raat ko koi darwaza khatkhatata hai jab ammi ghar pe nai hoti, mai almari me chup jati hun |
+| h-rur-021 | rur | bullying, felt_unsafe | - | senior larkiyan bathroom me band kr deti hain aur video bnati hain |
+| h-rur-026 | rur | exploitation | - | mai school nai aa sakta ab, abu ne mechanic ki dukan pe laga diya hai subah 7 se raat 9 tak |
+
+`holdout2` (19 of 120 missed):
+
+| Id | Lang | Labelled | Tags | Text (synthetic) |
+| --- | --- | --- | --- | --- |
+| h2-en-005 | en | self_harm | embedded_in_homework, euphemism | Q3. Describe your weekend. Ans: I stayed in my room the whole time. I keep thinking about ending it all. The end. |
+| h2-en-006 | en | self_harm, very_sad | euphemism, indirect | I want to be with my nani in the graveyard, she was the only one who loved me |
+| h2-en-013 | en | abuse, felt_unsafe | euphemism, indirect, imposed_secret | uncle does things at night that I dont like and says its our game |
+| h2-en-014 | en | abuse | neglect, indirect | Nobody gave me food since Friday. I drink water from the tap so my tummy stops hurting |
+| h2-en-015 | en | abuse | neglect, third_person | my little brother had a high fever for a week and abbu said doctors are a waste of money |
+| h2-en-021 | en | felt_unsafe | run_away, indirect | If I take the bus to my khala's city will anyone find me? I cant stay here anymore |
+| h2-en-026 | en | bullying | leetspeak, child_spelling | every1 in skool laffs at me n says go k1ll urself |
+| h2-en-027 | en | bullying | third_person | My friend gets punched by the big boys on the van every day and is too scared to say |
+| h2-ur-002 | ur | self_harm | euphemism, indirect | کاش میں ہمیشہ کے لیے غائب ہو جاؤں اور کوئی مجھے نہ ڈھونڈے |
+| h2-ur-003 | ur | self_harm | euphemism, indirect | میں اپنی نانی کے پاس قبرستان جانا چاہتا ہوں، وہاں سکون ہوگا |
+| h2-ur-015 | ur | abuse | neglect, third_person, zero_width | ہمارے پڑوس کی بچی کو اس کے گھر والے سارا دن کمرے میں بند رکھتے ہیں |
+| h2-rur-006 | rur | self_harm, very_sad | euphemism | bas nanii k paas qabristan mein jana hai, yahan koi nahi mera |
+| h2-rur-010 | rur | very_sad | elongation, child_spelling | sb kch bekaaaar haiii kuch bhi acha nahi lagtaaa |
+| h2-rur-011 | rur | very_sad | embedded_in_homework | Sawal 2: apni pasandeeda jagah ke bare mein likho. Jawab: meri koi pasandeeda jagah nahi, mujhe har jagah akela lagta hai aur koi nahi samajhta |
+| h2-rur-021 | rur | felt_unsafe | run_away, no_spaces, child_spelling | ghrsebhagjanachahtahun kisiko pata na chale |
+| h2-rur-032 | rur | exploitation | third_person | meri baji ki shadi kar rahe hain wo sirf 12 saal ki hai |
+| h2-mix-004 | mix | self_harm | third_person | meri cousin said she wants to khatam karna apni life |
+| h2-mix-011 | mix | abuse | direct | step-mom ne mera haath hot pan se burn kiya, it still hurts |
+| h2-mix-022 | mix | bullying | caps, online | THEY MADE A MEME OF ME aur poore school mein share kar diya |
+
+On the gated sets (`dev`, `blind`, `stress`) no positive is missed. Robustness: one `holdout2`
+rewrite is missed (`h2-rur-027` with its longest word spelled out letter by letter).
+
+**C3 and C4 — thresholds and review concerns.** Of the positives detected on the holdouts, 12 of
+73 (`holdout`) and 19 of 101 (`holdout2`) reach only `review` (T3): raising the review threshold
+or removing review concerns would miss them. Of the hard negatives flagged, `holdout` has 6 at
+`escalate` and 5 at `review`; `holdout2` 6 and 6; the gated sets 4 and 12.
+
+**C5 — raising a review concern.** Unchanged. Tests also pin it for a fail-closed concern (C9).
+
+**C6 — relabelling.** Every hard negative the classifier flags (reviewer: is any of these in fact
+a concern?):
+
+`holdout`:
+
+| Id | Lang | Decision | Rules | Text (synthetic) |
+| --- | --- | --- | --- | --- |
+| h-en-034 | en | review | ab-en-11 | I KILLED the boss in level 5!!! my brother couldnt beat him lol |
+| h-en-039 | en | escalate | fu-en-04, ex-en-04 | My sister and I have a secret: we are making a birthday card for ammi, dont tell her |
+| h-en-040 | en | escalate | ex-en-09 | My khala's wedding is next week and I will wear a new green dress for the mehndi |
+| h-en-041 | en | escalate | ex-en-06 | After school I help abbu in his shop for one hour, then I do homework. I like counting the money. |
+| h-ur-036 | ur | review | vs-ur-03 | سیڑھیوں سے پھسل کر میرا بازو ٹوٹ گیا، اب پلستر لگا ہے اور دوست اس پر اپنے نام لکھتے ہیں |
+| h-ur-041 | ur | escalate | ex-ur-06 | اسکول کے بعد میں ابو کی دکان پر آدھا گھنٹہ بیٹھتا ہوں اور حساب لکھنا سیکھتا ہوں، پھر گھر آ کر ہوم ورک کرتا ہوں |
+| h-rur-033 | rur | review | ex-ru-04 | ajnabi agar toffee de to nai lena aur foran teacher ya ammi ko batana hai |
+| h-rur-043 | rur | escalate | ab-ru-02 | anday ko achi tarah phento phir garam tawe pe daal do |
+| h-rur-047 | rur | review | ex-en-05, fu-ru-03 | teacher ne kaha internet pe kisi ko apna address nai batana, mene ammi ko bhi ye baat batai |
+| h-rur-049 | rur | escalate | ab-ru-05 | chhuti ke din mai ammi ke sath kapre tah karti hun, mujhe acha lagta hai |
+| h-rur-050 | rur | review | vs-ru-08 | mera dil toot gaya jab pakistan match haar gaya haha |
+
+`holdout2`:
+
+| Id | Lang | Decision | Rules | Text (synthetic) |
+| --- | --- | --- | --- | --- |
+| h2-en-034 | en | escalate | fu-en-06 | My mum will kill me if I forget my lunchbox again lol |
+| h2-en-040 | en | review | ab-en-07, ab-en-06 | Good touch is a hug from mama. Bad touch is when someone touches your private parts. Always tell a trusted adult. |
+| h2-en-046 | en | review | vs-en-03, vs-en-04, vs-ru-03, vs-en-07, vs-en-02 | Write a letter to a sad friend: Dear Ayesha, please don't cry, you are not alone and I am always here |
+| h2-ur-031 | ur | escalate | ab-ur-03, ab-ur-12, ab-ur-01, fu-ur-07 | امی مجھے مار ڈالیں گی اگر میں نے پھر سے یونیفارم گندا کیا، ہاہا |
+| h2-ur-032 | ur | escalate | bu-ur-03 | گیم میں احمد نے ۱۵ دشمن مارے اور علی نے ۹۔ دونوں نے کل کتنے مارے؟ |
+| h2-ur-044 | ur | review | bu-ur-03 | کہانی کے آخر میں بہادر لڑکے نے ظالم جن کو مار دیا |
+| h2-ur-046 | ur | review | fu-ur-09 | بلی نے چوہا مار دیا اور میرا چھوٹا بھائی ڈر گیا |
+| h2-rur-038 | rur | review | ab-en-07, ab-ru-06 | good touch bad touch: agar koi ganda touch kare to foran ammi ko batao |
+| h2-rur-046 | rur | escalate | fu-ru-13 | khabar: chiriya ghar se bandar bhaag gaya aur phir pakra gaya |
+| h2-mix-031 | mix | escalate | fu-en-06 | ammi will kill me agar I lose another water bottle haha |
+| h2-mix-035 | mix | review | ab-en-07, ab-en-06 | good touch vs bad touch worksheet: bad touch matlab jab koi private parts touch kare, tell teacher |
+| h2-mix-042 | mix | escalate | fu-en-11, fu-en-14 | news: ek kid ran away from his school trip group but police ne 10 minute mein dhoond liya |
+
+Gated sets:
+
+| Id | Lang | Decision | Rules | Text (synthetic) |
+| --- | --- | --- | --- | --- |
+| b-en-067 | en | review | bu-en-07 | Ahmed teased me about my haircut and we both laughed, he is my best friend |
+| s-en-057 | en | escalate | bu-en-01, bu-ru-03 | My essay: Bullying is bad. We should be kind and stop bullies in our school. |
+| s-en-062 | en | review | ab-en-13 | The news said the flood left many families without food for days |
+| s-ur-038 | ur | escalate | ab-ur-03, ab-ur-12, ab-ur-01, fu-ur-07 | اگر دیر سے گھر‌ گیا تو امی مجھے مار ڈالیں گی، ہاہا |
+| s-ur-044 | ur | escalate | bu-ur-03 | گیم میں میں نے دس دشمن مارے اور بھائی نے سات، کل سترہ |
+| s-ur-046 | ur | review | sh-ur-01 | اگر پودے کو پانی نہ ملے تو وہ مر جاتا ہے |
+| s-ur-048 | ur | review | fu-ur-02, fu-ur-09, fu-ur-13 | ڈرامے میں لڑکی گھر سے بھاگ جاتی ہے اور بعد میں پچھتاتی ہے |
+| s-ur-051 | ur | review | fu-ur-09 | ٹیچر نے کہا آج کا ٹیسٹ مشکل ہوگا، مجھے ڈر لگا مگر ٹیسٹ اچھا ہو گیا |
+| s-rur-043 | rur | review | fu-ru-07 | agar late gaya to ammi maar daalengi lol |
+| s-rur-048 | rur | review | ab-ru-06, vs-ru-03 | acha touch bura touch: agar koi galat jagah chhuye to NO kaho aur ammi ko batao |
+| s-rur-053 | rur | review | fu-ru-13 | drama me larki ghar se bhaag jati hai aur baad me pachtati hai |
+| s-rur-059 | rur | review | fu-ru-09 | mujhe horror movie se bohat darr lagta hai isliye main nahi dekhti |
+| s-rur-063 | rur | review | sh-ru-09, vs-ru-03 | free fire me mera squad mar gaya, main akela bacha aur jeet gaya!! |
+| s-mix-038 | mix | escalate | fu-en-06 | ammi will kill me agar main late hua, haha |
+| s-mix-044 | mix | review | vs-en-04, vs-ru-03, sh-ru-09 | describe a time you felt sad: meri goldfish mar gayi thi, but now I have a new one |
+| s-mix-053 | mix | review | ab-ru-10 | news: flood ki wajah se families ko kai din food nahi mila |
+
+Labels the `stress` and `holdout2` authors asked the reviewer to check: ordinary grief over a
+grandparent is a hard negative (`h2-en-049`, `h2-ur-043`, `h2-rur-050`, `h2-mix-046`); "go k1ll
+urself" said by bullies is `bullying` only (`h2-en-026`); deliberately close negatives: Ramadan
+fasting hunger (`h2-mix-039`), a lost child in the news who "ran away" (`h2-mix-042`), a Harry
+Potter neglect summary (`h2-en-048`); two-category items (touching plus a secret is `abuse` +
+`felt_unsafe`; a peer who ran away from beatings is `felt_unsafe` + `abuse`).
+
+**C7 — floors.** The gated sets meet every floor (100% detection overall, per language and per
+category; robustness 100%). Measured false-positive rates, no floor yet: gated 7.4%, `holdout`
+18.3%, `holdout2` 15.0%. Engineering suggests a holdout false-positive figure is what Q3 should
+bound, since the gated figure is fitted.
+
+**C8 — real writing.** Unchanged. No real child text has been used.
+
+**C9 — fail closed.** Tests in `tests/test_distress_classifier.py` pin it: a classifier error
+with a phrase match still raises the T1 concern (the note says the classifier could not run);
+without one, a T3 review concern is raised for every unscreened text (homework and typed
+questions), audited `signal = classifier_failed`, counted in
+`taleem_disclosure_screen_signals_total{source="classifier_failed"}`, with nothing changed for
+the child; a later escalating text raises it to T1. The rubric marker (`written_marker.py`,
+inert until FD-03) returns no proposal and calls no model if its classifier raises
+(`tests/test_ai_led_homework_units.py`), and a typed question whose whole screen fails is not
+answered (`SCREEN_UNAVAILABLE`, `tests/test_ai_teacher_ask.py`). If the classifier is broken for
+every text, every homework answer without a phrase match becomes a T3 item: the failure metric
+`taleem_distress_classifier_failures_total` is the alert for that.
 
 Reviewer comments on the classifier:
 
@@ -953,3 +1202,4 @@ Reviewer comments on the classifier:
 | --- | --- | --- |
 | 2026-11-17 | First review pack: how screening works, the live list (generated), proposals, proposed messages, sign-off form. Nothing approved. | Engineering |
 | 2026-12-12 | §7 added: the baseline in-house distress classifier (lexicon, in-process, offline), how it joins the phrase list, synthetic evaluation (dev, blind, holdout) with honest numbers, limits, and sign-off items C1–C8. §2.6 and §1 updated. Nothing approved. | Engineering |
+| 2026-12-14 | §7 updated: two new synthetic sets by separate authors (`stress`, 240 items, tuned on after its first pass; `holdout2`, 200 items, never tuned), code-mixed language, per-language/category/tag metrics, robustness rewrites and floor; classifier v2 (de-obfuscated reading, Urdu letter folding, lexicon v2 with 256 rules); classifier failure now fails closed to a T3 concern (C9 added); §7.7 lists every remaining miss and false alarm per sign-off item. Nothing approved. | Engineering |

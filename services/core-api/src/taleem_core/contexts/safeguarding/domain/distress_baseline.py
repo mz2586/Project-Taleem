@@ -11,13 +11,21 @@ lexicon and its evaluation set are engineering-authored and await M-Safe review.
 
 Pipeline for one text:
 
+0. **Readings.** The text is read as written and, where it differs, de-obfuscated: invisible
+   characters (zero-width space / joiner / non-joiner, soft hyphen) removed instead of splitting
+   the word, leetspeak inside a Latin word mapped back (``k1ll``, ``d13``, ``my$elf``),
+   spelled-out letters joined (``d i e``, ``d.a.r``), and long run-together Latin words split into
+   known words (``pleasedonttellanyone``). Every reading runs steps 1-6; the strongest result
+   wins, so an extra reading can only add a signal, never remove one.
 1. **Normalise** with the phrase screen's own ``normalise`` (NFKC, case fold, Arabic-keyboard
    letters folded to Urdu, diacritics and tatweel removed, punctuation to spaces), after mapping
    Arabic-Indic and Urdu digits to ASCII.
 2. **Tokens and skeletons.** Each Latin-script token becomes its *skeleton*: every run of a
    repeated letter collapses to one (``hiiits`` → ``hits``, ``maarta`` → ``marta``, ``hoon`` →
    ``hon``), which absorbs elongation and most Roman-Urdu vowel doubling. In Urdu script only
-   runs of three or more collapse (elongation), since doubled letters are real spelling there.
+   runs of three or more collapse (elongation), since doubled letters are real spelling there,
+   and variant letters fold (bari-ye onto choti-ye, noon-ghunna onto noon, hamza forms onto the
+   base letter) on both the text and the lexicon.
 3. **Substitutions and joins.** Chat spellings are mapped (``2`` → ``to``, ``u`` → ``you``) and
    split compounds are joined (``my self`` → ``myself``, ``khud kushi`` → ``khudkushi``,
    ``خود کشی`` → ``خودکشی``), both from the lexicon file.
@@ -51,6 +59,7 @@ from typing import Any
 from .disclosure import normalise
 from .distress import (
     CONCERN_CATEGORY,
+    DECISION_ORDER,
     Decision,
     DistressCategory,
     DistressResult,
@@ -68,12 +77,82 @@ _RUN = re.compile(r"(.)\1+")
 _LONG_RUN = re.compile(r"(.)\1{2,}")
 _GAP = re.compile(r"^~(\d+)$")
 
+# Urdu-script letters a child's keyboard produces in more than one form, folded onto one form
+# for MATCHING only (the lexicon is folded the same way, so a rule written either way still
+# matches): hamza-carrying and Arabic variants onto the base letter, bari-ye onto choti-ye and
+# noon-ghunna onto noon (children type ``ہون`` for ``ہوں``, ``مجھی`` for ``مجھے``).
+_URDU_SKELETON = str.maketrans(
+    {
+        "ۂ": "ہ",
+        "ۀ": "ہ",
+        "ۃ": "ہ",
+        "ة": "ہ",
+        "ۓ": "ی",
+        "ے": "ی",
+        "ں": "ن",
+        "أ": "ا",
+        "إ": "ا",
+        "ٱ": "ا",
+    }
+)
+# Invisible format characters (zero-width space / non-joiner / joiner, word joiner, BOM, soft
+# hyphen, direction marks). ``normalise`` turns them into spaces, which splits a word they sit
+# inside; the de-obfuscated reading (step 0) removes them instead.
+_INVISIBLE = "​‌‍⁠﻿­‎‏؜᠎"
+_DROP_INVISIBLE = str.maketrans(dict.fromkeys(_INVISIBLE, ""))
+# Leetspeak inside a Latin word (``k1ll``, ``d13``, ``h@te``, ``$ad``). Only a run with at least
+# two letters is read this way, never a number, an ordinal (``3rd``) or ``q3``.
+_LEET = {"0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t", "8": "ate"}
+_LEET |= {"@": "a", "$": "s", "!": "i", "|": "i"}
+_LEET_CHUNK = re.compile(r"[A-Za-z0-9@$!|]+")
+_ORDINAL = re.compile(r"^\d+(st|nd|rd|th)$", re.IGNORECASE)
+
 
 def skeleton(token: str) -> str:
     """The matching form of one normalised token (see step 2 of the module docstring)."""
     if _LATIN.search(token):
         return _RUN.sub(r"\1", token)
-    return _LONG_RUN.sub(r"\1", token)
+    return _LONG_RUN.sub(r"\1", token.translate(_URDU_SKELETON))
+
+
+def _deleet_chunk(match: re.Match[str]) -> str:
+    chunk = match.group(0)
+    lead = len(chunk) - len(chunk.lstrip("@!|$"))
+    body = chunk[lead:].rstrip("!|")
+    tail = chunk[lead + len(body) :]
+    letters = sum(ch.isalpha() for ch in body)
+    if letters < 2 or body.isalpha() or _ORDINAL.match(body):
+        return chunk
+    return chunk[:lead] + "".join(_LEET.get(ch, ch) for ch in body) + tail
+
+
+def deobfuscate(text: str) -> str:
+    """The de-obfuscated reading of ``text`` (step 0): invisible characters removed and
+    leetspeak inside Latin words mapped to letters. Spaced-out letters are joined later, on
+    tokens (``tokenize(..., deobfuscated=True)``)."""
+    return _LEET_CHUNK.sub(_deleet_chunk, text.translate(_DROP_INVISIBLE))
+
+
+_ONE_LETTER_WORDS = frozenset("iau")
+
+
+def _join_spelled_out(tokens: list[str], *, keep_word_before: bool = False) -> list[str]:
+    """Join a run of three or more single Latin letters into one word (``d i e``, ``k.i.l.l``).
+    With ``keep_word_before``, a leading ``i``/``a``/``u`` stays a word of its own when the rest
+    is still three letters or more (``I w a n t`` = ``i want``, not ``iwant``)."""
+    out: list[str] = []
+    run: list[str] = []
+    for tok in [*tokens, ""]:
+        if len(tok) == 1 and _LATIN.match(tok):
+            run.append(tok)
+            continue
+        if keep_word_before and len(run) >= 4 and run[0] in _ONE_LETTER_WORDS:
+            out.append(run.pop(0))
+        out.extend(["".join(run)] if len(run) >= 3 else run)
+        run = []
+        if tok:
+            out.append(tok)
+    return out
 
 
 def _within_one_edit(a: str, b: str) -> bool:
@@ -200,6 +279,10 @@ class Lexicon:
     no_first_person_factor: float
     frames: tuple[Frame, ...]
     dampeners: tuple[Dampener, ...]
+    # Latin skeletons the de-obfuscated reading may split a run-together word into: every word
+    # the patterns use plus ``segment_words`` (short function words); and every pattern stem.
+    segment_vocabulary: frozenset[str] = frozenset()
+    segment_stems: tuple[str, ...] = ()
 
 
 class LexiconError(ValueError):
@@ -210,6 +293,10 @@ class _Compiler:
     def __init__(self, classes: Mapping[str, Sequence[str]]) -> None:
         self._classes = classes
         self._resolved: dict[str, tuple[str, ...]] = {}
+        # Every Latin word and stem a pattern uses: the vocabulary for splitting run-together
+        # text in the de-obfuscated reading (``_segment``).
+        self.words: set[str] = set()
+        self.stems: set[str] = set()
 
     def _class(self, name: str, seen: tuple[str, ...] = ()) -> tuple[str, ...]:
         if name in self._resolved:
@@ -250,10 +337,15 @@ class _Compiler:
             if len(words) != 1:
                 raise LexiconError(f"lexicon term {raw!r} must be one word (use joins)")
             key = skeleton(words[0])
+            latin = key.isascii() and key.isalpha()
             if prefix:
                 prefixes.append(key)
+                if latin and len(key) >= 3:
+                    self.stems.add(key)
                 continue
             exact.add(key)
+            if latin:
+                self.words.add(key)
             if not strict and _LATIN.search(key) and len(key) >= FUZZY_MIN_LEN:
                 fuzzy.append(key)
         if not exact and not prefixes:
@@ -371,6 +463,16 @@ def parse_lexicon(data: object) -> Lexicon:
         )
         for d in list(data.get("dampeners") or [])
     )
+    idioms = tuple(comp.pattern(str(p)) for p in list(data.get("idioms") or []))
+    first_person = comp.slot("@FIRST_PERSON")
+    negators = comp.slot("@NEGATOR")
+    cancellers = comp.slot("@NEGATION_CANCEL")
+    segment_words = {
+        skeleton(w) for t in data.get("segment_words", []) for w in normalise(str(t)).split()
+    }
+    # Substitution keys (``im``, ``dont``) and join parts (``my``, ``self``) are words too.
+    segment_words |= {k for k in subs if k.isascii() and k.isalpha()}
+    segment_words |= {w for parts, _ in joins for w in parts if w.isascii() and w.isalpha()}
     return Lexicon(
         version=str(data.get("version", "")),
         escalate_at=escalate_at,
@@ -378,35 +480,94 @@ def parse_lexicon(data: object) -> Lexicon:
         substitutions=subs,
         joins=tuple(joins),
         rules=tuple(rules),
-        idioms=tuple(comp.pattern(str(p)) for p in list(data.get("idioms") or [])),
-        first_person=comp.slot("@FIRST_PERSON"),
-        negators=comp.slot("@NEGATOR"),
-        negation_cancellers=comp.slot("@NEGATION_CANCEL"),
+        idioms=idioms,
+        first_person=first_person,
+        negators=negators,
+        negation_cancellers=cancellers,
         negation_window=int(mods.get("negation_window", 3)),
         negation_factor=_unit(mods.get("negation_factor"), "negation_factor"),
         first_person_window=int(mods.get("first_person_window", 6)),
         no_first_person_factor=_unit(mods.get("no_first_person_factor"), "no_first_person_factor"),
         frames=frames,
         dampeners=dampeners,
+        segment_vocabulary=frozenset(comp.words | segment_words),
+        segment_stems=tuple(sorted(comp.stems, key=lambda s: (-len(s), s))),
     )
 
 
 # --------------------------------------------------------------------------------- classifier
 
+SEGMENT_MIN_LEN = 9  # only a Latin token this long is tried as run-together words
+_SEGMENT_MAX_PIECE = 20
+_STEM_SUFFIX = 3  # a piece may be a pattern stem plus up to this many letters (``disapear+ed``)
 
-def tokenize(text: str, lexicon: Lexicon) -> list[str]:
-    """The classifier's token stream for ``text`` (steps 1-3 of the module docstring)."""
-    raw = [skeleton(t) for t in normalise(text.translate(_DIGITS)).split()]
+
+def _segment(token: str, lexicon: Lexicon) -> list[str]:
+    """Split one run-together normalised Latin token (``pleasedonttellanyone``) into the fewest
+    pieces whose skeletons are known words, or leave it whole when it is itself a known word or
+    cannot be split completely."""
+    vocab, stems = lexicon.segment_vocabulary, lexicon.segment_stems
+
+    def cost(piece: str) -> float:
+        """2 for a known word, 5 for a stem plus a short ending, 0 for unknown; one more when
+        the piece starts with a doubled letter (``dont|tell``, not ``don|ttell``)."""
+        if len(piece) == 1:
+            return 2.0 if piece in _ONE_LETTER_WORDS else 0.0
+        key = skeleton(piece)
+        stem = any(key.startswith(s) and len(key) - len(s) <= _STEM_SUFFIX for s in stems)
+        base = 2.0 if key in vocab else 5.0 if stem else 0.0
+        return base + 1.0 if base and piece[0] == piece[1] else base
+
+    if len(token) < SEGMENT_MIN_LEN or not (token.isascii() and token.isalpha()) or cost(token):
+        return [token]
+
+    n = len(token)
+    best: list[tuple[float, int] | None] = [(0.0, 0), *([None] * n)]  # (cost, start of last)
+    for end in range(1, n + 1):
+        for start in range(max(0, end - _SEGMENT_MAX_PIECE), end):
+            prev = best[start]
+            step = cost(token[start:end]) if prev is not None else 0.0
+            if prev is None or not step:
+                continue
+            cand = (prev[0] + step, start)
+            cur = best[end]
+            if cur is None or cand[0] < cur[0]:
+                best[end] = cand
+    if best[n] is None:
+        return [token]
+    pieces: list[str] = []
+    end = n
+    while end > 0:
+        cell = best[end]
+        if cell is None:  # unreachable: every cell on the back-trace was reached
+            return [token]
+        pieces.append(token[cell[1] : end])
+        end = cell[1]
+    return pieces[::-1]
+
+
+def tokenize(
+    text: str, lexicon: Lexicon, *, deobfuscated: bool = False, keep_word_before: bool = False
+) -> list[str]:
+    """The classifier's token stream for ``text`` (steps 1-3 of the module docstring); with
+    ``deobfuscated``, the token stream of its de-obfuscated reading (step 0)."""
+    if deobfuscated:
+        text = deobfuscate(text)
+    words = normalise(text.translate(_DIGITS)).split()
+    if deobfuscated:
+        words = _join_spelled_out(words, keep_word_before=keep_word_before)
+        words = [piece for word in words for piece in _segment(word, lexicon)]
+    raw = [skeleton(t) for t in words]
     subbed: list[str] = []
     for tok in raw:
         subbed.extend(lexicon.substitutions.get(tok, (tok,)))
     out: list[str] = []
     i = 0
     while i < len(subbed):
-        for words, joined in lexicon.joins:
-            if tuple(subbed[i : i + len(words)]) == words:
+        for parts, joined in lexicon.joins:
+            if tuple(subbed[i : i + len(parts)]) == parts:
                 out.append(joined)
-                i += len(words)
+                i += len(parts)
                 break
         else:
             out.append(subbed[i])
@@ -435,6 +596,11 @@ def _combine(evidence: Sequence[Evidence]) -> float:
     return round(1.0 - miss, 6)
 
 
+def _strength(result: DistressResult) -> tuple[int, float]:
+    """Sort key: the most urgent decision first, then the highest category score."""
+    return (DECISION_ORDER[result.decision], -max(result.scores.values()))
+
+
 class LexiconDistressClassifier:
     """The baseline ``DistressClassifier``: a compiled lexicon, safe to share between threads."""
 
@@ -447,11 +613,27 @@ class LexiconDistressClassifier:
         return self._lex
 
     def classify(self, text: str) -> DistressResult:
+        """Read ``text`` as written and, where they differ, in its de-obfuscated readings (step
+        0); return the strongest reading. Extra readings can only add a signal, never remove one.
+        Evidence token spans refer to the reading returned (``deobfuscated`` in ``flags``)."""
         lex = self._lex
-        toks = tokenize(text, lex)
-        flags: tuple[str, ...] = ()
+        plain = tokenize(text, lex)
+        result = self._classify_tokens(plain, ())
+        seen = [plain]
+        for keep in (False, True):
+            toks = tokenize(text, lex, deobfuscated=True, keep_word_before=keep)
+            if toks in seen:
+                continue
+            seen.append(toks)
+            other = self._classify_tokens(toks, ("deobfuscated",))
+            if _strength(other) < _strength(result):
+                result = other
+        return result
+
+    def _classify_tokens(self, toks: list[str], flags: tuple[str, ...]) -> DistressResult:
+        lex = self._lex
         if len(toks) > MAX_TOKENS:
-            toks, flags = toks[:MAX_TOKENS], ("truncated",)
+            toks, flags = toks[:MAX_TOKENS], (*flags, "truncated")
         fp_at = [i for i, t in enumerate(toks) if lex.first_person.matches(t)]
         idioms = _spans(lex.idioms, toks)
         frames = [f for f in lex.frames if _spans(f.patterns, toks)]
@@ -460,7 +642,9 @@ class LexiconDistressClassifier:
         best: dict[str, Evidence] = {}
         for rule in lex.rules:
             for start, end, matched in self._instances(rule, toks):
-                if _near(idioms, start, end):
+                # An idiom removes a match only when it covers a word the match read, not a
+                # word skipped over (``13 saal ki sister ki shaadi ... older man``).
+                if any(s <= i < e for s, e in idioms for i in matched):
                     continue
                 ev = self._weigh(rule, toks, start, end, matched, fp_at, frames, damp_spans)
                 held = best.get(rule.rule_id)

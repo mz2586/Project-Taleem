@@ -110,7 +110,11 @@ class LLMWrittenWorkMarker:
             return None
         if rubric is None or rubric.max_score <= 0:
             return None
-        if not classifier.is_clear(text):
+        try:
+            clear = classifier.is_clear(text)
+        except Exception:  # noqa: BLE001 - fail closed: an unscreened text never reaches a model
+            return None
+        if not clear:
             return None  # distress-adjacent text never reaches a model
         request = LLMRequest(
             prompt=(
