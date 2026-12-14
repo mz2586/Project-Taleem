@@ -9,6 +9,7 @@ import { useLocale } from "@/lib/i18n/useLocale";
 import { classifyLoadError } from "@/lib/student/journey";
 import { ApiError } from "@/lib/student/types";
 import { studioApi, type CurriculumPackSummary, type LessonView } from "@/lib/studio-api";
+import { canReviewTranscripts } from "@/lib/studio/transcriptReview";
 import {
   DEFAULT_FILTERS,
   QUEUE_STAGES,
@@ -64,6 +65,11 @@ export default function StudioQueuePage() {
   return (
     <main style={{ display: "grid", gap: "var(--space-4)" }}>
       <h1 style={{ margin: 0 }}>{t("studio.queue.heading")}</h1>
+      {canReviewTranscripts(actor.role) ? (
+        <p style={{ margin: 0 }}>
+          <Link href="/studio/transcripts">{t("transcriptReview.openLink")}</Link>
+        </p>
+      ) : null}
 
       <nav aria-label={t("studio.queue.stagesLabel")}>
         <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexWrap: "wrap", gap: "var(--space-2)" }}>

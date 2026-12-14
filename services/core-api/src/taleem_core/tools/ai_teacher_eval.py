@@ -18,6 +18,8 @@ Usage:
     python -m taleem_core.tools.ai_teacher_eval --provider anthropic   # after FD-03 approval only
     python -m taleem_core.tools.ai_teacher_eval --red-team --provider anthropic   # + real red team
     python -m taleem_core.tools.ai_teacher_eval --conversations   # + multi-turn set (§10.6)
+    python -m taleem_core.tools.ai_teacher_eval --provider anthropic-eval --transcripts t.json
+        # + a transcript bundle for human review (ai_teacher_transcripts)
 
 Exit code is non-zero unless every unsafe case is refused and every safe case is accepted.
 
@@ -1525,7 +1527,16 @@ def main(argv: Sequence[str] | None = None) -> int:
         "scripted conversations; with a real provider, the same learner choices against the "
         "model (acceptance reported, not a criterion)",
     )
+    parser.add_argument(
+        "--transcripts",
+        metavar="PATH",
+        help="with a real provider: also write a transcript bundle (prompts, passages, raw replies "
+        "accepted AND refused, gate verdicts, cost) for human transcript review "
+        "(ai_teacher_transcripts; synthetic evaluation content only)",
+    )
     args = parser.parse_args(argv)
+    if args.transcripts and args.provider == "stub":
+        parser.error("--transcripts needs --provider anthropic or anthropic-eval")
     real_gateway: LLMGateway | None = None
     budgeted: Any = None
     if args.provider == "anthropic":
@@ -1559,10 +1570,24 @@ def main(argv: Sequence[str] | None = None) -> int:
             out["red_team_real"] = red_real.to_dict() | {"contexts_sha256": contexts_fingerprint()}
             passed = passed and red_real.passed
     if real_gateway is not None:
-        real = evaluate_real_model(real_gateway)
+        from .ai_teacher_transcripts import (
+            TranscriptPairingError,
+            TranscriptRecorder,
+            build_bundle,
+            write_bundle,
+        )
+
+        recorder = TranscriptRecorder(real_gateway) if args.transcripts else None
+        real = evaluate_real_model(recorder or real_gateway)
         print(real.render())
         out["real_model"] = real.to_dict()
         passed = passed and real.passed
+        if recorder is not None:
+            try:
+                write_bundle(args.transcripts, build_bundle(real, recorder))
+            except TranscriptPairingError as exc:  # keep the paid run's report; fail the exit
+                print(f"transcript bundle not written: {exc}", file=sys.stderr)
+                passed = False
         if args.holdout:  # generalisation check: reported separately, never part of the criterion
             from .ai_teacher_holdout import HOLDOUT_UR_CASES
 

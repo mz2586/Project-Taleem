@@ -253,6 +253,12 @@ class Settings:
     ai_tutoring_max_turns: int = field(
         default_factory=lambda: _get_int("TALEEM_AI_TUTORING_MAX_TURNS", 3)
     )
+    # Human transcript review of AI Teacher evaluation runs (AI_TEACHER_EVALUATION.md §9): how many
+    # reviewers must review each transcript before it has an outcome (the two-reviewer rule). An
+    # import may set its own value (1–5); out-of-range values are refused at startup.
+    ai_transcript_reviews_required: int = field(
+        default_factory=lambda: _get_int("TALEEM_AI_TRANSCRIPT_REVIEWS_REQUIRED", 2)
+    )
     # Safeguarding "acknowledge within" thresholds, JSON {"T1": seconds, ...}. UNSET by default and
     # deliberately so: the SLA is an owner decision (FD-06); no number is invented here.
     safeguarding_ack_sla_json: str = field(

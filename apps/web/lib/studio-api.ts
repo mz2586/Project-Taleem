@@ -337,6 +337,9 @@ async function req<T>(path: string, init?: RequestInit): Promise<T> {
   return (await (await send(path, init)).json()) as T;
 }
 
+/** The authenticated Studio request helper, for sibling Studio clients (lib/studio/transcriptReview.ts). */
+export const studioRequest = req;
+
 const post = <T>(path: string, body: unknown = {}): Promise<T> =>
   req<T>(path, { method: "POST", body: JSON.stringify(body) });
 

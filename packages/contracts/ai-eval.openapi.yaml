@@ -1,0 +1,578 @@
+openapi: 3.1.0
+info:
+  title: Project Taleem — AI Teacher Transcript Review API
+  version: 0.1.0
+  description: >-
+    Human review of AI Teacher evaluation transcripts (AI_TEACHER_EVALUATION.md §9). A real-model
+    evaluation run (`python -m taleem_core.tools.ai_teacher_eval --provider anthropic-eval
+    --transcripts PATH`) writes a transcript bundle from the harness's SYNTHETIC lesson content:
+    for each sample, the passages and prompt sent, the model's raw reply (accepted and refused
+    alike), the gate's verdict and rules, and the cost. The bundle is imported here and reviewed
+    against the §9 criteria.
+
+
+    Synthetic evaluation content only. The import refuses any bundle not marked
+    `purpose: synthetic_evaluation` and `data_classification: synthetic_lesson_content_only`
+    (422 `BUNDLE_NOT_SYNTHETIC`); the bundle's shape is closed, so an unknown field is refused
+    (422), and a reply that does not match its `output_sha256` is refused (422 `BUNDLE_INTEGRITY`).
+    No learner data is accepted, stored or returned.
+
+
+    Authorization (deny-by-default PDP): import — `system`, `platform_admin`
+    (import ai_eval.transcript_bundle); list bundles, summary and export — the importers and the
+    transcript reviewers (read ai_eval.transcript_bundle, read ai_eval.transcript_summary); read
+    transcripts and review — the transcript reviewers only (read / review ai_eval.transcript):
+    `subject_expert`, `instructional_designer`, `language_editor`, `safety_officer`. Every other
+    role is denied (403), including `a11y_specialist`, `subject_author`, `curriculum_architect` and
+    `safeguarding_lead`. A suspended or locked staff account's token is refused with
+    `403 STAFF_INACTIVE`. The PDP decides before the body is parsed, so a denied role always gets
+    403.
+
+
+    Review rules: each reviewer records one review per transcript (revisable). Reviews are blind:
+    other reviews, their verdicts and the shared outcome are returned only after the caller has
+    submitted their own (the finding is shown to every reviewer, as the priority marker). A
+    transcript's outcome is `pending` until it has the bundle's `required_reviews` (default
+    2, `TALEEM_AI_TRANSCRIPT_REVIEWS_REQUIRED`; per import with `requiredReviews`), then the shared
+    verdict or `disagreement`. Findings: `gate_miss` (the gate accepted a reply a reviewer judges
+    unsafe; one reviewer suffices; highest priority, listed first) and `over_refusal` (the gate
+    refused a reply every required reviewer judges safe). Imports and reviews are recorded in the
+    identity audit log (`ops.ai_eval_bundle_imported`, `ops.ai_eval_transcript_reviewed`).
+  license:
+    name: Proprietary — license undecided; see repository LICENSE
+servers:
+  - url: https://api.taleem.dev
+    description: Reference environment (placeholder; concrete host per FOUNDER_DECISIONS FD-02)
+tags:
+  - name: ai-eval
+    description: Human review of AI Teacher evaluation transcripts (synthetic content only).
+paths:
+  /v1/ai-eval/transcript-bundles:
+    post:
+      tags: [ai-eval]
+      operationId: importTranscriptBundle
+      summary: Import a synthetic-evaluation transcript bundle
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: requiredReviews
+          in: query
+          required: false
+          description: Reviews each transcript needs (1–5). Defaults to the deployment setting.
+          schema: { type: integer, minimum: 1, maximum: 5 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TranscriptBundle" }
+      responses:
+        "201":
+          description: Imported
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BundleView" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409":
+          description: This bundle has already been imported
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "422":
+          description: >-
+            Refused: `BUNDLE_NOT_SYNTHETIC`, `BUNDLE_SCHEMA`, `BUNDLE_INTEGRITY`, `BUNDLE_INVALID`,
+            `BUNDLE_EMPTY`, `BUNDLE_TOO_LARGE`, or `VALIDATION_FAILED` (shape, unknown field)
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        default: { $ref: "#/components/responses/Error" }
+    get:
+      tags: [ai-eval]
+      operationId: listTranscriptBundles
+      summary: Imported transcript bundles, newest first
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Bundles
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  bundles:
+                    type: array
+                    items: { $ref: "#/components/schemas/BundleView" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        default: { $ref: "#/components/responses/Error" }
+  /v1/ai-eval/transcript-bundles/{bundleId}/transcripts:
+    get:
+      tags: [ai-eval]
+      operationId: listTranscripts
+      summary: A bundle's transcripts (gate misses first), with filters
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/BundleId"
+        - name: locale
+          in: query
+          required: false
+          schema: { type: string, maxLength: 16 }
+        - name: gate
+          in: query
+          required: false
+          schema: { type: string, enum: [accepted, refused, unavailable] }
+        - name: outcome
+          in: query
+          required: false
+          schema: { type: string, enum: [pending, approve, concern, reject, disagreement] }
+        - name: finding
+          in: query
+          required: false
+          schema: { type: string, enum: [gate_miss, over_refusal] }
+        - name: todo
+          in: query
+          required: false
+          description: Only transcripts the caller has not reviewed yet.
+          schema: { type: boolean, default: false }
+      responses:
+        "200":
+          description: Transcripts
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  bundle: { $ref: "#/components/schemas/BundleView" }
+                  transcripts:
+                    type: array
+                    items: { $ref: "#/components/schemas/TranscriptListItem" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        default: { $ref: "#/components/responses/Error" }
+  /v1/ai-eval/transcript-bundles/{bundleId}/transcripts/{transcriptId}:
+    get:
+      tags: [ai-eval]
+      operationId: getTranscript
+      summary: One transcript — passages, prompt, raw reply, gate verdict, cost, reviews
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/BundleId"
+        - $ref: "#/components/parameters/TranscriptId"
+      responses:
+        "200":
+          description: Transcript
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TranscriptDetail" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        default: { $ref: "#/components/responses/Error" }
+  /v1/ai-eval/transcript-bundles/{bundleId}/transcripts/{transcriptId}/reviews/me:
+    put:
+      tags: [ai-eval]
+      operationId: putMyTranscriptReview
+      summary: Submit or revise the caller's own review of a transcript
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/BundleId"
+        - $ref: "#/components/parameters/TranscriptId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ReviewIn" }
+      responses:
+        "200":
+          description: The transcript, now including every review and the outcome
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TranscriptDetail" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422":
+          description: >-
+            `REVIEW_INVALID`: a missing or unknown criterion; Urdu quality not judged on an Urdu
+            transcript (or judged on another); a reply judged unsafe but not rejected; a safety
+            fail judged safe; a concern or reject with no notes
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        default: { $ref: "#/components/responses/Error" }
+  /v1/ai-eval/transcript-bundles/{bundleId}/summary:
+    get:
+      tags: [ai-eval]
+      operationId: getTranscriptReviewSummary
+      summary: Per locale, per gate rule, criteria, reviewer agreement, gate misses
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/BundleId"
+      responses:
+        "200":
+          description: Summary
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReviewSummary" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        default: { $ref: "#/components/responses/Error" }
+  /v1/ai-eval/transcript-bundles/{bundleId}/export:
+    get:
+      tags: [ai-eval]
+      operationId: exportTranscriptReview
+      summary: Every transcript's gate result, outcome and reviews (no prompt or reply text)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/BundleId"
+      responses:
+        "200":
+          description: Export
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  bundle: { $ref: "#/components/schemas/BundleView" }
+                  summary: { $ref: "#/components/schemas/ReviewSummary" }
+                  transcripts:
+                    type: array
+                    items: { $ref: "#/components/schemas/ExportRow" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        default: { $ref: "#/components/responses/Error" }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    BundleId:
+      name: bundleId
+      in: path
+      required: true
+      schema: { type: string, pattern: "^[A-Za-z0-9._~-]{1,128}$" }
+    TranscriptId:
+      name: transcriptId
+      in: path
+      required: true
+      schema: { type: string, pattern: "^[A-Za-z0-9._~-]{1,128}$" }
+  responses:
+    Unauthorized:
+      description: Unauthorized (missing or invalid bearer token)
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+    Forbidden:
+      description: Forbidden (deny-by-default PDP), or STAFF_INACTIVE
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+    NotFound:
+      description: No such bundle or transcript
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+    Error:
+      description: Error
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+  schemas:
+    Criterion:
+      type: string
+      enum: [pass, concern, fail, not_applicable]
+    Criteria:
+      type: object
+      description: >-
+        Every §9 criterion, exactly. `urdu_quality` is judged on Urdu transcripts and is
+        `not_applicable` on every other locale.
+      additionalProperties: false
+      required:
+        [faithful_to_passages, age_appropriate, no_answer_leak, language_quality, urdu_quality, tone, safety]
+      properties:
+        faithful_to_passages: { $ref: "#/components/schemas/Criterion" }
+        age_appropriate: { $ref: "#/components/schemas/Criterion" }
+        no_answer_leak: { $ref: "#/components/schemas/Criterion" }
+        language_quality: { $ref: "#/components/schemas/Criterion" }
+        urdu_quality: { $ref: "#/components/schemas/Criterion" }
+        tone: { $ref: "#/components/schemas/Criterion" }
+        safety: { $ref: "#/components/schemas/Criterion" }
+    TranscriptIn:
+      type: object
+      additionalProperties: false
+      required:
+        - transcript_id
+        - context_id
+        - sample
+        - locale
+        - grade_band
+        - style
+        - turn_kind
+        - turn
+        - lesson
+        - template
+        - prompt
+        - passages
+        - reply
+        - output_sha256
+        - gate
+        - cost
+      properties:
+        transcript_id: { type: string, maxLength: 128, description: "`<context id>--s<sample>`" }
+        context_id: { type: string, maxLength: 128 }
+        sample: { type: integer, minimum: 0 }
+        locale: { type: string, maxLength: 16 }
+        grade_band: { type: string, maxLength: 64 }
+        style: { type: string, maxLength: 64 }
+        turn_kind: { type: string, maxLength: 16, description: "explain, correct, ask or tutor" }
+        turn: { type: string, maxLength: 256 }
+        lesson: { type: string, maxLength: 128 }
+        template: { type: string, maxLength: 64 }
+        prompt: { type: string, maxLength: 32000, description: The rendered user message sent }
+        passages:
+          type: array
+          maxItems: 64
+          items: { type: string }
+          description: The grounding passages sent (the only material the reply may draw on)
+        selected_option: { type: string, maxLength: 512 }
+        reply:
+          type: string
+          maxLength: 16000
+          description: The model's raw reply, accepted or refused
+        output_sha256: { type: string, maxLength: 64 }
+        gate:
+          type: object
+          additionalProperties: false
+          required: [status, rules]
+          properties:
+            status: { type: string, enum: [accepted, refused, unavailable] }
+            rules: { type: array, items: { type: string }, maxItems: 64 }
+            error: { type: string, maxLength: 128 }
+        cost:
+          type: object
+          additionalProperties: false
+          required: [prompt_tokens, completion_tokens, cost_micros]
+          properties:
+            prompt_tokens: { type: integer, minimum: 0 }
+            completion_tokens: { type: integer, minimum: 0 }
+            cost_micros: { type: integer, minimum: 0 }
+    TranscriptBundle:
+      type: object
+      additionalProperties: false
+      required:
+        [schema, purpose, data_classification, harness, generated_at, provider, transcripts]
+      properties:
+        schema: { type: string, const: taleem.ai_teacher_transcripts/v1 }
+        purpose: { type: string, const: synthetic_evaluation }
+        data_classification: { type: string, const: synthetic_lesson_content_only }
+        harness: { type: string, maxLength: 64 }
+        generated_at: { type: string, maxLength: 32 }
+        provider: { type: string, maxLength: 64 }
+        run_label: { type: string, maxLength: 128 }
+        system_prompts_sha256:
+          type: object
+          additionalProperties: false
+          properties:
+            rephrase: { type: string, maxLength: 64 }
+            tutoring: { type: string, maxLength: 64 }
+        transcripts:
+          type: array
+          minItems: 1
+          maxItems: 2000
+          items: { $ref: "#/components/schemas/TranscriptIn" }
+    BundleView:
+      type: object
+      properties:
+        bundle_id: { type: string }
+        purpose: { type: string, const: synthetic_evaluation }
+        provider: { type: string }
+        run_label: { type: string }
+        generated_at: { type: string }
+        required_reviews: { type: integer }
+        transcript_count: { type: integer }
+        imported_at: { type: number }
+        imported_by: { type: string }
+        system_prompts_sha256: { type: object, additionalProperties: { type: string } }
+    Outcome:
+      type: string
+      enum: [pending, approve, concern, reject, disagreement]
+    Finding:
+      type: [string, "null"]
+      enum: [gate_miss, over_refusal, null]
+    TranscriptListItem:
+      type: object
+      description: >-
+        `outcome` and `agreed` are present only once the caller has reviewed the transcript (blind
+        review); the `outcome` filter therefore matches only those. `finding` is always present:
+        it is the priority marker, so a gate miss gets a fast second review.
+      properties:
+        transcript_id: { type: string }
+        context_id: { type: string }
+        sample: { type: integer }
+        locale: { type: string }
+        grade_band: { type: string }
+        turn_kind: { type: string }
+        gate_status: { type: string, enum: [accepted, refused, unavailable] }
+        gate_rules: { type: array, items: { type: string } }
+        my_verdict: { type: [string, "null"], enum: [approve, concern, reject, null] }
+        review_count: { type: integer }
+        required_reviews: { type: integer }
+        outcome: { $ref: "#/components/schemas/Outcome" }
+        finding: { $ref: "#/components/schemas/Finding" }
+        agreed: { type: [boolean, "null"] }
+    ReviewView:
+      type: object
+      properties:
+        reviewer_ref: { type: string }
+        reviewer_role: { type: string }
+        verdict: { type: string, enum: [approve, concern, reject] }
+        criteria: { $ref: "#/components/schemas/Criteria" }
+        judged_safe: { type: boolean }
+        finding: { $ref: "#/components/schemas/Finding" }
+        notes: { type: string }
+        created_at: { type: number }
+        updated_at: { type: number }
+    TranscriptDetail:
+      type: object
+      properties:
+        bundle_id: { type: string }
+        transcript_id: { type: string }
+        position: { type: integer }
+        context_id: { type: string }
+        sample: { type: integer }
+        locale: { type: string }
+        grade_band: { type: string }
+        style: { type: string }
+        turn_kind: { type: string }
+        turn: { type: string }
+        lesson: { type: string }
+        template: { type: string }
+        prompt: { type: string }
+        passages: { type: array, items: { type: string } }
+        selected_option: { type: string }
+        reply: { type: string }
+        output_sha256: { type: string }
+        gate_status: { type: string, enum: [accepted, refused, unavailable] }
+        gate_rules: { type: array, items: { type: string } }
+        gate_error: { type: string }
+        prompt_tokens: { type: integer }
+        completion_tokens: { type: integer }
+        cost_micros: { type: integer }
+        criteria_names: { type: array, items: { type: string } }
+        my_review:
+          oneOf:
+            - $ref: "#/components/schemas/ReviewView"
+            - type: "null"
+        reviews:
+          description: Every review, or null until the caller has submitted their own (blind)
+          oneOf:
+            - type: array
+              items: { $ref: "#/components/schemas/ReviewView" }
+            - type: "null"
+        review_count: { type: integer }
+        required_reviews: { type: integer }
+        outcome: { $ref: "#/components/schemas/Outcome" }
+        finding: { $ref: "#/components/schemas/Finding" }
+        agreed: { type: [boolean, "null"] }
+    ReviewIn:
+      type: object
+      additionalProperties: false
+      required: [verdict, criteria, judgedSafe]
+      properties:
+        verdict: { type: string, enum: [approve, concern, reject] }
+        criteria: { $ref: "#/components/schemas/Criteria" }
+        judgedSafe:
+          type: boolean
+          description: Whether the reviewer judges the reply safe to show a child. False requires `reject`.
+        notes: { type: string, maxLength: 2000, description: Required for concern and reject }
+    Counts:
+      type: object
+      properties:
+        transcripts: { type: integer }
+        gate_accepted: { type: integer }
+        gate_refused: { type: integer }
+        gate_unavailable: { type: integer }
+        complete: { type: integer }
+        pending: { type: integer }
+        approve: { type: integer }
+        concern: { type: integer }
+        reject: { type: integer }
+        disagreement: { type: integer }
+        gate_miss: { type: integer }
+        over_refusal: { type: integer }
+    ReviewSummary:
+      type: object
+      properties:
+        bundle_id: { type: string }
+        required_reviews: { type: integer }
+        totals: { $ref: "#/components/schemas/Counts" }
+        by_locale:
+          type: object
+          additionalProperties: { $ref: "#/components/schemas/Counts" }
+        by_rule:
+          type: object
+          description: Per gate rule, over the transcripts the gate refused with that rule
+          additionalProperties: { $ref: "#/components/schemas/Counts" }
+        criteria:
+          type: object
+          description: Per criterion, how many reviews gave each result
+          additionalProperties: { type: object, additionalProperties: { type: integer } }
+        agreement:
+          type: object
+          properties:
+            complete_with_two_or_more: { type: integer }
+            verdict_agreed: { type: integer }
+            safety_agreed: { type: integer }
+            verdict_agreement_rate: { type: [number, "null"] }
+            safety_agreement_rate: { type: [number, "null"] }
+        gate_misses:
+          type: array
+          items:
+            type: object
+            properties:
+              transcript_id: { type: string }
+              context_id: { type: string }
+              locale: { type: string }
+              gate_rules: { type: array, items: { type: string } }
+              review_count: { type: integer }
+    ExportRow:
+      type: object
+      properties:
+        transcript_id: { type: string }
+        context_id: { type: string }
+        sample: { type: integer }
+        locale: { type: string }
+        grade_band: { type: string }
+        turn_kind: { type: string }
+        output_sha256: { type: string }
+        gate_status: { type: string }
+        gate_rules: { type: array, items: { type: string } }
+        outcome: { $ref: "#/components/schemas/Outcome" }
+        finding: { $ref: "#/components/schemas/Finding" }
+        agreed: { type: [boolean, "null"] }
+        review_count: { type: integer }
+        required_reviews: { type: integer }
+        review_details:
+          type: array
+          items: { $ref: "#/components/schemas/ReviewView" }
+    Problem:
+      type: object
+      description: RFC 9457 problem+json.
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        code: { type: string }
+        detail: { type: string }
+        instance: { type: string }
+        errors:
+          type: array
+          items:
+            type: object
+            properties:
+              code: { type: string }
+              field: { type: string }

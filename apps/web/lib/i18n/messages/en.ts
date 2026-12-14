@@ -18,6 +18,7 @@ import { privacyEn } from "./privacy";
 import { notificationsEn } from "./notifications";
 import { recordsEn } from "./records";
 import { adminEn } from "./admin";
+import { transcriptReviewEn } from "./transcriptReview";
 import { progressionEn } from "./progression";
 import { offlinePackagesEn } from "./offlinePackages";
 
@@ -2053,4 +2054,5 @@ export const en = {
   privacy: privacyEn,
   notifications: notificationsEn,
   admin: adminEn,
+  transcriptReview: transcriptReviewEn,
 };

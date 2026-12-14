@@ -167,8 +167,14 @@ from .contexts.ops.adapters.persistence.base import (
 )
 from .contexts.ops.adapters.persistence.kill_switch_store import SqlKillSwitchState
 from .contexts.ops.adapters.persistence.on_call_store import SqlOnCallRoster
+from .contexts.ops.adapters.persistence.transcript_review_store import SqlTranscriptReviewStore
+from .contexts.ops.adapters.transcript_review_api import build_transcript_review_router
 from .contexts.ops.application.on_call import LeadInfo, OnCallService
+from .contexts.ops.application.transcript_review import TranscriptReviewService
 from .contexts.ops.domain.on_call import OnCallShift
+from .contexts.ops.domain.transcript_review import Bundle as TranscriptBundle
+from .contexts.ops.domain.transcript_review import Review as TranscriptReview
+from .contexts.ops.domain.transcript_review import review_finding
 from .contexts.privacy.adapters.privacy_api import build_privacy_router
 from .contexts.privacy.adapters.wiring import build_privacy_service
 from .contexts.records.adapters.context_ports import (
@@ -342,6 +348,10 @@ def create_app(
                 "description": "AI Teacher — templated, curriculum-grounded, explainable (no LLM)",
             },
             {"name": "ops", "description": "Operational controls — kill switch + status"},
+            {
+                "name": "ai-eval",
+                "description": "Human review of AI Teacher evaluation transcripts (synthetic only)",
+            },
             {
                 "name": "safeguarding",
                 "description": "Safeguarding concerns: raise (child, guardian) and triage (lead)",
@@ -1444,6 +1454,53 @@ def create_app(
         dependencies=staff_permitted,
     )
 
+    # ---- Human review of AI Teacher evaluation transcripts (synthetic content only, §9) ----
+    transcript_store = SqlTranscriptReviewStore(ops_sf)
+
+    class _TranscriptAudit:
+        def bundle_imported(
+            self, *, actor_ref: str, actor_role: str, bundle: TranscriptBundle
+        ) -> None:
+            audit_review.record(
+                action=AuditAction.AI_EVAL_BUNDLE_IMPORTED,
+                actor_ref=actor_ref,
+                actor_role=actor_role,
+                subject_ref=bundle.bundle_id,
+                detail={
+                    "transcripts": bundle.transcript_count,
+                    "required_reviews": bundle.required_reviews,
+                    "provider": bundle.provider,
+                },
+            )
+
+        def transcript_reviewed(
+            self, *, actor_ref: str, actor_role: str, review: TranscriptReview
+        ) -> None:
+            transcript = transcript_store.transcript(review.bundle_id, review.transcript_id)
+            audit_review.record(
+                action=AuditAction.AI_EVAL_TRANSCRIPT_REVIEWED,
+                actor_ref=actor_ref,
+                actor_role=actor_role,
+                subject_ref=review.bundle_id,
+                detail={
+                    "transcript_id": review.transcript_id,
+                    "verdict": review.verdict,
+                    "finding": review_finding(transcript, review) if transcript else None,
+                },
+            )
+
+    transcript_review_service = TranscriptReviewService(
+        transcript_store,
+        _TranscriptAudit(),
+        time.time,
+        default_required_reviews=settings.ai_transcript_reviews_required,
+    )
+    app.state.transcript_review_service = transcript_review_service
+    app.include_router(
+        build_transcript_review_router(transcript_review_service, claims_dependency),
+        dependencies=staff_permitted,
+    )
+
     # Register the modules this deployable composes (plugin architecture).
     reg = module_registry()
     for module in (
@@ -1455,6 +1512,7 @@ def create_app(
         Module("learning", "/v1/learning", lambda: True, events_published=("ObjectiveMastered",)),
         Module("offline", "/v1/offline", lambda: True),
         Module("ops", "/v1/ops", lambda: True),
+        Module("ai_eval", "/v1/ai-eval", lambda: True),
         Module("guardian", "/v1/guardian", lambda: True),
         Module("identity", "/v1/identity", lambda: True, events_published=("ConsentGranted",)),
         Module("privacy", "/v1/privacy", lambda: True),
